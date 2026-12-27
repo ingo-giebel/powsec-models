@@ -1,14 +1,41 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "title": "PoW Security Models Supplementary Model-Outcomes Catalog Manifest",
   "generator": "supplementary/build_supplementary.py",
+  "xml_serializer": "xml.etree.ElementTree (stdlib, OPENPYXL_LXML=False)",
   "deterministic_timestamp_utc": "2026-12-25T00:00:00Z",
   "empirical_stages_count": 23,
   "primary_tests_summary": {
     "primary_tests_count": 338,
     "passed_count": 25,
     "failed_or_non_superior_count": 313,
-    "pass_rate_pct": 7.4
+    "pass_rate_pct": 7.4,
+    "counts_by_rule": {
+      "catalog_baseline": {
+        "passed_count": 25,
+        "primary_tests_count": 338,
+        "pass_rate_pct": 7.4,
+        "description": "Catalog baseline across S01-S23 (includes S01 post-hoc simple-rule benchmarks, S07 round-wide Holm-30 gate, and S12 uniform random-strategy null)."
+      },
+      "excluding_posthoc_s01": {
+        "passed_count": 24,
+        "primary_tests_count": 326,
+        "pass_rate_pct": 7.36,
+        "description": "Excluding S01 (12 coupled-simulation scorecard comparisons whose simple-rule benchmarks were codified post-hoc)."
+      },
+      "dual_null_s12": {
+        "passed_count": 22,
+        "primary_tests_count": 338,
+        "pass_rate_pct": 6.51,
+        "description": "Requiring S12 (Round 9) strategies to pass Holm correction against both the uniform random-strategy null and circular shifted calls."
+      },
+      "restoring_original_s07_plan_rule": {
+        "passed_count": 26,
+        "primary_tests_count": 338,
+        "pass_rate_pct": 7.69,
+        "description": "Restoring the within-family S07 (Forecast Round 5) pass (C3, Holm p=0.025 in family of 12) before the round-wide 30-test filter."
+      }
+    }
   },
   "sheet_row_counts": {
     "01_Executive_Summary": 24,
@@ -18,7 +45,7 @@
     "05_Trading_Strategies_T1_T7": 669,
     "06_Structural_Crash_Nets_T8_T9": 306,
     "07_Failure_Taxonomy": 9,
-    "08_Column_Dictionary": 231,
+    "08_Column_Dictionary": 237,
     "09_Network_Tests_R15_R20": 42
   },
   "domain_row_counts": {
@@ -28,12 +55,23 @@
     "Structural Crash Network": 306,
     "Trading Strategy": 669
   },
+  "rule_origin_counts": {
+    "catalog": 59,
+    "non_primary": 2149,
+    "plan": 279
+  },
+  "matched_mechanism_control_counts": {
+    "matched_static_twin": 7,
+    "mechanism_ablation": 264,
+    "not_applicable": 237,
+    "rule_or_statistical_baseline": 1979
+  },
   "verdict_counts": {
     "BENCHMARK": 41,
     "CONTROL": 70,
     "EXPLORATORY_ONLY": 1772,
-    "FAILED": 350,
-    "FAILED_AFTER_HOLM": 59,
+    "FAILED": 363,
+    "FAILED_AFTER_HOLM": 46,
     "INVALIDATED_BIAS": 35,
     "PASSED": 53,
     "USEFUL_NOT_BETTER": 107
@@ -42,9 +80,9 @@
     "ECONOMIC_FRICTION_AND_EXECUTION_DELAY_EROSION": 49,
     "LOOKAHEAD_AND_CALENDAR_CYCLE_LEAKAGE": 195,
     "MARTINGALE_PRICE_AND_DIRECTION_NOISE": 119,
-    "MULTIPLE_TESTING_AND_HOLM_ATTRITION": 258,
+    "MULTIPLE_TESTING_AND_HOLM_ATTRITION": 245,
     "NONE": 1159,
-    "OVERPARAMETERIZED_NEURAL_AND_MACRO_DILUTION": 301,
+    "OVERPARAMETERIZED_NEURAL_AND_MACRO_DILUTION": 314,
     "REACTIVE_LATE_CRASH_DETECTION_AT_MARKET_PEAKS": 36,
     "REGIME_CONCENTRATION_AND_CROSS_MARKET_NONTRANSFER": 188,
     "STRUCTURAL_ONE_SIDED_CASCADE_FEEDBACK": 153,
@@ -52,20 +90,20 @@
   },
   "artifacts": {
     "model-outcomes-overview.xlsx": {
-      "bytes": 963168,
-      "sha256": "f490cbe542be0e036fd37bd6149a63601e6ed2ccf508a2be5b7f5a265193b136"
+      "bytes": 999719,
+      "sha256": "47e88c311896e6ee5ded6ff23d2e430410786aa5749cfe2791667ff3012090e8"
     },
     "executive-summary.csv": {
-      "bytes": 13196,
-      "sha256": "49a3bc7b5221450f43f6acdfd894cd3f4f10702731e7f29312a2206974acd92a"
+      "bytes": 13587,
+      "sha256": "548a8c79c16b8c9842a8ead695fa3b216deee5d2da2d210217c1f87c510d8161"
     },
     "all-models-master.csv": {
-      "bytes": 1894776,
-      "sha256": "f8a2f273630dc8e218723818b2457612d3c9eae2111a41d0695892138447a179"
+      "bytes": 2077308,
+      "sha256": "e7f8ead406db8973fcfe7b4ea471925ad712cf49b9823cd8d19a33d4ad3fca09"
     },
     "failure-taxonomy.csv": {
       "bytes": 6018,
-      "sha256": "0fdb9df8869dd2eef0459dba3ca8491fdef1bcc99dc96889963ed96418c17ef4"
+      "sha256": "23e6095ba51745848f70fd49d19f6d120e080f559b199d05c609c6738d44dfd4"
     }
   }
 }

@@ -2,11 +2,11 @@
 title: "PoW Security Models software"
 document_type: "operations-guide"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -298,6 +298,83 @@ platforms:
 source: Install librsvg from a platform package manager.
 version_check:
 - rsvg-convert
+- --version
+resources: []
+```
+
+### 2.15 SW-15 python
+
+```yaml software
+id: SW-15
+tool: python
+role: development-tool
+purpose: Python interpreter for figures, forecast checks, research scripts, and supplementary catalog generation
+pin: 3.14.11
+constraint: null
+observed: 3.14.11
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install Python 3.14 from the upstream distribution, uv, or a platform package manager.
+version_check:
+- python3
+- --version
+resources: []
+```
+
+### 2.16 SW-16 uv
+
+```yaml software
+id: SW-16
+tool: uv
+role: development-tool
+purpose: Locked Python virtual-environment and hash-verified package resolver in `check-full` and `supplementary/`
+pin: null
+constraint: null
+observed: 0.14.0
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install uv from the upstream distribution or a platform package manager.
+version_check:
+- uv
+- --version
+resources: []
+```
+
+### 2.17 SW-17 openpyxl
+
+```yaml software
+id: SW-17
+tool: openpyxl
+role: development-tool
+purpose: Excel `.xlsx` workbook writer and reader for `supplementary/build_supplementary.py` (stdlib XML serializer)
+pin: 3.1.5
+constraint: null
+observed: 3.1.5
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install from `supplementary/requirements.lock` with `--require-hashes`.
+resources: []
+```
+
+### 2.18 SW-18 osv-scanner
+
+```yaml software
+id: SW-18
+tool: osv-scanner
+role: development-tool
+purpose: Vulnerability and license audit of `programs/python/uv.lock` in `check-full`
+pin: null
+constraint: null
+observed: 2.8.1
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install osv-scanner from the upstream distribution or a platform package manager.
+version_check:
+- osv-scanner
 - --version
 resources: []
 ```

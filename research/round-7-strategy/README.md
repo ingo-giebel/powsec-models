@@ -2,11 +2,11 @@
 title: "PoW Security Models strategy test 3, indicators, networks and other coins"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -16,7 +16,7 @@ This directory holds the third strategy test. It asks three questions: Which inp
 
 ## 1. Result
 
-**No new model did better on Bitcoin than the best one before.** The two main models of the plan turned $100,000 into $1.87 million (inputs that kept their sign) and $1.31 million (network, trained further). Holding Bitcoin gave $679,308. Both narrowly missed the 5% line of the plan (p = 0.051 and 0.057 after correction).
+**No new model did better on Bitcoin than the best one before.** The two main models of the plan turned $100,000 into $1.87 million (inputs that kept their sign across available parts of the past) and $1.31 million (network, trained further). Holding Bitcoin gave $679,308. Both narrowly missed the 5% line of the plan (p = 0.051 and 0.057 after correction). Note that while [PLAN.txt](PLAN.txt) line 26 wrote "with the same sign of relation in all four" equal past subperiods for `RELIABLE`, [run7.py](run7.py) lines 19–27 sets `need=3` (requiring at least 60 finite observations per subperiod estimate and accepting an input that lacks an estimate in one of the four parts if the other three share the same sign; see [AMENDMENTS.txt](AMENDMENTS.txt) item 6). The strict 4-of-4 (`need=4`) variant was not run.
 
 **One simple rule beat holding on six coins.** It follows the rhythm learned from Bitcoin's past prices, with or without the dollar. But all six coins fell together in 2022 and since autumn 2025. These are two events, not six proofs. Without them, the plain rhythm trails holding on five of the six coins.
 

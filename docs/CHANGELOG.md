@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.106.1"
+version: "0.106.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261227-004
+
+```yaml
+id: "CHG-20261227-004"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/SOFTWARE.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Adds `SW-15` (`python` `3.14.11`), `SW-16` (`uv`), `SW-17` (`openpyxl` `3.1.5`), and `SW-18` (`osv-scanner`) records to [SOFTWARE](SOFTWARE.md) (`0.4.0`), and replaces "pre-registered" wording with "planned before the run" plus the four-rule main-test count summary in [PROJECT-STATUS](PROJECT-STATUS.md).
 
 ## CHG-20261227-003
 

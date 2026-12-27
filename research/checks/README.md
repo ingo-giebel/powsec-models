@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.13.0"
+version: "0.13.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -48,7 +48,7 @@ This directory holds programs that try to refute the results: second implementat
 
 **Strategy tests, daily calls.** A [second program](round-8-second-program/README.md) recalculated end values, daily calls and p-values of eight strategies from the stored forecasts and prices. All numbers agree.
 
-**Strategy tests, value of the calls.** A [second program](round-9-second-program/README.md) recalculated the fifth test and reviewed its code. End values agree; errors in three measures were corrected before publication.
+**Strategy tests, value of the calls.** A [second program](round-9-second-program/README.md) recalculated the fifth test and reviewed its code. End values agree; errors in three measures were corrected before publication. A standalone follow-up audit ([share-matched-null.py](share-matched-null.py)) compares the uniform (`1/3, 1/3, 1/3`) random-strategy null against a reversible Markov null matching each strategy's empirical `BTC / MSCI / T-bill` holding shares and switch frequency: of the four Round 9 strategies passing Holm correction under uniform shares, only boosted trees (`Holm p = 0.0306`, plus the Round 10 joint model at `0.0189`) also passes under matched shares, whereas a constant Bitcoin position fails (`p = 1.0000`).
 
 **Strategy tests, joint model.** A [second program](round-10-second-program/README.md) recalculated the sixth test and reviewed its code. All values of the joint model agree; errors in the tests on other markets and coins were corrected before publication.
 
@@ -97,6 +97,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-5-second-program](round-5-second-program) | Second program for the networks and for the value of a better forecast, with its output |
 | [round-8-second-program](round-8-second-program/README.md) | Second program for the daily calls of the strategies |
 | [round-9-second-program](round-9-second-program/README.md) | Second program for the value of the calls, and code review |
+| [share-matched-null.py](share-matched-null.py) | Standalone comparison of uniform vs. empirical asset-share-matched random-strategy nulls for Round 9 (and Round 10 Joint) |
 | [round-10-second-program](round-10-second-program/README.md) | Second program for the joint model, and code review |
 | [round-11-second-program](round-11-second-program/README.md) | Second program for alarms without a rhythm, and code review |
 | [round-12-second-program](round-12-second-program/README.md) | Second program for networks that rebuild themselves, and code review |

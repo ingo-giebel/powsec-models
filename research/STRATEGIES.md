@@ -2,11 +2,11 @@
 title: "PoW Security Models overview of all strategies"
 document_type: "evidence"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -138,7 +138,7 @@ Not in the tables is the learned rhythm of this round: a period of about four ye
 
 ## 5. Third test: more indicators, networks and other coins
 
-The same models were run on three coins. Holding ether gave 1,217, holding litecoin 108. Both main models beat holding Bitcoin and holding litecoin; on ether, only the first one did. Table 6 shows all planned models.
+The same models were run on three coins. Holding ether gave 1,217, holding litecoin 108. Both main models beat holding Bitcoin and holding litecoin; on ether, only the first one did. For main model 1 (`RELIABLE`), the plan wrote the same sign in all four equal parts of the past, whereas `run7.py` set `need=3` (accepting an input without an estimate in one of the four parts if the remaining three share the same sign; the strict 4-of-4 variant was not run). Table 6 shows all planned models.
 
 **Table 6.** Third test, planned models. `Model` says what decides, the two end values for Bitcoin are in thousands of dollars, and the last three columns divide the end value by that of holding the coin. An empty field means that the model was not run there or that the value was not calculated.
 
@@ -151,7 +151,7 @@ The same models were run on three coins. Holding ether gave 1,217, holding litec
 | Learned rhythm of Bitcoin, used for the coin |  |  |  | 3.3 | 3.6 |
 | Market stress and credit | 2,221 | 1,608 | 3.3 | 1.0 | 4.4 |
 | Trained further on times with a similar economy | 1,925 | 1,008 | 2.8 | 1.6 | 4.5 |
-| Main model 1: inputs with the same sign in all parts of the past | 1,869 | 1,599 | 2.8 | 1.1 | 3.3 |
+| Main model 1: inputs with the same sign across available parts of the past (at least 3 of 4) | 1,869 | 1,599 | 2.8 | 1.1 | 3.3 |
 | Trained anew each January | 1,813 | 1,294 | 2.7 | 2.1 | 2.4 |
 | Carry trade: yen, yield gap, currencies | 1,721 | 1,223 | 2.5 | 1.5 | 1.4 |
 | Larger network, trained further | 1,490 | 1,026 | 2.2 | 0.4 | 1.3 |

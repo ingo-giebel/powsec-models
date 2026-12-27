@@ -57,6 +57,14 @@ step "Python figure checks"
     osv-scanner scan source --licenses=Apache-2.0,BSD-2-Clause,BSD-3-Clause,BSL-1.0,ISC,MIT,MIT-0,MPL-2.0,Unicode-3.0,Zlib --lockfile=uv.lock
 )
 
+step "Supplementary catalog deterministic verification"
+(
+    export UV_CACHE_DIR="$test_tmp/uv-cache" PYTHONDONTWRITEBYTECODE=1
+    uv venv --python 3.14.11 "$test_tmp/supp-venv"
+    uv pip install --python "$test_tmp/supp-venv/bin/python" --require-hashes -r "$project_root/supplementary/requirements.lock"
+    "$test_tmp/supp-venv/bin/python" -B "$project_root/supplementary/build_supplementary.py" --verify
+)
+
 step "Rust supply chain and coverage"
 (
     rust_root="$project_root/programs/rust"

@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.0"
+version: "0.20.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,28 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261227-005
+
+```yaml
+id: "CHG-20261227-005"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/checks/share-matched-null.py"
+  - "research/round-9-strategy"
+  - "research/round-7-strategy"
+  - "research/round-15-selfmod"
+  - "research/KNOWN-ISSUES.md"
+  - "research/STRATEGIES.md"
+  - "research/strategies.py"
+  - "research/provenance.csv"
+  - "research/README.md"
+breaking: false
+```
+
+Adds `checks/share-matched-null.py` for the Round 9 asset-share-matched vs. uniform random-strategy null audit (`F-13`), records Round 7 post-audit amendment 6 (`run7.py` `need=3` missing-subperiod selection rule, `F-35`) across `round-7-strategy/AMENDMENTS.txt`, `KNOWN-ISSUES.md` entry `167`, `strategies.py`, and `STRATEGIES.md`, clarifies Round 15's `SWING` comparator vs. Round 19 matched static twins (`F-11`), and updates `provenance.csv` (`852` verified files) and `README.md` while keeping all 32 plan seals untouched.
 
 ## CHG-20261227-004
 
@@ -28,7 +50,7 @@ scope:
 breaking: false
 ```
 
-Registers `round-14-simrepair/remediated_ablation14.json` in `provenance.csv` (`850` verified files) and records the dated amendment appended to `round-14-simrepair/AMENDMENTS.txt` with its original SHA-256 preserved, updating the file counts in `README.md`. The amendment and `round-14-simrepair/README.md` report the rerun switched-off (`v(empty)`) collapse rates under the remediated counterfactuals (`95.31%` for Baseline and Miner-only, `25.00%` for ETF-only, `21.88%` for Both) and the exact collapse-date shifts relative to `v2.1.0`; every file sealed in `HASHES.txt` stays unmodified.
+Registers `round-14-simrepair/remediated_ablation14.json` in `provenance.csv` and records the dated amendment appended to `round-14-simrepair/AMENDMENTS.txt` with its original SHA-256 preserved, updating the file counts in `README.md`. The amendment and `round-14-simrepair/README.md` report the rerun switched-off (`v(empty)`) collapse rates under the remediated counterfactuals (`95.31%` for Baseline and Miner-only, `25.00%` for ETF-only, `21.88%` for Both) and the exact collapse-date shifts relative to `v2.1.0`; every file sealed in `HASHES.txt` stays unmodified.
 
 ## CHG-20261227-003
 

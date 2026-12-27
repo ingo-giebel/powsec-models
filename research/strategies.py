@@ -71,7 +71,7 @@ HALVING_2 = ("CYCLE", "WITH CALENDAR", "PLUS ridge", "PLUS forest", "PLUS boosti
 HALVING_2 += ("PLUS network", "PLUS average", "EXPERTS cal", "MONEY cal", "MAJORITY")
 HALVING_2 += ("FOREST cal", "BOOSTING cal", "risk+calendar")
 MODELS_3 = {
-    "RELIABLE": "Main model 1: inputs with the same sign in all parts of the past",
+    "RELIABLE": "Main model 1: inputs with the same sign across available parts of the past (at least 3 of 4)",
     "NET keeps learning": "Main model 2: network, then trained further by fixed rules",
     "NET frozen": "The same network, never trained again",
     "NET similar times": "Trained further on times with a similar economy",
@@ -114,11 +114,11 @@ FRONT = """---
 title: "PoW Security Models overview of all strategies"
 document_type: "evidence"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -331,7 +331,7 @@ def document():
         "",
         "## 5. Third test: more indicators, networks and other coins",
         "",
-        f"The same models were run on three coins. Holding ether gave {k(held['eth'])}, holding litecoin {k(held['ltc'])}. Both main models beat holding Bitcoin and holding litecoin; on ether, only the first one did. Table 6 shows all planned models.",
+        f"The same models were run on three coins. Holding ether gave {k(held['eth'])}, holding litecoin {k(held['ltc'])}. Both main models beat holding Bitcoin and holding litecoin; on ether, only the first one did. For main model 1 (`RELIABLE`), the plan wrote the same sign in all four equal parts of the past, whereas `run7.py` set `need=3` (accepting an input without an estimate in one of the four parts if the remaining three share the same sign; the strict 4-of-4 variant was not run). Table 6 shows all planned models.",
         *table(
             6,
             "Third test, planned models. `Model` says what decides, the two end values for Bitcoin are in thousands of dollars, and the last three columns divide the end value by that of holding the coin. An empty field means that the model was not run there or that the value was not calculated.",

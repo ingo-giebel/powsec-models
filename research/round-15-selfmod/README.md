@@ -2,11 +2,11 @@
 title: "PoW Security Models research round 15, networks that change while learning"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.2.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -52,7 +52,7 @@ Table 2 summarizes all 12 members at the final equity (2025) and crypto (2026) r
 
 Basis order is linear, tanh, ReLU, sine, Gaussian. Gates are binary with a straight-through gradient; the bases mix continuously. The hypernetwork adds a context-dependent outer product. The fast weights carry differentiable input and output traces within a rolling six-observation window, not unlimited memory. Surgery uses minibatch gradient variance and activation times outgoing weight; the router uses traffic-weighted expert losses and removes low-traffic specialists. Reused slots retain Adam state. The [plot data](info15-structures.json) include signed input hubs, final basis mixtures, lifecycle histories, traffic, parameter counts and per-refit summaries. Norms and traffic use the first 1,024 decisions in series-major order, not a representative sample of regimes.
 
-Learning did change the networks. That does not establish that the changes caused the scores. The equity ranking improved without high warnings at the six peaks; on crypto, the much larger context and fast-weight changes did not produce better rankings. There is no matched mechanism-removal experiment here.
+Learning did change the networks. That does not establish that the changes caused the scores. The equity ranking improved without high warnings at the six peaks; on crypto, the much larger context and fast-weight changes did not produce better rankings. There is no matched mechanism-removal or frozen-twin experiment here (the paired bootstrap interval in Section 1 compares the selected router against the volatility rule `SWING`, whereas matched static-topology twins were introduced in Round 19).
 
 ## 3. Protocol and limits
 

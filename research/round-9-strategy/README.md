@@ -2,11 +2,11 @@
 title: "PoW Security Models strategy test 5, value of the calls and the leading model"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -18,7 +18,7 @@ This directory holds the fifth strategy test. It weighs each daily call by its i
 
 **The leading model turned $100,000 into $3.25 million** from January 2, 2020 to December 23, 2026; holding Bitcoin gave $679,308. It made four calls: buy, sell, buy, sell. It beat 99.8% of 10,000 random strategies that change their asset equally often on average.
 
-**Weighed by value, four of 17 strategies beat the random ones** after correction: boosted trees, the leading model, market stress, and a network trained once. Against their own calls at other times, only market stress passes after correction (p = 0.03).
+**Weighed by value, four of 17 strategies beat the uniform random ones, and one beats asset-share-matched random ones** after Holm correction over the 17 strategies: under the uniform random-strategy null (`1/3` Bitcoin, `1/3` world shares, `1/3` Treasury bills, matched only on switch frequency), boosted trees (`Holm p = 0.007` in the archived 18-member run, `0.0085` over the 17 published columns), the leading model (`0.032` / `0.0406`), market stress (`0.032` / `0.0360`), and a network trained once (`0.032` / `0.0320`) pass 5%. Because those four hold Bitcoin on `59.6%` to `75.0%` of sessions (`0%` to `7.8%` in bills) during a bull period, matching each strategy's empirical `BTC / MSCI / T-bill` holding shares as well as its switch frequency ([share-matched-null.py](../checks/share-matched-null.py)) leaves only boosted trees below 5% after Holm correction (`Holm p = 0.0306`, beating `99.83%`), while the leading model (`0.0640`, `99.61%`), market stress (`0.0645`, `99.58%`), and the network trained once (`0.0645`, `99.56%`) move above 5% (the Round 10 joint model still passes both at `Holm p = 0.0084` uniform and `0.0189` share-matched over 21 strategies, beating `99.92%`). Against their own calls at other times, only market stress passes after correction (`p = 0.03`).
 
 **The network improved the rhythm in all nine training runs,** but both models differ on only 115 days, and chance explains such a gain in 37% of cases. On five other coins, it helped on four without delay and on two with late trades.
 
@@ -29,7 +29,7 @@ This directory holds the fifth strategy test. It weighs each daily call by its i
 ## 2. What to know before you use the files
 
 - **All years were known,** and more than 80 models had been tried before. No p-value corrects for that.
-- **The random strategies** match how often a strategy changes its asset, not how long it holds Bitcoin.
+- **The random strategies** in `eval9.py` draw assets uniformly (`1/3, 1/3, 1/3`) and match how often a strategy changes its asset, not how long it holds Bitcoin; [share-matched-null.py](../checks/share-matched-null.py) evaluates both the uniform comparator and an asset-share-matched reversible Markov comparator from [positions.csv](../checks/round-9-second-program/positions.csv).
 - **`trade_signal.py`** uses the weights in `bubble-network.json`: the first of nine runs, five networks for each year.
 - **In the names of the result files,** "90 markets" means the 98 markets.
 

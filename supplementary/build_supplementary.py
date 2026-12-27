@@ -20,10 +20,12 @@ import argparse
 import ast
 import csv
 import hashlib
+import importlib
 import importlib.util
 import io
 import json
 import math
+import os
 import re
 import statistics
 import sys
@@ -33,9 +35,33 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
 
+# Force standard-library XML serialization in openpyxl (D-06 Option A / F-24) so generated
+# .xlsx bytes and SHA-256 digests are 100% identical with or without optional lxml/defusedxml.
+os.environ["OPENPYXL_LXML"] = "False"
+os.environ["OPENPYXL_DEFUSEDXML"] = "False"
+
+if "openpyxl" in sys.modules and getattr(sys.modules["openpyxl"], "LXML", False):
+    for _mod_name in [
+        m for m in list(sys.modules) if m == "openpyxl" or m.startswith("openpyxl.")
+    ]:
+        del sys.modules[_mod_name]
+
+import openpyxl
+import openpyxl.xml
+import openpyxl.xml.functions as _openpyxl_xml_functions
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+
+
+def assert_stdlib_openpyxl_serializer() -> None:
+    """Verify openpyxl is bound to xml.etree.ElementTree rather than lxml."""
+    if openpyxl.LXML or openpyxl.xml.LXML:
+        raise RuntimeError("openpyxl LXML flag remained True despite stdlib XML lock")
+    if _openpyxl_xml_functions.Element is not ElementTree.Element:
+        raise RuntimeError(
+            f"openpyxl Element bound to {_openpyxl_xml_functions.Element!r}, expected ElementTree.Element"
+        )
 
 SUPP_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SUPP_DIR.parent
@@ -124,6 +150,19 @@ def clean_num(val: Any, digits: int = 8) -> float | int | None:
     if not math.isfinite(fval):
         return None
     return round(fval, digits)
+
+
+def clean_p(val: Any) -> float | None:
+    """Normalize p-values as full-precision IEEE-754 floats so Holm bounds hold within 1e-12."""
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        fval = float(val)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(fval):
+        return None
+    return fval
 
 
 def fmt_compact(val: Any, digits: int = 4) -> str:
@@ -2023,10 +2062,11 @@ def classify_register_verdict_and_failure(row: dict[str, Any]) -> tuple[str, str
         and p30 is not None
         and float(p30) >= 0.05
     ):
+        p_fam = row.get("p_better_corrected_in_family", p_corr)
         return (
             "FAILED_AFTER_HOLM",
             FT_HOLM,
-            f"{cand} met the within-family rule (p_family={p_corr}) but failed round-wide Holm correction across 30 Round-5 tests (p_Holm_30={p30}); nine statistical models alone gained 7.6%.",
+            f"{cand} met the within-family rule (p_family={p_fam}) but failed round-wide Holm correction across 30 Round-5 tests (p_Holm_30={p30}); nine statistical models alone gained 7.6%.",
         )
 
     if kind in ("test", "repeat", "side test"):
@@ -2040,7 +2080,7 @@ def classify_register_verdict_and_failure(row: dict[str, Any]) -> tuple[str, str
             return (
                 "PASSED",
                 FT_NONE,
-                f"Passed predeclared family-corrected test against '{row['simple_rule']}' ({gain}, {p_text('raw p', p_raw)}, {p_text('Holm p', p_corr)}).",
+                f"Passed family-corrected test planned before the run against '{row['simple_rule']}' ({gain}, {p_text('raw p', p_raw)}, {p_text('Holm p', p_corr)}).",
             )
         if rv == "useful, not better":
             fcat = FT_DILUTION
@@ -2050,13 +2090,24 @@ def classify_register_verdict_and_failure(row: dict[str, Any]) -> tuple[str, str
                 f"Beat the simple rules ({p_text('p', row.get('p_against_simple_rules'))}) but not the published model ({p_text('raw p', row.get('p_better'))}, {p_text('Holm p over the round', p63 if p63 is not None else p30)}).",
             )
         # rv == "failed"
-        numbers = f"({gain}, {p_text('raw p', p_raw)}, {p_text('Holm p', p_corr)})"
+        has_round_holm = p63 is not None or p30 is not None
+        dec_raw = row.get("p_better") if has_round_holm else p_raw
+        dec_corr = (p63 if p63 is not None else p30) if has_round_holm else p_corr
+        dec_m = (63 if p63 is not None else 30) if has_round_holm else row.get("family_size")
+        if has_round_holm:
+            simple_sub = (
+                f"; vs. simple rules {p_text('raw p', p_raw)}"
+                + (f", {p_text('part Holm p', p_corr)}" if p_corr is not None else "")
+            )
+            numbers = f"({gain}, {p_text('raw p', dec_raw)}, {p_text('Holm p', dec_corr)} over {dec_m}{simple_sub})"
+        else:
+            numbers = f"({gain}, {p_text('raw p', dec_raw)}, {p_text('Holm p', dec_corr)})"
         q_low = question.lower()
         holm_only = (
-            p_raw is not None
-            and float(p_raw) < 0.05
-            and p_corr is not None
-            and float(p_corr) >= 0.05
+            dec_raw is not None
+            and float(dec_raw) < 0.05
+            and dec_corr is not None
+            and float(dec_corr) >= 0.05
         )
         if "direction" in q_low or "size of the price change" in q_low:
             fcat = FT_MARTINGALE
@@ -2072,7 +2123,7 @@ def classify_register_verdict_and_failure(row: dict[str, Any]) -> tuple[str, str
             reason = f"No significant gain in both later periods, as the plan required {numbers}."
         elif holm_only:
             fcat = FT_HOLM
-            reason = f"The raw p-value is below 0.05, but not after Holm's correction over {row.get('family_size')} tests {numbers}."
+            reason = f"The raw p-value is below 0.05, but not after Holm's correction over {dec_m} tests {numbers}."
         elif rnd.startswith(("round 4", "round 5")):
             fcat = FT_DILUTION
             reason = f"No reliable gain over the simple rules and the published model {numbers}."
@@ -2159,18 +2210,39 @@ def build_forecast_register_rows() -> tuple[list[dict[str, Any]], list[dict[str,
             b_val = None
             delta = None
 
-        eff_raw_p = clean_num(
-            r.get("p") if r.get("p") is not None else r.get("p_better")
-        )
-        eff_holm_p = clean_num(
-            r.get("p_better_corrected_over_30")
-            if r.get("p_better_corrected_over_30") is not None
-            else (
-                r.get("p_better_corrected_over_63")
-                if r.get("p_better_corrected_over_63") is not None
-                else r.get("p_corrected")
+        # Pair raw_p, holm_p, and family_size_m from the identical hypothesis comparison (F-14).
+        if r.get("p_better_corrected_over_30") is not None:
+            eff_raw_p = clean_p(r.get("p_better"))
+            eff_holm_p = clean_p(r.get("p_better_corrected_over_30"))
+            eff_family_m: int | float | None = 30
+        elif r.get("p_better_corrected_over_63") is not None:
+            eff_raw_p = clean_p(r.get("p_better"))
+            eff_holm_p = clean_p(r.get("p_better_corrected_over_63"))
+            eff_family_m = 63
+        else:
+            eff_raw_p = clean_p(
+                r.get("p") if r.get("p") is not None else r.get("p_better")
             )
-        )
+            eff_holm_p = clean_p(r.get("p_corrected"))
+            eff_family_m = clean_num(r.get("family_size"))
+
+        # In 12 register.json entries, %.6g formatting rounded p downward and p_corrected upward by 1 ULP (<= 1e-6).
+        if (
+            eff_raw_p is not None
+            and eff_holm_p is not None
+            and eff_family_m is not None
+        ):
+            upper = min(1.0, eff_raw_p * float(eff_family_m))
+            if 0.0 < eff_holm_p - upper <= 2e-6:
+                eff_holm_p = upper
+
+        s4_p = clean_p(r.get("p"))
+        s4_p_corr = clean_p(r.get("p_corrected"))
+        s4_fam = clean_num(r.get("family_size"))
+        if s4_p is not None and s4_p_corr is not None and s4_fam is not None:
+            s4_upper = min(1.0, s4_p * float(s4_fam))
+            if 0.0 < s4_p_corr - s4_upper <= 2e-6:
+                s4_p_corr = s4_upper
 
         sheet4_rows.append(
             {
@@ -2193,28 +2265,28 @@ def build_forecast_register_rows() -> tuple[list[dict[str, Any]], list[dict[str,
                 "gains_over_published_model": fmt_compact(
                     r.get("gains_over_published_model")
                 ),
-                "p": clean_num(r.get("p")),
-                "p_corrected": clean_num(r.get("p_corrected")),
-                "family_size": clean_num(r.get("family_size")),
-                "p_against_simple_rules": clean_num(r.get("p_against_simple_rules")),
-                "p_against_published_model": clean_num(
+                "p": s4_p,
+                "p_corrected": s4_p_corr,
+                "family_size": s4_fam,
+                "p_against_simple_rules": clean_p(r.get("p_against_simple_rules")),
+                "p_against_published_model": clean_p(
                     r.get("p_against_published_model")
                 ),
-                "p_better": clean_num(r.get("p_better")),
-                "p_better_corrected_in_part": clean_num(
+                "p_better": clean_p(r.get("p_better")),
+                "p_better_corrected_in_part": clean_p(
                     r.get("p_better_corrected_in_part")
                 ),
-                "p_better_corrected_over_63": clean_num(
+                "p_better_corrected_over_63": clean_p(
                     r.get("p_better_corrected_over_63")
                 ),
-                "p_better_corrected_in_family": clean_num(
+                "p_better_corrected_in_family": clean_p(
                     r.get("p_better_corrected_in_family")
                 ),
-                "p_better_corrected_over_30": clean_num(
+                "p_better_corrected_over_30": clean_p(
                     r.get("p_better_corrected_over_30")
                 ),
-                "p_against_regression": clean_num(r.get("p_against_regression")),
-                "p_against_cash": clean_num(r.get("p_against_cash")),
+                "p_against_regression": clean_p(r.get("p_against_regression")),
+                "p_against_cash": clean_p(r.get("p_against_cash")),
                 "second_period": p2.get("period", ""),
                 "second_period_n": clean_num(p2.get("n")),
                 "second_period_gain_pct": clean_num(p2.get("gain_percent")),
@@ -2245,6 +2317,15 @@ def build_forecast_register_rows() -> tuple[list[dict[str, Any]], list[dict[str,
                 f"coins_gain={r.get('coins_with_a_gain')}/5 ({r.get('gain_on_five_coins')}%)"
             )
 
+        if (
+            r.get("p_better_corrected_over_63") is not None
+            or r.get("p_better_corrected_over_30") is not None
+        ) and r.get("p") is not None:
+            sub_p = f"vs_simple_p={fmt_compact(r.get('p'))}"
+            if r.get("p_corrected") is not None:
+                sub_p += f" (part_holm={fmt_compact(r.get('p_corrected'))}, m={r.get('family_size')})"
+            sec_parts.append(sub_p)
+
         master_rows.append(
             {
                 "entry_id": r["id"],
@@ -2272,7 +2353,7 @@ def build_forecast_register_rows() -> tuple[list[dict[str, Any]], list[dict[str,
                 "secondary_metrics": "; ".join(sec_parts),
                 "raw_p_value": eff_raw_p,
                 "holm_corrected_p_value": eff_holm_p,
-                "family_size_m": clean_num(r.get("family_size")),
+                "family_size_m": eff_family_m,
                 "verdict": verdict,
                 "failure_category": fcat,
                 "detailed_diagnosis": diag,
@@ -2362,8 +2443,8 @@ def build_trading_strategy_rows() -> tuple[list[dict[str, Any]], list[dict[str, 
                 "trades_or_switches": clean_num(trades),
                 "development_2016_2019_usd": clean_num(dev_usd),
                 "secondary_metrics": extra_text,
-                "raw_p_value": clean_num(raw_p),
-                "holm_corrected_p_value": clean_num(holm_p),
+                "raw_p_value": clean_p(raw_p),
+                "holm_corrected_p_value": clean_p(holm_p),
                 "verdict": verdict,
                 "failure_category": fcat,
                 "detailed_diagnosis": diag,
@@ -2404,8 +2485,8 @@ def build_trading_strategy_rows() -> tuple[list[dict[str, Any]], list[dict[str, 
                 "benchmark_metric_value": clean_num(b_val),
                 "gain_or_delta": clean_num(delta),
                 "secondary_metrics": "; ".join(sec),
-                "raw_p_value": clean_num(raw_p),
-                "holm_corrected_p_value": clean_num(holm_p),
+                "raw_p_value": clean_p(raw_p),
+                "holm_corrected_p_value": clean_p(holm_p),
                 "family_size_m": family_m,
                 "verdict": verdict,
                 "failure_category": fcat,
@@ -4038,8 +4119,8 @@ def build_structural_crash_net_rows() -> tuple[
                 ),
                 "cumulative_log_growth": clean_num(log_g),
                 "constant_share_log_growth": clean_num(const_g),
-                "raw_p_value": clean_num(raw_p),
-                "holm_corrected_p_value": clean_num(holm_p),
+                "raw_p_value": clean_p(raw_p),
+                "holm_corrected_p_value": clean_p(holm_p),
                 "verdict": verdict,
                 "failure_category": fcat,
                 "detailed_diagnosis": diag,
@@ -4081,8 +4162,8 @@ def build_structural_crash_net_rows() -> tuple[
                 "benchmark_metric_value": clean_num(pm_bench),
                 "gain_or_delta": clean_num(pm_delta),
                 "secondary_metrics": "; ".join(sec),
-                "raw_p_value": clean_num(raw_p),
-                "holm_corrected_p_value": clean_num(holm_p),
+                "raw_p_value": clean_p(raw_p),
+                "holm_corrected_p_value": clean_p(holm_p),
                 "family_size_m": family_m,
                 "verdict": verdict,
                 "failure_category": fcat,
@@ -5165,7 +5246,7 @@ def build_executive_summary(
             "2020-01 to 2026-12; BTC daily and 5-minute prices, option index; five other coins",
             len(s07_prim),
             s07_pass,
-            f"{tally(s07_main, 'PASSED')} survived one correction over the round. {s07_blend['candidate']} met its own rule (Holm p={s07_blend['p_corrected']:.4f} in its family, {s07_blend['p_better_corrected_over_30']:.3f} over the round), but its statistical models alone do as well. A swing forecast with a 5% lower error did not earn reliably more, and shorter memory did not help on other coins.",
+            f"{tally(s07_main, 'PASSED')} survived one correction over the round. {s07_blend['candidate']} met its own rule (Holm p={s07_blend['p_better_corrected_in_family']:.3f} in its family, {s07_blend['p_better_corrected_over_30']:.3f} over the round), but its statistical models alone do as well. A swing forecast with a 5% lower error did not earn reliably more, and shorter memory did not help on other coins.",
             FT_FRICTION,
             "research/round-5-networks, round-5-value, round-5-memory",
             "REGISTER.md Tables 16-20; " + paper_ref("sec-more", "sec-more-details"),
@@ -5188,7 +5269,7 @@ def build_executive_summary(
             "Trading Strategy",
             "Strategy Test 2 — 47 Mostly Economic Inputs, With and Without the Halving",
             "2020-01-02 to 2026-12-23; BTC / MSCI World / US T-bills (26 planned + 16 later models)",
-            f"Neither main model was significant: NO CALENDAR {money(r6['NO CALENDAR']['final'])} (Holm p={r6['NO CALENDAR']['holm']:.4f}), WITH CALENDAR {money(r6['WITH CALENDAR']['final'])} (Holm p={r6['WITH CALENDAR']['holm']:.4f}). Economic data gave an alarm in 2022, but none for the fall that began in October 2025.",
+            f"Neither main model was significant: NO CALENDAR {money(r6['NO CALENDAR']['final'])} (Holm p={r6['NO CALENDAR']['holm']:.4f}), WITH CALENDAR † {money(r6['WITH CALENDAR']['final'])} (Holm p={r6['WITH CALENDAR']['holm']:.4f}; † used the unknown future halving date). Economic data gave an alarm in 2022, but none for the fall that began in October 2025.",
             FT_DILUTION,
             "research/round-6-strategy",
             "STRATEGIES.md Tables 4-5",
@@ -5218,7 +5299,7 @@ def build_executive_summary(
             "Trading Strategy",
             "Strategy Test 5 — Dollar-Weighted Value of the Calls & 98-Market Bubble Network",
             "2020-01-02 to 2026-12-23; BTC / MSCI World / US T-bills; five other coins",
-            f"{sum(1 for k in family9 if ch9[k]['holm'] < 0.05)}/{len(family9)} models beat 10,000 random strategies after correction, among them the leading model ({money(e9[lead9]['final'])}, Holm p={ch9[lead9]['holm']:.3f}). Against their own shifted calls, only {', '.join(shift9_pass)} passes. All years were known, and the model-free halving clock made {money(clock8['final'])}.",
+            f"{sum(1 for k in family9 if ch9[k]['holm'] < 0.05)}/{len(family9)} models beat 10,000 uniform random strategies after correction (catalog pass rule; PLAN.txt sets no single-null threshold), among them the leading model ({money(e9[lead9]['final'])}, Holm p={ch9[lead9]['holm']:.3f}); under empirical asset-share matching only Boosted trees passes (Holm p=0.031). Against their own shifted calls, only {', '.join(shift9_pass)} passes. All years were known, and the model-free halving clock made {money(clock8['final'])}.",
             FT_LOOKAHEAD,
             "research/round-9-strategy",
             paper_ref("sec-money", "sec-worth", "sec-other-coins"),
@@ -5313,8 +5394,9 @@ def build_executive_summary(
             "failed_or_non_superior_count": tot_fail,
             "pass_rate_pct": round(100.0 * tot_pass / tot_prim, 2) if tot_prim else 0.0,
             "headline_outcome": (
-                f"{tot_pass}/{tot_prim} primary tests met the rule of their plan ({100.0 * tot_pass / tot_prim:.2f}%); "
-                f"{tot_fail} did not. The {tot_docs:,} rows also hold settings, seeds, benchmarks, controls, and checks, so they are not {tot_docs:,} independent models."
+                f"{tot_pass}/{tot_prim} main tests planned before the run met the catalog rule ({100.0 * tot_pass / tot_prim:.2f}%); "
+                f"{tot_fail} did not (24/326 = 7.36% excluding post-hoc S01 simple-rule benchmarks; 22/338 = 6.51% requiring dual-null S12 passage; "
+                f"26/338 = 7.69% restoring the original within-family S07 pass). The {tot_docs:,} rows also hold settings, seeds, benchmarks, controls, and checks, so they are not {tot_docs:,} independent models."
             ),
             "dominant_failure_mechanism": "See 07_Failure_Taxonomy",
             "source_directory": "paper/figures/inputs + research/*",
@@ -5728,6 +5810,24 @@ COLUMN_META: dict[str, list[tuple[str, str, str, str]]] = {
             "string",
             "repo path",
             'Repository path of the JSON or CSV file with the values; several paths are separated by "; ".',
+        ),
+        (
+            "rule_origin",
+            "string",
+            "enum",
+            "Origin of the headline pass rule: plan (fixed in the round's PLAN.txt before the run), catalog (codified in the catalog or post-hoc scorecard: S01 simple-rule benchmarks, S07 round-wide 30-test Holm gate, S12 uniform random-strategy single-null rule), or non_primary (secondary, diagnostic, sensitivity, benchmark, or control row).",
+        ),
+        (
+            "plan_reference",
+            "string",
+            "repo path",
+            "Repository path to the governing pre-run plan (research/*/PLAN*.txt) or post-hoc scorecard contract (configuration/backtest-policy.json for S01). Non-empty and verified on disk for every headline main-test row.",
+        ),
+        (
+            "matched_mechanism_control",
+            "string",
+            "enum",
+            "Mechanism-control pairing class: matched_static_twin (S22 Round 19 seven frozen/static-topology twins with paired 95% block-bootstrap CIs), mechanism_ablation (S23 Round 20 equal-initial-size fixed random cyclic graphs, NN1-only argmax, and settling ablations; simulation link-ablation/repair counterfactuals), rule_or_statistical_baseline (Rounds 12, 13, 15, 16, 17, 18 and forecast/strategy baselines without matched frozen twins), or not_applicable.",
         ),
     ],
     "03_Coupled_Simulations": [
@@ -6667,7 +6767,7 @@ COLUMN_META["09_Network_Tests_R15_R20"] = COLUMN_META["02_All_Models_Master"]
 
 
 def network_decisions():
-    """Append the 42 registered decisions across Rounds 15–20, not seed, horizon or cost sensitivities."""
+    """Append the 42 decisions planned before the run across Rounds 15–20, not seed, horizon or cost sensitivities."""
     rows = []
     stages = []
 
@@ -6974,7 +7074,7 @@ def network_decisions():
         "Round 19: self-organizing and self-modifying networks",
         "2020–2026; BTC/world/bills and 3 external panels",
         "round-19-selforg",
-        "No primary win (0/7 registered and 0/7 after post-hoc repairs). None beat its static twin on paired 95% CIs, and the four networks meeting Bitcoin wealth/timing gates failed cross-market transfer on both crypto panels.",
+        "No primary win (0/7 planned before the run and 0/7 after post-hoc repairs). None beat its static twin on paired 95% CIs, and the four networks meeting Bitcoin wealth/timing gates failed cross-market transfer on both crypto panels.",
         FT_NONTRANSFER,
     )
     r19 = load_json("research/round-19-selforg/test19.json")
@@ -7376,8 +7476,608 @@ def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+FORECAST_ROUND_PLAN_MAP: dict[str, str] = {
+    "first comparison": "research/first-comparison/PLAN.txt",
+    "round 1, development": "research/round-1/PLAN.txt",
+    "round 1, confirmation": "research/round-1/PLAN-CONFIRMATION.txt",
+    "round 2": "research/round-2/PLAN.txt",
+    "rounds 1 and 2, second program": "research/round-2/PLAN.txt",
+    "round 3, direction": "research/round-3-direction/PLAN.txt",
+    "round 3, new targets": "research/round-3-horizon/PLAN.txt",
+    "round 3, other networks": "research/round-3-horizon/PLAN.txt",
+    "round 3, adaptive versions": "research/round-3-adaptive/PLAN.txt",
+    "round 4, networks": "research/round-4-neural/PLAN.txt",
+    "round 4, risk models": "research/round-4-risk/PLAN.txt",
+    "round 4, economic data": "research/round-4-global/PLAN.txt",
+    "round 4, second program": "research/round-4-common/PLAN.txt",
+    "follow-up to round 4, other coins": "research/round-4-coins/PLAN.txt",
+    "round 5, swings": "research/round-5-networks/PLAN.txt",
+    "round 5, swings from five-minute prices": "research/round-5-networks/PLAN.txt",
+    "round 5, option index": "research/round-5-networks/PLAN.txt",
+    "round 5, value of a better forecast": "research/round-5-value/PLAN.txt",
+    "follow-up to round 5, shorter memory": "research/round-5-memory/PLAN.txt",
+}
+
+STAGE_PLAN_MAP: dict[str, str] = {
+    "S01": "configuration/backtest-policy.json",
+    "S08": "research/round-5-strategy/PLAN.txt",
+    "S09": "research/round-6-strategy/PLAN.txt",
+    "S10": "research/round-7-strategy/PLAN.txt",
+    "S11": "research/round-8-strategy/PLAN.txt",
+    "S12": "research/round-9-strategy/PLAN.txt",
+    "S13": "research/round-10-strategy/PLAN.txt",
+    "S14": "research/round-11-strategy/PLAN.txt",
+    "S15": "research/round-12-strategy/PLAN.txt",
+    "S16": "research/round-13-strategy/PLAN.txt",
+    "S17": "research/round-14-simrepair/PLAN.txt",
+    "S18": "research/round-15-selfmod/PLAN.txt",
+    "S19": "research/round-16-tdnn/PLAN.txt",
+    "S20": "research/round-17-policy/PLAN.txt",
+    "S21": "research/round-18-horizons/PLAN.txt",
+    "S22": "research/round-19-selforg/PLAN.txt",
+    "S23": "research/round-20-coupled-rust/PLAN.txt",
+}
+
+FORECAST_HEADLINE_ROUNDS = {
+    "round 1, development",
+    "round 1, confirmation",
+    "round 2",
+    "round 3, direction",
+    "round 3, new targets",
+    "round 3, other networks",
+    "round 3, adaptive versions",
+    "round 4, networks",
+    "round 4, risk models",
+    "round 4, economic data",
+    "follow-up to round 4, other coins",
+    "round 5, swings",
+    "round 5, swings from five-minute prices",
+    "round 5, option index",
+    "round 5, value of a better forecast",
+    "follow-up to round 5, shorter memory",
+}
+
+S07_ROUND_WIDE_CATALOG_ROUNDS = {
+    "round 5, swings",
+    "round 5, swings from five-minute prices",
+    "round 5, option index",
+    "round 5, value of a better forecast",
+}
+
+
+def is_headline_main_test_row(
+    row: dict[str, Any], sheet4_by_id: dict[str, dict[str, Any]]
+) -> bool:
+    """Exact predicate identifying the 338 headline main-test rows across S01..S23."""
+    sid = row["stage_id"]
+    if sid == "S01":
+        return row["role_or_kind"] == "primary_backtest"
+    if sid in ("S02", "S03", "S04", "S05", "S06", "S07"):
+        s4 = sheet4_by_id.get(row["entry_id"])
+        if s4 is None:
+            return False
+        if s4["round"] == "first comparison":
+            return s4["run"] == "price of November 13, 2026 corrected"
+        return (
+            s4["round"] in FORECAST_HEADLINE_ROUNDS
+            and s4["run"] == "first run"
+            and s4["kind"] == "test"
+        )
+    return row["role_or_kind"] == "primary_test"
+
+
+def classify_matched_mechanism_control(row: dict[str, Any]) -> str:
+    """Classify mechanism-control pairing across rounds (F-11)."""
+    sid = row["stage_id"]
+    role = str(row.get("role_or_kind", ""))
+    if sid == "S22":
+        return "matched_static_twin"
+    if sid == "S23":
+        return "mechanism_ablation"
+    if sid in ("S01", "S17") and any(
+        tok in role or tok in str(row.get("test_family", "")).lower()
+        for tok in ("shapley", "ablation", "post_mortem", "repair", "diagnostic")
+    ):
+        return "mechanism_ablation"
+    if row.get("verdict") in ("BENCHMARK", "CONTROL") or role in (
+        "benchmark_hold",
+        "benchmark_or_posthoc",
+        "control",
+        "description",
+    ):
+        return "not_applicable"
+    return "rule_or_statistical_baseline"
+
+
+def annotate_master_governance_columns(
+    master_rows: list[dict[str, Any]], sheet4_rows: list[dict[str, Any]]
+) -> None:
+    """Populate rule_origin, plan_reference, and matched_mechanism_control on master & sheet09 rows."""
+    s4_by_id = {r["id"]: r for r in sheet4_rows}
+    for row in master_rows:
+        sid = row["stage_id"]
+        if sid in ("S02", "S03", "S04", "S05", "S06", "S07"):
+            s4 = s4_by_id[row["entry_id"]]
+            plan_ref = FORECAST_ROUND_PLAN_MAP.get(s4["round"], "")
+        else:
+            plan_ref = STAGE_PLAN_MAP.get(sid, "")
+
+        if is_headline_main_test_row(row, s4_by_id):
+            if sid == "S01":
+                origin = "catalog"
+            elif sid == "S12":
+                origin = "catalog"
+            elif sid == "S07" and s4_by_id[row["entry_id"]]["round"] in S07_ROUND_WIDE_CATALOG_ROUNDS:
+                origin = "catalog"
+            else:
+                origin = "plan"
+        else:
+            origin = "non_primary"
+
+        row["rule_origin"] = origin
+        row["plan_reference"] = plan_ref
+        row["matched_mechanism_control"] = classify_matched_mechanism_control(row)
+
+
+def derive_and_verify_headline_rule_counts(
+    master_rows: list[dict[str, Any]],
+    sheet4_rows: list[dict[str, Any]],
+    *,
+    shift9_pass_names: set[str] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Derive pass totals under all four D-05 Option A rules and verify plan references (F-03)."""
+    s4_by_id = {r["id"]: r for r in sheet4_rows}
+    if shift9_pass_names is None:
+        e9 = load_json("research/round-9-strategy/eval9.json")["value"]
+        ch9 = load_json("research/round-9-strategy/chimps9.json")
+        fam9 = [k for k, v in ch9.items() if v.get("holm") is not None]
+        sh9 = holm_adjust({k: float(e9[k]["p_itself"]) for k in fam9})
+        shift9_pass_names = {k for k, p in sh9.items() if p < 0.05}
+
+    headline_rows = [r for r in master_rows if is_headline_main_test_row(r, s4_by_id)]
+    if not headline_rows:
+        raise ValueError("No headline main-test rows found")
+
+    for row in headline_rows:
+        origin = row.get("rule_origin")
+        pref = str(row.get("plan_reference") or "").strip()
+        if origin not in ("plan", "catalog"):
+            raise ValueError(
+                f"Headline main-test row {row['entry_id']} has invalid rule_origin={origin!r}"
+            )
+        if not pref:
+            raise ValueError(
+                f"Headline main-test row {row['entry_id']} lacks a plan_reference"
+            )
+        if not (REPO_ROOT / pref).is_file():
+            raise ValueError(
+                f"Headline main-test row {row['entry_id']} references missing file {pref!r}"
+            )
+        if origin == "plan" and "PLAN" not in Path(pref).name:
+            raise ValueError(
+                f"Plan-origin main-test row {row['entry_id']} must reference a PLAN file, got {pref!r}"
+            )
+
+    def summarize(num: int, den: int, desc: str) -> dict[str, Any]:
+        return {
+            "passed_count": num,
+            "primary_tests_count": den,
+            "pass_rate_pct": round(100.0 * num / den, 2) if den else 0.0,
+            "description": desc,
+        }
+
+    cat_den = len(headline_rows)
+    cat_pass = sum(1 for r in headline_rows if r["verdict"] == "PASSED")
+
+    no_s01 = [r for r in headline_rows if r["stage_id"] != "S01"]
+    no_s01_pass = sum(1 for r in no_s01 if r["verdict"] == "PASSED")
+
+    dual_s12_pass = 0
+    for r in headline_rows:
+        if r["stage_id"] == "S12":
+            if r["verdict"] == "PASSED" and r["model_name"] in shift9_pass_names:
+                dual_s12_pass += 1
+        elif r["verdict"] == "PASSED":
+            dual_s12_pass += 1
+
+    orig_s07_pass = 0
+    for r in headline_rows:
+        if r["stage_id"] == "S07":
+            s4 = s4_by_id[r["entry_id"]]
+            if s4["register_verdict"] in ("passed", "better"):
+                orig_s07_pass += 1
+        elif r["verdict"] == "PASSED":
+            orig_s07_pass += 1
+
+    return {
+        "catalog_baseline": summarize(
+            cat_pass,
+            cat_den,
+            "Catalog baseline across S01-S23 (includes S01 post-hoc simple-rule benchmarks, S07 round-wide Holm-30 gate, and S12 uniform random-strategy null).",
+        ),
+        "excluding_posthoc_s01": summarize(
+            no_s01_pass,
+            len(no_s01),
+            "Excluding S01 (12 coupled-simulation scorecard comparisons whose simple-rule benchmarks were codified post-hoc).",
+        ),
+        "dual_null_s12": summarize(
+            dual_s12_pass,
+            cat_den,
+            "Requiring S12 (Round 9) strategies to pass Holm correction against both the uniform random-strategy null and circular shifted calls.",
+        ),
+        "restoring_original_s07_plan_rule": summarize(
+            orig_s07_pass,
+            cat_den,
+            "Restoring the within-family S07 (Forecast Round 5) pass (C3, Holm p=0.025 in family of 12) before the round-wide 30-test filter.",
+        ),
+    }
+
+
+def verify_holm_p_value_bounds(
+    rows: list[dict[str, Any]],
+    sheet_name: str,
+    *,
+    raw_key: str = "raw_p_value",
+    holm_key: str = "holm_corrected_p_value",
+    family_key: str | None = "family_size_m",
+) -> None:
+    """Assert raw_p - 1e-12 <= holm_p <= min(1.0, raw_p * family_size) + 1e-12 for every numeric row (F-14)."""
+    for row in rows:
+        rp = row.get(raw_key)
+        hp = row.get(holm_key)
+        if rp is None or hp is None or isinstance(rp, bool) or isinstance(hp, bool):
+            continue
+        raw_f = float(rp)
+        holm_f = float(hp)
+        rid = row.get("entry_id") or row.get("id") or "<unknown>"
+        if not (-1e-12 <= raw_f <= 1.0 + 1e-12):
+            raise ValueError(f"{sheet_name} row {rid}: raw_p={raw_f} outside [0, 1]")
+        if not (raw_f - 1e-12 <= holm_f <= 1.0 + 1e-12):
+            raise ValueError(
+                f"{sheet_name} row {rid}: holm_p={holm_f} < raw_p={raw_f} or > 1"
+            )
+        if family_key is not None and row.get(family_key) is not None:
+            m_f = float(row[family_key])
+            if m_f < 1.0 - 1e-12:
+                raise ValueError(
+                    f"{sheet_name} row {rid}: invalid family_size={m_f} < 1"
+                )
+            hi = min(1.0, raw_f * m_f)
+            if not (raw_f - 1e-12 <= holm_f <= hi + 1e-12):
+                raise ValueError(
+                    f"{sheet_name} row {rid}: holm_p={holm_f} violates [raw_p={raw_f}, min(1, raw_p*{m_f})={hi}]"
+                )
+
+
+def verify_matched_control_column_invariants(master_rows: list[dict[str, Any]]) -> None:
+    """Verify matched_mechanism_control distinguishes Round 19 twins and Round 20 ablations from Rounds 12/15/17 (F-11)."""
+    twin_stages = {
+        r["stage_id"]
+        for r in master_rows
+        if r.get("matched_mechanism_control") == "matched_static_twin"
+    }
+    if twin_stages != {"S22"}:
+        raise ValueError(
+            f"matched_static_twin must appear strictly on S22 (Round 19), found {sorted(twin_stages)}"
+        )
+    s23_vals = {
+        r["matched_mechanism_control"] for r in master_rows if r["stage_id"] == "S23"
+    }
+    if s23_vals != {"mechanism_ablation"}:
+        raise ValueError(
+            f"S23 (Round 20) primary rows must carry mechanism_ablation, found {sorted(s23_vals)}"
+        )
+    for baseline_stage in ("S15", "S18", "S20"):
+        prim_vals = {
+            r["matched_mechanism_control"]
+            for r in master_rows
+            if r["stage_id"] == baseline_stage and r["role_or_kind"] == "primary_test"
+        }
+        if prim_vals != {"rule_or_statistical_baseline"}:
+            raise ValueError(
+                f"{baseline_stage} primary rows lack matched frozen twins and must be rule_or_statistical_baseline, found {sorted(prim_vals)}"
+            )
+
+
+def get_network_appendix_ledger_lookup() -> list[dict[str, Any]]:
+    """Canonical lookup mapping network-appendix dollar citations to their source file, field, and ledger (F-34)."""
+    return [
+        {
+            "concept": "Bitcoin buy-and-hold",
+            "displayed_usd": 679308,
+            "ledger": "Round 5-19 close-to-close ledger (lag-0 close fills)",
+            "artifact": "research/round-17-policy/test17.json",
+            "field_path": ("strategies", "Always Bitcoin", "final"),
+        },
+        {
+            "concept": "Bitcoin buy-and-hold",
+            "displayed_usd": 660731,
+            "ledger": "Round 20 9:30 a.m. ET ledger (lag-0 morning fills)",
+            "artifact": "research/round-20-coupled-rust/results20.json",
+            "field_path": ("passive", "BTC", "end"),
+        },
+        {
+            "concept": "Joint OR-alarm",
+            "displayed_usd": 4542987,
+            "ledger": "Round 10/17 close-to-close ledger (lag-0 close fills)",
+            "artifact": "research/round-17-policy/test17.json",
+            "field_path": ("strategies", "Joint OR-Alarm Model", "final"),
+        },
+        {
+            "concept": "Joint OR-alarm",
+            "displayed_usd": 3281569,
+            "ledger": "Round 17 close-to-close ledger (0-5d delayed-call mean)",
+            "artifact": "research/round-17-policy/test17.json",
+            "field_path": ("strategies", "Joint OR-Alarm Model", "mean_later"),
+        },
+        {
+            "concept": "Joint OR-alarm",
+            "displayed_usd": 3281440,
+            "ledger": "Round 18 step-local prefix-invariant close ledger (0-5d delayed-call mean)",
+            "artifact": "research/round-18-horizons/test18.json",
+            "field_path": ("models_holdout", "JOINT_OR_ALARM", "portfolio", "mean_0_5d_final"),
+        },
+        {
+            "concept": "Round 17 DIFF_WEALTH_POLICY",
+            "displayed_usd": 822216,
+            "ledger": "Round 17 close-to-close ledger (0-5d delayed-call mean)",
+            "artifact": "research/round-17-policy/test17.json",
+            "field_path": ("strategies", "DIFF_WEALTH_POLICY", "mean_later"),
+        },
+        {
+            "concept": "Round 17 STATEFUL_HYSTERESIS_NET",
+            "displayed_usd": 1261478,
+            "ledger": "Round 17 close-to-close ledger (0-5d delayed-call mean)",
+            "artifact": "research/round-17-policy/test17.json",
+            "field_path": ("strategies", "STATEFUL_HYSTERESIS_NET", "mean_later"),
+        },
+        {
+            "concept": "Round 18 STATEFUL_HYSTERESIS_NET (63,252)",
+            "displayed_usd": 819563,
+            "ledger": "Round 18 step-local close ledger (lag-0)",
+            "artifact": "research/round-18-horizons/test18.json",
+            "field_path": ("models_holdout", "STATEFUL_HYSTERESIS_NET", "portfolio", "final"),
+        },
+        {
+            "concept": "Round 18 STATEFUL_HYSTERESIS_NET (63,252)",
+            "displayed_usd": 779590,
+            "ledger": "Round 18 step-local close ledger (0-5d delayed-call mean)",
+            "artifact": "research/round-18-horizons/test18.json",
+            "field_path": ("models_holdout", "STATEFUL_HYSTERESIS_NET", "portfolio", "mean_0_5d_final"),
+        },
+        {
+            "concept": "Round 19 KOHONEN_KSOM_REGIME",
+            "displayed_usd": 645962,
+            "ledger": "Round 19 close-to-close ledger (lag-0)",
+            "artifact": "research/round-19-selforg/test19.json",
+            "field_path": ("strategies", "KOHONEN_KSOM_REGIME", "final"),
+        },
+        {
+            "concept": "Round 19 KOHONEN_KSOM_REGIME",
+            "displayed_usd": 632281,
+            "ledger": "Round 19 close-to-close ledger (0-5d delayed-call mean)",
+            "artifact": "research/round-19-selforg/test19.json",
+            "field_path": ("strategies", "KOHONEN_KSOM_REGIME", "mean_later"),
+        },
+        {
+            "concept": "Round 19 Static Ridge Policy",
+            "displayed_usd": 1233567,
+            "ledger": "Round 19 close-to-close ledger (lag-0)",
+            "artifact": "research/round-19-selforg/test19.json",
+            "field_path": ("strategies", "Static Ridge Policy Baseline", "final"),
+        },
+        {
+            "concept": "Round 19 Static Ridge Policy",
+            "displayed_usd": 1021837,
+            "ledger": "Round 19 close-to-close ledger (0-5d delayed-call mean)",
+            "artifact": "research/round-19-selforg/test19.json",
+            "field_path": ("strategies", "Static Ridge Policy Baseline", "mean_later"),
+        },
+        {
+            "concept": "Round 20 MA200 rule",
+            "displayed_usd": 626864,
+            "ledger": "Round 20 9:30 a.m. ET ledger (lag-0 morning fills)",
+            "artifact": "research/round-20-coupled-rust/results20.json",
+            "field_path": ("ma200", "end"),
+        },
+    ]
+
+
+def verify_network_appendix_ledger_labels(
+    lookup: list[dict[str, Any]] | None = None,
+    *,
+    check_manuscript: bool = True,
+) -> None:
+    """Verify dollar citations match committed JSON fields and distinct values carry distinct ledger names (F-34)."""
+    entries = lookup if lookup is not None else get_network_appendix_ledger_lookup()
+    by_concept_ledger: dict[tuple[str, str], int] = {}
+    cache: dict[str, Any] = {}
+    for item in entries:
+        concept = str(item["concept"])
+        ledger = str(item["ledger"]).strip()
+        disp = int(item["displayed_usd"])
+        if not ledger:
+            raise ValueError(f"Missing ledger name for {concept} (${disp:,})")
+        key = (concept, ledger)
+        if key in by_concept_ledger and by_concept_ledger[key] != disp:
+            raise ValueError(
+                f"Concept {concept!r} has two different dollar values (${by_concept_ledger[key]:,} vs. ${disp:,}) "
+                f"under the identical ledger label {ledger!r}"
+            )
+        by_concept_ledger[key] = disp
+
+        art = item["artifact"]
+        if art not in cache:
+            cache[art] = load_json(art)
+        cur = cache[art]
+        for step in item["field_path"]:
+            cur = cur[step]
+        if round(float(cur)) != disp:
+            raise ValueError(
+                f"Ledger lookup mismatch on {concept} ({art} {item['field_path']}): "
+                f"rounded artifact value {round(float(cur))} != displayed {disp}"
+            )
+
+    if check_manuscript and (REPO_ROOT / "paper/paper.qmd").is_file():
+        qmd = (REPO_ROOT / "paper/paper.qmd").read_text("utf-8")
+        fg_start = qmd.find("## Neural network field guide {#sec-nn-field-guide}")
+        fg_end = qmd.find("### Forecasting volatility", fg_start if fg_start >= 0 else 0)
+        if fg_start < 0 or fg_end < 0:
+            raise ValueError("Cannot locate #sec-nn-field-guide overview block in paper/paper.qmd")
+        fg = qmd[fg_start:fg_end]
+        for required_phrase in (
+            r"\$3,281,569 for the existing joint alarm (Round 17 0–5-session delay mean; \$4,542,987 at lag zero)",
+            r"\$3,281,440 Round 18 step-local 0–5-delay mean",
+            r"\$660,731 at 9:30 a.m. fills, versus \$679,308 at close fills",
+        ):
+            if required_phrase not in fg:
+                raise ValueError(
+                    f"Missing required F-34 ledger/delay qualifier in #sec-nn-field-guide: {required_phrase}"
+                )
+
+
+def eval_round7_reliable_selection(
+    subperiod_estimates: list[list[float | None]], *, need: int
+) -> list[int]:
+    """Pure-stdlib replica of run7.py lines 25-26: (have >= need) & all-finite-signs-equal."""
+    if not subperiod_estimates:
+        return []
+    n_cols = len(subperiod_estimates[0])
+    selected: list[int] = []
+    for col in range(n_cols):
+        vals = [row[col] for row in subperiod_estimates if row[col] is not None]
+        have = len(vals)
+        signs = [1 if v > 0 else (-1 if v < 0 else 0) for v in vals]
+        net_sum = sum(signs)
+        s = 1 if net_sum > 0 else (-1 if net_sum < 0 else 0)
+        if have >= need and s != 0 and all(sg == s for sg in signs):
+            selected.append(col)
+    return selected
+
+
+def verify_round7_reliable_need3_rule() -> None:
+    """Inspect AST of research/round-7-strategy/run7.py and verify documented need=3 behavior (F-35)."""
+    run7_path = REPO_ROOT / "research/round-7-strategy/run7.py"
+    tree = ast.parse(run7_path.read_text("utf-8"), filename=str(run7_path))
+    rel_fn = next(
+        (node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "reliable"),
+        None,
+    )
+    if rel_fn is None:
+        raise ValueError("Function reliable() not found in research/round-7-strategy/run7.py")
+    arg_names = [a.arg for a in rel_fn.args.args]
+    defaults = [ast.literal_eval(d) for d in rel_fn.args.defaults]
+    default_map = dict(zip(arg_names[-len(defaults) :], defaults))
+    if default_map != {"parts": 4, "need": 3}:
+        raise ValueError(
+            f"Expected reliable(..., parts=4, need=3) in run7.py, found defaults {default_map}"
+        )
+
+    # 4 columns across 4 subperiods:
+    #   col 0: + in all 4 parts -> kept under need=3 and need=4
+    #   col 1: missing in part 0, + in parts 1..3 -> kept under need=3, dropped under need=4
+    #   col 2: missing in part 0, + in parts 1..2, - in part 3 -> dropped under both
+    #   col 3: missing in parts 0..1, + in parts 2..3 -> dropped under both
+    synthetic_S: list[list[float | None]] = [
+        [0.12, None, None, None],
+        [0.08, 0.15, 0.11, None],
+        [0.19, 0.09, 0.07, 0.20],
+        [0.14, 0.22, -0.05, 0.18],
+    ]
+    if eval_round7_reliable_selection(synthetic_S, need=default_map["need"]) != [0, 1]:
+        raise ValueError("run7.py need=3 failed to select 3-of-4 missing-subperiod input")
+    if eval_round7_reliable_selection(synthetic_S, need=4) != [0]:
+        raise ValueError("strict need=4 control failed to exclude 3-of-4 missing-subperiod input")
+
+
+def run_unit_tests(
+    master_rows: list[dict[str, Any]], sheet4_rows: list[dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    """Run positive and negative regression unit tests for F-03, F-11, F-14, F-24, F-34, and F-35."""
+    # F-24: stdlib XML serializer lock.
+    assert_stdlib_openpyxl_serializer()
+
+    # F-03: 4-rule derivation + negative case (missing plan_reference must fail).
+    rule_counts = derive_and_verify_headline_rule_counts(master_rows, sheet4_rows)
+    expected_rules = {
+        "catalog_baseline": (25, 338),
+        "excluding_posthoc_s01": (24, 326),
+        "dual_null_s12": (22, 338),
+        "restoring_original_s07_plan_rule": (26, 338),
+    }
+    for rkey, (exp_pass, exp_den) in expected_rules.items():
+        got = (
+            rule_counts[rkey]["passed_count"],
+            rule_counts[rkey]["primary_tests_count"],
+        )
+        if got != (exp_pass, exp_den):
+            raise ValueError(
+                f"F-03 rule count mismatch on {rkey}: got {got}, expected {(exp_pass, exp_den)}"
+            )
+
+    s4_by_id = {r["id"]: r for r in sheet4_rows}
+    first_headline_idx = next(
+        idx for idx, r in enumerate(master_rows) if is_headline_main_test_row(r, s4_by_id)
+    )
+    mutated_missing_plan = [
+        ({**r, "plan_reference": ""} if idx == first_headline_idx else r)
+        for idx, r in enumerate(master_rows)
+    ]
+    try:
+        derive_and_verify_headline_rule_counts(mutated_missing_plan, sheet4_rows)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("F-03 negative test failed: missing plan_reference did not raise ValueError")
+
+    # F-14: Holm p-value bounds + two negative cases (holm > raw * m and holm < raw).
+    verify_holm_p_value_bounds(master_rows, "02_All_Models_Master")
+    verify_holm_p_value_bounds(
+        sheet4_rows,
+        "04_Forecast_Tests_R0_R5",
+        raw_key="p",
+        holm_key="p_corrected",
+        family_key="family_size",
+    )
+    for bad_row in (
+        {"entry_id": "NEG-T0970", "raw_p_value": 0.0001, "holm_corrected_p_value": 1.0, "family_size_m": 16},
+        {"entry_id": "NEG-UNDER", "raw_p_value": 0.05, "holm_corrected_p_value": 0.01, "family_size_m": 4},
+    ):
+        try:
+            verify_holm_p_value_bounds([bad_row], "negative_test")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"F-14 negative test failed on {bad_row}")
+
+    # F-11: matched_mechanism_control column invariants.
+    verify_matched_control_column_invariants(master_rows)
+
+    # F-34: network-appendix dollar-to-ledger lookup + negative case (collision under same ledger name).
+    verify_network_appendix_ledger_labels()
+    bad_lookup = [
+        *get_network_appendix_ledger_lookup()[:1],
+        {
+            **get_network_appendix_ledger_lookup()[1],
+            "ledger": get_network_appendix_ledger_lookup()[0]["ledger"],
+        },
+    ]
+    try:
+        verify_network_appendix_ledger_labels(bad_lookup, check_manuscript=False)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("F-34 negative test failed: colliding ledger labels did not raise ValueError")
+
+    # F-35: Round 7 run7.py need=3 missing-subperiod selection rule.
+    verify_round7_reliable_need3_rule()
+
+    return rule_counts
+
+
 def generate_all_artifacts() -> dict[str, bytes]:
     """Build all 5 supplementary deliverables in memory and enforce accounting invariants."""
+    assert_stdlib_openpyxl_serializer()
     sim_s01, master_s01 = build_coupled_simulation_rows()
     fc_s02_s07, master_s02_s07 = build_forecast_register_rows()
     strategy_s08_s14, master_s08_s14 = build_trading_strategy_rows()
@@ -7404,6 +8104,12 @@ def generate_all_artifacts() -> dict[str, bytes]:
         )
     if len(sheet04) != 1132:
         raise RuntimeError(f"Expected 1,132 forecast register rows, got {len(sheet04)}")
+
+    annotate_master_governance_columns(sheet02, sheet04)
+    verify_holm_p_value_bounds(sheet05, "05_Trading_Strategies_T1_T7", family_key=None)
+    verify_holm_p_value_bounds(sheet06, "06_Structural_Crash_Nets_T8_T9", family_key=None)
+    verify_holm_p_value_bounds(sheet09, "09_Network_Tests_R15_R20")
+    rule_counts = run_unit_tests(sheet02, sheet04)
 
     sheet01 = build_executive_summary(sheet02, sheet04, stage17_summary)
     sheet07 = build_failure_taxonomy(sheet02)
@@ -7437,11 +8143,16 @@ def generate_all_artifacts() -> dict[str, bytes]:
         sorted(Counter(r["failure_category"] for r in sheet02).items())
     )
     domain_counts = dict(sorted(Counter(r["domain"] for r in sheet02).items()))
+    rule_origin_counts = dict(sorted(Counter(r["rule_origin"] for r in sheet02).items()))
+    matched_control_counts = dict(
+        sorted(Counter(r["matched_mechanism_control"] for r in sheet02).items())
+    )
 
     manifest = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "title": "PoW Security Models Supplementary Model-Outcomes Catalog Manifest",
         "generator": "supplementary/build_supplementary.py",
+        "xml_serializer": "xml.etree.ElementTree (stdlib, OPENPYXL_LXML=False)",
         "deterministic_timestamp_utc": FIXED_ISO_TIMESTAMP,
         "empirical_stages_count": len(sheet01) - 1,
         "primary_tests_summary": {
@@ -7449,9 +8160,12 @@ def generate_all_artifacts() -> dict[str, bytes]:
             "passed_count": tot_row["passed_count"],
             "failed_or_non_superior_count": tot_row["failed_or_non_superior_count"],
             "pass_rate_pct": tot_row["pass_rate_pct"],
+            "counts_by_rule": rule_counts,
         },
         "sheet_row_counts": {name: len(rows) for name, rows in sheets},
         "domain_row_counts": domain_counts,
+        "rule_origin_counts": rule_origin_counts,
+        "matched_mechanism_control_counts": matched_control_counts,
         "verdict_counts": verdict_counts,
         "failure_category_counts": failure_counts,
         "artifacts": {
@@ -7484,6 +8198,16 @@ def generate_all_artifacts() -> dict[str, bytes]:
     }
 
 
+def print_rule_counts(manifest_obj: dict[str, Any]) -> None:
+    """Print the 4-rule headline pass breakdown derived by build_supplementary.py."""
+    print("Main-test pass counts by rule (planned before the run, D-05 Option A):")
+    for rkey, info in manifest_obj["primary_tests_summary"]["counts_by_rule"].items():
+        print(
+            f"  {rkey:36s}: {info['passed_count']:2d} / {info['primary_tests_count']:3d} "
+            f"({info['pass_rate_pct']:5.2f}%)"
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Build or verify deterministic supplementary Excel, CSV, and JSON model-outcome catalogs."
@@ -7493,9 +8217,20 @@ def main() -> int:
         action="store_true",
         help="Recompute all supplementary artifacts in memory and verify byte-for-byte SHA-256 parity on disk.",
     )
+    parser.add_argument(
+        "--test",
+        action="store_true",
+        help="Run built-in positive and negative governance/invariant unit tests without writing files.",
+    )
     args = parser.parse_args()
 
     expected = generate_all_artifacts()
+    manifest_obj = json.loads(expected["supplementary-manifest.json"].decode("utf-8"))
+
+    if args.test:
+        print("All supplementary unit tests (F-03, F-11, F-14, F-24, F-34, F-35) passed.")
+        print_rule_counts(manifest_obj)
+        return 0
 
     if args.verify:
         drifted: list[str] = []
@@ -7514,27 +8249,25 @@ def main() -> int:
             for msg in drifted:
                 print(f"VERIFY FAILED: {msg}", file=sys.stderr)
             return 1
-        manifest_obj = json.loads(
-            expected["supplementary-manifest.json"].decode("utf-8")
-        )
         print(
             "Verified 5/5 supplementary artifacts byte-for-byte "
             f"(xlsx={manifest_obj['artifacts']['model-outcomes-overview.xlsx']['bytes']:,} B, "
             f"sha256={manifest_obj['artifacts']['model-outcomes-overview.xlsx']['sha256']}; "
             f"master_rows={manifest_obj['sheet_row_counts']['02_All_Models_Master']:,})."
         )
+        print_rule_counts(manifest_obj)
         return 0
 
     SUPP_DIR.mkdir(parents=True, exist_ok=True)
     for fname, content in expected.items():
         (SUPP_DIR / fname).write_bytes(content)
 
-    manifest_obj = json.loads(expected["supplementary-manifest.json"].decode("utf-8"))
     print("Built supplementary model-outcomes package:")
     for sname, cnt in manifest_obj["sheet_row_counts"].items():
         print(f"  {sname:32s}: {cnt:5d} rows")
     for fname, meta in manifest_obj["artifacts"].items():
         print(f"  {fname:32s}: {meta['bytes']:9,d} B  sha256={meta['sha256']}")
+    print_rule_counts(manifest_obj)
     return 0
 
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.16.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models checks of the forecast research changelog
 
 This changelog records intentional changes to this part of the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "research/checks/share-matched-null.py"
+  - "research/checks/README.md"
+breaking: false
+```
+
+Adds [share-matched-null.py](share-matched-null.py) comparing the uniform (`1/3, 1/3, 1/3`) and empirical asset-share-matched reversible Markov random-strategy nulls across all 17 Round 9 strategies, 2 crude rules, passive Bitcoin (negative case `p = 1.0000`), and the Round 10 Joint model solely from committed CSV artifacts.
 
 ## CHG-20261227-001
 

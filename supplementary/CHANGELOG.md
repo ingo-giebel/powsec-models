@@ -2,7 +2,7 @@
 title: "PoW Security Models supplementary material changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models supplementary material changelog
 
 This changelog records intentional changes in `supplementary/` and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "supplementary"
+breaking: false
+```
+
+Aligns `build_supplementary.py`, all five generated supplementary artifacts, [README](README.md) (`0.3.0`), and [requirements.lock](requirements.lock) for `AP-05` (`F-03`, `F-11`, `F-13`, `F-14`, `F-24`, `F-34`, `F-35` under `D-05` Option A and `D-06` Option A): forces standard-library `xml.etree.ElementTree` serialization (`OPENPYXL_LXML=False`) with SHA-256-locked `openpyxl==3.1.5` and `et-xmlfile==2.0.0`, pairs Forecast Rounds 4 and 5 `raw_p_value` and `holm_corrected_p_value` from the identical round-wide comparison (`family_size_m = 63` and `30`) with `S07` `C3` family Holm `0.025`, adds `rule_origin`, `plan_reference`, and `matched_mechanism_control` columns (`31` master columns), derives all four main-test pass counts (`25/338`, `24/326`, `22/338`, `26/338`), marks `WITH CALENDAR †` look-ahead in `S09`, and runs built-in positive and negative regression unit tests (`--test`).
 
 ## CHG-20261227-001
 
