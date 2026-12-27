@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.31.0"
+version: "0.32.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,28 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261227-003
+
+```yaml
+id: "CHG-20261227-003"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures/README.md"
+  - "paper/figures/fig3-engine-shapley-attribution.svg"
+  - "paper/figures/fig3-engine-shapley-attribution.pdf"
+  - "paper/figures/study-16-attribution.svg"
+  - "paper/figures/study-16-attribution.pdf"
+  - "paper/figures/study-60-simrepair.svg"
+  - "paper/figures/study-60-simrepair.pdf"
+  - "paper/figures/inputs/engine-ablation-shapley.csv"
+  - "paper/figures/inputs/engine-ablation-coalitions.csv"
+breaking: false
+```
+
+Regenerates `fig3-engine-shapley-attribution` (remediated `engine_ablation_sha256` seal `a2d01af3656e`), `study-16-attribution`, and `study-60-simrepair` from the remediated switched-off counterfactuals; replaces `inputs/engine-ablation-shapley.csv`; adds `inputs/engine-ablation-coalitions.csv` with all `32` coalition means across the nine estimands; moves the study-60 callout clear of the Miner-only curve; and documents in `README.md` that the frozen `v2.1.0` `inputs/backtest-manifest.json` keeps authenticating the all-links-on inputs while the two ablation tables are pinned in `programs/python/figures.py` and checked against a fresh replay.
 
 ## CHG-20261227-002
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models scenario schema fixtures
 
-This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`), [cli-runtime-policy.schema.json](../cli-runtime-policy.schema.json) (`schema_version: "0.1.0"`), [mutation-policy.schema.json](../mutation-policy.schema.json) (`schema_version: "0.1.0"`), and [backtest-policy.schema.json](../backtest-policy.schema.json) (`schema_version: "0.1.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`8` valid instances including the top-level scenarios and default policies, and `15` negative fixtures).
+This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`), [cli-runtime-policy.schema.json](../cli-runtime-policy.schema.json) (`schema_version: "0.1.0"`), [mutation-policy.schema.json](../mutation-policy.schema.json) (`schema_version: "0.1.0"`), and [backtest-policy.schema.json](../backtest-policy.schema.json) (`schema_version: "0.1.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`8` valid instances including the top-level scenarios and default policies, and `16` negative fixtures).
 
 ## 1. Contents
 
@@ -44,6 +44,7 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | [invalid-negative-miner-band.json](invalid-negative-miner-band.json) | Invalid scenario fixture: negative tariff half-width |
 | [invalid-scenario-id-trailing-newline.json](invalid-scenario-id-trailing-newline.json) | Invalid fixture: violates `"not": { "pattern": "[\\r\\n]" }` on `scenario_id` (`"abc\n"`) |
 | [invalid-seed-trailing-newline.json](invalid-seed-trailing-newline.json) | Invalid fixture: violates exact 64-hex `seed_hex` length (`minLength`/`maxLength` 64) and newline exclusion due to trailing newline |
+| [invalid-signaling-window-too-large.json](invalid-signaling-window-too-large.json) | Invalid scenario fixture: violates `maximum: 52560` upper bound on `signaling_window_blocks` (`52561`) |
 | [invalid-sobol-non-power-of-two.json](invalid-sobol-non-power-of-two.json) | Invalid fixture: violates power-of-two `sobol_samples` enumeration (`sobol_samples = 1000`) |
 | [invalid-unknown-cohort-property.json](invalid-unknown-cohort-property.json) | Invalid fixture: violates closed object policy (`additionalProperties: false`) via extra `magic_constant` key in `cohorts[0]` |
 | [invalid-wrong-schema-id.json](invalid-wrong-schema-id.json) | Invalid fixture: violates pinned `$schema` enum via `"urn:example:unrelated-schema"` |

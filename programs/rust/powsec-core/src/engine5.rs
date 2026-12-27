@@ -968,10 +968,13 @@ pub(crate) fn advance_engine5_step_with_ablation(
     let opening_temporary_dislocation = state.temporary_dislocation;
     let rate = c.temporary_reversion_rate_per_day;
     let forcing = continuous_time_ou_forcing_integral(rate, days)?;
-    // Two-sided creation mode uses the same square-root response on either side of the book.
+    // Two-sided creation mode uses the configured power exponent symmetrically on either side.
     let impact_velocity = if c.etf_inflow_return_sensitivity > 0.0 {
         libm::copysign(
-            libm::sqrt(libm::fabs(effective_sell_velocity_ratio)),
+            libm::pow(
+                libm::fabs(effective_sell_velocity_ratio),
+                c.temporary_impact_exponent_nu,
+            ),
             effective_sell_velocity_ratio,
         )
     } else {
@@ -2749,6 +2752,51 @@ mod tests {
             out.closing_temporary_dislocation,
             -other.closing_temporary_dislocation
         );
+        Ok(())
+    }
+
+    #[test]
+    fn creation_mode_respects_configured_temporary_impact_exponent() -> TestResult {
+        let run_with_nu =
+            |nu: f64, net_buy: bool| -> Result<(f64, f64), Box<dyn std::error::Error>> {
+                let mut f = Fixture::new(|c| {
+                    c.normal_daily_adv_usd = 10.0 * MARK;
+                    c.etf_initial_aum_btc = 8.0;
+                    c.etf_max_aum_btc = 10.0;
+                    c.etf_inflow_return_sensitivity = 1.0;
+                    c.etf_momentum_window_days = 1.0;
+                    c.otc_eligible_flow_fraction = 0.0;
+                    c.temporary_impact_eta = 0.25;
+                    c.temporary_impact_exponent_nu = nu;
+                })?;
+                if net_buy {
+                    f.state.log_price_history[1] = libm::log(MARK) - 1.0;
+                } else {
+                    f.sell(2.0);
+                }
+                let out = f.step(0, 0.0)?;
+                Ok((
+                    out.closing_temporary_dislocation,
+                    out.closing_spot_btc_price_usd,
+                ))
+            };
+
+        let (disloc_buy_05, spot_buy_05) = run_with_nu(0.5, true)?;
+        let (disloc_buy_06, spot_buy_06) = run_with_nu(0.6, true)?;
+        assert!(disloc_buy_05 < 0.0 && disloc_buy_06 < 0.0);
+        assert_ne!(disloc_buy_05, disloc_buy_06);
+        assert_ne!(spot_buy_05, spot_buy_06);
+        // For fractional |v| < 1, |v|^0.6 < |v|^0.5, so nu = 0.6 produces smaller temporary lift.
+        assert!(disloc_buy_06.abs() < disloc_buy_05.abs());
+        assert!(spot_buy_06 < spot_buy_05);
+
+        let (disloc_sell_05, spot_sell_05) = run_with_nu(0.5, false)?;
+        let (disloc_sell_06, spot_sell_06) = run_with_nu(0.6, false)?;
+        assert!(disloc_sell_05 > 0.0 && disloc_sell_06 > 0.0);
+        assert_ne!(disloc_sell_05, disloc_sell_06);
+        assert_ne!(spot_sell_05, spot_sell_06);
+        assert!(disloc_sell_06 < disloc_sell_05);
+        assert!(spot_sell_06 > spot_sell_05);
         Ok(())
     }
 

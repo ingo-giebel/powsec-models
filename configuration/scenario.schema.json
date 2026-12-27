@@ -488,16 +488,16 @@
               "maximum": 1.0
             },
             "signaling_window_blocks": {
-              "description": "Rolling signaling observation window length W_sig in blocks.",
+              "description": "Rolling signaling observation window length W_sig in blocks (at most 52,560 blocks, ~1 nominal year).",
               "type": "integer",
               "minimum": 1,
-              "maximum": 4294967295
+              "maximum": 52560
             },
             "initial_signaled_blocks_in_window": {
               "description": "Initial signaled block count inside the rolling W_sig-block buffer.",
               "type": "integer",
               "minimum": 0,
-              "maximum": 4294967295
+              "maximum": 52560
             },
             "inscription_fee_loss_fraction": {
               "description": "Fraction psi_filter of inscription fee revenue forfeited when filtering inscriptions.",

@@ -552,6 +552,10 @@ impl Bip110DeploymentState {
     }
 }
 
+/// Maximum permitted signaling window or deployment period length in blocks (`365 * 144 = 52,560`,
+/// approximately one nominal year of 10-minute blocks).
+pub const MAX_SIGNALING_WINDOW_BLOCKS: u32 = 52_560;
+
 /// Height-aligned deployment parameters for replay after the start-time boundary is known.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Bip110DeploymentParams {
@@ -579,6 +583,7 @@ impl Bip110DeploymentParams {
     pub fn validate(&self) -> Result<(), ConsensusError> {
         let period = self.period_blocks;
         if period == 0
+            || period > MAX_SIGNALING_WINDOW_BLOCKS
             || !self.started_start_height.is_multiple_of(period)
             || !(1..=period).contains(&self.lock_in_threshold_blocks)
             || !self.max_activation_height.is_multiple_of(period)
@@ -1671,6 +1676,14 @@ mod tests {
         for bad in [
             Bip110DeploymentParams {
                 period_blocks: 0,
+                ..p
+            },
+            Bip110DeploymentParams {
+                period_blocks: MAX_SIGNALING_WINDOW_BLOCKS + 1,
+                started_start_height: 0,
+                lock_in_threshold_blocks: 1,
+                max_activation_height: (MAX_SIGNALING_WINDOW_BLOCKS + 1) * 2,
+                active_duration_blocks: MAX_SIGNALING_WINDOW_BLOCKS + 1,
                 ..p
             },
             Bip110DeploymentParams {

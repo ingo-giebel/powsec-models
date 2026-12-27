@@ -604,7 +604,7 @@ pub struct SobolIndexSummary {
     /// Replicate sample standard deviation $s_j$ (`None` when `valid_replicates < 2`).
     pub sample_std_dev: Option<f64>,
     /// Approximate replicate-based Student-$t$ half-width $t_{(1+c)/2,\, R_{\text{valid}}-1}\, s_j / \sqrt{R_{\text{valid}}}$ (`None` when `valid_replicates < 2`).
-    pub ci95_half_width: Option<f64>,
+    pub ci_half_width: Option<f64>,
 }
 
 impl SobolIndexSummary {
@@ -616,8 +616,8 @@ impl SobolIndexSummary {
     pub fn to_wire_json(&self) -> Result<WireJsonValue, SobolError> {
         let mut map = BTreeMap::new();
         map.insert(
-            String::from("ci95_half_width"),
-            match self.ci95_half_width {
+            String::from("ci_half_width"),
+            match self.ci_half_width {
                 Some(v) => WireJsonValue::float_finite(v)?,
                 None => WireJsonValue::Null,
             },
@@ -1103,7 +1103,8 @@ where
                 let mut saltelli_num = 0.0_f64;
                 let mut jansen_num = 0.0_f64;
                 for n in 0..n_usize {
-                    saltelli_num += g_b[n] * (g_ab_j[n] - g_a[n]);
+                    let centered_b = (g_b[n] - anchor) - mean_delta;
+                    saltelli_num += centered_b * (g_ab_j[n] - g_a[n]);
                     let diff = g_a[n] - g_ab_j[n];
                     jansen_num += diff * diff;
                 }
@@ -1185,7 +1186,7 @@ fn aggregate_mixed_null_replicates(
             constant_estimand: true,
             point: None,
             sample_std_dev: None,
-            ci95_half_width: None,
+            ci_half_width: None,
         },
         1 => {
             let unique_val = per_rep[valid_indices[0]];
@@ -1194,7 +1195,7 @@ fn aggregate_mixed_null_replicates(
                 constant_estimand: false,
                 point: unique_val,
                 sample_std_dev: None,
-                ci95_half_width: None,
+                ci_half_width: None,
             }
         }
         _ => {
@@ -1222,7 +1223,7 @@ fn aggregate_mixed_null_replicates(
                 constant_estimand: false,
                 point: Some(mean),
                 sample_std_dev: Some(std_dev),
-                ci95_half_width: half_width,
+                ci_half_width: half_width,
             }
         }
     }
@@ -1602,9 +1603,9 @@ mod tests {
                     assert!(summary.constant_estimand);
                     assert_eq!(summary.point, None);
                     assert_eq!(summary.sample_std_dev, None);
-                    assert_eq!(summary.ci95_half_width, None);
+                    assert_eq!(summary.ci_half_width, None);
                     let json = summary.to_wire_json()?;
-                    for field in ["point", "sample_std_dev", "ci95_half_width"] {
+                    for field in ["point", "sample_std_dev", "ci_half_width"] {
                         assert_eq!(json.as_object()?[field], WireJsonValue::Null);
                     }
                 }
@@ -1616,7 +1617,7 @@ mod tests {
             );
             assert_eq!(repeated.point, Some(c));
             assert_eq!(repeated.sample_std_dev, Some(0.0));
-            assert_eq!(repeated.ci95_half_width, Some(0.0));
+            assert_eq!(repeated.ci_half_width, Some(0.0));
         }
         Ok(())
     }
@@ -1666,7 +1667,7 @@ mod tests {
         let index = aggregate_mixed_null_replicates(&values, &[1, 2, 4, 5], Some(3.0));
         assert_eq!(index.point, Some(100.1 + increment / 4.0));
         assert_eq!(index.sample_std_dev, Some(increment / 2.0));
-        assert_eq!(index.ci95_half_width, Some(3.0 * increment / 4.0));
+        assert_eq!(index.ci_half_width, Some(3.0 * increment / 4.0));
         Ok(())
     }
 
@@ -1700,10 +1701,10 @@ mod tests {
             assert_eq!(dim.first_order.valid_replicates, 0);
             assert!(dim.first_order.constant_estimand);
             assert_eq!(dim.first_order.point, None);
-            assert_eq!(dim.first_order.ci95_half_width, None);
+            assert_eq!(dim.first_order.ci_half_width, None);
             assert!(dim.total_effect.constant_estimand);
             assert_eq!(dim.total_effect.point, None);
-            assert_eq!(dim.total_effect.ci95_half_width, None);
+            assert_eq!(dim.total_effect.ci_half_width, None);
         }
 
         // Branch 2: R_valid == 1 (only replicate 3 has non-zero variance; others constant).
@@ -1735,7 +1736,7 @@ mod tests {
             assert!(!dim.first_order.constant_estimand);
             assert!(dim.first_order.point.is_some());
             assert_eq!(dim.first_order.sample_std_dev, None);
-            assert_eq!(dim.first_order.ci95_half_width, None);
+            assert_eq!(dim.first_order.ci_half_width, None);
             assert_eq!(
                 dim.per_replicate_first_order
                     .iter()
@@ -1774,7 +1775,7 @@ mod tests {
             assert!(!dim.first_order.constant_estimand);
             assert!(dim.first_order.point.is_some());
             assert!(dim.first_order.sample_std_dev.is_some());
-            assert!(dim.first_order.ci95_half_width.expect("hw") >= 0.0);
+            assert!(dim.first_order.ci_half_width.expect("hw") >= 0.0);
             assert_eq!(dim.per_replicate_first_order[1], None);
             assert_eq!(dim.per_replicate_first_order[3], None);
         }
@@ -2437,7 +2438,7 @@ mod tests {
         );
 
         // 4. Pool selector, evaluate_sobol_with_oracle boundary checks, exact zero-variance boundary,
-        // and exact closed-form sample_std_dev + ci95_half_width arithmetic across R_valid = 3.
+        // and exact closed-form sample_std_dev + ci_half_width arithmetic across R_valid = 3.
         let outer_pool = rayon::ThreadPoolBuilder::new()
             .num_threads(5)
             .build()
@@ -2568,7 +2569,7 @@ mod tests {
         // Sample variance = ((0.2 - 0.5)^2 + 0 + (0.8 - 0.5)^2) / (3 - 1) = 0.18 / 2 = 0.09 => s = 0.30.
         assert!((agg.sample_std_dev.expect("sd") - 0.30).abs() < 1.0e-15);
         let expected_hw = t_df2 * 0.30 / libm::sqrt(3.0);
-        assert!((agg.ci95_half_width.expect("hw") - expected_hw).abs() < 1.0e-15);
+        assert!((agg.ci_half_width.expect("hw") - expected_hw).abs() < 1.0e-15);
 
         // Also verify end-to-end t_{R_valid - 1} propagation through evaluate_sobol_with_oracle across 3 valid replicates.
         let meta_2 = vec![
@@ -2609,6 +2610,77 @@ mod tests {
         let hw_s = t_df2 * sd_s / libm::sqrt(3.0);
         assert!((d0.first_order.point.expect("pt") - mean_s).abs() < 1.0e-15);
         assert!((d0.first_order.sample_std_dev.expect("sd") - sd_s).abs() < 1.0e-15);
-        assert!((d0.first_order.ci95_half_width.expect("hw") - hw_s).abs() < 1.0e-15);
+        assert!((d0.first_order.ci_half_width.expect("hw") - hw_s).abs() < 1.0e-15);
+    }
+
+    #[test]
+    fn centered_first_order_and_total_indices_are_translation_invariant_across_large_offsets() {
+        let seed = [0x42_u8; 32];
+        let meta = vec![
+            (String::from("u0"), String::from("/u0")),
+            (String::from("u1"), String::from("/u1")),
+        ];
+        let eval_at_offset = |offset: f64| {
+            evaluate_sobol_with_oracle(
+                &seed,
+                &meta,
+                8,
+                32,
+                1,
+                1,
+                8 * 32 * 4,
+                SobolEstimand::PeakEpochDurationSeconds,
+                1.0e-12,
+                0.95,
+                1,
+                |_r, u| Ok(offset + u[0] + 2.0 * u[1]),
+            )
+            .expect("linear oracle")
+        };
+
+        let r0 = eval_at_offset(0.0);
+        let r100 = eval_at_offset(100.0);
+        let r60k = eval_at_offset(60_000.0);
+
+        // Exact variance decomposition of u0 + 2*u1 on [0, 1]^2 has S_0 = 1/5 = 0.2, S_1 = 4/5 = 0.8.
+        let s0_base = r0.dimensions[0].first_order.point.expect("s0");
+        let s1_base = r0.dimensions[1].first_order.point.expect("s1");
+        assert!((s0_base - 0.2).abs() < 0.05, "s0_base={s0_base}");
+        assert!((s1_base - 0.8).abs() < 0.05, "s1_base={s1_base}");
+
+        for other in [&r100, &r60k] {
+            for dim_idx in 0..2 {
+                let f_base = r0.dimensions[dim_idx].first_order.point.expect("f_base");
+                let f_other = other.dimensions[dim_idx]
+                    .first_order
+                    .point
+                    .expect("f_other");
+                let t_base = r0.dimensions[dim_idx].total_effect.point.expect("t_base");
+                let t_other = other.dimensions[dim_idx]
+                    .total_effect
+                    .point
+                    .expect("t_other");
+                let hw_base = r0.dimensions[dim_idx]
+                    .first_order
+                    .ci_half_width
+                    .expect("hw_base");
+                let hw_other = other.dimensions[dim_idx]
+                    .first_order
+                    .ci_half_width
+                    .expect("hw_other");
+                assert!(
+                    (f_other - f_base).abs() <= 1.0e-6,
+                    "dim {dim_idx} first-order shifted: {f_base} vs {f_other}"
+                );
+                assert!(
+                    (t_other - t_base).abs() <= 1.0e-6,
+                    "dim {dim_idx} total-effect shifted: {t_base} vs {t_other}"
+                );
+                assert!(
+                    (hw_other - hw_base).abs() <= 1.0e-6,
+                    "dim {dim_idx} ci_half_width shifted: {hw_base} vs {hw_other}"
+                );
+            }
+        }
     }
 }

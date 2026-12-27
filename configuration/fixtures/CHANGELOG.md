@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "configuration/fixtures/invalid-signaling-window-too-large.json"
+  - "configuration/fixtures/README.md"
+breaking: false
+```
+
+Adds the negative scenario fixture `invalid-signaling-window-too-large.json` (`signaling_window_blocks = 52561`), registered under the `invalid` list of `configuration/scenario.schema.json` in `project-manifest.json` and rejected by the `powsec-core` scenario tests, raising the negative fixtures to `16`.
 
 ## CHG-20261227-001
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: false
+```
+
+States the law of the switched-off block-production link (`CONCEPT.md` `0.6.9`): the continuous difficulty proxy relaxes at `0.25` per day toward the target `D_0 H_t / H_eq(D_0)`, anchored at the equilibrium hashrate implied by the opening difficulty, above the floor `0.25 D_0`, so constant fleet power converges to `600`-second blocks. Defines the bounded switched-off fee link (base-rate arrivals, active memory-pool cap, clearing fee held at its initial level), gives the pooled-mean-centered first-order Sobol estimator of Saltelli and others (2010) with the level-independent `ci_half_width` key, writes the creation-mode temporary impact with the configured exponent, and declares the named AI/HPC-pivot miners illustrative examples under `PSM-REQ-005`. Bounds `signaling_window_blocks` and `initial_signaled_blocks_in_window` to at most `52560` blocks in `SCENARIO-CONTRACT.md` `0.5.6`.
 
 ## CHG-20261227-001
 

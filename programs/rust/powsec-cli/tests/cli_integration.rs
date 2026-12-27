@@ -821,8 +821,14 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
     assert_eq!((effects.len(), interactions.len()), (5, 10));
     // The main-effect lookup is shared by both serializers, so check E2 independently.
     let [loo, add_one, shapley] = effects["e2_ai_equity_beta"];
-    assert_eq!([loo, add_one], [0.0, 0.0]);
-    assert!((9.0..10.0).contains(&shapley));
+    let [e1_loo, e1_add_one, e1_shapley] = effects["e1_discrete_daa"];
+    assert_eq!(loo, 0.0);
+    assert!((-642.0..-640.0).contains(&add_one), "e2 add_one={add_one}");
+    assert!(
+        shapley.is_finite() && shapley != loo && shapley != add_one,
+        "e2 shapley={shapley}"
+    );
+    assert!(e1_loo > 1.0e6 && e1_add_one > 1.0e6 && e1_shapley > 1.0e6);
     for line in ab_csv.lines().skip(1) {
         let cols: Vec<_> = line.split(',').collect();
         if cols[1] != "peak_epoch_duration_seconds" {

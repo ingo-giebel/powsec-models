@@ -1,0 +1,918 @@
+{
+  "window": "2026-02-18..2026-12-06",
+  "remediated_date_utc": "2026-12-27",
+  "crate_version": "2.2.0-alpha.1",
+  "reference_target": "aarch64-apple-darwin",
+  "remediations": [
+    "D-01 Option A: anchor continuous DAA proxy target to initial_equilibrium_hashrate_ehs (900.97383 EH/s) instead of initial_active_fleet_hashrate_ehs (1,032.37 EH/s)",
+    "D-02 Option A: enforce mempool_eviction_limit_wu and hold clearing_fee_sat_per_vb at initial_clearing_fee_sat_per_vb when Engine 4 fee-thermostat feedback is switched off"
+  ],
+  "note": "Sealed Round 14 files in HASHES.txt remain untouched. `cells` evaluates the remediated switched-off counterfactuals under Round 14's sealed effective impact law (two-sided nu = 0.50 when ETF creations are enabled, nu = 0.65 otherwise) so all_disabled and all_enabled compare identical model parameters. `unbundled_configured_nu_065_diagnostic` additionally records reruns of scenario-etf-only.json and scenario-both.json after engine5.rs reads temporary_impact_exponent_nu = 0.65 in creation mode.",
+  "cells": {
+    "baseline-1024": {
+      "ablation_coalitions": 32,
+      "ablation_paths_per_coalition": 64,
+      "steps_per_path": 7008,
+      "report_sha256": "dfb005962f370f2a90f596fc382f60690162ad1f19561b1663cdc1c52ce61d1c",
+      "estimands": {
+        "hashrate_survival_exceedance": {
+          "all_disabled_mean": 0.953125,
+          "all_enabled_mean": 1.0,
+          "total_coupling_effect_mean": 0.046875,
+          "total_coupling_effect_se": 0.026630253226448335,
+          "shapley_means": {
+            "e1_discrete_daa": 0.015625,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0,
+            "e5_depth_and_corporate_gate": 0.03125
+          }
+        },
+        "min_active_hashrate_fraction": {
+          "all_disabled_mean": 0.06193852358172306,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": -0.06193852358172306,
+          "total_coupling_effect_se": 0.02210996976872523,
+          "shapley_means": {
+            "e1_discrete_daa": -0.01924685103096661,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.0007819821519789842,
+            "e5_depth_and_corporate_gate": -0.04190969039877747
+          }
+        },
+        "peak_epoch_duration_seconds": {
+          "all_disabled_mean": 3482951.3887204537,
+          "all_enabled_mean": 16891942.72174904,
+          "total_coupling_effect_mean": 13408991.333028587,
+          "total_coupling_effect_se": 855130.2968887053,
+          "shapley_means": {
+            "e1_discrete_daa": 5889826.363650184,
+            "e2_ai_equity_beta": -1885.546360768458,
+            "e3_cohort_pool_routing": -4362.556193291726,
+            "e4_elastic_fee_eviction": -564262.7969523757,
+            "e5_depth_and_corporate_gate": 8089675.868884838
+          }
+        },
+        "max_log_price_drawdown": {
+          "all_disabled_mean": 1.0795551560290686,
+          "all_enabled_mean": 2.2722515357379396,
+          "total_coupling_effect_mean": 1.192696379708871,
+          "total_coupling_effect_se": 0.05321474981009878,
+          "shapley_means": {
+            "e1_discrete_daa": -0.00040524668570655366,
+            "e2_ai_equity_beta": -1.8992690819920332e-05,
+            "e3_cohort_pool_routing": 6.6853966031600605e-06,
+            "e4_elastic_fee_eviction": -0.0001439404883432492,
+            "e5_depth_and_corporate_gate": 1.1932578741771376
+          }
+        },
+        "terminal_log_btc_price": {
+          "all_disabled_mean": 10.424995626563483,
+          "all_enabled_mean": 9.214045213279768,
+          "total_coupling_effect_mean": -1.2109504132837166,
+          "total_coupling_effect_se": 0.05240156763169095,
+          "shapley_means": {
+            "e1_discrete_daa": 0.00059014396023386,
+            "e2_ai_equity_beta": 1.8965953787850968e-05,
+            "e3_cohort_pool_routing": -8.566000399174341e-06,
+            "e4_elastic_fee_eviction": 0.0002013049526029112,
+            "e5_depth_and_corporate_gate": -1.211752262149942
+          }
+        },
+        "total_fee_revenue_btc": {
+          "all_disabled_mean": 444.5840097180373,
+          "all_enabled_mean": 7121.79380260304,
+          "total_coupling_effect_mean": 6677.209792885003,
+          "total_coupling_effect_se": 1800.068099055231,
+          "shapley_means": {
+            "e1_discrete_daa": 3065.6691104423744,
+            "e2_ai_equity_beta": -21.92422520240112,
+            "e3_cohort_pool_routing": -12.566357075958912,
+            "e4_elastic_fee_eviction": 5850.973172172661,
+            "e5_depth_and_corporate_gate": -2204.941907451673
+          }
+        },
+        "permanently_insolvent_cohort_fraction": {
+          "all_disabled_mean": 0.37109375,
+          "all_enabled_mean": 0.40234375,
+          "total_coupling_effect_mean": 0.03125,
+          "total_coupling_effect_se": 0.01968564963589725,
+          "shapley_means": {
+            "e1_discrete_daa": -0.029296875,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.029296875,
+            "e5_depth_and_corporate_gate": 0.08984375
+          }
+        },
+        "corporate_equity_wipeout_rate": {
+          "all_disabled_mean": 0.0,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": 0.0,
+          "total_coupling_effect_se": 0.0,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0,
+            "e5_depth_and_corporate_gate": 0.0
+          }
+        },
+        "peak_entity_hhi_lb": {
+          "all_disabled_mean": 0.14432498585940226,
+          "all_enabled_mean": 0.17764960866579202,
+          "total_coupling_effect_mean": 0.03332462280638976,
+          "total_coupling_effect_se": 0.0018232923489953307,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0002004583916138054,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.03590294370248848,
+            "e4_elastic_fee_eviction": 9.43175691717853e-05,
+            "e5_depth_and_corporate_gate": -0.0028730968568843117
+          }
+        }
+      },
+      "pre_remediation_all_disabled_collapse": 0.921875,
+      "pre_remediation_all_enabled_collapse": 1.0,
+      "sealed_all_enabled_first_zero_median_hashrate_date_utc": "2026-05-30",
+      "sealed_all_enabled_zero_median_hashrate_days": 191
+    },
+    "miner-only-1024": {
+      "ablation_coalitions": 32,
+      "ablation_paths_per_coalition": 64,
+      "steps_per_path": 7008,
+      "report_sha256": "a51fbcf77fdd9995513929d7a57b8b0b539abe661d65ee8bb1d58a08ce548415",
+      "estimands": {
+        "hashrate_survival_exceedance": {
+          "all_disabled_mean": 0.953125,
+          "all_enabled_mean": 1.0,
+          "total_coupling_effect_mean": 0.046875,
+          "total_coupling_effect_se": 0.026630253226448335,
+          "shapley_means": {
+            "e1_discrete_daa": 0.015625,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.0078125,
+            "e5_depth_and_corporate_gate": 0.0390625
+          }
+        },
+        "min_active_hashrate_fraction": {
+          "all_disabled_mean": 0.07908538832842084,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": -0.07908538832842084,
+          "total_coupling_effect_se": 0.024211198243587462,
+          "shapley_means": {
+            "e1_discrete_daa": -0.027290363364150815,
+            "e2_ai_equity_beta": -0.0002389448123764767,
+            "e3_cohort_pool_routing": 7.629793563487381e-08,
+            "e4_elastic_fee_eviction": 0.0007363107458147951,
+            "e5_depth_and_corporate_gate": -0.05229246719564398
+          }
+        },
+        "peak_epoch_duration_seconds": {
+          "all_disabled_mean": 2211034.633111233,
+          "all_enabled_mean": 16286510.765605634,
+          "total_coupling_effect_mean": 14075476.132494401,
+          "total_coupling_effect_se": 848396.1323535469,
+          "shapley_means": {
+            "e1_discrete_daa": 6117623.5996862715,
+            "e2_ai_equity_beta": 5692.030935385695,
+            "e3_cohort_pool_routing": 164.0072553798112,
+            "e4_elastic_fee_eviction": -818849.4920118382,
+            "e5_depth_and_corporate_gate": 8770845.986629203
+          }
+        },
+        "max_log_price_drawdown": {
+          "all_disabled_mean": 1.079549534761956,
+          "all_enabled_mean": 2.2723038732271257,
+          "total_coupling_effect_mean": 1.1927543384651695,
+          "total_coupling_effect_se": 0.05322324363062506,
+          "shapley_means": {
+            "e1_discrete_daa": -0.00047825042872926595,
+            "e2_ai_equity_beta": -2.342621018912213e-05,
+            "e3_cohort_pool_routing": -2.461557921051849e-07,
+            "e4_elastic_fee_eviction": -7.861112591144628e-05,
+            "e5_depth_and_corporate_gate": 1.1933348723857915
+          }
+        },
+        "terminal_log_btc_price": {
+          "all_disabled_mean": 10.424985525409573,
+          "all_enabled_mean": 9.213975114907102,
+          "total_coupling_effect_mean": -1.2110104105024708,
+          "total_coupling_effect_se": 0.0524050152378489,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0006803228357312466,
+            "e2_ai_equity_beta": 2.1104461240050812e-05,
+            "e3_cohort_pool_routing": -5.393227780999451e-07,
+            "e4_elastic_fee_eviction": 0.00011123398291411484,
+            "e5_depth_and_corporate_gate": -1.2118225324595782
+          }
+        },
+        "total_fee_revenue_btc": {
+          "all_disabled_mean": 474.21083627997115,
+          "all_enabled_mean": 7035.525864877322,
+          "total_coupling_effect_mean": 6561.315028597352,
+          "total_coupling_effect_se": 1779.332439498373,
+          "shapley_means": {
+            "e1_discrete_daa": 3375.321523891658,
+            "e2_ai_equity_beta": 11.241014679880703,
+            "e3_cohort_pool_routing": 17.75966831673408,
+            "e4_elastic_fee_eviction": 4192.73186577069,
+            "e5_depth_and_corporate_gate": -1035.739044061612
+          }
+        },
+        "permanently_insolvent_cohort_fraction": {
+          "all_disabled_mean": 0.34765625,
+          "all_enabled_mean": 0.41015625,
+          "total_coupling_effect_mean": 0.0625,
+          "total_coupling_effect_se": 0.017607380306844094,
+          "shapley_means": {
+            "e1_discrete_daa": -0.016341145833333334,
+            "e2_ai_equity_beta": 0.0005859375,
+            "e3_cohort_pool_routing": -6.510416666666668e-05,
+            "e4_elastic_fee_eviction": -0.018619791666666666,
+            "e5_depth_and_corporate_gate": 0.09694010416666667
+          }
+        },
+        "corporate_equity_wipeout_rate": {
+          "all_disabled_mean": 0.0,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": 0.0,
+          "total_coupling_effect_se": 0.0,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0,
+            "e5_depth_and_corporate_gate": 0.0
+          }
+        },
+        "peak_entity_hhi_lb": {
+          "all_disabled_mean": 0.14432498585940226,
+          "all_enabled_mean": 0.17685508496643584,
+          "total_coupling_effect_mean": 0.032530099107033576,
+          "total_coupling_effect_se": 0.0017595725437984096,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0011198707505390448,
+            "e2_ai_equity_beta": 2.382918321729155e-06,
+            "e3_cohort_pool_routing": 0.03466835254593612,
+            "e4_elastic_fee_eviction": 0.00011552250410793214,
+            "e5_depth_and_corporate_gate": -0.0033760296118712507
+          }
+        }
+      },
+      "pre_remediation_all_disabled_collapse": 0.890625,
+      "pre_remediation_all_enabled_collapse": 1.0,
+      "sealed_all_enabled_first_zero_median_hashrate_date_utc": "2026-06-05",
+      "sealed_all_enabled_zero_median_hashrate_days": 185
+    },
+    "etf-only-1024": {
+      "ablation_coalitions": 32,
+      "ablation_paths_per_coalition": 64,
+      "steps_per_path": 7008,
+      "report_sha256": "a68707aaad87aceafd2fe834ca24c29bb95492ab9916c0eaa9f2c619de93fa7f",
+      "estimands": {
+        "hashrate_survival_exceedance": {
+          "all_disabled_mean": 0.25,
+          "all_enabled_mean": 1.0,
+          "total_coupling_effect_mean": 0.75,
+          "total_coupling_effect_se": 0.05455447255899809,
+          "shapley_means": {
+            "e1_discrete_daa": 0.06770833333333333,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.010416666666666666,
+            "e5_depth_and_corporate_gate": 0.6927083333333334
+          }
+        },
+        "min_active_hashrate_fraction": {
+          "all_disabled_mean": 0.6846844962117146,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": -0.6846844962117146,
+          "total_coupling_effect_se": 0.046438519896374555,
+          "shapley_means": {
+            "e1_discrete_daa": -0.04809719344227218,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.008544031690560986,
+            "e5_depth_and_corporate_gate": -0.6451313344600034
+          }
+        },
+        "peak_epoch_duration_seconds": {
+          "all_disabled_mean": 1458686.8535087795,
+          "all_enabled_mean": 17160350.287252642,
+          "total_coupling_effect_mean": 15701663.433743864,
+          "total_coupling_effect_se": 674029.7480338116,
+          "shapley_means": {
+            "e1_discrete_daa": 684388.2770185223,
+            "e2_ai_equity_beta": 2592.7048098956384,
+            "e3_cohort_pool_routing": 23.579679718023364,
+            "e4_elastic_fee_eviction": -245793.52371998221,
+            "e5_depth_and_corporate_gate": 15260452.39595571
+          }
+        },
+        "max_log_price_drawdown": {
+          "all_disabled_mean": 4.008052448755886,
+          "all_enabled_mean": 6.72219213616885,
+          "total_coupling_effect_mean": 2.714139687412965,
+          "total_coupling_effect_se": 0.38927469047236407,
+          "shapley_means": {
+            "e1_discrete_daa": 0.014230435577293228,
+            "e2_ai_equity_beta": 0.0021038735909413345,
+            "e3_cohort_pool_routing": -0.00014844227352336695,
+            "e4_elastic_fee_eviction": -0.013276004002941353,
+            "e5_depth_and_corporate_gate": 2.711229824521195
+          }
+        },
+        "terminal_log_btc_price": {
+          "all_disabled_mean": 11.388029932437759,
+          "all_enabled_mean": 7.780439439302949,
+          "total_coupling_effect_mean": -3.6075904931348095,
+          "total_coupling_effect_se": 0.20550201719686592,
+          "shapley_means": {
+            "e1_discrete_daa": -0.0056132387631970485,
+            "e2_ai_equity_beta": -0.0033746091939050676,
+            "e3_cohort_pool_routing": 0.0014841811296490426,
+            "e4_elastic_fee_eviction": 0.0135295465950672,
+            "e5_depth_and_corporate_gate": -3.613616372902424
+          }
+        },
+        "total_fee_revenue_btc": {
+          "all_disabled_mean": 486.34945643905684,
+          "all_enabled_mean": 2681.1805603119215,
+          "total_coupling_effect_mean": 2194.8311038728643,
+          "total_coupling_effect_se": 1174.81077990329,
+          "shapley_means": {
+            "e1_discrete_daa": 465.9395382906017,
+            "e2_ai_equity_beta": -7.884998931947024,
+            "e3_cohort_pool_routing": 0.002275463772000898,
+            "e4_elastic_fee_eviction": 1841.282644078936,
+            "e5_depth_and_corporate_gate": -104.50835502849846
+          }
+        },
+        "permanently_insolvent_cohort_fraction": {
+          "all_disabled_mean": 0.12109375,
+          "all_enabled_mean": 0.2109375,
+          "total_coupling_effect_mean": 0.08984375,
+          "total_coupling_effect_se": 0.021826894028958606,
+          "shapley_means": {
+            "e1_discrete_daa": -0.01171875,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -1.0842021724855044e-19,
+            "e5_depth_and_corporate_gate": 0.1015625
+          }
+        },
+        "corporate_equity_wipeout_rate": {
+          "all_disabled_mean": 0.0,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": 0.0,
+          "total_coupling_effect_se": 0.0,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0,
+            "e5_depth_and_corporate_gate": 0.0
+          }
+        },
+        "peak_entity_hhi_lb": {
+          "all_disabled_mean": 0.14432498585940226,
+          "all_enabled_mean": 0.16448833366124324,
+          "total_coupling_effect_mean": 0.020163347801840984,
+          "total_coupling_effect_se": 0.002408613608775907,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0009204465701654255,
+            "e2_ai_equity_beta": 8.422170308159734e-06,
+            "e3_cohort_pool_routing": 0.018383190932245316,
+            "e4_elastic_fee_eviction": -6.483997309322623e-05,
+            "e5_depth_and_corporate_gate": 0.0009161281022153084
+          }
+        }
+      },
+      "pre_remediation_all_disabled_collapse": 0.15625,
+      "pre_remediation_all_enabled_collapse": 1.0,
+      "sealed_all_enabled_first_zero_median_hashrate_date_utc": "2026-05-10",
+      "sealed_all_enabled_zero_median_hashrate_days": 211
+    },
+    "both-1024": {
+      "ablation_coalitions": 32,
+      "ablation_paths_per_coalition": 64,
+      "steps_per_path": 7008,
+      "report_sha256": "d9738a8dc5a5f26744ab328eba807037914a2c83bb3782a53c918ba233b04e73",
+      "estimands": {
+        "hashrate_survival_exceedance": {
+          "all_disabled_mean": 0.21875,
+          "all_enabled_mean": 1.0,
+          "total_coupling_effect_mean": 0.78125,
+          "total_coupling_effect_se": 0.052083333333333336,
+          "shapley_means": {
+            "e1_discrete_daa": 0.08072916666666667,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.005208333333333333,
+            "e5_depth_and_corporate_gate": 0.7057291666666666
+          }
+        },
+        "min_active_hashrate_fraction": {
+          "all_disabled_mean": 0.733854096508366,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": -0.733854096508366,
+          "total_coupling_effect_se": 0.04471502697432373,
+          "shapley_means": {
+            "e1_discrete_daa": -0.061140804639314095,
+            "e2_ai_equity_beta": -5.320578058780181e-06,
+            "e3_cohort_pool_routing": 9.065806262642325e-06,
+            "e4_elastic_fee_eviction": 0.0026187811727902558,
+            "e5_depth_and_corporate_gate": -0.675335818270046
+          }
+        },
+        "peak_epoch_duration_seconds": {
+          "all_disabled_mean": 1353580.5977690292,
+          "all_enabled_mean": 17173413.41634279,
+          "total_coupling_effect_mean": 15819832.818573764,
+          "total_coupling_effect_se": 677928.1069339964,
+          "shapley_means": {
+            "e1_discrete_daa": 1134914.552928859,
+            "e2_ai_equity_beta": -61.50784069657899,
+            "e3_cohort_pool_routing": 288.5702444044353,
+            "e4_elastic_fee_eviction": -307672.9645983531,
+            "e5_depth_and_corporate_gate": 14992364.16783955
+          }
+        },
+        "max_log_price_drawdown": {
+          "all_disabled_mean": 4.011858592741343,
+          "all_enabled_mean": 6.732086976673706,
+          "total_coupling_effect_mean": 2.7202283839323633,
+          "total_coupling_effect_se": 0.39034703165798335,
+          "shapley_means": {
+            "e1_discrete_daa": -0.0009636705824696308,
+            "e2_ai_equity_beta": 0.0005047007592795152,
+            "e3_cohort_pool_routing": -4.4515732055210494e-05,
+            "e4_elastic_fee_eviction": 0.0023696516869345604,
+            "e5_depth_and_corporate_gate": 2.7183622178006743
+          }
+        },
+        "terminal_log_btc_price": {
+          "all_disabled_mean": 11.386810931815157,
+          "all_enabled_mean": 7.770549101793945,
+          "total_coupling_effect_mean": -3.6162618300212124,
+          "total_coupling_effect_se": 0.205809920764891,
+          "shapley_means": {
+            "e1_discrete_daa": 0.007337154774695195,
+            "e2_ai_equity_beta": -0.0028464110289560815,
+            "e3_cohort_pool_routing": 7.728537114435492e-05,
+            "e4_elastic_fee_eviction": -0.005171440819201103,
+            "e5_depth_and_corporate_gate": -3.615658418318895
+          }
+        },
+        "total_fee_revenue_btc": {
+          "all_disabled_mean": 488.65378706762857,
+          "all_enabled_mean": 2440.28114106714,
+          "total_coupling_effect_mean": 1951.6273539995118,
+          "total_coupling_effect_se": 1146.1377237117947,
+          "shapley_means": {
+            "e1_discrete_daa": 334.99548409303287,
+            "e2_ai_equity_beta": 0.0062839472564902524,
+            "e3_cohort_pool_routing": 1.583860930460643,
+            "e4_elastic_fee_eviction": 1629.0465851439565,
+            "e5_depth_and_corporate_gate": -14.00486011519476
+          }
+        },
+        "permanently_insolvent_cohort_fraction": {
+          "all_disabled_mean": 0.11328125,
+          "all_enabled_mean": 0.203125,
+          "total_coupling_effect_mean": 0.08984375,
+          "total_coupling_effect_se": 0.021826894028958606,
+          "shapley_means": {
+            "e1_discrete_daa": -0.005859375,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.00390625,
+            "e5_depth_and_corporate_gate": 0.099609375
+          }
+        },
+        "corporate_equity_wipeout_rate": {
+          "all_disabled_mean": 0.0,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": 0.0,
+          "total_coupling_effect_se": 0.0,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0,
+            "e5_depth_and_corporate_gate": 0.0
+          }
+        },
+        "peak_entity_hhi_lb": {
+          "all_disabled_mean": 0.14432498585940226,
+          "all_enabled_mean": 0.16382034232548154,
+          "total_coupling_effect_mean": 0.01949535646607929,
+          "total_coupling_effect_se": 0.002183483504392823,
+          "shapley_means": {
+            "e1_discrete_daa": 0.001203223986521223,
+            "e2_ai_equity_beta": 9.555952550466255e-06,
+            "e3_cohort_pool_routing": 0.01594017931834933,
+            "e4_elastic_fee_eviction": -0.00036370426726980965,
+            "e5_depth_and_corporate_gate": 0.0027061014759280832
+          }
+        }
+      },
+      "pre_remediation_all_disabled_collapse": 0.15625,
+      "pre_remediation_all_enabled_collapse": 1.0,
+      "sealed_all_enabled_first_zero_median_hashrate_date_utc": "2026-05-13",
+      "sealed_all_enabled_zero_median_hashrate_days": 208
+    },
+    "both-10000": {
+      "ablation_coalitions": 32,
+      "ablation_paths_per_coalition": 64,
+      "steps_per_path": 7008,
+      "report_sha256": "d9738a8dc5a5f26744ab328eba807037914a2c83bb3782a53c918ba233b04e73",
+      "estimands": {
+        "hashrate_survival_exceedance": {
+          "all_disabled_mean": 0.21875,
+          "all_enabled_mean": 1.0,
+          "total_coupling_effect_mean": 0.78125,
+          "total_coupling_effect_se": 0.052083333333333336,
+          "shapley_means": {
+            "e1_discrete_daa": 0.08072916666666667,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.005208333333333333,
+            "e5_depth_and_corporate_gate": 0.7057291666666666
+          }
+        },
+        "min_active_hashrate_fraction": {
+          "all_disabled_mean": 0.733854096508366,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": -0.733854096508366,
+          "total_coupling_effect_se": 0.04471502697432373,
+          "shapley_means": {
+            "e1_discrete_daa": -0.061140804639314095,
+            "e2_ai_equity_beta": -5.320578058780181e-06,
+            "e3_cohort_pool_routing": 9.065806262642325e-06,
+            "e4_elastic_fee_eviction": 0.0026187811727902558,
+            "e5_depth_and_corporate_gate": -0.675335818270046
+          }
+        },
+        "peak_epoch_duration_seconds": {
+          "all_disabled_mean": 1353580.5977690292,
+          "all_enabled_mean": 17173413.41634279,
+          "total_coupling_effect_mean": 15819832.818573764,
+          "total_coupling_effect_se": 677928.1069339964,
+          "shapley_means": {
+            "e1_discrete_daa": 1134914.552928859,
+            "e2_ai_equity_beta": -61.50784069657899,
+            "e3_cohort_pool_routing": 288.5702444044353,
+            "e4_elastic_fee_eviction": -307672.9645983531,
+            "e5_depth_and_corporate_gate": 14992364.16783955
+          }
+        },
+        "max_log_price_drawdown": {
+          "all_disabled_mean": 4.011858592741343,
+          "all_enabled_mean": 6.732086976673706,
+          "total_coupling_effect_mean": 2.7202283839323633,
+          "total_coupling_effect_se": 0.39034703165798335,
+          "shapley_means": {
+            "e1_discrete_daa": -0.0009636705824696308,
+            "e2_ai_equity_beta": 0.0005047007592795152,
+            "e3_cohort_pool_routing": -4.4515732055210494e-05,
+            "e4_elastic_fee_eviction": 0.0023696516869345604,
+            "e5_depth_and_corporate_gate": 2.7183622178006743
+          }
+        },
+        "terminal_log_btc_price": {
+          "all_disabled_mean": 11.386810931815157,
+          "all_enabled_mean": 7.770549101793945,
+          "total_coupling_effect_mean": -3.6162618300212124,
+          "total_coupling_effect_se": 0.205809920764891,
+          "shapley_means": {
+            "e1_discrete_daa": 0.007337154774695195,
+            "e2_ai_equity_beta": -0.0028464110289560815,
+            "e3_cohort_pool_routing": 7.728537114435492e-05,
+            "e4_elastic_fee_eviction": -0.005171440819201103,
+            "e5_depth_and_corporate_gate": -3.615658418318895
+          }
+        },
+        "total_fee_revenue_btc": {
+          "all_disabled_mean": 488.65378706762857,
+          "all_enabled_mean": 2440.28114106714,
+          "total_coupling_effect_mean": 1951.6273539995118,
+          "total_coupling_effect_se": 1146.1377237117947,
+          "shapley_means": {
+            "e1_discrete_daa": 334.99548409303287,
+            "e2_ai_equity_beta": 0.0062839472564902524,
+            "e3_cohort_pool_routing": 1.583860930460643,
+            "e4_elastic_fee_eviction": 1629.0465851439565,
+            "e5_depth_and_corporate_gate": -14.00486011519476
+          }
+        },
+        "permanently_insolvent_cohort_fraction": {
+          "all_disabled_mean": 0.11328125,
+          "all_enabled_mean": 0.203125,
+          "total_coupling_effect_mean": 0.08984375,
+          "total_coupling_effect_se": 0.021826894028958606,
+          "shapley_means": {
+            "e1_discrete_daa": -0.005859375,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.00390625,
+            "e5_depth_and_corporate_gate": 0.099609375
+          }
+        },
+        "corporate_equity_wipeout_rate": {
+          "all_disabled_mean": 0.0,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": 0.0,
+          "total_coupling_effect_se": 0.0,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0,
+            "e5_depth_and_corporate_gate": 0.0
+          }
+        },
+        "peak_entity_hhi_lb": {
+          "all_disabled_mean": 0.14432498585940226,
+          "all_enabled_mean": 0.16382034232548154,
+          "total_coupling_effect_mean": 0.01949535646607929,
+          "total_coupling_effect_se": 0.002183483504392823,
+          "shapley_means": {
+            "e1_discrete_daa": 0.001203223986521223,
+            "e2_ai_equity_beta": 9.555952550466255e-06,
+            "e3_cohort_pool_routing": 0.01594017931834933,
+            "e4_elastic_fee_eviction": -0.00036370426726980965,
+            "e5_depth_and_corporate_gate": 0.0027061014759280832
+          }
+        }
+      },
+      "pre_remediation_all_disabled_collapse": 0.15625,
+      "pre_remediation_all_enabled_collapse": 1.0,
+      "sealed_all_enabled_first_zero_median_hashrate_date_utc": "2026-05-14",
+      "sealed_all_enabled_zero_median_hashrate_days": 207
+    }
+  },
+  "unbundled_configured_nu_065_diagnostic": {
+    "etf-only-1024-nu065": {
+      "ablation_coalitions": 32,
+      "ablation_paths_per_coalition": 64,
+      "steps_per_path": 7008,
+      "report_sha256": "8ce7d4737b5f58af9292a0ca9eedc9c3441183bf4c91ca4b16082822757e096b",
+      "estimands": {
+        "hashrate_survival_exceedance": {
+          "all_disabled_mean": 0.84375,
+          "all_enabled_mean": 1.0,
+          "total_coupling_effect_mean": 0.15625,
+          "total_coupling_effect_se": 0.045745315919462494,
+          "shapley_means": {
+            "e1_discrete_daa": 0.05859375,
+            "e2_ai_equity_beta": 0.0013020833333333333,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.0013020833333333333,
+            "e5_depth_and_corporate_gate": 0.09765625
+          }
+        },
+        "min_active_hashrate_fraction": {
+          "all_disabled_mean": 0.11612231914465396,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": -0.11612231914465396,
+          "total_coupling_effect_se": 0.0296210486433023,
+          "shapley_means": {
+            "e1_discrete_daa": -0.0391369454450127,
+            "e2_ai_equity_beta": -0.00036576584528049246,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.003493694453196429,
+            "e5_depth_and_corporate_gate": -0.08011330230755719
+          }
+        },
+        "peak_epoch_duration_seconds": {
+          "all_disabled_mean": 7344733.54245584,
+          "all_enabled_mean": 16662647.170759926,
+          "total_coupling_effect_mean": 9317913.628304085,
+          "total_coupling_effect_se": 1030574.915321557,
+          "shapley_means": {
+            "e1_discrete_daa": 1507764.456552663,
+            "e2_ai_equity_beta": -50.983329901285884,
+            "e3_cohort_pool_routing": -1.6036218006756826,
+            "e4_elastic_fee_eviction": -443818.1638538051,
+            "e5_depth_and_corporate_gate": 8254019.922556929
+          }
+        },
+        "max_log_price_drawdown": {
+          "all_disabled_mean": 4.585131072214053,
+          "all_enabled_mean": 7.040602380757023,
+          "total_coupling_effect_mean": 2.4554713085429705,
+          "total_coupling_effect_se": 0.5124578023465727,
+          "shapley_means": {
+            "e1_discrete_daa": 0.002057668402698613,
+            "e2_ai_equity_beta": 0.0003998636256171089,
+            "e3_cohort_pool_routing": -8.030027853350718e-08,
+            "e4_elastic_fee_eviction": -0.0004385044625817944,
+            "e5_depth_and_corporate_gate": 2.453452361277515
+          }
+        },
+        "terminal_log_btc_price": {
+          "all_disabled_mean": 10.480128839783273,
+          "all_enabled_mean": 7.01606055265615,
+          "total_coupling_effect_mean": -3.4640682871271236,
+          "total_coupling_effect_se": 0.2934530589004673,
+          "shapley_means": {
+            "e1_discrete_daa": -0.002941647607670527,
+            "e2_ai_equity_beta": -0.0004952188696325597,
+            "e3_cohort_pool_routing": 8.599667429947297e-08,
+            "e4_elastic_fee_eviction": 0.00024904141812754884,
+            "e5_depth_and_corporate_gate": -3.460880548064622
+          }
+        },
+        "total_fee_revenue_btc": {
+          "all_disabled_mean": 364.5428431072931,
+          "all_enabled_mean": 3086.230629796157,
+          "total_coupling_effect_mean": 2721.6877866888635,
+          "total_coupling_effect_se": 1212.7931792440847,
+          "shapley_means": {
+            "e1_discrete_daa": 778.9984531273981,
+            "e2_ai_equity_beta": -1.243543242830457,
+            "e3_cohort_pool_routing": 0.017099952396123934,
+            "e4_elastic_fee_eviction": 2814.369961514373,
+            "e5_depth_and_corporate_gate": -870.4541846624729
+          }
+        },
+        "permanently_insolvent_cohort_fraction": {
+          "all_disabled_mean": 0.140625,
+          "all_enabled_mean": 0.25,
+          "total_coupling_effect_mean": 0.109375,
+          "total_coupling_effect_se": 0.023540613124339842,
+          "shapley_means": {
+            "e1_discrete_daa": -0.007161458333333333,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.003255208333333333,
+            "e5_depth_and_corporate_gate": 0.11979166666666667
+          }
+        },
+        "corporate_equity_wipeout_rate": {
+          "all_disabled_mean": 0.0,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": 0.0,
+          "total_coupling_effect_se": 0.0,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0,
+            "e5_depth_and_corporate_gate": 0.0
+          }
+        },
+        "peak_entity_hhi_lb": {
+          "all_disabled_mean": 0.14432498585940226,
+          "all_enabled_mean": 0.16536747938205987,
+          "total_coupling_effect_mean": 0.021042493522657614,
+          "total_coupling_effect_se": 0.0024319314423724117,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0006661614565366238,
+            "e2_ai_equity_beta": 4.211085154079867e-06,
+            "e3_cohort_pool_routing": 0.029335317611073324,
+            "e4_elastic_fee_eviction": -0.00024629479011565366,
+            "e5_depth_and_corporate_gate": -0.008716901839990758
+          }
+        }
+      },
+      "hindcast_1024_terminal_median_etf_aum_btc": 871477.8666486184,
+      "hindcast_1024_first_zero_median_hashrate_date_utc": "2026-05-19",
+      "hindcast_1024_zero_median_hashrate_days": 202,
+      "hindcast_1024_terminal_median_spot_usd": 166.984961726113
+    },
+    "both-1024-nu065": {
+      "ablation_coalitions": 32,
+      "ablation_paths_per_coalition": 64,
+      "steps_per_path": 7008,
+      "report_sha256": "0e16f1ccad9838b19b4e85e960d7c0d0c748b6bbe06495e2ae46abaa4bdff00f",
+      "estimands": {
+        "hashrate_survival_exceedance": {
+          "all_disabled_mean": 0.828125,
+          "all_enabled_mean": 1.0,
+          "total_coupling_effect_mean": 0.171875,
+          "total_coupling_effect_se": 0.04753177456453702,
+          "shapley_means": {
+            "e1_discrete_daa": 0.06510416666666667,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0026041666666666665,
+            "e5_depth_and_corporate_gate": 0.10416666666666667
+          }
+        },
+        "min_active_hashrate_fraction": {
+          "all_disabled_mean": 0.14258960953957117,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": -0.14258960953957117,
+          "total_coupling_effect_se": 0.03370478337532766,
+          "shapley_means": {
+            "e1_discrete_daa": -0.045598856536590765,
+            "e2_ai_equity_beta": 2.849947578226767e-05,
+            "e3_cohort_pool_routing": -6.267061956463515e-08,
+            "e4_elastic_fee_eviction": 0.0007504143960285803,
+            "e5_depth_and_corporate_gate": -0.0977696042041717
+          }
+        },
+        "peak_epoch_duration_seconds": {
+          "all_disabled_mean": 6408996.569459543,
+          "all_enabled_mean": 16288927.830594648,
+          "total_coupling_effect_mean": 9879931.261135107,
+          "total_coupling_effect_se": 1020484.249943333,
+          "shapley_means": {
+            "e1_discrete_daa": 2214074.0870331977,
+            "e2_ai_equity_beta": -4061.816051542201,
+            "e3_cohort_pool_routing": 6.381081206589553,
+            "e4_elastic_fee_eviction": -1003222.761358409,
+            "e5_depth_and_corporate_gate": 8673135.370430654
+          }
+        },
+        "max_log_price_drawdown": {
+          "all_disabled_mean": 4.586947691463324,
+          "all_enabled_mean": 7.040762223244378,
+          "total_coupling_effect_mean": 2.4538145317810534,
+          "total_coupling_effect_se": 0.5130872426510222,
+          "shapley_means": {
+            "e1_discrete_daa": 0.003213632163116178,
+            "e2_ai_equity_beta": -0.00059664030563451,
+            "e3_cohort_pool_routing": 1.8810485187398254e-07,
+            "e4_elastic_fee_eviction": -0.0006853005919455169,
+            "e5_depth_and_corporate_gate": 2.451882652410665
+          }
+        },
+        "terminal_log_btc_price": {
+          "all_disabled_mean": 10.474597111118326,
+          "all_enabled_mean": 7.015989420888946,
+          "total_coupling_effect_mean": -3.45860769022938,
+          "total_coupling_effect_se": 0.29328212729267583,
+          "shapley_means": {
+            "e1_discrete_daa": -0.0032660956490473633,
+            "e2_ai_equity_beta": 0.0007215177552714491,
+            "e3_cohort_pool_routing": -1.0662892110310796e-07,
+            "e4_elastic_fee_eviction": 0.0009252675630022221,
+            "e5_depth_and_corporate_gate": -3.4569882732696855
+          }
+        },
+        "total_fee_revenue_btc": {
+          "all_disabled_mean": 386.4161399137083,
+          "all_enabled_mean": 4340.145063520907,
+          "total_coupling_effect_mean": 3953.7289236071983,
+          "total_coupling_effect_se": 1520.303817893013,
+          "shapley_means": {
+            "e1_discrete_daa": 963.8835050875657,
+            "e2_ai_equity_beta": 3.396286284937512,
+            "e3_cohort_pool_routing": 0.16126280299482462,
+            "e4_elastic_fee_eviction": 3259.8902322991416,
+            "e5_depth_and_corporate_gate": -273.6023628674411
+          }
+        },
+        "permanently_insolvent_cohort_fraction": {
+          "all_disabled_mean": 0.12890625,
+          "all_enabled_mean": 0.2421875,
+          "total_coupling_effect_mean": 0.11328125,
+          "total_coupling_effect_se": 0.022909690158310774,
+          "shapley_means": {
+            "e1_discrete_daa": -0.005208333333333333,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": -0.005208333333333333,
+            "e5_depth_and_corporate_gate": 0.12369791666666667
+          }
+        },
+        "corporate_equity_wipeout_rate": {
+          "all_disabled_mean": 0.0,
+          "all_enabled_mean": 0.0,
+          "total_coupling_effect_mean": 0.0,
+          "total_coupling_effect_se": 0.0,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0,
+            "e2_ai_equity_beta": 0.0,
+            "e3_cohort_pool_routing": 0.0,
+            "e4_elastic_fee_eviction": 0.0,
+            "e5_depth_and_corporate_gate": 0.0
+          }
+        },
+        "peak_entity_hhi_lb": {
+          "all_disabled_mean": 0.14432498585940226,
+          "all_enabled_mean": 0.16458114663832552,
+          "total_coupling_effect_mean": 0.020256160778923255,
+          "total_coupling_effect_se": 0.002131627861270899,
+          "shapley_means": {
+            "e1_discrete_daa": 0.0019478769662525516,
+            "e2_ai_equity_beta": 0.00014701841658411723,
+            "e3_cohort_pool_routing": 0.027135941185520585,
+            "e4_elastic_fee_eviction": -4.046312261617956e-05,
+            "e5_depth_and_corporate_gate": -0.00893421266681782
+          }
+        }
+      },
+      "hindcast_1024_terminal_median_etf_aum_btc": 871132.4710233972,
+      "hindcast_1024_first_zero_median_hashrate_date_utc": "2026-05-23",
+      "hindcast_1024_zero_median_hashrate_days": 198,
+      "hindcast_1024_terminal_median_spot_usd": 166.98495546177833
+    }
+  }
+}

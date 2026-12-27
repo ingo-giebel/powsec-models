@@ -2,11 +2,11 @@
 title: "PoW Security Models binding requirements"
 document_type: "standard"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -16,7 +16,7 @@ This document records durable product and architectural requirements for PoW Sec
 
 ## 1. Requirements
 
-Table 1 records each binding requirement with a durable architectural rationale.
+Table 1 records each binding requirement with a durable architectural rationale. Named issuer tickers in Table 1 are illustrative cohort examples rather than an exhaustive required ticker list.
 
 **Table 1.** Binding requirements. `ID` is a stable reference, `Requirement` states what must hold, and `Rationale` identifies the owning specification, standard, or design decision.
 
@@ -26,7 +26,7 @@ Table 1 records each binding requirement with a durable architectural rationale.
 | `PSM-REQ-002` | Simulation and analysis code MUST contain zero hard-coded tuning constants: every economic, consensus, liquidity, fleet, and Monte Carlo parameter MUST load from validated configuration or declared scenario metadata with documented defaults. | [CONCEPT](concept/CONCEPT.md) section 3 and reproducibility discipline |
 | `PSM-REQ-003` | The `v1.2.0` Python reference scripts, CSV/PDF outputs, and February 2026 manuscript (`DOI: 10.5281/zenodo.18675186`) MUST remain frozen and reproducible under `legacy/` for out-of-sample head-to-head backtesting. | [PROVENANCE](legacy/PROVENANCE.md) and [CONCEPT](concept/CONCEPT.md) section 4 (`M3` ex-post backtest contract) |
 | `PSM-REQ-004` | Difficulty adjustment MUST be modeled at discrete epoch boundaries (`2016` blocks default) with Poisson block arrivals and epoch-duration dilation under hashrate drops. | [CONCEPT](concept/CONCEPT.md) section 2.3; transient attack windows |
-| `PSM-REQ-005` | Miner balance-sheet stress MUST couple Bitcoin hashprice shocks with equity/capital-market and AI/HPC counterparty beta (`CORZ`, `WULF`, `IREN`, `BTDR` vs. pure-play fleets), curtailment options, debt covenants, and inventory liquidation. | [CONCEPT](concept/CONCEPT.md) section 2.5; resolves the December 2026 AI/HPC pivot paradox |
+| `PSM-REQ-005` | Miner balance-sheet stress MUST couple Bitcoin hashprice shocks with equity/capital-market and AI/HPC counterparty beta (such as `CORZ`, `WULF`, `IREN` vs. pure-play fleets), curtailment options, debt covenants, and inventory liquidation. | [CONCEPT](concept/CONCEPT.md) section 2.5; December 2026 AI/HPC pivot |
 | `PSM-REQ-006` | Pool concentration and protocol governance models MUST distinguish nominal pool share from entity-adjusted control, Stratum V2 job negotiation, and economic miner signaling thresholds calibrated against empirical signaling outcomes (`BIP-110`). | [CONCEPT](concept/CONCEPT.md) section 2.6 |
 | `PSM-REQ-007` | Exit cascades MUST model state-dependent liquidity evaporation, OTC bounds, ETF/basis unwinds, corporate treasury index mechanics (`MSTR`/MSCI), and narrative shocks. | [CONCEPT](concept/CONCEPT.md) section 2.7; replaces `v1.2.0` constant-ADV assumptions |
 | `PSM-REQ-008` | Every stochastic run MUST accept an explicit `ChaCha` seed and emit provenance metadata (configuration SHA-256, dataset manifest SHA-256, seed, crate version) for deterministic replay. | [CONCEPT](concept/CONCEPT.md) sections 2.1 and 3; reproducibility |

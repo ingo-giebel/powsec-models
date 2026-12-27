@@ -119,7 +119,8 @@
         "configuration/fixtures/invalid-eviction-below-block-weight.json",
         "configuration/fixtures/invalid-avoided-tariff-with-credit.json",
         "configuration/fixtures/invalid-all-cohorts-inactive.json",
-        "configuration/fixtures/invalid-unknown-cohort-property.json"
+        "configuration/fixtures/invalid-unknown-cohort-property.json",
+        "configuration/fixtures/invalid-signaling-window-too-large.json"
       ]
     },
     {

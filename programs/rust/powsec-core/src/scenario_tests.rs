@@ -239,7 +239,7 @@ fn verifies_scenario_pinned_to_both_frozen_empirical_manifests() {
 }
 
 #[test]
-fn rejects_all_eleven_negative_eng036_scenario_fixtures() {
+fn rejects_all_negative_eng036_scenario_fixtures() {
     let root = repo_root();
     let policy = test_policy();
     let invalid_fixtures = [
@@ -251,6 +251,7 @@ fn rejects_all_eleven_negative_eng036_scenario_fixtures() {
         "configuration/fixtures/invalid-eviction-below-block-weight.json",
         "configuration/fixtures/invalid-scenario-id-trailing-newline.json",
         "configuration/fixtures/invalid-seed-trailing-newline.json",
+        "configuration/fixtures/invalid-signaling-window-too-large.json",
         "configuration/fixtures/invalid-sobol-non-power-of-two.json",
         "configuration/fixtures/invalid-unknown-cohort-property.json",
         "configuration/fixtures/invalid-wrong-schema-id.json",

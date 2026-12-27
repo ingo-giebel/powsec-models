@@ -48,6 +48,18 @@ POWER_ONLY = [("Hydro", 13.6512), ("AI sites", 19.6512)]
 # Tables replaced in the corrected evaluation vintage; see data/README.md, section 5.
 REVISED = {"btc-spot-and-ai-index-daily-2023", "public-miners-filings-2023"}
 
+# Engine-ablation inputs regenerated after review 20261227-01 with the remediated
+# switched-off counterfactuals (`powsec-cli` `2.2.0-alpha.1`); see paper/figures/README.md.
+# The frozen `v2.1.0` manifest keeps authenticating every all-links-on input.
+REMEDIATED = {
+    "engine-ablation-shapley.csv": (
+        "85c545e71b74e959cffdbe3096b950b6910b758ac4b7ccc744cbfa4624b725ed"
+    ),
+    "engine-ablation-coalitions.csv": (
+        "0562878c81ae6961128e25a2e27d53926a220cf143625e3bcc87b45166f90e3d"
+    ),
+}
+
 
 def data(name, key):
     name += "-2026-r2" if name in REVISED else "-2026"
@@ -66,10 +78,12 @@ def sealed(folder):
         "hindcast-daily-summary.csv",
         "early-warning-indicators.csv",
         "engine-ablation-shapley.csv",
+        "engine-ablation-coalitions.csv",
         "table3-scorecard.json",
     ]:
         raw = (folder / name).read_bytes()
-        if hashlib.sha256(raw).hexdigest() != hashes[name]:
+        expected = REMEDIATED.get(name, hashes.get(name))
+        if hashlib.sha256(raw).hexdigest() != expected:
             raise ValueError(f"Checksum mismatch: {name}")
         out[name] = (
             json.loads(raw)["rows"]
@@ -4213,6 +4227,9 @@ def simrepair(s):
         ]
     )
     opening = obs_aum[0]
+    remediated = json.loads((ROUND_14 / "remediated_ablation14.json").read_bytes())[
+        "cells"
+    ]
 
     def cell_series(cell):
         cdir = ROUND_14 / "runs" / cell
@@ -4233,12 +4250,7 @@ def simrepair(s):
                 (cdir / "hindcast-daily-summary.csv").read_text().splitlines()
             )
         )
-        shap = list(
-            csv.DictReader(
-                (cdir / "engine-ablation-shapley.csv").read_text().splitlines()
-            )
-        )
-        surv = next(r for r in shap if r["estimand"] == "hashrate_survival_exceedance")
+        surv = remediated[cell]["estimands"]["hashrate_survival_exceedance"]
         return (
             x_aum,
             y_aum / 1e6,
@@ -4356,15 +4368,15 @@ def simrepair(s):
     spot_lo = min(etf[3], both1k[3], both10k[3])
     spot_hi = max(etf[3], both1k[3], both10k[3])
     box_text = (
-        f"Feedback off (all_disabled): collapse drops {100 * base[4]:.1f}% → {100 * both10k[4]:.1f}%\n"
-        f"All coupled (all_enabled): {100 * both10k[5]:.0f}% collapse 16–20 d earlier (May 10–14)\n"
-        f"Terminal median spot: ${spot_lo:,.0f}–${spot_hi:,.0f} vs. ${base[3]:,.0f} (v2.1.0)"
+        f"Links off: fund repair cuts collapse {100 * base[4]:.1f}% → {100 * etf[4]:.1f}% ({100 * both10k[4]:.1f}% Both)\n"
+        f"Links on vs. May 30 v2.1.0: Both −16–17 d, ETF −20 d, Miner +6 d\n"
+        f"Terminal median spot (ETF/Both): ${spot_lo:,.0f}–${spot_hi:,.0f} vs. ${base[3]:,.0f} (v2.1.0)"
     )
     b.text(
-        date(2026, 6, 4),
+        date(2026, 6, 9),
         415,
         box_text,
-        size=6.95,
+        size=6.85,
         color=INK,
         va="center",
         ha="left",

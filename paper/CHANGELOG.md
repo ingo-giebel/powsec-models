@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.49.0"
+version: "0.50.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261227-005
+
+```yaml
+id: "CHG-20261227-005"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/paper.qmd"
+breaking: false
+```
+
+Corrects the simulation passages of the manuscript source after review `20261227-01`: states the law of the switched-off block-production and fee links, reports the regenerated Shapley attribution (`engine-ablation-shapley.csv`, seal `a2d01af3656e`, with all `32` coalition means in `engine-ablation-coalitions.csv`), names `v2.1.0` (`May 30, 2026`) as the reference of the Round 14 collapse-date shifts (`16–17` days earlier with both repairs, `20` days with the fund-flow repair alone, `6` days later with the miner tariff-band repair alone), reports the remediated switched-off collapse rates, credits the fund-flow repair under switched-off links in the study-60 caption, cites Saltelli and others (2010) for the centered first-order Sobol estimator, notes that the MSCI index-exclusion equity-outflow channel is `0` in the ex-ante scenario and that `MUST_SIGNAL` is the label of this simulation, and discloses the configured temporary-impact exponent. `paper.tex` and `paper.pdf` are not rebuilt by this change.
 
 ## CHG-20261227-004
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.33.0"
+version: "0.34.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261227-005
+
+```yaml
+id: "CHG-20261227-005"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/figures.py"
+  - "programs/python/test_figures.py"
+breaking: false
+```
+
+Reads the remediated Round 14 switched-off collapse rates from `research/round-14-simrepair/remediated_ablation14.json`, rewrites the study-60 callout so that it credits the fund-flow repair under switched-off links against the `v2.1.0` reference date and stays clear of the Miner-only curve, pins the SHA-256 digests of the regenerated `engine-ablation-shapley.csv` and `engine-ablation-coalitions.csv` in `sealed()` while the frozen `v2.1.0` manifest keeps authenticating every all-links-on input, and adds a test that derives the four collapse dates and five switched-off collapse rates from the committed runs and compares them with the manuscript and README texts.
 
 ## CHG-20261227-004
 

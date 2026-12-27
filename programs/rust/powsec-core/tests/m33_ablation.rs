@@ -621,6 +621,19 @@ fn full_factorial_32_exercises_all_5_channels_interactions_and_thread_invariance
         e4_loo.marginal_contribution_mean.abs() > 0.0,
         "Engine 4 elasticity/eviction must shift TotalFeeRevenueBtc"
     );
+    // Bounded switched-off fee counterfactual (D-02 Option A): across all 32 coalitions, mean
+    // daily fee revenue must stay strictly below the historical daily fee record (1,257.7 BTC/day).
+    let days_r1 = (steps as f64) * verified.config.simulation.time_step_hours / 24.0;
+    for coalition in &r1.coalitions {
+        let total_fee_btc =
+            find_estimand(coalition, AblationEstimand::TotalFeeRevenueBtc)?.point_mean;
+        let mean_daily_fee_btc = total_fee_btc / days_r1;
+        assert!(
+            (0.0..1_257.7).contains(&mean_daily_fee_btc),
+            "coalition {} mean daily fee revenue {mean_daily_fee_btc} BTC/day exceeded 1,257.7 BTC/day",
+            coalition.canonical_slug
+        );
+    }
     // Independently verify signed LOO, pairwise L2O, top-coalition interaction, and Shapley
     // efficiency from coalition summary means.
     let v_all = find_estimand(
@@ -1480,8 +1493,8 @@ fn static_engine3_concentration_preserves_step_zero_hhi_and_nakamoto_exactly() -
 
     // Verify zero pre-activation filtering and zero activation purge occur from step 0 when
     // Engine 3 is disabled on a non-SV2 (theta = 0.0) filtering pool:
-    // (1) pre_activation_filters_inscriptions = true with E3-only vs none shifts fees via
-    //     capacity-constrained backlog accumulation;
+    // (1) pre_activation_filters_inscriptions = true with E3-only vs none reduces serviced
+    //     inscription weight at the fixed opening clearing fee (under D-02 Option A);
     // (2) soft_fork_active = true at step 0 (initial_signaled_blocks_in_window = 2016) produces
     //     bitwise-identical E3-off results to initial_signaled_blocks_in_window = 0 (no purge).
     let non_sv2_json = json.replace(
@@ -1504,8 +1517,8 @@ fn static_engine3_concentration_preserves_step_zero_hhi_and_nakamoto_exactly() -
     let fee_e3_only = find_estimand(f_e3_only, AblationEstimand::TotalFeeRevenueBtc)?.point_mean;
     let fee_none = find_estimand(f_none, AblationEstimand::TotalFeeRevenueBtc)?.point_mean;
     assert!(
-        fee_e3_only > fee_none,
-        "expected E3 pre-activation filtering congestion vs unfiltered E3-off (fee_none={fee_none}, fee_e3_only={fee_e3_only})"
+        fee_e3_only < fee_none,
+        "expected E3 pre-activation filtering at fixed ablated feerate to reduce serviced fee revenue vs unfiltered E3-off (fee_none={fee_none}, fee_e3_only={fee_e3_only})"
     );
 
     let active_sf_json = non_sv2_json.replace(

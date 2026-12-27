@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.2"
+version: "0.20.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261227-004
+
+```yaml
+id: "CHG-20261227-004"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/provenance.csv"
+  - "research/README.md"
+  - "research/round-14-simrepair"
+breaking: false
+```
+
+Registers `round-14-simrepair/remediated_ablation14.json` in `provenance.csv` (`850` verified files) and records the dated amendment appended to `round-14-simrepair/AMENDMENTS.txt` with its original SHA-256 preserved, updating the file counts in `README.md`. The amendment and `round-14-simrepair/README.md` report the rerun switched-off (`v(empty)`) collapse rates under the remediated counterfactuals (`95.31%` for Baseline and Miner-only, `25.00%` for ETF-only, `21.88%` for Both) and the exact collapse-date shifts relative to `v2.1.0`; every file sealed in `HASHES.txt` stays unmodified.
 
 ## CHG-20261227-003
 

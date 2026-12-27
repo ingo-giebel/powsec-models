@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.123.0"
+version: "0.124.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261227-005
+
+```yaml
+id: "CHG-20261227-005"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "BINDING-REQUIREMENTS.md"
+  - "README.md"
+  - "VISION.html"
+  - "project-manifest.json"
+breaking: false
+```
+
+Remediates the switched-off counterfactuals of the coupled simulation after review `20261227-01` (`F-01`, `F-04`, `F-05`, `F-06`, `F-37`, and `F-38` under `D-01`, `D-02`, and `D-09`). Amends `PSM-REQ-005` so that the named AI/HPC-pivot miners are illustrative cohort examples rather than a required ticker list (`BINDING-REQUIREMENTS.md` `0.5.0`), registers the negative scenario fixture `invalid-signaling-window-too-large.json` in `project-manifest.json`, and restates the headline collapse result in `README.md` and the ablation note in `VISION.html` from the regenerated attribution: relative to `v2.1.0` (`May 30, 2026`), full coupling still collapses mining `16–17` days earlier with both repairs, `20` days earlier with the fund-flow repair alone, and `6` days later with the miner tariff-band repair alone; with all five links switched off, mining power averages `6.2%` of its starting level at its lowest point and drops below half in `61` of `64` paths. The engine, test, figure, concept, configuration, and Round 14 changes are recorded in the changelogs of `programs/rust`, `programs/python`, `paper`, `paper/figures`, `concept`, `configuration`, and `research`.
 
 ## CHG-20261227-004
 

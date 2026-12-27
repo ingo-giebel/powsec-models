@@ -837,10 +837,11 @@ fn validate_engine3_config(config: &Engine3PoolGovernanceConfig) -> Result<(), S
     }
     let sig = &config.soft_fork_signaling;
     if sig.signaling_window_blocks == 0
+        || sig.signaling_window_blocks > crate::consensus::MAX_SIGNALING_WINDOW_BLOCKS
         || sig.initial_signaled_blocks_in_window > sig.signaling_window_blocks
     {
         return Err(SimulationError::InvalidGovernanceState {
-            detail: "signaling_window_blocks must be >= 1 and >= initial_signaled_blocks_in_window",
+            detail: "signaling_window_blocks must lie in 1..=52560 and >= initial_signaled_blocks_in_window",
         });
     }
     if !sig.activation_threshold.is_finite()
@@ -1380,6 +1381,10 @@ mod tests {
         for invalid in [
             SoftForkSignalingConfig {
                 signaling_window_blocks: 0,
+                ..sig
+            },
+            SoftForkSignalingConfig {
+                signaling_window_blocks: crate::consensus::MAX_SIGNALING_WINDOW_BLOCKS + 1,
                 ..sig
             },
             SoftForkSignalingConfig {

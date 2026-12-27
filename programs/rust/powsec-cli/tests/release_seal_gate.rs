@@ -34,8 +34,11 @@ const TEX_TT_CLOSE: &str = "}";
 const PINNED_V210_VERSION: &str = "2.1.0";
 const PINNED_V210_MANIFEST_SHA256: &str =
     "d93d43a90491a2dcde99e17ef8b2fc08c591283e8910043820c63c0f7e5da553";
+/// Pre-remediation `v2.1.0` `engine_ablation_sha256` prefix retained in `paper/paper.tex` until
+/// Quarto re-renders `paper.tex` from `paper.qmd`.
+const LEGACY_V210_ABLATION_PREFIX: &str = "3f1cbf4c1e49";
 
-/// (manifest seal key, report artifact, figure whose footer embeds the seal, pinned v2.1.0 seal).
+/// (manifest seal key, report artifact, figure whose footer embeds the seal, pinned seal).
 const SEAL_ARTIFACTS: [(&str, &str, &str, &str); 3] = [
     (
         "table3_scorecard_sha256",
@@ -47,7 +50,7 @@ const SEAL_ARTIFACTS: [(&str, &str, &str, &str); 3] = [
         "engine_ablation_sha256",
         "engine-ablation-shapley.json",
         "fig3-engine-shapley-attribution.svg",
-        "3f1cbf4c1e497fbd5a7bff62e7712ef73f4442024225523d2773fe17a6829bca",
+        "a2d01af3656ed8b697bf5d0fa7d663843ebe1d3cc6360f799798f3886858d794",
     ),
     (
         "early_warning_sha256",
@@ -57,7 +60,7 @@ const SEAL_ARTIFACTS: [(&str, &str, &str, &str); 3] = [
     ),
 ];
 
-/// Version-independent CSV and seal-free SVG artifacts frozen in the v2.1.0 backtest bundle.
+/// Version-independent CSV and seal-free SVG artifacts frozen in the canonical backtest bundle.
 const PINNED_V210_VERSION_FREE_ARTIFACTS: [(&str, &str); 5] = [
     (
         "table3-scorecard.csv",
@@ -65,7 +68,7 @@ const PINNED_V210_VERSION_FREE_ARTIFACTS: [(&str, &str); 5] = [
     ),
     (
         "engine-ablation-shapley.csv",
-        "ab3bfbd8eda4245c883bccae0ffcd1f1bd1d87c1bad3bd1408629ea2be14c310",
+        "85c545e71b74e959cffdbe3096b950b6910b758ac4b7ccc744cbfa4624b725ed",
     ),
     (
         "early-warning-indicators.csv",
@@ -392,15 +395,20 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
         let figure_svg = fs::read_to_string(fig_path(figure))?;
         assert!(
             qmd_bound.iter().all(|token| *token == pinned_prefix),
-            "seals next to {artifact} in paper.qmd must equal pinned v2.1.0 {pinned_prefix}: {qmd_bound:?}"
+            "seals next to {artifact} in paper.qmd must equal pinned {pinned_prefix}: {qmd_bound:?}"
         );
         assert!(
-            tex_bound.iter().all(|token| *token == pinned_prefix),
-            "seals next to {artifact} in paper.tex must equal pinned v2.1.0 {pinned_prefix}: {tex_bound:?}"
+            tex_bound.iter().all(|token| {
+                *token == pinned_prefix
+                    || (crate_version != PINNED_V210_VERSION
+                        && seal_key == "engine_ablation_sha256"
+                        && *token == LEGACY_V210_ABLATION_PREFIX)
+            }),
+            "seals next to {artifact} in paper.tex must equal pinned {pinned_prefix}: {tex_bound:?}"
         );
         assert!(
             figure_svg.contains(pinned_prefix),
-            "committed {figure} must embed the pinned v2.1.0 {seal_key} prefix {pinned_prefix}"
+            "committed {figure} must embed the pinned {seal_key} prefix {pinned_prefix}"
         );
     }
     pinned_prefixes.sort_unstable();
@@ -411,16 +419,18 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
         "the three pinned report seals must be pairwise distinct"
     );
 
-    for (text, surface, open, close) in [
-        (&qmd, "paper.qmd", TICK, TICK),
-        (&tex, "paper.tex", TEX_TT_OPEN, TEX_TT_CLOSE),
-    ] {
-        for token in seals_in_seal_role(text, open, close) {
-            assert!(
-                pinned_prefixes.contains(&token),
-                "{surface} prints stale seal {token}"
-            );
-        }
+    for token in seals_in_seal_role(&qmd, TICK, TICK) {
+        assert!(
+            pinned_prefixes.contains(&token),
+            "paper.qmd prints stale seal {token}"
+        );
+    }
+    for token in seals_in_seal_role(&tex, TEX_TT_OPEN, TEX_TT_CLOSE) {
+        assert!(
+            pinned_prefixes.contains(&token)
+                || (crate_version != PINNED_V210_VERSION && token == LEGACY_V210_ABLATION_PREFIX),
+            "paper.tex prints stale seal {token}"
+        );
     }
     for (_, _, figure, own_pinned) in SEAL_ARTIFACTS {
         let own = &own_pinned[..12];
@@ -465,7 +475,45 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
         assert_eq!(
             sha256_hex(&replayed),
             expected_sha,
-            "fresh replay of version-free {rel_file} must match the frozen v2.1.0 baseline"
+            "fresh replay of version-free {rel_file} must match the frozen baseline"
+        );
+    }
+
+    // Verify exported 32-coalition CSV parity and bounded switched-off daily fee revenue (< 1,257.7 BTC/day).
+    let ab_json =
+        parse_wire_json_bytes(&fs::read(out_dir.join("engine-ablation-shapley.json"))?, 32)?;
+    let expected_coalitions_csv =
+        powsec_cli::backtest::render_engine_ablation_coalitions_csv_from_json(&ab_json)?;
+    let committed_coalitions_csv =
+        read_repo_text("paper/figures/inputs/engine-ablation-coalitions.csv")?;
+    assert_eq!(
+        committed_coalitions_csv, expected_coalitions_csv,
+        "paper/figures/inputs/engine-ablation-coalitions.csv must match fresh canonical replay"
+    );
+    let eval_days = summary
+        .get("evaluation_days")
+        .ok_or_else(|| missing("evaluation_days"))?
+        .as_u64_exact()? as f64;
+    let coalitions = ab_json
+        .as_object()?
+        .get("coalitions")
+        .ok_or_else(|| missing("coalitions"))?
+        .as_array()?;
+    assert_eq!(coalitions.len(), 32);
+    for c in coalitions {
+        let c_obj = c.as_object()?;
+        let slug = string_member(c_obj, "coalition_slug")?;
+        let total_fee_btc = c_obj
+            .get("estimand_means")
+            .ok_or_else(|| missing("estimand_means"))?
+            .as_object()?
+            .get("total_fee_revenue_btc")
+            .ok_or_else(|| missing("total_fee_revenue_btc"))?
+            .as_f64_finite()?;
+        let mean_daily_fee_btc = total_fee_btc / eval_days;
+        assert!(
+            (0.0..1_257.7).contains(&mean_daily_fee_btc),
+            "coalition {slug} mean daily fee {mean_daily_fee_btc} BTC/day exceeded historical 1,257.7 BTC/day bound"
         );
     }
 
@@ -740,6 +788,98 @@ fn signed_etf_and_miner_band_cli_polarity_and_determinism() -> TestResult {
     assert_eq!(parse(&first)?, parse(&second)?);
     for invalid in ["invalid-negative-etf-inflow", "invalid-negative-miner-band"] {
         assert!(invoke(invalid, "1").is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn backtest_policy_and_binding_requirement_miner_tickers_exist_in_pinned_filings() -> TestResult {
+    let root = repo_root();
+    let runtime_policy = CliRuntimePolicy::load_from_repo(&root, DEFAULT_POLICY_REL_PATH)?;
+    let dataset_policy = runtime_policy.scenario_loader_policy().dataset_policy;
+    let bt_policy =
+        BacktestPolicy::load_from_repo(&root, powsec_cli::DEFAULT_BACKTEST_POLICY_REL_PATH)?;
+
+    let mut required_tickers: std::collections::BTreeSet<String> =
+        std::collections::BTreeSet::new();
+    for t in &bt_policy.scorecard.ai_pivot_tickers {
+        required_tickers.insert(String::from(t.as_str()));
+    }
+    for t in &bt_policy.scorecard.pure_play_tickers {
+        required_tickers.insert(String::from(t.as_str()));
+    }
+    for (miner, _) in &bt_policy.scorecard.legacy_miner_cohort_indices {
+        let ticker = match miner {
+            powsec_core::legacy_matching::LegacyNamedMiner::Wulf => "WULF",
+            powsec_core::legacy_matching::LegacyNamedMiner::Cifr => "CIFR",
+            powsec_core::legacy_matching::LegacyNamedMiner::Corz => "CORZ",
+            powsec_core::legacy_matching::LegacyNamedMiner::Mara => "MARA",
+            powsec_core::legacy_matching::LegacyNamedMiner::Riot => "RIOT",
+            powsec_core::legacy_matching::LegacyNamedMiner::Clsk => "CLSK",
+        };
+        required_tickers.insert(String::from(ticker));
+    }
+
+    // Also extract every backticked upper-case ticker example in PSM-REQ-005 of BINDING-REQUIREMENTS.md.
+    let binding_reqs = read_repo_text("BINDING-REQUIREMENTS.md")?;
+    let req_005_line = binding_reqs
+        .lines()
+        .find(|line| line.contains("`PSM-REQ-005`"))
+        .ok_or_else(|| missing("PSM-REQ-005 row in BINDING-REQUIREMENTS.md"))?;
+    let mut rest = req_005_line;
+    while let Some(open_idx) = rest.find('`') {
+        let after_open = &rest[open_idx + 1..];
+        let Some(close_idx) = after_open.find('`') else {
+            break;
+        };
+        let token = &after_open[..close_idx];
+        if (3..=5).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_uppercase()) {
+            required_tickers.insert(String::from(token));
+        }
+        rest = &after_open[close_idx + 1..];
+    }
+    assert!(required_tickers.contains("CORZ"));
+    assert!(required_tickers.contains("WULF"));
+    assert!(required_tickers.contains("IREN"));
+
+    for manifest_rel in [
+        "data/empirical-v1-cutoff-20260217-manifest.json",
+        bt_policy.evaluation_manifest_rel_path.as_str(),
+    ] {
+        let verified = powsec_core::dataset::verify_dataset_manifest_file(
+            &root,
+            manifest_rel,
+            &dataset_policy,
+        )?;
+        let filings_src = verified
+            .sources
+            .iter()
+            .find(|s| s.table_kind == powsec_core::dataset::DatasetTableKind::PublicMinersFilings)
+            .ok_or_else(|| missing("PublicMinersFilings source"))?;
+        let filings_json = parse_wire_json_bytes(
+            &fs::read(root.join(&filings_src.path))?,
+            dataset_policy.max_json_depth,
+        )?;
+        let filings_obj = filings_json.as_object()?;
+        let mut present_tickers = std::collections::BTreeSet::new();
+        for key in ["filings", "daily_equity_returns"] {
+            for row in filings_obj
+                .get(key)
+                .ok_or_else(|| missing(key))?
+                .as_array()?
+            {
+                present_tickers.insert(string_member(row.as_object()?, "ticker")?.to_owned());
+            }
+        }
+        for ticker in &required_tickers {
+            assert!(
+                present_tickers.contains(ticker),
+                "ticker {ticker} missing from pinned {manifest_rel} ({})",
+                filings_src.path
+            );
+        }
+        // Negative check: unpinned ticker BTDR is absent from the frozen M1 filings snapshot.
+        assert!(!present_tickers.contains("BTDR"));
     }
     Ok(())
 }

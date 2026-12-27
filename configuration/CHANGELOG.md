@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration/scenario.schema.json"
+breaking: false
+```
+
+Bounds `signaling_window_blocks` to `[1, 52560]` and `initial_signaled_blocks_in_window` to `[0, 52560]` in `scenario.schema.json`, about one nominal year of blocks, so a valid scenario can no longer allocate an unbounded rolling signaling window; existing scenarios and fixtures stay at `2016`.
 
 ## CHG-20261227-001
 

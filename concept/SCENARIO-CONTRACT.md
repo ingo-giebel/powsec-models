@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario configuration contract"
 document_type: "concept"
 status: "current"
-version: "0.5.5"
+version: "0.5.6"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -156,8 +156,8 @@ The `engine3_pool_governance` block specifies pool concentration, soft-fork sign
 - `nominal_share_sum_tol` (dimensionless in `(0, 0.001]`, `M0` + `M2` sum check).
 - `soft_fork_signaling`:
   - `activation_threshold` (dimensionless in `(0, 1]`, $\theta_{\text{act}}$, `M0`).
-  - `signaling_window_blocks` (`blocks` integer in `[1, 2^32 - 1]`, $W_{\text{sig}}$, `M0`).
-  - `initial_signaled_blocks_in_window` (`blocks` integer in `[0, 2^32 - 1]`, `M0` + `M2` `<= signaling_window_blocks`).
+  - `signaling_window_blocks` (`blocks` integer in `[1, 52560]`, $W_{\text{sig}}$, `M0` + `M2`).
+  - `initial_signaled_blocks_in_window` (`blocks` integer in `[0, 52560]`, `M0` + `M2` `<= signaling_window_blocks`).
   - `inscription_fee_loss_fraction` (dimensionless in `[0, 1]`, $\psi_{\text{filter}}$, `M0`).
   - `miner_switching_penalty_btc_per_block` (`BTC/winning block >= 0`, $c^{\text{switch}}_p$, `M0`).
 - `pools[]` (`minItems: 1`, `M0` + `M2` unique `pool_id` and step-0 routed share parity):

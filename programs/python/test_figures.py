@@ -1,6 +1,9 @@
 """Presentation contracts for the reference study, not a second simulator."""
 
+import csv
+import json
 import shutil
+from datetime import date
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -79,3 +82,77 @@ def test_network_overviews_keep_texts_apart():
                 apart_y = max(b.y0, c.y0) - min(b.y1, c.y1)
                 assert apart_x >= gap or apart_y >= -1, (name, other)
         f.plt.close(fig)
+
+
+def test_attribution_and_simrepair_bounds_and_round14_dates():
+    s = f.Study(f.PAPER / "inputs")
+    for draw in (f.attribution, f.simrepair):
+        fig = draw(s)
+        fig.set_dpi(720)
+        fig.canvas.draw()
+        width, height = fig.canvas.get_width_height()
+        texts = [t for ax in fig.axes for t in ax.texts if t.get_text().strip()]
+        boxes = [(t.get_text(), t.get_window_extent()) for t in texts]
+        gap = 2 * fig.dpi / 72
+        for i, (name, b) in enumerate(boxes):
+            assert 0 <= b.x0 and b.x1 <= width and 0 <= b.y0 and b.y1 <= height, name
+            for other, c in boxes[i + 1 :]:
+                apart_x = max(b.x0, c.x0) - min(b.x1, c.x1)
+                apart_y = max(b.y0, c.y0) - min(b.y1, c.y1)
+                assert apart_x >= gap or apart_y >= -1, (name, other)
+        f.plt.close(fig)
+
+    remediated = json.loads((f.ROUND_14 / "remediated_ablation14.json").read_bytes())[
+        "cells"
+    ]
+    first_zero = {}
+    off_rates = {}
+    for cell in (
+        "baseline-1024",
+        "etf-only-1024",
+        "miner-only-1024",
+        "both-1024",
+        "both-10000",
+    ):
+        daily = list(
+            csv.DictReader(
+                (f.ROUND_14 / "runs" / cell / "hindcast-daily-summary.csv")
+                .read_text()
+                .splitlines()
+            )
+        )
+        first_zero[cell] = date.fromisoformat(
+            next(r["date_utc"] for r in daily if float(r["hc_hr_q50"]) == 0.0)
+        )
+        off_rates[cell] = round(
+            100.0
+            * float(
+                remediated[cell]["estimands"]["hashrate_survival_exceedance"][
+                    "all_disabled_mean"
+                ]
+            ),
+            1,
+        )
+
+    ref = first_zero["baseline-1024"]
+    assert ref == date(2026, 5, 30)
+    assert (first_zero["etf-only-1024"] - ref).days == -20
+    assert (first_zero["both-1024"] - ref).days == -17
+    assert (first_zero["both-10000"] - ref).days == -16
+    assert (first_zero["miner-only-1024"] - ref).days == 6
+    assert off_rates == {
+        "baseline-1024": 95.3,
+        "etf-only-1024": 25.0,
+        "miner-only-1024": 95.3,
+        "both-1024": 21.9,
+        "both-10000": 21.9,
+    }
+
+    qmd = (f.ROOT / "paper/paper.qmd").read_text()
+    readme = (f.ROOT / "README.md").read_text()
+    r14_readme = (f.ROUND_14 / "README.md").read_text()
+    for text in (qmd, readme, r14_readme):
+        assert "16–20" not in text and "16-20" not in text
+        assert "16–17" in text
+    for rate in ("95.3%", "25.0%", "21.9%"):
+        assert rate in qmd

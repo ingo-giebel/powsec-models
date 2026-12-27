@@ -172,26 +172,26 @@ proptest! {
             match expected_valid {
                 0 => {
                     prop_assert!(dim.first_order.point.is_none());
-                    prop_assert!(dim.first_order.ci95_half_width.is_none());
+                    prop_assert!(dim.first_order.ci_half_width.is_none());
                     prop_assert!(dim.total_effect.point.is_none());
-                    prop_assert!(dim.total_effect.ci95_half_width.is_none());
+                    prop_assert!(dim.total_effect.ci_half_width.is_none());
                 }
                 1 => {
                     prop_assert!(dim.first_order.point.is_some());
-                    prop_assert!(dim.first_order.ci95_half_width.is_none());
+                    prop_assert!(dim.first_order.ci_half_width.is_none());
                     let tot = dim
                         .total_effect
                         .point
                         .ok_or_else(|| TestCaseError::fail("missing total_effect point"))?;
                     prop_assert!(tot >= 0.0);
-                    prop_assert!(dim.total_effect.ci95_half_width.is_none());
+                    prop_assert!(dim.total_effect.ci_half_width.is_none());
                 }
                 _ => {
                     prop_assert!(dim.first_order.point.is_some());
                     let hw1 = dim
                         .first_order
-                        .ci95_half_width
-                        .ok_or_else(|| TestCaseError::fail("missing ci95_half_width"))?;
+                        .ci_half_width
+                        .ok_or_else(|| TestCaseError::fail("missing ci_half_width"))?;
                     prop_assert!(hw1 >= 0.0);
                     let tot = dim
                         .total_effect
@@ -200,8 +200,8 @@ proptest! {
                     prop_assert!(tot >= 0.0);
                     let hwt = dim
                         .total_effect
-                        .ci95_half_width
-                        .ok_or_else(|| TestCaseError::fail("missing total ci95_half_width"))?;
+                        .ci_half_width
+                        .ok_or_else(|| TestCaseError::fail("missing total ci_half_width"))?;
                     prop_assert!(hwt >= 0.0);
                 }
             }

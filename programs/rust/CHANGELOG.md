@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.49.0"
+version: "0.50.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261227-003
+
+```yaml
+id: "CHG-20261227-003"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core"
+  - "programs/rust/powsec-cli"
+breaking: false
+```
+
+Anchors the switched-off Engine 1 continuous difficulty proxy at the equilibrium hashrate implied by the opening difficulty, bounds the switched-off Engine 4 fee counterfactual (active memory-pool cap, clearing fee held at its initial level), centers the Saltelli first-order Sobol estimator at the pooled sample mean and renames `ci95_half_width` to `ci_half_width`, reads the configured temporary-impact exponent in creation mode, rejects signaling windows above `52,560` blocks, exports the `32` coalition means of the ablation report, and moves the release-seal gate to the remediated `engine-ablation-shapley` seal while every all-links-on version-free artifact stays pinned to `v2.1.0`. A fresh canonical replay keeps `table3-scorecard.csv`, `early-warning-indicators.csv`, `hindcast-daily-summary.csv`, and `fig1-hindcast-trajectories.svg` byte-identical to `v2.1.0`.
 
 ## CHG-20261227-002
 

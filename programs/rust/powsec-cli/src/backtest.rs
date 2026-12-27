@@ -4002,6 +4002,41 @@ fn build_ablation_artifacts(
         analyses_json.push(WireJsonValue::Object(am));
     }
 
+    let mut coalitions_json = Vec::with_capacity(ablation.coalitions.len());
+    for c in &ablation.coalitions {
+        let mut cm = BTreeMap::new();
+        cm.insert(
+            String::from("coalition_mask"),
+            json_u64(u64::from(c.mask.bits())),
+        );
+        cm.insert(
+            String::from("coalition_slug"),
+            json_str(c.canonical_slug.clone()),
+        );
+        cm.insert(
+            String::from("enabled_count"),
+            json_u64(u64::from(c.enabled_count)),
+        );
+        for eng in AblationEngineId::ALL {
+            cm.insert(
+                String::from(engine_slug(eng)),
+                WireJsonValue::Bool(c.mask.contains(eng)),
+            );
+        }
+        let mut est_means = BTreeMap::new();
+        for es in &c.estimands {
+            est_means.insert(
+                String::from(estimand_slug(es.estimand)),
+                json_num_f64(es.point_mean)?,
+            );
+        }
+        cm.insert(
+            String::from("estimand_means"),
+            WireJsonValue::Object(est_means),
+        );
+        coalitions_json.push(WireJsonValue::Object(cm));
+    }
+
     let mut root = BTreeMap::new();
     root.insert(
         String::from("report_sha256"),
@@ -4028,14 +4063,94 @@ fn build_ablation_artifacts(
         json_u64(u64::from(ablation.paths_executed)),
     );
     root.insert(
+        String::from("steps_per_path"),
+        json_u64(ablation.steps_per_path),
+    );
+    root.insert(
         String::from("coalitions_executed"),
         json_u64(ablation.coalitions_executed as u64),
+    );
+    root.insert(
+        String::from("coalitions"),
+        WireJsonValue::Array(coalitions_json),
     );
     root.insert(
         String::from("analyses"),
         WireJsonValue::Array(analyses_json),
     );
     Ok((serialize_pretty_json(&WireJsonValue::Object(root))?, csv))
+}
+
+/// Renders all executed coalition means across the nine [`AblationEstimand`] outcomes as a
+/// deterministic RFC 4180 CSV table from a parsed `engine-ablation-shapley.json` document.
+///
+/// # Errors
+///
+/// Returns [`CliError`] if the JSON structure is malformed or contains non-finite numbers.
+pub fn render_engine_ablation_coalitions_csv_from_json(
+    ablation_json: &WireJsonValue,
+) -> Result<String, CliError> {
+    let obj = ablation_json
+        .as_object()
+        .map_err(|_| bt_err("ablation JSON root must be an object"))?;
+    let paths = match obj.get("paths_executed") {
+        Some(WireJsonValue::Number(WireJsonNumber::UnsignedInt(n))) => *n,
+        _ => return Err(bt_err("ablation JSON missing `paths_executed`")),
+    };
+    let steps = match obj.get("steps_per_path") {
+        Some(WireJsonValue::Number(WireJsonNumber::UnsignedInt(n))) => *n,
+        _ => return Err(bt_err("ablation JSON missing `steps_per_path`")),
+    };
+    let coalitions = obj
+        .get("coalitions")
+        .and_then(|v| v.as_array().ok())
+        .ok_or_else(|| bt_err("ablation JSON missing `coalitions` array"))?;
+
+    let mut csv = String::from(
+        "coalition_mask,coalition_slug,enabled_count,e1_discrete_daa,e2_ai_equity_beta,e3_cohort_pool_routing,e4_elastic_fee_eviction,e5_depth_and_corporate_gate,paths_executed,steps_per_path,hashrate_survival_exceedance,min_active_hashrate_fraction,peak_epoch_duration_seconds,max_log_price_drawdown,terminal_log_btc_price,total_fee_revenue_btc,permanently_insolvent_cohort_fraction,corporate_equity_wipeout_rate,peak_entity_hhi_lb\r\n",
+    );
+    for entry in coalitions {
+        let c = entry
+            .as_object()
+            .map_err(|_| bt_err("coalition entry must be an object"))?;
+        let mask = match c.get("coalition_mask") {
+            Some(WireJsonValue::Number(WireJsonNumber::UnsignedInt(n))) => *n,
+            _ => return Err(bt_err("coalition missing `coalition_mask`")),
+        };
+        let slug = c
+            .get("coalition_slug")
+            .and_then(|v| v.as_str().ok())
+            .ok_or_else(|| bt_err("coalition missing `coalition_slug`"))?;
+        let enabled = match c.get("enabled_count") {
+            Some(WireJsonValue::Number(WireJsonNumber::UnsignedInt(n))) => *n,
+            _ => return Err(bt_err("coalition missing `enabled_count`")),
+        };
+        let mut line = format!("{mask},{slug},{enabled}");
+        for eng in AblationEngineId::ALL {
+            let b = c
+                .get(engine_slug(eng))
+                .and_then(|v| v.as_bool().ok())
+                .ok_or_else(|| bt_err("coalition missing engine boolean"))?;
+            line.push(',');
+            line.push(if b { '1' } else { '0' });
+        }
+        line.push_str(&format!(",{paths},{steps}"));
+        let means = c
+            .get("estimand_means")
+            .and_then(|v| v.as_object().ok())
+            .ok_or_else(|| bt_err("coalition missing `estimand_means`"))?;
+        for est in AblationEstimand::ALL {
+            let val = means
+                .get(estimand_slug(est))
+                .and_then(|v| v.as_f64_finite().ok())
+                .ok_or_else(|| bt_err("coalition missing estimand mean"))?;
+            line.push(',');
+            line.push_str(&fmt_csv_f64(val)?);
+        }
+        line.push_str("\r\n");
+        csv.push_str(&line);
+    }
+    Ok(csv)
 }
 
 fn pairwise_lto_to_json(p: &PairwiseLeaveTwoOutEffect) -> Result<WireJsonValue, CliError> {

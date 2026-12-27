@@ -341,22 +341,15 @@ pub(crate) fn advance_engine4_step_with_ablation(
     let serviced_inscription_wu = pre_clearing_ins_wu.min(inscription_service_capacity_wu);
 
     // 5. Head-of-line monetary preservation and inscription-first mempool tail eviction.
+    // The physical node memory-pool cap M_max stays active even when the fee-market thermostat
+    // link is ablated, preventing unbounded queue accumulation.
     let residual_mon_wu = (pre_clearing_mon_wu - serviced_monetary_wu).max(0.0);
     let residual_ins_wu = (pre_clearing_ins_wu - serviced_inscription_wu).max(0.0);
-    let (next_mon_backlog_wu, next_ins_backlog_wu, evicted_monetary_wu, evicted_inscription_wu) =
-        if elastic_and_eviction_enabled {
-            let m_max = config.mempool_eviction_limit_wu as f64;
-            let next_mon = residual_mon_wu.min(m_max);
-            let next_ins = residual_ins_wu.min((m_max - next_mon).max(0.0));
-            (
-                next_mon,
-                next_ins,
-                (residual_mon_wu - next_mon).max(0.0),
-                (residual_ins_wu - next_ins).max(0.0),
-            )
-        } else {
-            (residual_mon_wu, residual_ins_wu, 0.0, 0.0)
-        };
+    let m_max = config.mempool_eviction_limit_wu as f64;
+    let next_mon_backlog_wu = residual_mon_wu.min(m_max);
+    let next_ins_backlog_wu = residual_ins_wu.min((m_max - next_mon_backlog_wu).max(0.0));
+    let evicted_monetary_wu = (residual_mon_wu - next_mon_backlog_wu).max(0.0);
+    let evicted_inscription_wu = (residual_ins_wu - next_ins_backlog_wu).max(0.0);
 
     // 6. Exact sat/vB -> BTC step fee revenues.
     let f_mon = working.clearing_fee_sat_per_vb * (1.0 + config.monetary_priority_fee_premium);
@@ -367,8 +360,12 @@ pub(crate) fn advance_engine4_step_with_ablation(
     let total_fee_revenue_btc = monetary_fee_revenue_btc + inscription_fee_revenue_btc;
 
     // 7. Clearing fee thermostat and zero-block-invariant per-block fee EMAs.
+    // When the fee-thermostat link is ablated, hold the clearing fee at its opening scenario
+    // rate so arrivals, queue cap, and per-byte fees define a bounded unresponsive counterfactual.
     let closing_backlog_in_blocks = (next_mon_backlog_wu + next_ins_backlog_wu) / w_eff;
-    let next_clearing_fee = if closing_backlog_in_blocks == 0.0 {
+    let next_clearing_fee = if !elastic_and_eviction_enabled {
+        config.initial_clearing_fee_sat_per_vb
+    } else if closing_backlog_in_blocks == 0.0 {
         config.min_relay_fee_sat_per_vb
     } else {
         config.min_relay_fee_sat_per_vb
@@ -771,10 +768,12 @@ mod tests {
     }
 
     #[test]
-    fn ablated_arrivals_retain_soft_fork_admission_without_fee_elasticity()
+    fn ablated_arrivals_retain_soft_fork_admission_cap_backlog_and_hold_initial_fee()
     -> Result<(), SimulationError> {
         let mut cfg = sample_fee_config();
+        cfg.base_monetary_arrival_tx_per_sec = 5.0;
         cfg.base_inscription_arrival_tx_per_sec = 2.5;
+        cfg.mempool_eviction_limit_wu = 6_000_000;
         let mut state = Engine4State::from_config(&cfg, false)?;
         let out = advance_engine4_step_with_ablation(
             &cfg,
@@ -783,12 +782,42 @@ mod tests {
             true,
             0.25,
             0.0,
-            2.0,
+            3_600.0,
             &mut fee_rng(0),
             false,
         )?;
-        // 75% of 2.5 tx/s, independent of the positive clearing fee.
+        // 75% of 2.5 tx/s and 100% of 5.0 tx/s, independent of the positive clearing fee.
+        assert_eq!(out.monetary_arrival_rate_tx_per_sec, 5.0);
         assert_eq!(out.effective_inscription_arrival_rate_tx_per_sec, 1.875);
+        // Physical mempool cap remains active and clearing fee stays fixed at its initial rate.
+        assert_eq!(
+            state.monetary_backlog_wu + state.inscription_backlog_wu,
+            cfg.mempool_eviction_limit_wu as f64
+        );
+        assert!(out.evicted_monetary_wu > 0.0 || out.evicted_inscription_wu > 0.0);
+        assert_eq!(
+            state.clearing_fee_sat_per_vb,
+            cfg.initial_clearing_fee_sat_per_vb
+        );
+
+        // Clearing the entire backlog with abundant blocks still holds the ablated fee at its
+        // initial scenario level rather than dropping to min_relay_fee_sat_per_vb.
+        let out_clear = advance_engine4_step_with_ablation(
+            &cfg,
+            &mut state,
+            10,
+            true,
+            0.25,
+            0.0,
+            1.0,
+            &mut fee_rng(1),
+            false,
+        )?;
+        assert_eq!(out_clear.closing_backlog_in_blocks, 0.0);
+        assert_eq!(
+            state.clearing_fee_sat_per_vb,
+            cfg.initial_clearing_fee_sat_per_vb
+        );
         Ok(())
     }
 

@@ -2,17 +2,33 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Adds the `coalitions` array and `steps_per_path` to `engine-ablation-shapley.json` and `render_engine_ablation_coalitions_csv_from_json` for the deterministic `32`-row coalition table; moves the release-seal gate to the remediated `engine_ablation_sha256` seal `a2d01af3656e` and the regenerated `engine-ablation-shapley.csv` while `table3-scorecard.csv`, `early-warning-indicators.csv`, `hindcast-daily-summary.csv`, and `fig1-hindcast-trajectories.svg` stay pinned to their `v2.1.0` digests; and verifies the committed `engine-ablation-coalitions.csv`, mean daily fee revenue below `1,257.7 BTC` in every coalition, and that every ticker named by `PSM-REQ-005` and the backtest policy exists in the pinned miner filings.
 
 ## CHG-20261225-002
 

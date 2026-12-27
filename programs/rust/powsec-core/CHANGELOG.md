@@ -2,17 +2,32 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.41.0"
+version: "0.42.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src"
+  - "programs/rust/powsec-core/tests"
+breaking: false
+```
+
+`engine1.rs`: `advance_engine1_continuous_daa_proxy_step` derives its target from the equilibrium hashrate implied by `initial_difficulty` and `target_block_seconds` instead of the initial active fleet hashrate, with a convergence test to `600`-second blocks for fleets above, at, and below the implied hashrate and negative checks for the old divisor. `engine4.rs`: the switched-off fee link keeps `mempool_eviction_limit_wu` enforced and holds the clearing fee at `initial_clearing_fee_sat_per_vb`; `m33_ablation.rs` asserts mean daily fee revenue below `1,257.7 BTC` for all `32` coalitions. `sobol.rs`: the first-order estimator centers `g_b` at the pooled sample mean and reports `ci_half_width`, with a linear-oracle test at offsets `0`, `100`, and `60,000`. `engine5.rs`: creation-mode temporary impact uses `temporary_impact_exponent_nu`. `consensus.rs` and `engine3.rs`: signaling windows above `52,560` blocks are rejected. `ablation.rs`, `scenario_tests.rs`, and `m24_property_suite.rs` follow the renamed fields and the new fixture.
 
 ## CHG-20261225-002
 

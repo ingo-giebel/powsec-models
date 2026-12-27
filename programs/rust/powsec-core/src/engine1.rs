@@ -438,15 +438,43 @@ pub fn advance_engine1_step(
 }
 
 /// Advances Stage 1 using the continuous `v1` partial-adjustment DAA proxy (`CONCEPT.md` §§1,
-/// 4.1 item 3) while keeping the `epoch_blocks` window clock and `Engine1State::validate`
-/// invariants intact. Used exclusively by `powsec_core::ablation` when Engine 1 is ablated.
+/// 4.1 item 3) anchored at the opening difficulty's implied equilibrium hashrate
+/// $H^{\text{eq}}(D_0) = D_0 \cdot 2^{32} / (\tau_0 \cdot 10^{18})$, while keeping the
+/// `epoch_blocks` window clock and `Engine1State::validate` invariants intact. Used exclusively by
+/// `powsec_core::ablation` when Engine 1 is ablated.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn advance_engine1_continuous_daa_proxy_step(
     config: &Engine1DaaConfig,
     state: &mut Engine1State,
     opening_active_hashrate_ehs: f64,
     idle_solvent_hashrate_ehs: f64,
-    initial_active_fleet_hashrate_ehs: f64,
+    adjustment_rate_per_day: f64,
+    min_difficulty_factor: f64,
+    step_seconds: f64,
+    max_blocks_per_step: u32,
+    rng: &mut StepStageRng,
+) -> Result<Engine1StepOutput, SimulationError> {
+    advance_engine1_continuous_daa_proxy_step_with_anchor(
+        config,
+        state,
+        opening_active_hashrate_ehs,
+        idle_solvent_hashrate_ehs,
+        None,
+        adjustment_rate_per_day,
+        min_difficulty_factor,
+        step_seconds,
+        max_blocks_per_step,
+        rng,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn advance_engine1_continuous_daa_proxy_step_with_anchor(
+    config: &Engine1DaaConfig,
+    state: &mut Engine1State,
+    opening_active_hashrate_ehs: f64,
+    idle_solvent_hashrate_ehs: f64,
+    override_reference_hashrate_ehs: Option<f64>,
     adjustment_rate_per_day: f64,
     min_difficulty_factor: f64,
     step_seconds: f64,
@@ -457,9 +485,11 @@ pub(crate) fn advance_engine1_continuous_daa_proxy_step(
     if !step_seconds.is_finite() || step_seconds <= 0.0 {
         return Err(SimulationError::InvalidStepDurationSeconds { step_seconds });
     }
-    if !initial_active_fleet_hashrate_ehs.is_finite() || initial_active_fleet_hashrate_ehs <= 0.0 {
+    if let Some(anchor_ehs) = override_reference_hashrate_ehs
+        && (!anchor_ehs.is_finite() || anchor_ehs <= 0.0)
+    {
         return Err(SimulationError::InvalidActiveHashrate {
-            hashrate_ehs: initial_active_fleet_hashrate_ehs,
+            hashrate_ehs: anchor_ehs,
         });
     }
     if !adjustment_rate_per_day.is_finite() || adjustment_rate_per_day < 0.0 {
@@ -477,6 +507,12 @@ pub(crate) fn advance_engine1_continuous_daa_proxy_step(
     }
     validate_hashrates(opening_active_hashrate_ehs, idle_solvent_hashrate_ehs)?;
     state.validate(config)?;
+    let reference_equilibrium_hashrate_ehs = match override_reference_hashrate_ehs {
+        Some(anchor_ehs) => anchor_ehs,
+        None => {
+            derive_equilibrium_hashrate_ehs(config.initial_difficulty, config.target_block_seconds)?
+        }
+    };
 
     let mut working = *state;
     let opening_difficulty = working.difficulty;
@@ -552,7 +588,7 @@ pub(crate) fn advance_engine1_continuous_daa_proxy_step(
 
     let dt_days = step_seconds / (24.0 * 3_600.0);
     let d_target = config.initial_difficulty
-        * (opening_active_hashrate_ehs / initial_active_fleet_hashrate_ehs);
+        * (opening_active_hashrate_ehs / reference_equilibrium_hashrate_ehs);
     let alpha_daa = -libm::expm1(-adjustment_rate_per_day * dt_days);
     let d_floor =
         (min_difficulty_factor * config.initial_difficulty).max(config.minimum_difficulty_floor);
@@ -1249,8 +1285,17 @@ mod tests {
         let run = |seconds, fleet, rate, floor| {
             let mut state = opening;
             let mut rng = StepStageRng::new(&[2; 32], 0, RngStageId::Stage1Engine1Daa, 0, 2);
-            let result = advance_engine1_continuous_daa_proxy_step(
-                &cfg, &mut state, 0.0, 0.0, fleet, rate, floor, seconds, 1, &mut rng,
+            let result = advance_engine1_continuous_daa_proxy_step_with_anchor(
+                &cfg,
+                &mut state,
+                0.0,
+                0.0,
+                Some(fleet),
+                rate,
+                floor,
+                seconds,
+                1,
+                &mut rng,
             );
             assert_eq!(rng.words_consumed(), 0);
             if result.is_err() {
@@ -1305,7 +1350,7 @@ mod tests {
             .sample_exponential(1.0 / cfg.target_block_seconds)
             .unwrap();
         let out = advance_engine1_continuous_daa_proxy_step(
-            &cfg, &mut state, eq, 0.0, eq, 0.0, 1.0, step, 1, &mut rng,
+            &cfg, &mut state, eq, 0.0, 0.0, 1.0, step, 1, &mut rng,
         )
         .unwrap();
         assert_eq!(out.blocks_mined, 1);
@@ -1328,7 +1373,7 @@ mod tests {
             let mut rng = StepStageRng::new(&[2; 32], 0, RngStageId::Stage1Engine1Daa, 0, 2);
             assert!(matches!(
                 advance_engine1_continuous_daa_proxy_step(
-                    &cfg, &mut state, active, 0.0, eq, 0.25, 0.5, 1.0, 1, &mut rng,
+                    &cfg, &mut state, active, 0.0, 0.25, 0.5, 1.0, 1, &mut rng,
                 ),
                 Err(SimulationError::NonFiniteArithmetic {
                     stage: StageId::Stage1Engine1Daa,
@@ -1375,7 +1420,7 @@ mod tests {
             let mut rng =
                 StepStageRng::new(&[0x11_u8; 32], 0, RngStageId::Stage1Engine1Daa, step, 1_024);
             let out = advance_engine1_continuous_daa_proxy_step(
-                &cfg, &mut state, 0.0, eq, eq, rate_ln2, min_factor, one_day, 10_000, &mut rng,
+                &cfg, &mut state, 0.0, eq, rate_ln2, min_factor, one_day, 10_000, &mut rng,
             )
             .unwrap();
             assert_eq!(out.blocks_mined, 0);
@@ -1408,7 +1453,6 @@ mod tests {
             &mut state,
             0.5 * eq,
             0.5 * eq,
-            eq,
             rate_ln2,
             min_factor,
             one_day,
@@ -1447,7 +1491,6 @@ mod tests {
             &mut state,
             0.01 * eq,
             0.0,
-            eq,
             50.0,
             0.25,
             half_day,
@@ -1470,7 +1513,6 @@ mod tests {
             &mut state_multi,
             eq * 4.0,
             0.0,
-            eq,
             0.25,
             0.25,
             10.0 * 3_600.0,
@@ -1489,5 +1531,93 @@ mod tests {
         let expected_d = cfg.initial_difficulty
             + alpha * (4.0 * cfg.initial_difficulty - cfg.initial_difficulty);
         assert_eq!(state_multi.difficulty.to_bits(), expected_d.to_bits());
+    }
+
+    #[test]
+    fn continuous_daa_proxy_converges_to_target_block_interval_for_all_fleet_levels_and_rejects_old_divisor()
+     {
+        let mut cfg = sample_daa_config();
+        cfg.initial_difficulty = 125_864_590_119_494.0;
+        let eq = derive_equilibrium_hashrate_ehs(cfg.initial_difficulty, cfg.target_block_seconds)
+            .unwrap();
+        cfg.initial_equilibrium_hashrate_ehs = eq;
+        cfg.derived_initial_equilibrium_hashrate_ehs = eq;
+
+        let step_seconds = 3_600.0;
+        let warmup_steps = 48 * 24_u64;
+        let measure_steps = 200 * 24_u64;
+        let measure_seconds = (measure_steps as f64) * step_seconds;
+
+        let simulate_mean_interval = |fleet_ehs: f64, override_anchor: Option<f64>| -> (f64, f64) {
+            let mut state = Engine1State::from_config(&cfg).unwrap();
+            let mut measured_blocks = 0_u64;
+            for step in 0..(warmup_steps + measure_steps) {
+                let mut rng =
+                    StepStageRng::new(&[0x44_u8; 32], 0, RngStageId::Stage1Engine1Daa, step, 4_096);
+                let out = match override_anchor {
+                    None => advance_engine1_continuous_daa_proxy_step(
+                        &cfg,
+                        &mut state,
+                        fleet_ehs,
+                        0.0,
+                        0.25,
+                        0.25,
+                        step_seconds,
+                        256,
+                        &mut rng,
+                    )
+                    .unwrap(),
+                    Some(anchor) => advance_engine1_continuous_daa_proxy_step_with_anchor(
+                        &cfg,
+                        &mut state,
+                        fleet_ehs,
+                        0.0,
+                        Some(anchor),
+                        0.25,
+                        0.25,
+                        step_seconds,
+                        256,
+                        &mut rng,
+                    )
+                    .unwrap(),
+                };
+                if step >= warmup_steps {
+                    measured_blocks += u64::from(out.blocks_mined);
+                }
+            }
+            (
+                measure_seconds / (measured_blocks as f64),
+                state.equilibrium_hashrate_ehs,
+            )
+        };
+
+        // Positive contract: above (1,032.37 EH/s), at (900.97 EH/s), and below (750.0 EH/s)
+        // the implied equilibrium hashrate all converge to 600-second blocks.
+        for fleet_ehs in [1_032.37, eq, 750.0] {
+            let (mean_interval_s, terminal_eq_ehs) = simulate_mean_interval(fleet_ehs, None);
+            let rel_eq_err = libm::fabs(terminal_eq_ehs - fleet_ehs) / fleet_ehs;
+            assert!(
+                rel_eq_err < 1.0e-4,
+                "fleet={fleet_ehs} terminal equilibrium {terminal_eq_ehs} rel_err={rel_eq_err}"
+            );
+            assert!(
+                libm::fabs(mean_interval_s - 600.0) <= 10.0,
+                "fleet={fleet_ehs} mean block interval {mean_interval_s} s did not converge to 600 s"
+            );
+        }
+
+        // Negative checks: dividing by initial_active_fleet_hashrate_ehs instead of H_eq(D_0)
+        // freezes difficulty at D_0 under constant fleet power, settling near 523.6 s for
+        // 1,032.37 EH/s and near 720.8 s for 750.0 EH/s.
+        let (old_above_s, _) = simulate_mean_interval(1_032.37, Some(1_032.37));
+        assert!(
+            libm::fabs(old_above_s - 523.634_26) <= 10.0 && libm::fabs(old_above_s - 600.0) > 50.0,
+            "expected old above-equilibrium divisor to settle near 523.6 s, got {old_above_s} s"
+        );
+        let (old_below_s, _) = simulate_mean_interval(750.0, Some(750.0));
+        assert!(
+            libm::fabs(old_below_s - 720.779_06) <= 12.0 && libm::fabs(old_below_s - 600.0) > 100.0,
+            "expected old below-equilibrium divisor to settle near 720.8 s, got {old_below_s} s"
+        );
     }
 }
