@@ -533,9 +533,9 @@ acceptance_criteria:
   - "No sentence calls the comparison with the period after February out-of-sample."
   - "Negative case: a search for each replaced phrase in the manuscript returns no match."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed ad0802b (rebased from f06e605): qualified stress-alarm drawdown claims and per-dataset simple-rule comparisons in conclusions against general10.json and eval11.json, reported all four shifted-copy p-values (0.014, 0.083, 0.925, 0.246) from eval11.txt and aligned 93% drawdowns, separated survivorship ($49 -> $1,786) from five-winner hindsight selection ($18 million) and 169 delistings + 2 token swaps from fair11.json, disclosed the 2026-12-21 codification date of early-warning thresholds, renamed Table 3 caption to historical-replay scorecard, corrected all twelve factual slips and 16-variant composite skill range (0.07-0.17) in paper/paper.qmd, and added programs/python/test_manuscript_claims.py."
+verification_log: "passed: pytest programs/python/test_manuscript_claims.py (14 passed including negative retracted-phrase checks), ruff check/format, typos, gitleaks, project-scaffolder check (2,771 files, 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.7 AP-07 — Repair the figures and extend their tests
@@ -573,9 +573,9 @@ acceptance_criteria:
   - "Two builds give identical bytes."
   - "Negative case: the present versions of study-42, study-44, and study-55 fail the bounds test."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 93ffb7d (rebased from 2ac8c0e): fixed clipped/colliding labels and formulas on study-42, study-44, and study-55, moved study-59 Swing legend to the panel header strip, derived study-45 section references dynamically from paper/paper.qmd, disclosed schematic panel (b) status across 26 of 56 Field Guide plates in prose, captions, and atlas-specs.json while fixing study-86, study-69, and all five Round 15 starting-state checks, removed the artificial 35.0 reference clamp on study-105 and anchored auc_compare bars at 0.50 with vertical ticks on study-94..103 and study-113, added native study-28-headline and study-123-scorecard plates and raised printed text across all 123 included figures to >= 6.00 pt, and resolved all ten F-43 minor count, end-date, histogram, rounding, clearance, cosine-range, and schematic-arrow items."
+verification_log: "passed: double-build byte-identity across all 249 rebuilt artifacts (0 mismatches), pytest programs/python (106 passed including all-plate bounds/overlap, >= 6.00 pt printed type, schematic caption parity, and negative pre-fix failure checks), cargo test --locked -p powsec-cli --test release_seal_gate (5 passed), project-scaffolder check (2,771 files, 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.8 AP-08 — Correct citations, bibliography, and literature register
