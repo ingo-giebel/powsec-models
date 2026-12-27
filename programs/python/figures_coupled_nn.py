@@ -419,14 +419,14 @@ def plot_104_mechanism(data: CoupledData) -> plt.Figure:
             )
         )
     ax.text(
-        bx0, by0 - 0.9, "6×1d", color=BLUE, fontsize=5.7, ha="left", va="top", zorder=4
+        bx0, by0 - 0.9, "6×1d", color=BLUE, fontsize=6.0, ha="left", va="top", zorder=4
     )
     ax.text(
         bx0 + bw,
         by0 - 0.9,
         "5d … 252d",
         color=TEAL,
-        fontsize=5.7,
+        fontsize=6.0,
         ha="right",
         va="top",
         zorder=4,
@@ -477,7 +477,7 @@ def plot_104_mechanism(data: CoupledData) -> plt.Figure:
             ty - 1.6,
             bot_lbl,
             color=GRAY,
-            fontsize=5.8,
+            fontsize=6.0,
             ha="center",
             va="top",
             zorder=5,
@@ -575,8 +575,8 @@ def plot_104_mechanism(data: CoupledData) -> plt.Figure:
         51.0,
         f"({p['oof_embargo_sessions']}d embargo)\n17 ch: 8 NN1 +\nticks/res/flag/spread",
         color=INK,
-        fontsize=5.85,
-        linespacing=1.24,
+        fontsize=6.0,
+        linespacing=1.22,
         ha="center",
         va="top",
     )
@@ -588,9 +588,9 @@ def plot_104_mechanism(data: CoupledData) -> plt.Figure:
         36.2,
         "Planned follow-up:\nNN2 ⇢ NN1 top-down\ndivisive gain gate",
         color=RED,
-        fontsize=5.9,
+        fontsize=6.0,
         fontweight="bold",
-        linespacing=1.24,
+        linespacing=1.22,
         ha="center",
         va="top",
     )
@@ -743,7 +743,7 @@ def plot_105_settling(data: CoupledData) -> plt.Figure:
     s_grid = np.linspace(0.0, 120.0, 400)
     h_sat = s_grid / (1.0 + s_grid / A)
     h_cs = np.where(s_grid > 0.0, A * s_grid / (s_grid + eps), 0.0)
-    h_lin = np.minimum(s_grid, 35.0)
+    h_lin = s_grid.copy()
 
     ax_gain.plot(s_grid, h_lin, ":", color=GRAY, lw=1.25, label="Unnorm. / row-L1")
     ax_gain.plot(
@@ -1237,6 +1237,20 @@ def plot_106_diagnostics(data: CoupledData) -> plt.Figure:
             va="top",
         )
 
+    sat_cos = [
+        data.topology["receipts"][f"full-{s}"]["almeida_pineda"][net]["mean_cosine"]
+        for s in SEEDS
+        for net in ("nn1", "nn2")
+    ]
+    ref_cos = [
+        data.topology["receipts"][f"{reg}-{s}"]["almeida_pineda"][net]["mean_cosine"]
+        for reg in ("constant_sum", "row_l1_contraction")
+        for s in SEEDS
+        for net in ("nn1", "nn2")
+    ]
+    sat_rng = f"{min(sat_cos):+.2f}..{max(sat_cos):+.2f}".replace("-", "−")
+    ref_rng = f"{min(ref_cos):+.2f}..{max(ref_cos):+.2f}".replace("-", "−")
+
     matrix_rows = [
         (
             "F1",
@@ -1252,7 +1266,7 @@ def plot_106_diagnostics(data: CoupledData) -> plt.Figure:
         ),
         (
             "F3",
-            "Near-0 / neg. AP cosine\n(−0.27..+0.02); weak wealth",
+            f"AP cos: sat. div. {sat_rng}\n(ref. CS/L1 {ref_rng})",
             "Fixed random B opposes exact\n(I−Jᵀ)⁻¹Wᵀe; myopic 1d/DP proxy",
             "R3: Direct implicit equilibrium\ngradients on net wealth + DD",
         ),
@@ -1293,8 +1307,8 @@ def plot_106_diagnostics(data: CoupledData) -> plt.Figure:
             y0 + row_h / 2,
             f_txt,
             color=INK,
-            fontsize=5.95,
-            linespacing=1.28,
+            fontsize=6.0,
+            linespacing=1.26,
             ha="left",
             va="center",
         )
@@ -1324,8 +1338,8 @@ def plot_106_diagnostics(data: CoupledData) -> plt.Figure:
             y0 + row_h / 2,
             c_txt,
             color=INK,
-            fontsize=5.95,
-            linespacing=1.28,
+            fontsize=6.0,
+            linespacing=1.26,
             ha="left",
             va="center",
         )
@@ -1355,8 +1369,8 @@ def plot_106_diagnostics(data: CoupledData) -> plt.Figure:
             y0 + row_h / 2,
             r_txt,
             color=INK,
-            fontsize=5.95,
-            linespacing=1.28,
+            fontsize=6.0,
+            linespacing=1.26,
             ha="left",
             va="center",
         )
@@ -1398,34 +1412,34 @@ def _passport_badge(
         zorder=3,
     )
     ax.text(
-        x + 0.75,
+        x + 0.65,
         y + h - 0.85,
         tag,
         color=accent,
-        fontsize=5.35,
+        fontsize=6.0,
         fontweight="bold",
         ha="left",
         va="top",
         zorder=4,
     )
     ax.text(
-        x + 0.75,
-        y + h - 2.85,
+        x + 0.65,
+        y + h - 3.15,
         headline,
         color=INK,
-        fontsize=6.2,
+        fontsize=6.3,
         fontweight="bold",
         ha="left",
         va="top",
         zorder=4,
     )
     ax.text(
-        x + 0.75,
-        y + h - 5.05,
+        x + 0.65,
+        y + h - 5.55,
         details,
         color=INK,
-        fontsize=4.95,
-        linespacing=1.22,
+        fontsize=6.0,
+        linespacing=1.18,
         ha="left",
         va="top",
         zorder=4,
@@ -1444,8 +1458,8 @@ def _node_card(
     body: str,
     *,
     dashed: bool = False,
-    header_size: float = 5.2,
-    body_size: float = 4.8,
+    header_size: float = 6.0,
+    body_size: float = 6.0,
 ) -> None:
     """Draw a grouped neuron super-node card with zero text collision."""
     ax.add_patch(
@@ -1462,8 +1476,8 @@ def _node_card(
         )
     )
     ax.text(
-        x + 0.7,
-        y + h - 0.65,
+        x + 0.55,
+        y + h - 0.55,
         header,
         color=accent if dashed else INK,
         fontsize=header_size,
@@ -1473,12 +1487,12 @@ def _node_card(
         zorder=5,
     )
     ax.text(
-        x + 0.7,
-        y + 0.6,
+        x + 0.55,
+        y + 0.5,
         body,
         color=GRAY if dashed else INK,
         fontsize=body_size,
-        linespacing=1.18,
+        linespacing=1.14,
         ha="left",
         va="bottom",
         zorder=5,
@@ -1543,18 +1557,18 @@ def _draw_nn1_panel(
 
     if not trained:
         title = (
-            f"a. Start of learning (t = 0, Cycle 0): {g_snap['inputs']:,} clamped inputs "
+            f"a. Start (t=0, C0): {g_snap['inputs']:,} inputs "
             f"→ {hid_cnt} cyclic hidden → 8 readouts ({tot_cnt:,} edges)"
         )
     else:
         act_mean = eq_diag["mean_active_neurons"] if eq_diag else 0.0
         title = (
-            f"b. Trained architecture (Cycle 4): +{g_snap['cumulative_births']} newborn neurons, "
+            f"b. Trained (C4): +{g_snap['cumulative_births']} born, "
             f"−{g_snap['cumulative_pruned_synapses']:,} pruned, "
             f"{act_mean:.1f}/{hid_cnt} active (h* > 0)"
         )
     ax.text(
-        1.5,
+        1.2,
         y_base + 37.6,
         title,
         color=INK,
@@ -1565,68 +1579,38 @@ def _draw_nn1_panel(
     )
 
     # Non-overlapping column subheaders
-    hdr_y = y_base + 34.5
+    hdr_y = y_base + 34.4
     ax.text(
-        13.6,
+        15.6,
         hdr_y,
-        f"INPUT SUPER-NODES ({g_snap['inputs']:,} ch)",
+        f"INPUTS ({g_snap['inputs']:,} ch)",
         color=BLUE,
-        fontsize=5.2,
-        fontweight="bold",
-        ha="center",
-        va="top",
-    )
-    in_hdr = (
-        f"{in_cnt:,} In→H"
-        if not trained
-        else f"{in_cnt:,} ({in_cnt - init_snap['synapses']['input_to_hidden']['count']:+,})"
-    )
-    ax.text(
-        32.2,
-        hdr_y,
-        in_hdr,
-        color=RED if trained else BLUE,
-        fontsize=5.05,
+        fontsize=6.0,
         fontweight="bold",
         ha="center",
         va="top",
     )
     core_hdr = (
-        f"1 CYCLIC CORE (SCC {scc_cnt}/{hid_cnt})"
+        f"CYCLIC CORE (SCC {scc_cnt}/{hid_cnt})"
         if not trained
-        else f"1 CYCLIC CORE (SCC {scc_cnt}/{hid_cnt} · +{g_snap['newborn_survivors']} born)"
+        else f"CYCLIC CORE ({scc_cnt}/{hid_cnt} · +{g_snap['newborn_survivors']})"
     )
     ax.text(
-        55.9,
+        55.2,
         hdr_y,
         core_hdr,
         color=TEAL if trained else BLUE,
-        fontsize=5.2,
-        fontweight="bold",
-        ha="center",
-        va="top",
-    )
-    out_hdr = (
-        f"{read_cnt:,} H→Out"
-        if not trained
-        else f"{read_cnt:,} (+{read_cnt - init_snap['synapses']['readout_hidden_to_output']['count']})"
-    )
-    ax.text(
-        76.9,
-        hdr_y,
-        out_hdr,
-        color=PURPLE,
-        fontsize=5.05,
+        fontsize=6.0,
         fontweight="bold",
         ha="center",
         va="top",
     )
     ax.text(
-        89.6,
+        88.5,
         hdr_y,
-        "READOUTS (3 + 5)",
+        "READOUTS (3+5)",
         color=PURPLE,
-        fontsize=5.2,
+        fontsize=6.0,
         fontweight="bold",
         ha="center",
         va="top",
@@ -1634,17 +1618,17 @@ def _draw_nn1_panel(
 
     # 1. Left 5 Input Super-Nodes
     in_short = [
-        "I1 Fast 1–5d Ret/Vol/Rng",
-        "I2 Med 10–63d Trend/Vol",
-        "I3 Slow 84–252d Cycle/DD",
-        "I4 Vol, Corr & 24 Macro",
-        "I5 Masks, Ages & src_* IDs",
+        "I1 1–5d Ret/Vol",
+        "I2 10–63d Trend",
+        "I3 84–252d Cycle",
+        "I4 Vol/Corr/Mac",
+        "I5 Masks/Age/ID",
     ]
     total_in_ch = max(sum(int(ig["channels"]) for ig in in_groups), 1)
     w_tot_panel = max(sum(float(ig["abs_weight_sum"]) for ig in in_groups), 1e-9)
     drive_vec = eq_diag["input_group_mean_abs_drive"] if eq_diag else [0.0] * 5
     drive_tot = max(sum(drive_vec), 1e-9)
-    in_ys = [y_base + dy for dy in (26.7, 20.6, 14.5, 8.4, 2.3)]
+    in_ys = [y_base + dy for dy in (26.6, 20.5, 14.4, 8.3, 2.2)]
     in_centers: list[tuple[float, float]] = []
     for idx, (in_y, s_lbl, ig) in enumerate(
         zip(in_ys, in_short, in_groups, strict=True)
@@ -1654,37 +1638,37 @@ def _draw_nn1_panel(
         fc = PALE_RED if (trained and is_meta) else (PALE_TEAL if idx == 3 else PALE)
         ch_pct = 100.0 * float(ig["channels"]) / total_in_ch
         w_pct_i = 100.0 * float(ig["abs_weight_sum"]) / w_tot_panel
-        hdr = f"{s_lbl} ({ig['channels']:,} ch)"
+        hdr = f"{s_lbl} ({ig['channels']:,})"
         if not trained:
-            bdy = f"{ig['out_synapses']:,} syn · {w_pct_i:.1f}% |w| ({ch_pct:.1f}% ch)"
+            bdy = f"{ig['out_synapses']:,} · {w_pct_i:.1f}%|w| ({ch_pct:.1f}%ch)"
         else:
             d_syn = ig["out_synapses"] - init_snap["input_groups"][idx]["out_synapses"]
             drv_pct = 100.0 * drive_vec[idx] / drive_tot
             bdy = (
                 f"{ig['out_synapses']:,} ({d_syn:+,}) · "
-                f"{w_pct_i:.1f}% |w| · {drv_pct:.1f}% drv"
+                f"{w_pct_i:.1f}%|w| {drv_pct:.1f}%d"
             )
         _node_card(
             ax,
-            1.5,
+            1.2,
             in_y,
-            24.4,
-            5.1,
+            29.6,
+            5.2,
             acc,
             fc,
             hdr,
             bdy,
-            header_size=5.0,
-            body_size=4.45,
+            header_size=6.0,
+            body_size=6.0,
         )
-        in_centers.append((25.9, in_y + 2.55))
+        in_centers.append((30.8, in_y + 2.6))
 
     # 2. Center Cyclic Attractor Pool Enclosure
     ax.add_patch(
         FancyBboxPatch(
-            (38.5, y_base + 2.1),
-            34.8,
-            29.9,
+            (35.0, y_base + 2.0),
+            40.6,
+            29.8,
             boxstyle="round,pad=0.15,rounding_size=0.85",
             facecolor="#f7fbfd",
             edgecolor=TEAL if trained else BLUE,
@@ -1695,10 +1679,10 @@ def _draw_nn1_panel(
     )
 
     pop_coords = [
-        (39.6, y_base + 23.6),  # H1 top-left
-        (58.0, y_base + 23.6),  # H2 top-right
-        (58.0, y_base + 11.1),  # H3 bottom-right
-        (39.6, y_base + 11.1),  # H4 bottom-left
+        (36.0, y_base + 24.4),  # H1 top-left
+        (57.4, y_base + 24.4),  # H2 top-right
+        (57.4, y_base + 10.2),  # H3 bottom-right
+        (36.0, y_base + 10.2),  # H4 bottom-left
     ]
     pop_left_anchors: list[tuple[float, float]] = []
     pop_right_anchors: list[tuple[float, float]] = []
@@ -1707,36 +1691,36 @@ def _draw_nn1_panel(
         hdr = f"{hp['label']} ({hp['neurons']}n, {hp['min_neuron_id']}–{hp['max_neuron_id']})"
         if not trained:
             bdy = (
-                f"In:{hp['in_synapses_from_input']:,} · Rec:{hp['in_synapses_recurrent']:,}\n"
-                f"Out:{hp['out_synapses_readout']:,} · θ = 0"
+                f"In:{hp['in_synapses_from_input']:,} Rec:{hp['in_synapses_recurrent']:,}\n"
+                f"Out:{hp['out_synapses_readout']:,} θ=0"
             )
         else:
             bdy = (
-                f"In:{hp['in_synapses_from_input']:,} · Rec:{hp['in_synapses_recurrent']:,}\n"
-                f"Out:{hp['out_synapses_readout']:,} · θ̄={hp['theta_mean']:+.2f}"
+                f"In:{hp['in_synapses_from_input']:,} Rec:{hp['in_synapses_recurrent']:,}\n"
+                f"Out:{hp['out_synapses_readout']:,} θ̄={hp['theta_mean']:+.2f}"
             )
         _node_card(
             ax,
             px,
             py,
-            14.2,
-            7.0,
+            17.2,
+            6.5,
             BLUE,
             "white",
             hdr,
             bdy,
-            header_size=4.8,
-            body_size=4.5,
+            header_size=6.0,
+            body_size=6.0,
         )
-        pop_left_anchors.append((px, py + 3.5))
-        pop_right_anchors.append((px + 14.2, py + 3.5))
+        pop_left_anchors.append((px, py + 3.25))
+        pop_right_anchors.append((px + 17.2, py + 3.25))
 
-    # Bidirectional cyclic recurrent arcs around H1 <-> H2 <-> H3 <-> H4 <-> H1
+    # Bidirectional cyclic recurrent arcs around H1 <-> H2 <-> H3 <-> H4 <-> H1 (schematic motif)
     rec_col = TEAL if trained else BLUE
     _arrow(
         ax,
-        (54.0, y_base + 28.0),
-        (57.8, y_base + 28.0),
+        (53.4, y_base + 28.5),
+        (57.2, y_base + 28.5),
         color=rec_col,
         lw=0.95,
         rad=-0.12,
@@ -1744,8 +1728,8 @@ def _draw_nn1_panel(
     )
     _arrow(
         ax,
-        (57.8, y_base + 26.0),
-        (54.0, y_base + 26.0),
+        (57.2, y_base + 26.6),
+        (53.4, y_base + 26.6),
         color=rec_col,
         lw=0.85,
         rad=-0.12,
@@ -1753,8 +1737,26 @@ def _draw_nn1_panel(
     )
     _arrow(
         ax,
-        (65.8, y_base + 23.4),
-        (65.8, y_base + 18.3),
+        (67.6, y_base + 24.2),
+        (67.6, y_base + 16.9),
+        color=rec_col,
+        lw=0.95,
+        rad=-0.10,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (65.6, y_base + 16.9),
+        (65.6, y_base + 24.2),
+        color=rec_col,
+        lw=0.85,
+        rad=-0.10,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (57.2, y_base + 14.4),
+        (53.4, y_base + 14.4),
         color=rec_col,
         lw=0.95,
         rad=-0.12,
@@ -1762,8 +1764,8 @@ def _draw_nn1_panel(
     )
     _arrow(
         ax,
-        (63.8, y_base + 18.3),
-        (63.8, y_base + 23.4),
+        (53.4, y_base + 12.6),
+        (57.2, y_base + 12.6),
         color=rec_col,
         lw=0.85,
         rad=-0.12,
@@ -1771,61 +1773,43 @@ def _draw_nn1_panel(
     )
     _arrow(
         ax,
-        (57.8, y_base + 15.4),
-        (54.0, y_base + 15.4),
+        (42.2, y_base + 16.9),
+        (42.2, y_base + 24.2),
         color=rec_col,
         lw=0.95,
-        rad=-0.12,
+        rad=-0.10,
         mutation=5.6,
     )
     _arrow(
         ax,
-        (54.0, y_base + 13.6),
-        (57.8, y_base + 13.6),
+        (44.2, y_base + 24.2),
+        (44.2, y_base + 16.9),
         color=rec_col,
         lw=0.85,
-        rad=-0.12,
-        mutation=5.6,
-    )
-    _arrow(
-        ax,
-        (45.6, y_base + 18.3),
-        (45.6, y_base + 23.4),
-        color=rec_col,
-        lw=0.95,
-        rad=-0.12,
-        mutation=5.6,
-    )
-    _arrow(
-        ax,
-        (47.6, y_base + 23.4),
-        (47.6, y_base + 18.3),
-        color=rec_col,
-        lw=0.85,
-        rad=-0.12,
+        rad=-0.10,
         mutation=5.6,
     )
 
-    # Center courtyard cyclic summary badge (strictly inside open courtyard)
+    # Center courtyard cyclic summary badge (explicitly notes schematic arrows)
     rec_txt = (
-        f"{rec_cnt:,} H↺H\n({self_cnt} self ↺)"
+        f"{rec_cnt:,} H↺H ({self_cnt} self)\nSchematic recurrent motif"
         if not trained
-        else f"{rec_cnt:,} H↺H\n(+{rec_cnt - init_snap['synapses']['recurrent_hidden_to_hidden']['count']} net)"
+        else f"{rec_cnt:,} H↺H (+{rec_cnt - init_snap['synapses']['recurrent_hidden_to_hidden']['count']})\nSchematic recurrent motif"
     )
     ax.text(
-        55.9,
-        y_base + 20.85,
+        55.3,
+        y_base + 20.55,
         rec_txt,
         color=rec_col,
-        fontsize=4.85,
+        fontsize=6.0,
         fontweight="bold",
-        linespacing=1.15,
+        linespacing=1.12,
         ha="center",
         va="center",
         bbox={
             "facecolor": "white",
             "edgecolor": rec_col,
-            "boxstyle": "round,pad=0.16",
+            "boxstyle": "round,pad=0.14",
             "lw": 0.55,
         },
         zorder=6,
@@ -1833,56 +1817,55 @@ def _draw_nn1_panel(
 
     # Bottom slot inside Cyclic Pool: H_new (0 at t=0 vs +42 born at Cycle 4)
     hp_new = pops[4]
-    new_y = y_base + 2.9
+    new_y = y_base + 2.7
     if not trained:
         _node_card(
             ax,
-            39.6,
+            36.0,
             new_y,
-            32.6,
-            6.1,
+            38.6,
+            5.7,
             GRAY,
             PALE_GRAY,
-            "H_new (Newborn Pool): 0 neurons at t = 0",
-            "Neurogenesis starts in Cycle 1 (+2%/cycle, 1-cycle grace)",
+            "H_new (Newborn Pool): 0 neurons at t=0",
+            "Neurogenesis in C1–C4 (+2%/cycle, 1-cycle grace)",
             dashed=True,
-            header_size=4.85,
-            body_size=4.55,
+            header_size=6.0,
+            body_size=6.0,
         )
     else:
         _node_card(
             ax,
-            39.6,
+            36.0,
             new_y,
-            32.6,
-            6.1,
+            38.6,
+            5.7,
             TEAL,
             PALE_TEAL,
-            f"H_new: +{hp_new['neurons']} Newborn (IDs {hp_new['min_neuron_id']}–{hp_new['max_neuron_id']} · 0 dead)",
-            f"In:{hp_new['in_synapses_from_input']} · Rec in:{hp_new['in_synapses_recurrent']} "
-            f"· Rec out:{hp_new['out_synapses_recurrent']} · Out:{hp_new['out_synapses_readout']} "
-            f"· θ̄={hp_new['theta_mean']:+.2f}",
-            header_size=4.85,
-            body_size=4.55,
+            f"H_new: +{hp_new['neurons']} born ({hp_new['min_neuron_id']}–{hp_new['max_neuron_id']}, 0 dead)",
+            f"In:{hp_new['in_synapses_from_input']} Rec:{hp_new['in_synapses_recurrent']}/{hp_new['out_synapses_recurrent']} "
+            f"Out:{hp_new['out_synapses_readout']} θ̄={hp_new['theta_mean']:+.2f}",
+            header_size=6.0,
+            body_size=6.0,
         )
         _arrow(
             ax,
-            (46.5, new_y + 6.15),
-            (46.5, y_base + 11.0),
+            (43.0, new_y + 5.75),
+            (43.0, y_base + 10.1),
             color=TEAL,
             lw=0.9,
             mutation=5.5,
         )
         _arrow(
             ax,
-            (65.0, y_base + 11.0),
-            (65.0, new_y + 6.15),
+            (66.5, y_base + 10.1),
+            (66.5, new_y + 5.75),
             color=TEAL,
             lw=0.9,
             mutation=5.5,
         )
-        pop_left_anchors.append((39.6, new_y + 3.05))
-        pop_right_anchors.append((72.2, new_y + 3.05))
+        pop_left_anchors.append((36.0, new_y + 2.85))
+        pop_right_anchors.append((74.6, new_y + 2.85))
 
     # Input -> Hidden bundle arrows terminating cleanly at left ports of the Cyclic Pool
     b_in = _bundle_lookup(
@@ -1890,11 +1873,11 @@ def _draw_nn1_panel(
     )
     active_pops = 5 if trained else 4
     pool_in_ports = [
-        y_base + 28.2,  # H1 port
-        y_base + 25.0,  # H2 port
-        y_base + 16.0,  # H3 port
-        y_base + 12.8,  # H4 port
-        y_base + 5.95,  # H_new port
+        y_base + 28.5,  # H1 port
+        y_base + 25.5,  # H2 port
+        y_base + 15.0,  # H3 port
+        y_base + 12.0,  # H4 port
+        y_base + 5.55,  # H_new port
     ]
     for g_idx, p0 in enumerate(in_centers):
         is_meta = g_idx == 4
@@ -1907,7 +1890,7 @@ def _draw_nn1_panel(
             _bundle_edge(
                 ax,
                 p0,
-                (38.5, pool_in_ports[b_idx]),
+                (35.0, pool_in_ports[b_idx]),
                 col,
                 lw=lw,
                 alpha=0.58 if (trained and is_meta) else 0.34,
@@ -1917,48 +1900,48 @@ def _draw_nn1_panel(
 
     # 3. Right Output Readout Cards (3 primary asset scores + 5 grouped aux heads)
     asset_specs = [
-        (0, "y*_BTC (BTC ret)", y_base + 25.6, BLUE, PALE),
-        (1, "y*_MSCI (World)", y_base + 18.4, TEAL, PALE_TEAL),
-        (2, "y*_BIL (T-bill)", y_base + 11.2, PURPLE, PALE_PURPLE),
+        (0, "y*_BTC (BTC)", y_base + 25.4, BLUE, PALE),
+        (1, "y*_MSCI (Wld)", y_base + 18.2, TEAL, PALE_TEAL),
+        (2, "y*_BIL (T-bill)", y_base + 11.0, PURPLE, PALE_PURPLE),
     ]
     out_left_anchors: list[tuple[float, float]] = []
     for o_idx, o_lbl, oy, o_acc, o_fc in asset_specs:
         od = outs[o_idx]
-        bdy = f"{od['in_synapses']} syn · ∑|w|={od['abs_weight_sum']:.1f}"
+        bdy = f"{od['in_synapses']} · |w|={od['abs_weight_sum']:.1f}"
         _node_card(
             ax,
-            80.7,
+            79.6,
             oy,
-            17.8,
+            18.0,
             6.1,
             o_acc,
             o_fc,
             o_lbl,
             bdy,
-            header_size=4.95,
-            body_size=4.65,
+            header_size=6.0,
+            body_size=6.0,
         )
-        out_left_anchors.append((80.7, oy + 3.05))
+        out_left_anchors.append((79.6, oy + 3.05))
 
     aux_syn = sum(outs[k]["in_synapses"] for k in range(3, 8))
     aux_w = sum(outs[k]["abs_weight_sum"] for k in range(3, 8))
     _node_card(
         ax,
-        80.7,
-        y_base + 2.3,
-        17.8,
+        79.6,
+        y_base + 2.2,
+        18.0,
         7.5,
         GRAY,
         PALE_GRAY,
-        "5 Aux Heads (y*_4..8)",
-        f"best + 3×adv + disp\n{aux_syn:,} syn · ∑|w|={aux_w:.1f}",
-        header_size=4.95,
-        body_size=4.6,
+        "5 Aux (y*_4..8)",
+        f"best,3×adv,disp\n{aux_syn:,} · |w|={aux_w:.1f}",
+        header_size=6.0,
+        body_size=6.0,
     )
-    out_left_anchors.append((80.7, y_base + 6.05))
+    out_left_anchors.append((79.6, y_base + 5.95))
 
     for s_idx, _ in enumerate(pop_right_anchors):
-        src_pt = (73.3, pop_right_anchors[s_idx][1])
+        src_pt = (75.6, pop_right_anchors[s_idx][1])
         col = TEAL if s_idx == 4 else PURPLE
         for o_pt in out_left_anchors:
             _bundle_edge(
@@ -1974,34 +1957,34 @@ def _draw_nn1_panel(
     # Non-overlapping footer strip for the panel
     asset_read = sum(outs[k]["in_synapses"] for k in range(3))
     if not trained:
-        left_ft = f"Init weights: uniform [−0.05, +0.05] (|w|̄={syn['input_to_hidden']['abs_weight_mean']:.4f})"
-        right_ft = f"Readouts: {asset_read:,} asset (512×3) + {aux_syn:,} aux = {read_cnt:,} (+{read_cnt:,} fixed B)"
+        left_ft = f"Init: U[−0.05,+0.05] (|w|̄={syn['input_to_hidden']['abs_weight_mean']:.4f}) · {in_cnt:,} In→H"
+        right_ft = f"Out: {asset_read:,}+{aux_syn:,}={read_cnt:,} (+fixed B)"
     else:
         born_edges = (
             tot_cnt
             - init_snap["synapses"]["total_forward"]
             + g_snap["cumulative_pruned_synapses"]
         )
-        left_ft = f"Plasticity: +{born_edges:,} born synapses, −{g_snap['cumulative_pruned_synapses']:,} low-utility CSR pruned"
+        left_ft = f"Plasticity: +{born_edges:,} born, −{g_snap['cumulative_pruned_synapses']:,} pruned · {in_cnt:,} In→H"
         th = g_snap["theta"]
         sum_h = eq_diag["mean_total_activation"] if eq_diag else 0.0
-        right_ft = f"Settled ∑h*={sum_h:.1f}/24 · θ∈[{th['min']:+.2f},{th['max']:+.2f}] · {asset_read:,}+{aux_syn:,} out"
+        right_ft = f"∑h*={sum_h:.1f}/24 · θ∈[{th['min']:+.2f},{th['max']:+.2f}]"
     ax.text(
-        1.5,
-        y_base + 0.35,
+        1.2,
+        y_base + 0.15,
         left_ft,
         color=RED if trained else GRAY,
-        fontsize=4.9,
+        fontsize=6.0,
         fontweight="bold" if trained else "normal",
         ha="left",
         va="bottom",
     )
     ax.text(
-        96.8,
-        y_base + 0.35,
+        97.4,
+        y_base + 0.15,
         right_ft,
         color=INK,
-        fontsize=4.9,
+        fontsize=6.0,
         ha="right",
         va="bottom",
     )
@@ -2021,29 +2004,29 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
     sc_c2_nn2 = sc_rec["cycles"][-1]["nn2"]
     sc_fp = sc_rec["memory_footprint"]
 
-    fig = plt.figure(figsize=(6.5, 7.80))
+    fig = plt.figure(figsize=(6.5, 8.35))
     ax = fig.add_axes([0.0, 0.258, 1.0, 0.742], xlim=(0, 100), ylim=(0, 100))
     ax.axis("off")
 
     # Top title & specification passport banner
     ax.text(
-        1.5,
-        98.8,
+        1.2,
+        99.0,
         "NN1 CONCRETE ARCHITECTURE — CYCLIC SENSORY ATTRACTOR (START vs. TRAINED)",
         color=INK,
-        fontsize=7.85,
+        fontsize=7.7,
         fontweight="bold",
         ha="left",
         va="top",
     )
     ax.text(
-        1.5,
-        95.7,
-        "Safe-Rust u16 CSR graph (seed 01 shown; 3 seeds archived)  ·  "
-        f"{snap['policy_summary']['train_sessions']:,} train sessions (2015–2019)  ·  "
-        f"{snap['policy_summary']['test_sessions']:,} test sessions (2020–2026)",
+        1.2,
+        95.9,
+        "Safe-Rust u16 CSR (seed 01; 3 seeds archived) · "
+        f"{snap['policy_summary']['train_sessions']:,} train (2015–19) · "
+        f"{snap['policy_summary']['test_sessions']:,} test (2020–26)",
         color=GRAY,
-        fontsize=5.85,
+        fontsize=6.0,
         ha="left",
         va="top",
     )
@@ -2061,89 +2044,89 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
 
     badges = [
         (
-            1.5,
+            1.2,
             BLUE,
             PALE,
             "INPUTS",
-            f"{s_init['inputs']:,} channels",
+            f"{s_init['inputs']:,} ch",
             (
-                f"16 buckets ({in_schema['lookback_sessions']}d)\n"
-                "3 assets × 38 eq. slots\n"
-                f"{in_schema['signal_channels']} sig + {in_schema['mask_age_source_id_channels']:,} meta"
+                f"16 bkts ({in_schema['lookback_sessions']}d)\n"
+                "3 assets × 38 slots\n"
+                f"{in_schema['signal_channels']} sig+{in_schema['mask_age_source_id_channels']:,} meta"
             ),
         ),
         (
-            21.1,
+            20.6,
             TEAL,
             PALE_TEAL,
-            "LAYERS / SETTLING",
-            "0 FF · 1 Cyclic Core",
+            "SETTLING",
+            "1 Cyclic Core",
             (
-                f"K ≤ {p['max_propagation_ticks']} ticks (mean 4.0)\n"
-                f"Sat. div. gain A₁ = {p['target_total_activation']:.0f}\n"
-                "100% settled · 0 osc."
+                f"K≤{p['max_propagation_ticks']} (mean 4.0)\n"
+                f"Sat. div. A₁={p['target_total_activation']:.0f}\n"
+                "100% set. · 0 osc."
             ),
         ),
         (
-            40.7,
+            40.0,
             BLUE,
             PALE,
             "NEURONS",
-            f"{s_init['total_neurons']:,} → {s_tr['total_neurons']:,}",
+            f"{s_init['total_neurons']:,}→{s_tr['total_neurons']:,}",
             (
                 f"{s_init['inputs']:,} in · {s_init['outputs']} out\n"
-                f"{s_init['hidden']} → {s_tr['hidden']} hid (+{s_tr['cumulative_births']}, −{s_tr['cumulative_isolated_deaths']})\n"
-                f"10k scale: 10,000→{sc_c2['hidden']:,}"
+                f"{s_init['hidden']}→{s_tr['hidden']} h (+{s_tr['cumulative_births']})\n"
+                f"10k: 10k→{sc_c2['hidden']:,}"
             ),
         ),
         (
-            60.3,
+            59.4,
             RED,
             PALE_RED,
-            "CONNECTIONS",
-            f"{s0_syn['total_forward']:,} → {s4_syn['total_forward']:,}",
+            "SYNAPSES",
+            f"{s0_syn['total_forward']:,}→{s4_syn['total_forward']:,}",
             (
-                f"In→H: {s0_syn['input_to_hidden']['count']:,}→{s4_syn['input_to_hidden']['count']:,}\n"
-                f"H↺H: {s0_syn['recurrent_hidden_to_hidden']['count']:,}→{s4_syn['recurrent_hidden_to_hidden']['count']:,}\n"
-                f"+{born_syn:,} born, −{s_tr['cumulative_pruned_synapses']:,} pr."
+                f"In:{s0_syn['input_to_hidden']['count']:,}→{s4_syn['input_to_hidden']['count']:,}\n"
+                f"Rec:{s0_syn['recurrent_hidden_to_hidden']['count']:,}→{s4_syn['recurrent_hidden_to_hidden']['count']:,}\n"
+                f"+{born_syn:,}/−{s_tr['cumulative_pruned_synapses']:,}"
             ),
         ),
         (
-            79.9,
+            78.8,
             PURPLE,
             PALE_PURPLE,
             "OUTPUTS",
             "3 asset + 5 aux",
             (
-                "y*_BTC, y*_MSCI, y*_BIL\n"
-                f"({asset_r0:,} → {asset_r4:,} syn)\n"
-                f"All 8: {s0_syn['readout_hidden_to_output']['count']:,}→{s4_syn['readout_hidden_to_output']['count']:,}"
+                "BTC, MSCI, BIL\n"
+                f"{asset_r0:,}→{asset_r4:,} syn\n"
+                f"All:{s0_syn['readout_hidden_to_output']['count']:,}→{s4_syn['readout_hidden_to_output']['count']:,}"
             ),
         ),
     ]
     for bx, b_acc, b_fc, b_tag, b_head, b_det in badges:
-        _passport_badge(ax, bx, 81.2, 18.6, 11.4, b_acc, b_fc, b_tag, b_head, b_det)
+        _passport_badge(ax, bx, 80.5, 18.8, 12.6, b_acc, b_fc, b_tag, b_head, b_det)
 
-    ax.plot([1.5, 98.5], [79.8, 79.8], color=GRID, lw=0.8)
-    _draw_nn1_panel(ax, 41.0, s_init, trained=False)
-    ax.plot([1.5, 98.5], [39.9, 39.9], color=GRID, lw=0.8)
-    _draw_nn1_panel(ax, 1.2, s_tr, trained=True, eq_diag=eq_on, init_snap=s_init)
+    ax.plot([1.2, 97.6], [79.4, 79.4], color=GRID, lw=0.8)
+    _draw_nn1_panel(ax, 40.7, s_init, trained=False)
+    ax.plot([1.2, 97.6], [39.6, 39.6], color=GRID, lw=0.8)
+    _draw_nn1_panel(ax, 1.0, s_tr, trained=True, eq_diag=eq_on, init_snap=s_init)
 
     # --- Subfigure (c): Cycle-by-cycle ledger & measured metadata weight vs. drive ---
     fig.text(
-        0.015,
+        0.014,
         0.247,
-        f"c. Structural ledger (C0–C4) and I5 metadata weight drop "
-        f"({meta['initial_weight_share_pct']:.1f}% → {meta['trained_weight_share_pct']:.1f}% across "
+        f"c. Structural ledger (C0–C4) & I5 metadata weight drop "
+        f"({meta['initial_weight_share_pct']:.1f}%→{meta['trained_weight_share_pct']:.1f}% / "
         f"{meta['metadata_channel_share_pct']:.1f}% ch) vs. {meta['drive_share_pct']:.1f}% drive",
         color=INK,
-        fontsize=6.85,
+        fontsize=6.5,
         fontweight="bold",
         ha="left",
         va="top",
     )
-    ax_c1 = fig.add_axes([0.082, 0.072, 0.405, 0.123])
-    ax_c2 = fig.add_axes([0.635, 0.072, 0.340, 0.123])
+    ax_c1 = fig.add_axes([0.082, 0.080, 0.390, 0.118])
+    ax_c2 = fig.add_axes([0.625, 0.080, 0.345, 0.118])
 
     cyc_x = np.arange(len(ledger))
     in_bars = np.array([r["input_to_hidden_synapses"] / 1e3 for r in ledger])
@@ -2166,14 +2149,14 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
             cx,
             tot + 0.65,
             f"{r['hidden']}h",
-            fontsize=5.55,
+            fontsize=6.0,
             fontweight="bold",
             color=INK,
             ha="center",
             va="bottom",
         )
     ax_c1.set_xticks(cyc_x, [f"C{r['cycle']}" for r in ledger], fontsize=6.4)
-    ax_c1.set_ylim(0, 34.0)
+    ax_c1.set_ylim(0, 35.0)
     ax_c1.set_yticks([0, 10, 20, 30])
     ax_c1.set_ylabel("Synapses (×10³)", fontsize=6.5)
     ax_c1.grid(axis="y", color=GRID, lw=0.5)
@@ -2183,40 +2166,40 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
         bbox_to_anchor=(0.0, 1.01),
         ncols=3,
         frameon=False,
-        fontsize=5.6,
-        columnspacing=0.8,
-        handlelength=1.2,
+        fontsize=6.0,
+        columnspacing=0.75,
+        handlelength=1.1,
         borderaxespad=0.0,
     )
 
     # Right sub-panel: C0 ∑|w| vs C4 ∑|w| vs test-time synaptic drive |w * x| across I1..I5
-    g_short = ["I1 1–5d", "I2 10–63d", "I3 84–252d", "I4 Vol/Mac", "I5 Masks/ID"]
+    g_short = ["I1 1–5d", "I2 10–63d", "I3 84–252", "I4 Vol/Mac", "I5 Meta"]
     w0_pct = np.array(meta["group_initial_weight_shares_pct"])
     w4_pct = np.array(meta["group_trained_weight_shares_pct"])
     d_pct = np.array(meta["group_drive_shares_pct"])
     gy = np.arange(len(g_short))
     gh = 0.25
-    ax_c2.barh(gy - gh, w0_pct, height=gh, color="#9ab2c2", alpha=0.9, label="C0 ∑|w|")
-    ax_c2.barh(gy, w4_pct, height=gh, color=BLUE, alpha=0.88, label="C4 ∑|w|")
+    ax_c2.barh(gy - gh, w0_pct, height=gh, color="#9ab2c2", alpha=0.9, label="C0 |w|")
+    ax_c2.barh(gy, w4_pct, height=gh, color=BLUE, alpha=0.88, label="C4 |w|")
     bar_cols = [GRAY, GRAY, GRAY, TEAL, RED]
     ax_c2.barh(gy + gh, d_pct, height=gh, color=bar_cols, label="Test |w·x|")
     for idx in range(len(g_short)):
         if idx == 4:
             ax_c2.text(
-                max(w0_pct[idx], w4_pct[idx]) + 1.3,
-                gy[idx] - 0.5 * gh,
+                max(w0_pct[idx], w4_pct[idx]) + 1.5,
+                gy[idx] - 0.55 * gh,
                 f"{w0_pct[idx]:.1f}→{w4_pct[idx]:.1f}%",
-                fontsize=4.95,
+                fontsize=6.0,
                 fontweight="bold",
                 color=BLUE,
                 va="center",
                 ha="left",
             )
             ax_c2.text(
-                d_pct[idx] + 1.3,
+                d_pct[idx] + 1.5,
                 gy[idx] + gh,
                 f"{d_pct[idx]:.1f}%",
-                fontsize=5.3,
+                fontsize=6.0,
                 fontweight="bold",
                 color=RED,
                 va="center",
@@ -2225,17 +2208,17 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
         else:
             mx = max(w0_pct[idx], w4_pct[idx], d_pct[idx])
             ax_c2.text(
-                mx + 1.4,
+                mx + 1.5,
                 gy[idx],
                 f"{w0_pct[idx]:.0f}→{w4_pct[idx]:.0f}%/{d_pct[idx]:.1f}%",
-                fontsize=5.0,
+                fontsize=6.0,
                 color=INK,
                 va="center",
                 ha="left",
             )
-    ax_c2.set_yticks(gy, g_short, fontsize=5.95)
+    ax_c2.set_yticks(gy, g_short, fontsize=6.0)
     ax_c2.invert_yaxis()
-    ax_c2.set_xlim(0, 114.0)
+    ax_c2.set_xlim(0, 122.0)
     ax_c2.set_xticks([0, 25, 50, 75, 100])
     ax_c2.set_xlabel("Share of NN1 input (%)", fontsize=6.4)
     ax_c2.grid(axis="x", color=GRID, lw=0.5)
@@ -2245,8 +2228,8 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
         bbox_to_anchor=(-0.06, 1.01),
         ncols=3,
         frameon=False,
-        fontsize=5.2,
-        columnspacing=0.6,
+        fontsize=6.0,
+        columnspacing=0.55,
         handlelength=1.0,
         borderaxespad=0.0,
     )
@@ -2256,14 +2239,14 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
     sc_births = sum(c["nn1"]["births"] for c in sc_rec["cycles"])
     sc_iso = sum(c["nn1"]["isolated"] for c in sc_rec["cycles"])
     fig.text(
-        0.015,
-        0.009,
-        f"10k/1M scale variant (s01, 13 setting overrides, 2 cycles): NN1 10,000 → {sc_c2['hidden']:,} hidden "
-        f"(+{sc_births} born, −{sc_iso} culled) · 1,000,000 → {sc_c2['edges']:,} edges (−{sc_pruned:,} pruned)\n"
-        f"Combined coupled scale budget: {sc_tot_edges:,} coupled edges across NN1 + NN2 "
-        f"({sc_fp['combined_bytes'] / 1e6:.2f} MB working set = {100 * sc_fp['combined_l2_fraction']:.1f}% of 16.8 MB L2).",
+        0.014,
+        0.008,
+        f"10k/1M scale (s01, 13 overrides, 2 cy): NN1 10,000→{sc_c2['hidden']:,}h "
+        f"(+{sc_births}, −{sc_iso}) · 1M→{sc_c2['edges']:,}e (−{sc_pruned:,} pr.)\n"
+        f"Coupled scale: {sc_tot_edges:,} edges across NN1+NN2 "
+        f"({sc_fp['combined_bytes'] / 1e6:.2f} MB = {100 * sc_fp['combined_l2_fraction']:.1f}% of 16.8 MB L2).",
         color=GRAY,
-        fontsize=5.25,
+        fontsize=6.0,
         linespacing=1.22,
         ha="left",
         va="bottom",
@@ -2297,16 +2280,16 @@ def _draw_nn2_panel(
 
     if not trained:
         title = (
-            f"a. Start of learning (t = 0, Cycle 0): {g_snap['inputs']} named inputs "
-            f"→ {hid_cnt} cyclic hidden → 4 action readouts ({tot_cnt:,} edges)"
+            f"a. Start (t=0, C0): {g_snap['inputs']} inputs "
+            f"→ {hid_cnt} cyclic hidden → 4 actions ({tot_cnt:,} edges)"
         )
     else:
         title = (
-            f"b. Trained architecture (Cycle 4 → 2026): "
-            f"+{g_snap['cumulative_births']} newborn, risky holdings & DD severed, {tot_cnt:,} synapses"
+            f"b. Trained (C4→2026): +{g_snap['cumulative_births']} born, "
+            f"risky holdings & DD severed, {tot_cnt:,} edges"
         )
     ax.text(
-        1.5,
+        1.2,
         y_base + 37.6,
         title,
         color=INK,
@@ -2316,68 +2299,38 @@ def _draw_nn2_panel(
         va="top",
     )
 
-    hdr_y = y_base + 34.5
+    hdr_y = y_base + 34.4
     ax.text(
-        15.2,
+        16.2,
         hdr_y,
-        "3 INPUT SUPER-NODES (17 ch)",
+        "3 INPUT GROUPS (17 ch)",
         color=BLUE,
-        fontsize=5.25,
-        fontweight="bold",
-        ha="center",
-        va="top",
-    )
-    in_hdr = (
-        f"{in_cnt} In→D"
-        if not trained
-        else f"{in_cnt} In→D ({in_cnt - init_snap['synapses']['input_to_hidden']['count']:+d})"
-    )
-    ax.text(
-        35.0,
-        hdr_y,
-        in_hdr,
-        color=RED if trained else BLUE,
-        fontsize=5.15,
+        fontsize=6.0,
         fontweight="bold",
         ha="center",
         va="top",
     )
     core_hdr = (
-        f"DELIBERATION CORE (SCC {scc_cnt}/{hid_cnt})"
+        f"DELIBERATION CORE ({scc_cnt}/{hid_cnt})"
         if not trained
-        else f"DELIBERATION CORE (SCC {scc_cnt}/{hid_cnt} · +{g_snap['newborn_survivors']} born)"
+        else f"DELIBERATION ({scc_cnt}/{hid_cnt} · +{g_snap['newborn_survivors']})"
     )
     ax.text(
-        56.4,
+        55.4,
         hdr_y,
         core_hdr,
         color=PURPLE,
-        fontsize=5.25,
-        fontweight="bold",
-        ha="center",
-        va="top",
-    )
-    out_hdr = (
-        f"{read_cnt} D→Q"
-        if not trained
-        else f"{read_cnt} (+{read_cnt - init_snap['synapses']['readout_hidden_to_output']['count']})"
-    )
-    ax.text(
-        76.2,
-        hdr_y,
-        out_hdr,
-        color=TEAL,
-        fontsize=5.15,
+        fontsize=6.0,
         fontweight="bold",
         ha="center",
         va="top",
     )
     ax.text(
-        89.5,
+        88.6,
         hdr_y,
-        "4 ACTION VALUES Q*",
+        "4 ACTIONS Q*",
         color=TEAL,
-        fontsize=5.25,
+        fontsize=6.0,
         fontweight="bold",
         ha="center",
         va="top",
@@ -2390,17 +2343,17 @@ def _draw_nn2_panel(
     }
     if not trained:
         j0_bdy = (
-            "ch 0–7: y*_BTC, MSCI, BIL, best, 3×adv, disp\n"
-            "ch 8–11: tick_frac, resid, unsettled, spread\n"
-            f"{j0['out_synapses']} syn · ∑|w|={j0['abs_weight_sum']:.2f}"
+            "0–7: y*_BTC/MSCI/BIL, best, 3adv, disp\n"
+            "8–11: tick, resid, unset, spread\n"
+            f"{j0['out_synapses']} syn · |w|={j0['abs_weight_sum']:.2f}"
         )
         j1_bdy = (
-            "ch 12–14: w_BTC, w_MSCI, w_BIL (1-hot)\n"
-            f"{j1['out_synapses']} syn · ∑|w|={j1['abs_weight_sum']:.2f}"
+            "12–14: w_BTC, w_MSCI, w_BIL\n"
+            f"{j1['out_synapses']} syn · |w|={j1['abs_weight_sum']:.2f}"
         )
         j2_bdy = (
-            "ch 15–16: turnover_EMA, peak_drawdown\n"
-            f"{j2['out_synapses']} syn · ∑|w|={j2['abs_weight_sum']:.2f}"
+            "15–16: turnover, drawdown\n"
+            f"{j2['out_synapses']} syn · |w|={j2['abs_weight_sum']:.2f}"
         )
         j1_lost = False
     else:
@@ -2414,31 +2367,29 @@ def _draw_nn2_panel(
             ch_by_name["pos_weight_btc"] == 0 or ch_by_name["pos_weight_msci"] == 0
         )
         j0_bdy = (
-            "ch 0–7: y*_BTC, MSCI, BIL, best, 3×adv, disp\n"
-            f"ch 8–11: resid:{ch_by_name['nn1_residual']} (lost), "
-            f"unset:{ch_by_name['nn1_unsettled_flag']}, tick/spr ok\n"
-            f"{j0['out_synapses']} syn ({d0:+d}) · {j0_pct:.1f}% of In→D"
+            "0–7: y*_BTC/MSCI/BIL, best, 3adv\n"
+            f"resid:{ch_by_name['nn1_residual']}, unset:{ch_by_name['nn1_unsettled_flag']}, tick/spr ok\n"
+            f"{j0['out_synapses']} ({d0:+d}) · {j0_pct:.1f}% In→D"
         )
         j1_bdy = (
-            f"w_BTC:{ch_by_name['pos_weight_btc']}, "
-            f"w_MSCI:{ch_by_name['pos_weight_msci']} (lost!), "
+            f"w_BTC:{ch_by_name['pos_weight_btc']}, w_MSCI:{ch_by_name['pos_weight_msci']}, "
             f"w_BIL:{ch_by_name['pos_weight_bil']}\n"
-            f"{j1['out_synapses']} syn ({d1:+d}, {j1_pct:.1f}% pruned!)"
+            f"{j1['out_synapses']} syn ({d1:+d}, {j1_pct:.0f}%)"
         )
         j2_bdy = (
-            f"turnover:{ch_by_name['smoothed_turnover']}, "
-            f"drawdown:{ch_by_name['portfolio_drawdown']} (lost!)\n"
-            f"{j2['out_synapses']} syn ({d2:+d}, {j2_pct:.1f}% pruned!)"
+            f"turn:{ch_by_name['smoothed_turnover']}, "
+            f"drawdown:{ch_by_name['portfolio_drawdown']} (lost)\n"
+            f"{j2['out_synapses']} syn ({d2:+d}, {j2_pct:.0f}%)"
         )
 
     j_specs = [
         (
-            y_base + 19.9,
-            11.9,
+            y_base + 19.8,
+            11.8,
             BLUE,
             PALE,
             False,
-            f"J1: Purged-OOF NN1 & Settling ({j0['channels']} ch)",
+            f"J1: OOF NN1 & Settling ({j0['channels']} ch)",
             j0_bdy,
         ),
         (
@@ -2447,16 +2398,16 @@ def _draw_nn2_panel(
             RED if (trained and j1_lost) else TEAL,
             PALE_RED if (trained and j1_lost) else PALE_TEAL,
             trained and j1_lost,
-            f"J2: Portfolio Holding State ({j1['channels']} ch)",
+            f"J2: Holdings ({j1['channels']} ch)",
             j1_bdy,
         ),
         (
-            y_base + 2.3,
-            7.2,
+            y_base + 2.2,
+            7.3,
             RED if trained else PURPLE,
             PALE_RED if trained else PALE_PURPLE,
             trained,
-            f"J3: Friction & Drawdown ({j2['channels']} ch)",
+            f"J3: Friction & DD ({j2['channels']} ch)",
             j2_bdy,
         ),
     ]
@@ -2464,26 +2415,26 @@ def _draw_nn2_panel(
     for jy, jh, j_acc, j_fc, j_dash, j_hdr, j_bdy in j_specs:
         _node_card(
             ax,
-            1.5,
+            1.2,
             jy,
-            27.6,
+            30.2,
             jh,
             j_acc,
             j_fc,
             j_hdr,
             j_bdy,
             dashed=j_dash,
-            header_size=5.05,
-            body_size=4.65,
+            header_size=6.0,
+            body_size=6.0,
         )
-        in_centers.append((29.1, jy + jh / 2.0))
+        in_centers.append((31.4, jy + jh / 2.0))
 
     # 2. Center Cyclic Deliberation Pool (2x2 quad: D1, D2 top; D3, D_new bottom)
     ax.add_patch(
         FancyBboxPatch(
-            (39.4, y_base + 2.1),
-            34.0,
-            29.9,
+            (35.4, y_base + 2.0),
+            40.2,
+            29.8,
             boxstyle="round,pad=0.15,rounding_size=0.85",
             facecolor="#fbf9fd",
             edgecolor=PURPLE,
@@ -2494,10 +2445,10 @@ def _draw_nn2_panel(
     )
 
     quad_coords = [
-        (40.4, y_base + 22.8),  # D1 top-left
-        (57.8, y_base + 22.8),  # D2 top-right
-        (40.4, y_base + 3.1),  # D3 bottom-left
-        (57.8, y_base + 3.1),  # D_new bottom-right
+        (36.4, y_base + 23.4),  # D1 top-left
+        (57.4, y_base + 23.4),  # D2 top-right
+        (36.4, y_base + 2.8),  # D3 bottom-left
+        (57.4, y_base + 2.8),  # D_new bottom-right
     ]
     pop_left_anchors: list[tuple[float, float]] = []
     pop_right_anchors: list[tuple[float, float]] = []
@@ -2506,27 +2457,27 @@ def _draw_nn2_panel(
         dp = pops[p_idx]
         hdr = f"{dp['label']} ({dp['neurons']}n, {dp['min_neuron_id']}–{dp['max_neuron_id']})"
         if not trained:
-            bdy = f"In:{dp['in_synapses_from_input']} · Rec:{dp['in_synapses_recurrent']}\nOut:{dp['out_synapses_readout']} · θ=0"
+            bdy = f"In:{dp['in_synapses_from_input']} Rec:{dp['in_synapses_recurrent']}\nOut:{dp['out_synapses_readout']} θ=0"
         else:
             bdy = (
-                f"In:{dp['in_synapses_from_input']} · Rec:{dp['in_synapses_recurrent']}\n"
-                f"Out:{dp['out_synapses_readout']} · θ̄={dp['theta_mean']:+.3f}"
+                f"In:{dp['in_synapses_from_input']} Rec:{dp['in_synapses_recurrent']}\n"
+                f"Out:{dp['out_synapses_readout']} θ̄={dp['theta_mean']:+.2f}"
             )
         _node_card(
             ax,
             px,
             py,
-            14.5,
-            8.0,
+            17.2,
+            7.4,
             PURPLE,
             "white",
             hdr,
             bdy,
-            header_size=4.75,
-            body_size=4.5,
+            header_size=6.0,
+            body_size=6.0,
         )
-        pop_left_anchors.append((px, py + 4.0))
-        pop_right_anchors.append((px + 14.5, py + 4.0))
+        pop_left_anchors.append((px, py + 3.7))
+        pop_right_anchors.append((px + 17.2, py + 3.7))
 
     dp_new = pops[3]
     nx, ny = quad_coords[3]
@@ -2535,39 +2486,39 @@ def _draw_nn2_panel(
             ax,
             nx,
             ny,
-            14.5,
-            8.0,
+            17.2,
+            7.4,
             GRAY,
             PALE_GRAY,
             "D_new (0n at t=0)",
-            "Pre-neurogenesis\n(+3/cycle in C1–C4)",
+            "Pre-neurogenesis\n(+3/cy in C1–C4)",
             dashed=True,
-            header_size=4.75,
-            body_size=4.5,
+            header_size=6.0,
+            body_size=6.0,
         )
     else:
         _node_card(
             ax,
             nx,
             ny,
-            14.5,
-            8.0,
+            17.2,
+            7.4,
             TEAL,
             PALE_TEAL,
-            f"D_new (+{dp_new['neurons']}n · 128–139)",
-            f"In:{dp_new['in_synapses_from_input']} · Rec:{dp_new['in_synapses_recurrent']}\n"
-            f"Out:{dp_new['out_synapses_readout']} · θ̄={dp_new['theta_mean']:+.3f}",
-            header_size=4.5,
-            body_size=4.5,
+            f"D_new (+{dp_new['neurons']}, 128–139)",
+            f"In:{dp_new['in_synapses_from_input']} Rec:{dp_new['in_synapses_recurrent']}\n"
+            f"Out:{dp_new['out_synapses_readout']} θ̄={dp_new['theta_mean']:+.2f}",
+            header_size=6.0,
+            body_size=6.0,
         )
-        pop_left_anchors.append((nx, ny + 4.0))
-        pop_right_anchors.append((nx + 14.5, ny + 4.0))
+        pop_left_anchors.append((nx, ny + 3.7))
+        pop_right_anchors.append((nx + 17.2, ny + 3.7))
 
-    # Cyclic recurrent arcs across the deliberation subpopulations
+    # Cyclic recurrent arcs across the deliberation subpopulations (schematic motif)
     _arrow(
         ax,
-        (55.1, y_base + 27.6),
-        (57.6, y_base + 27.6),
+        (53.8, y_base + 27.9),
+        (57.2, y_base + 27.9),
         color=PURPLE,
         lw=0.95,
         rad=-0.12,
@@ -2575,8 +2526,8 @@ def _draw_nn2_panel(
     )
     _arrow(
         ax,
-        (57.6, y_base + 25.6),
-        (55.1, y_base + 25.6),
+        (57.2, y_base + 25.9),
+        (53.8, y_base + 25.9),
         color=PURPLE,
         lw=0.85,
         rad=-0.12,
@@ -2584,8 +2535,8 @@ def _draw_nn2_panel(
     )
     _arrow(
         ax,
-        (46.8, y_base + 11.3),
-        (46.8, y_base + 22.6),
+        (43.8, y_base + 10.4),
+        (43.8, y_base + 23.2),
         color=PURPLE,
         lw=0.95,
         rad=-0.10,
@@ -2593,8 +2544,8 @@ def _draw_nn2_panel(
     )
     _arrow(
         ax,
-        (49.0, y_base + 22.6),
-        (49.0, y_base + 11.3),
+        (46.0, y_base + 23.2),
+        (46.0, y_base + 10.4),
         color=PURPLE,
         lw=0.85,
         rad=-0.10,
@@ -2603,8 +2554,8 @@ def _draw_nn2_panel(
     if not trained:
         _arrow(
             ax,
-            (57.8, y_base + 23.0),
-            (54.8, y_base + 11.0),
+            (57.4, y_base + 23.4),
+            (53.6, y_base + 10.2),
             color=PURPLE,
             lw=0.9,
             rad=0.14,
@@ -2613,8 +2564,8 @@ def _draw_nn2_panel(
     else:
         _arrow(
             ax,
-            (65.5, y_base + 22.6),
-            (65.5, y_base + 11.3),
+            (67.2, y_base + 23.2),
+            (67.2, y_base + 10.4),
             color=TEAL,
             lw=0.95,
             rad=-0.10,
@@ -2622,8 +2573,8 @@ def _draw_nn2_panel(
         )
         _arrow(
             ax,
-            (63.4, y_base + 11.3),
-            (63.4, y_base + 22.6),
+            (65.0, y_base + 10.4),
+            (65.0, y_base + 23.2),
             color=TEAL,
             lw=0.85,
             rad=-0.10,
@@ -2631,8 +2582,8 @@ def _draw_nn2_panel(
         )
         _arrow(
             ax,
-            (57.6, y_base + 7.9),
-            (55.1, y_base + 7.9),
+            (57.2, y_base + 7.4),
+            (53.8, y_base + 7.4),
             color=TEAL,
             lw=0.95,
             rad=-0.12,
@@ -2640,8 +2591,8 @@ def _draw_nn2_panel(
         )
         _arrow(
             ax,
-            (55.1, y_base + 6.0),
-            (57.6, y_base + 6.0),
+            (53.8, y_base + 5.5),
+            (57.2, y_base + 5.5),
             color=TEAL,
             lw=0.85,
             rad=-0.12,
@@ -2649,24 +2600,24 @@ def _draw_nn2_panel(
         )
 
     rec_badge = (
-        f"{rec_cnt:,} D↺D\n({self_cnt} self ↺)"
+        f"{rec_cnt:,} D↺D ({self_cnt} self)\nSchematic recurrent motif"
         if not trained
-        else f"{rec_cnt:,} D↺D (+{rec_cnt - init_snap['synapses']['recurrent_hidden_to_hidden']['count']})\n140/140 active h*>0"
+        else f"{rec_cnt:,} D↺D (+{rec_cnt - init_snap['synapses']['recurrent_hidden_to_hidden']['count']}) · 140/140 act.\nSchematic recurrent motif"
     )
     ax.text(
-        56.4,
-        y_base + 17.0,
+        55.5,
+        y_base + 16.8,
         rec_badge,
         color=PURPLE,
-        fontsize=4.95,
+        fontsize=6.0,
         fontweight="bold",
-        linespacing=1.18,
+        linespacing=1.15,
         ha="center",
         va="center",
         bbox={
             "facecolor": "white",
             "edgecolor": PURPLE,
-            "boxstyle": "round,pad=0.2",
+            "boxstyle": "round,pad=0.16",
             "lw": 0.55,
         },
         zorder=6,
@@ -2678,10 +2629,10 @@ def _draw_nn2_panel(
     )
     active_pops = 4 if trained else 3
     pool_in_ports = [
-        y_base + 27.6,  # D1 port
-        y_base + 24.4,  # D2 port
-        y_base + 8.2,  # D3 port
-        y_base + 5.2,  # D_new port
+        y_base + 28.0,  # D1 port
+        y_base + 24.8,  # D2 port
+        y_base + 7.8,  # D3 port
+        y_base + 4.8,  # D_new port
     ]
     j_cols = [BLUE, TEAL, RED if trained else PURPLE]
     for g_idx, p0 in enumerate(in_centers):
@@ -2693,7 +2644,7 @@ def _draw_nn2_panel(
             _bundle_edge(
                 ax,
                 p0,
-                (39.4, pool_in_ports[b_idx]),
+                (35.4, pool_in_ports[b_idx]),
                 j_cols[g_idx],
                 lw=lw,
                 alpha=0.52,
@@ -2704,22 +2655,22 @@ def _draw_nn2_panel(
 
     # 3. Right 4 Action Output Neurons (HOLD, BTC, MSCI, BIL)
     q_specs = [
-        (0, "Q*_HOLD (0 fee)", y_base + 25.4, GRAY, PALE_GRAY),
-        (1, "Q*_BTC (20 bps)", y_base + 17.7, BLUE, PALE),
-        (2, "Q*_MSCI (5 bps)", y_base + 10.0, TEAL, PALE_TEAL),
-        (3, "Q*_BIL (2 bps)", y_base + 2.3, PURPLE, PALE_PURPLE),
+        (0, "Q*_HOLD (0)", y_base + 25.2, GRAY, PALE_GRAY),
+        (1, "Q*_BTC (20b)", y_base + 17.6, BLUE, PALE),
+        (2, "Q*_MSCI (5b)", y_base + 9.9, TEAL, PALE_TEAL),
+        (3, "Q*_BIL (2b)", y_base + 2.2, PURPLE, PALE_PURPLE),
     ]
     out_left_anchors: list[tuple[float, float]] = []
     for q_idx, q_lbl, qy, q_acc, q_fc in q_specs:
         od = outs[q_idx]
         if not trained or post_snap is None:
-            bdy = f"{od['in_synapses']} syn · ∑|w|={od['abs_weight_sum']:.2f}"
+            bdy = f"{od['in_synapses']} · |w|={od['abs_weight_sum']:.2f}"
         else:
             pw = post_snap["output_neurons"][q_idx]["abs_weight_sum"]
-            bdy = f"{od['in_synapses']} syn · |w|:{od['abs_weight_sum']:.2f}→{pw:.2f}"
+            bdy = f"{od['in_synapses']} · {od['abs_weight_sum']:.2f}→{pw:.2f}"
         _node_card(
             ax,
-            80.5,
+            79.6,
             qy,
             18.0,
             6.3,
@@ -2727,13 +2678,13 @@ def _draw_nn2_panel(
             q_fc,
             q_lbl,
             bdy,
-            header_size=5.05,
-            body_size=4.65,
+            header_size=6.0,
+            body_size=6.0,
         )
-        out_left_anchors.append((80.5, qy + 3.15))
+        out_left_anchors.append((79.6, qy + 3.15))
 
     for s_idx, _ in enumerate(pop_right_anchors):
-        src_pt = (73.4, pop_right_anchors[s_idx][1])
+        src_pt = (75.6, pop_right_anchors[s_idx][1])
         col = TEAL if s_idx == 3 else PURPLE
         for o_pt in out_left_anchors:
             _bundle_edge(
@@ -2747,8 +2698,8 @@ def _draw_nn2_panel(
             )
 
     if not trained:
-        left_ft = "Open-loop 5-fold purged OOF feed (5d embargo; zero NN2→NN1 feedback)"
-        right_ft = f"Action readouts: {read_cnt} (128×4) + {read_cnt} fixed B links"
+        left_ft = f"5-fold purged OOF (5d embargo; open-loop) · {in_cnt} In→D"
+        right_ft = f"Readouts: {read_cnt} (128×4) + fixed B"
     else:
         born_e = (
             tot_cnt
@@ -2756,24 +2707,24 @@ def _draw_nn2_panel(
             + g_snap["cumulative_pruned_synapses"]
         )
         sum_h2 = eq_diag["mean_total_activation"] if eq_diag else 0.0
-        left_ft = f"Plasticity: +{born_e} born (+3/cycle), −{g_snap['cumulative_pruned_synapses']} pruned (−92/cycle)"
-        right_ft = f"Settled ∑h*={sum_h2:.2f}/6 · Gate: max(Q*_a − Q*_HOLD) > 0.004"
+        left_ft = f"Plasticity: +{born_e} born, −{g_snap['cumulative_pruned_synapses']} pruned · {in_cnt} In→D"
+        right_ft = f"∑h*={sum_h2:.2f}/6 · Gate > 0.004"
     ax.text(
-        1.5,
-        y_base + 0.35,
+        1.2,
+        y_base + 0.15,
         left_ft,
         color=RED if trained else GRAY,
-        fontsize=4.9,
+        fontsize=6.0,
         fontweight="bold" if trained else "normal",
         ha="left",
         va="bottom",
     )
     ax.text(
-        96.8,
-        y_base + 0.35,
+        97.4,
+        y_base + 0.15,
         right_ft,
         color=INK,
-        fontsize=4.9,
+        fontsize=6.0,
         ha="right",
         va="bottom",
     )
@@ -2793,28 +2744,28 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
     sc_rec = data.topology["receipts"]["scale_10k_1m-01"]
     sc_c2 = sc_rec["cycles"][-1]["nn2"]
 
-    fig = plt.figure(figsize=(6.5, 7.80))
+    fig = plt.figure(figsize=(6.5, 8.35))
     ax = fig.add_axes([0.0, 0.258, 1.0, 0.742], xlim=(0, 100), ylim=(0, 100))
     ax.axis("off")
 
     ax.text(
-        1.5,
-        98.8,
+        1.2,
+        99.0,
         "NN2 CONCRETE ARCHITECTURE — DELIBERATION & HYSTERESIS POLICY ATTRACTOR",
         color=INK,
-        fontsize=7.75,
+        fontsize=7.65,
         fontweight="bold",
         ha="left",
         va="top",
     )
     ax.text(
-        1.5,
-        95.7,
-        f"Purged {p['oof_folds']}-fold OOF coupling (NN1 → NN2, {p['oof_embargo_sessions']}d embargo)  ·  "
-        f"{snap['oof']['oof_sessions']:,} OOF train sessions  ·  "
-        f"{on_diag['sessions']:,} test sessions (2020–2026)",
+        1.2,
+        95.9,
+        f"Purged {p['oof_folds']}-fold OOF (NN1→NN2, {p['oof_embargo_sessions']}d embargo) · "
+        f"{snap['oof']['oof_sessions']:,} OOF train · "
+        f"{on_diag['sessions']:,} test (2020–26)",
         color=GRAY,
-        fontsize=5.85,
+        fontsize=6.0,
         ha="left",
         va="top",
     )
@@ -2830,71 +2781,71 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
 
     badges = [
         (
-            1.5,
+            1.2,
             BLUE,
             PALE,
             "INPUTS",
             f"{s_init['inputs']} channels",
-            ("8 OOF NN1 forecasts\n+4 NN1 settle/spread\n+3 pos wts + 2 turn/DD"),
+            ("8 OOF NN1 scores\n+4 settle/spread\n+3 pos + 2 turn/DD"),
         ),
         (
-            21.1,
+            20.6,
             PURPLE,
             PALE_PURPLE,
-            "LAYERS / SETTLING",
+            "SETTLING",
             "1 Cyclic Core",
             (
-                f"K ≤ {p['max_propagation_ticks']} ticks (mean 4.0)\n"
-                f"Sat. div. gain A₂ = {p['nn2_target_total_activation']:g}\n"
-                "Open-loop NN1 → NN2"
+                f"K≤{p['max_propagation_ticks']} (mean 4.0)\n"
+                f"Sat. div. A₂={p['nn2_target_total_activation']:g}\n"
+                "Open-loop NN1→NN2"
             ),
         ),
         (
-            40.7,
+            40.0,
             PURPLE,
             PALE_PURPLE,
             "NEURONS",
-            f"{s_init['total_neurons']} → {s_tr['total_neurons']}",
+            f"{s_init['total_neurons']}→{s_tr['total_neurons']}",
             (
-                f"{s_init['inputs']} in · {s_init['outputs']} action out\n"
-                f"{s_init['hidden']} → {s_tr['hidden']} hid (+{s_tr['cumulative_births']}, +3/cy)\n"
-                f"1k scale: 1,024→{sc_c2['hidden']:,}"
+                f"{s_init['inputs']} in · {s_init['outputs']} actions\n"
+                f"{s_init['hidden']}→{s_tr['hidden']} h (+{s_tr['cumulative_births']})\n"
+                f"1k: 1,024→{sc_c2['hidden']:,}"
             ),
         ),
         (
-            60.3,
+            59.4,
             RED,
             PALE_RED,
-            "CONNECTIONS",
-            f"{s0_syn['total_forward']:,} → {s4_syn['total_forward']:,}",
+            "SYNAPSES",
+            f"{s0_syn['total_forward']:,}→{s4_syn['total_forward']:,}",
             (
-                f"In→D: {s0_syn['input_to_hidden']['count']}→{s4_syn['input_to_hidden']['count']}\n"
-                f"D↺D: {s0_syn['recurrent_hidden_to_hidden']['count']:,}→{s4_syn['recurrent_hidden_to_hidden']['count']:,}\n"
-                f"+{born_syn} born, −{s_tr['cumulative_pruned_synapses']} pr."
+                f"In:{s0_syn['input_to_hidden']['count']}→{s4_syn['input_to_hidden']['count']}\n"
+                f"Rec:{s0_syn['recurrent_hidden_to_hidden']['count']:,}→{s4_syn['recurrent_hidden_to_hidden']['count']:,}\n"
+                f"+{born_syn}/−{s_tr['cumulative_pruned_synapses']}"
             ),
         ),
         (
-            79.9,
+            78.8,
             TEAL,
             PALE_TEAL,
             "OUTPUTS",
-            "4 action values",
+            "4 action Q*",
             (
-                "Q*_HOLD, BTC, MSCI, BIL\n"
-                f"Readout: {s0_syn['readout_hidden_to_output']['count']} → {s4_syn['readout_hidden_to_output']['count']}\n"
-                f"Gate: >{gate:g} ({p['signal_margin_bps']:.0f} bps)"
+                "HOLD, BTC, MSCI, BIL\n"
+                f"Out:{s0_syn['readout_hidden_to_output']['count']}→{s4_syn['readout_hidden_to_output']['count']}\n"
+                f"Gate: >{gate:g} ({p['signal_margin_bps']:.0f}b)"
             ),
         ),
     ]
     for bx, b_acc, b_fc, b_tag, b_head, b_det in badges:
-        _passport_badge(ax, bx, 81.2, 18.6, 11.4, b_acc, b_fc, b_tag, b_head, b_det)
+        _passport_badge(ax, bx, 80.5, 18.8, 12.6, b_acc, b_fc, b_tag, b_head, b_det)
 
-    ax.plot([1.5, 98.5], [79.8, 79.8], color=GRID, lw=0.8)
-    _draw_nn2_panel(ax, 41.0, s_init, trained=False)
-    ax.plot([1.5, 98.5], [39.9, 39.9], color=GRID, lw=0.8)
+    ax.plot([1.2, 97.6], [79.4, 79.4], color=GRID, lw=0.8)
+    _draw_nn2_panel(ax, 40.7, s_init, trained=False)
+    ax.plot([1.2, 97.6], [39.6, 39.6], color=GRID, lw=0.8)
     _draw_nn2_panel(
         ax,
-        1.2,
+        1.0,
         s_tr,
         trained=True,
         eq_diag=eq_on,
@@ -2904,17 +2855,17 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
 
     # --- Subfigure (c): Frozen BIL trap vs mistake-gated online decision margins ---
     fig.text(
-        0.015,
+        0.014,
         0.247,
-        "c. Decision-margin bottleneck (frozen BIL trap vs. mistake-gated online walk) and trained readout weights",
+        "c. Decision-margin bottleneck (frozen BIL trap vs. mistake-gated online walk) & readout weights",
         color=INK,
-        fontsize=7.15,
+        fontsize=6.85,
         fontweight="bold",
         ha="left",
         va="top",
     )
-    ax_c1 = fig.add_axes([0.092, 0.072, 0.445, 0.123])
-    ax_c2 = fig.add_axes([0.640, 0.072, 0.335, 0.123])
+    ax_c1 = fig.add_axes([0.092, 0.080, 0.440, 0.118])
+    ax_c2 = fig.add_axes([0.640, 0.080, 0.332, 0.118])
 
     f_win = froz_diag["nn2_decision_margin"]["windows"]
     l_win = loss_diag["nn2_decision_margin"]["windows"]
@@ -2934,7 +2885,7 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
         o_max,
         color=BLUE,
         lw=1.55,
-        label=f"Regret κ=0.1 ({on_diag['switches']} sw)",
+        label=f"Regret ({on_diag['switches']} sw)",
         zorder=4,
     )
     ax_c1.plot(
@@ -2942,7 +2893,7 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
         f_max,
         color=PURPLE,
         lw=1.35,
-        label="Frozen κ=0 (0 sw)",
+        label="Frozen (0 sw)",
         zorder=5,
     )
     ax_c1.plot(
@@ -2951,15 +2902,15 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
         color=GRAY,
         lw=1.1,
         ls=":",
-        label="Loss-only (0 sw)",
+        label="Loss-only",
         zorder=4,
     )
     ax_c1.text(
         27.3,
-        gate_milli + 0.7,
+        gate_milli + 0.8,
         f"Gate {gate:g}",
         color=RED,
-        fontsize=5.3,
+        fontsize=6.0,
         fontweight="bold",
         ha="right",
         va="bottom",
@@ -2969,7 +2920,7 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
     ax_c1.set_yticks([0, 10, 20, 30])
     ax_c1.set_xticks([0, 8, 16, 24], ["2020", "2022", "2024", "2026"], fontsize=6.2)
     ax_c1.set_ylabel("Margin (×10⁻³)", fontsize=6.4)
-    ax_c1.set_xlabel("2020–2026 quarterly max(Q*_asset − Q*_HOLD)", fontsize=6.15)
+    ax_c1.set_xlabel("2020–2026 quarterly max(Q*_a − Q*_HOLD)", fontsize=6.15)
     ax_c1.grid(axis="y", color=GRID, lw=0.5)
     ax_c1.tick_params(labelsize=6.2, length=0, pad=3)
     ax_c1.legend(
@@ -2977,9 +2928,9 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
         bbox_to_anchor=(-0.02, 1.01),
         ncols=3,
         frameon=False,
-        fontsize=5.2,
-        columnspacing=0.65,
-        handlelength=1.15,
+        fontsize=6.0,
+        columnspacing=0.6,
+        handlelength=1.1,
         borderaxespad=0.0,
     )
 
@@ -2995,14 +2946,14 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
     post_w = np.array([o["abs_weight_sum"] for o in s_post["output_neurons"]])
     qx_bar = np.arange(4)
     bw = 0.52
-    ax_c2.bar(qx_bar, core_w, width=bw, color=PURPLE, alpha=0.84, label="Core D1–D3")
+    ax_c2.bar(qx_bar, core_w, width=bw, color=PURPLE, alpha=0.84, label="Core")
     ax_c2.bar(
         qx_bar,
         new_w,
         width=bw,
         bottom=core_w,
         color=TEAL,
-        label="Newborn D_new",
+        label="New",
     )
     ax_c2.scatter(
         qx_bar,
@@ -3012,15 +2963,15 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
         linewidth=0.5,
         s=22,
         zorder=5,
-        label="Post-2026",
+        label="Post-26",
     )
     ax_c2.set_xticks(qx_bar, q_names, fontsize=6.2)
     ax_c2.set_ylim(0, 4.6)
     ax_c2.set_ylabel("Readout ∑|w|", fontsize=6.4)
     by_a = on_diag["sessions_by_asset"]
     ax_c2.set_xlabel(
-        f"Online days: {by_a[0]} BTC · {by_a[1]} MSCI · {by_a[2]} BIL",
-        fontsize=5.95,
+        f"Online: {by_a[0]} BTC · {by_a[1]} MSCI · {by_a[2]} BIL",
+        fontsize=6.0,
     )
     ax_c2.grid(axis="y", color=GRID, lw=0.5)
     ax_c2.tick_params(labelsize=6.2, length=0, pad=3)
@@ -3029,7 +2980,7 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
         bbox_to_anchor=(-0.04, 1.01),
         ncols=3,
         frameon=False,
-        fontsize=5.15,
+        fontsize=6.0,
         columnspacing=0.6,
         handlelength=1.0,
         borderaxespad=0.0,
@@ -3038,14 +2989,14 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
     f_mmax = froz_diag["nn2_decision_margin"]["max"]
     o_mmax = on_diag["nn2_decision_margin"]["max"]
     fig.text(
-        0.015,
-        0.009,
-        f"Frozen κ=0 & Loss-only max margin = {f_mmax:.6f} < {gate:g} "
-        "(0/1,754 sessions > gate → 100% BIL trap, \\$121k)\n"
-        f"Mistake-gated Regret κ=0.1 ({on_diag['updates']:,} updates) reaches max margin {o_mmax:.4f} "
-        f"({on_diag['nn2_decision_margin']['sessions_above_gate']:,}/1,754 sessions > gate, \\$136k).",
+        0.014,
+        0.008,
+        f"Frozen κ=0 & Loss-only max margin={f_mmax:.6f} < {gate:g} "
+        "(0/1,754 > gate → 100% BIL trap, \\$121k)\n"
+        f"Regret κ=0.1 ({on_diag['updates']:,} upd.) max margin {o_mmax:.4f} "
+        f"({on_diag['nn2_decision_margin']['sessions_above_gate']:,}/1,754 > gate, \\$136k).",
         color=GRAY,
-        fontsize=5.2,
+        fontsize=6.0,
         linespacing=1.22,
         ha="left",
         va="bottom",

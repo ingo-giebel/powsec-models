@@ -43,6 +43,7 @@ Table 1 describes the helper and its checks.
 | [trade_signal.py](trade_signal.py) | Instruction to buy, sell or hold Bitcoin, world shares or Treasury bills, from the joint model of the paper, and its record since 2020 |
 | [test_trade_signal.py](test_trade_signal.py) | Rule, costs, network, stress alarm, value of the calls, no look-ahead and a planted wave |
 | [test_literature_register.py](test_literature_register.py) | Bibliography integrity, literature-register metadata hygiene, duplicate-rationale guard, and corpus count parity checks |
+| [test_manuscript_claims.py](test_manuscript_claims.py) | Quantitative manuscript-claim alignment checks against archived result files and retracted-phrase regression guards |
 | [pyproject.toml](pyproject.toml) | Interpreter and dependency requirements |
 | [uv.lock](uv.lock) | Exact package resolutions |
 | [osv-scanner.toml](osv-scanner.toml) | Audit policy with reasoned exceptions for tool packages |

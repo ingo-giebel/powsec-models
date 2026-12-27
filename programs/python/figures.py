@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -93,10 +94,49 @@ def sealed(folder):
     return out
 
 
+def paper_sections(qmd_path=None):
+    """Derive exact section and appendix numbers for every labeled heading in paper.qmd."""
+    path = ROOT / "paper/paper.qmd" if qmd_path is None else Path(qmd_path)
+    in_app = False
+    sec = 0
+    sub = 0
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() == "\\appendix":
+            in_app = True
+            sec = 0
+            sub = 0
+            continue
+        m = re.match(
+            r"^(#{2,3})\s+(.+?)(?:\s+\{#([a-z0-9-]+)(?:\s+[^\}]*)?\})?\s*$",
+            line,
+        )
+        if not m or ".unnumbered" in line:
+            continue
+        lvl = len(m.group(1))
+        label = m.group(3)
+        if lvl == 2:
+            sec += 1
+            sub = 0
+            num = chr(ord("A") + sec - 1) if in_app else str(sec)
+        else:
+            sub += 1
+            prefix = chr(ord("A") + sec - 1) if in_app else str(sec)
+            num = f"{prefix}.{sub}"
+        if label:
+            out[label] = num
+    return out
+
+
 class Study:
     def __init__(self, folder):
         files = sealed(folder)
         self.rows = files["table3-scorecard.json"]
+        sc_doc = json.loads((folder / "table3-scorecard.json").read_bytes())
+        self.scorecard_meta = {
+            "evaluation_as_of_utc": sc_doc["evaluation_as_of_utc"],
+            "report_sha256": sc_doc["report_sha256"],
+        }
         self.shapley = files["engine-ablation-shapley.csv"]
         self.warnings = files["early-warning-indicators.csv"]
         self.daily = files["hindcast-daily-summary.csv"]
@@ -1433,11 +1473,56 @@ def others(s):
     a.set_ylim(y - 0.6, -1.5)
     a.set_xlim(left, right)
     a.set_xticks(range(-4, 13, 4), ["−4%", "0", "+4%", "+8%", "+12%"])
-    a.text(-0.25, -0.95, "Worse", size=8, weight="bold", color=RED, ha="right")
-    a.text(0.25, -0.95, "Better", size=8, weight="bold", color=TEAL)
+    a.text(-0.25, -0.95, "Worse", size=8.6, weight="bold", color=RED, ha="right")
+    a.text(0.25, -0.95, "Better", size=8.6, weight="bold", color=TEAL)
     a.set_xlabel("Error reduction, 2020 to December 2026")
     a.tick_params(length=0, pad=5)
     key(a, 2)
+    return fig
+
+
+def headline(s):
+    """Simplified title-page headline figure sized natively for 1:1 inclusion on Page 1."""
+    doc = newest("curves10")
+    days = [date.fromisoformat(d) for d in doc["dates"]]
+    fig, a = plt.subplots(figsize=(5.5, 1.62), layout="constrained")
+    band = doc["chimpanzees"]
+    a.fill_between(days, band["5"], band["95"], color=PALE, lw=0, zorder=-2)
+    looks = [
+        ("Either alarm", "Joint alarm", RED, "-", 1.9, 1.38),
+        ("Halving clock", "Halving clock", PURPLE, "-", 1.1, 0.72),
+        ("Bitcoin held", "Bitcoin held", INK, "--", 1.25, 1.0),
+        ("World shares held", "World shares", GRAY, "--", 1.1, 0.94),
+    ]
+    for key_name, label, color, style, width, shift in looks:
+        a.plot(days, doc["values"][key_name], style, color=color, lw=width)
+        end = doc["final"][key_name]
+        val_txt = f"${end / 1e6:.2f}M"
+        a.text(
+            days[-1] + timedelta(days=38),
+            end * shift,
+            f"{label}  {val_txt}",
+            color=color,
+            size=7.0,
+            va="center",
+            weight="bold" if width > 1.5 else "normal",
+        )
+    a.text(
+        date(2024, 9, 1),
+        6.5e4,
+        "90% of chimpanzees",
+        size=6.8,
+        color=GRAY,
+        va="center",
+    )
+    a.set_yscale("log")
+    a.set_ylim(4.5e4, 1.0e7)
+    a.set_yticks([1e5, 1e6, 5e6], ["$100k", "$1M", "$5M"])
+    a.set_yticks([], minor=True)
+    a.grid(axis="y", color=GRID, lw=0.6)
+    a.set_xlim(days[0], days[-1] + timedelta(days=920))
+    a.set_xticks([date(y, 1, 1) for y in range(2020, 2027)], range(2020, 2027))
+    a.tick_params(length=0, pad=3.5, labelsize=7.0)
     return fig
 
 
@@ -2020,6 +2105,7 @@ def matrix(s):
     a.text(2.42, 2.35, "keep", color=GRAY, size=8, ha="right")
     a.set_xlim(left, right)
     a.set_ylim(low, high)
+    a.set_xticks([-1, 0, 1, 2])
     a.set_xlabel("Forecast for world shares, 30 days, %")
     a.set_ylabel("Forecast for bitcoin, 30 days, %")
     a.tick_params(length=0, pad=4)
@@ -2152,7 +2238,7 @@ def bubble(s):
             1,
             31,
             "1  Learn on 98 markets",
-            "137,018 cases since 1972;\nall 751 weights, 1,500 steps",
+            "132,182 cases since 1972;\nall 751 weights, 1,500 steps",
             BLUE,
         ),
         (
@@ -2448,25 +2534,36 @@ def skill(s):
     a.plot(x, [r["median"] for r in rows], color=BLUE, lw=2)
     a.axhline(0, color=INK, lw=1, ls="--")
     a.text(0.69, -0.24, "holding bitcoin", size=8, ha="right", va="center")
+    a.text(
+        0.69,
+        -1.18,
+        f"Evaluation ends {doc['window'][1]}",
+        size=7.4,
+        color=GRAY,
+        ha="right",
+        va="bottom",
+    )
     words = {
-        "Boosted trees, all data and halving": ("Boosted trees", 0.1, -0.95),
-        "Rhythm + bubble network": ("Leading model", -0.06, 1.2),
-        "Market stress and credit": ("Market stress", -0.05, 0.75),
-        "Bubble network alone": ("Bubble network", 0.1, -0.75),
+        "Boosted trees, all data and halving": ("Boosted trees", 0.44, 4.45),
+        "Rhythm + bubble network": ("Leading model", 0.25, 3.65),
+        "Market stress and credit": ("Market stress", 0.13, 2.75),
+        "Bubble network alone": ("Bubble network", 0.36, -0.82),
     }
-    for name, (word, dx, dy) in words.items():
+    for name, (word, tx, ty) in words.items():
         r = doc["real"][name]
         u, v = r["correlation"], r["doublings"]
         a.plot(u, v, "o", color=RED, ms=5, zorder=5)
         a.annotate(
             word,
             (u, v),
-            (u + dx, v + dy),
+            (tx, ty),
             size=8,
             color=RED,
             ha="center",
             va="center",
+            bbox={"facecolor": "white", "lw": 0, "pad": 1.0, "alpha": 0.9},
             arrowprops={"arrowstyle": "-", "lw": 0.7, "color": RED},
+            zorder=6,
         )
     a.set_yticks(
         [-1, 0, 1, 2, 3, 4], ["1/2", "equal", "2 times", "4 times", "8 times", "16"]
@@ -2570,7 +2667,7 @@ def storm(s):
     b.set_ylim(-4.6, 1.0)
     b.set_xlim(-51, -28)
     b.set_xticks([-50, -45, -40, -35, -30], ["−50%", "−45%", "−40%", "−35%", "−30%"])
-    b.set_xlabel("Largest fall (from mean log drawdown, 98 markets)")
+    b.set_xlabel("Largest fall (98 markets,\nfrom mean log drawdown)")
     b.set_title("Limiting the loss", size=9, loc="left", weight="bold")
     b.tick_params(length=0, pad=4)
     b.grid(axis="x", color=GRID, lw=0.6)
@@ -2589,12 +2686,13 @@ def survivors(s):
     a.bar(edges[:-1], dead, 0.25, align="edge", color=RED, ec="white", lw=0.6)
     a.axvline(0, color=INK, lw=1, ls="--")
     a.text(0.06, 63, "bought\nfor $1", size=8, va="center")
-    a.text(-3.45, 50, "delisted", size=8.5, color=RED, weight="bold")
-    a.text(-3.45, 58, "still traded", size=8.5, color=BLUE, weight="bold")
+    a.text(-3.95, 50, "delisted", size=8.5, color=RED, weight="bold")
+    a.text(-3.95, 58, "still traded", size=8.5, color=BLUE, weight="bold")
     a.set_xticks(
-        [-3, -2, -1, 0, 1, 2], ["0.1 ct", "1 ct", "10 ct", "$1", "$10", "$100"]
+        [-4, -3, -2, -1, 0, 1, 2],
+        ["0.01¢", "0.1¢", "1¢", "10¢", "$1", "$10", "$100"],
     )
-    a.set_xlim(-3.6, 2.3)
+    a.set_xlim(-4.35, 2.35)
     a.set_ylabel("Coins")
     a.set_title("What became of $1", size=9, loc="left", weight="bold")
     plain(a)
@@ -2641,12 +2739,12 @@ def stormnet(s):
         a,
         50,
         [
-            (1, 20, "Shape of the price\n14 inputs, as in the\nbubble network", BLUE),
-            (26, 20, "24 + 12 units, tanh\n673 weights\n15 networks", BLUE),
-            (51, 20, "Chance of a great\nfall in 30 days\n0% to 100%", RED),
+            (1, 19.5, "Shape of the price\n14 inputs, as in the\nbubble network", BLUE),
+            (23.5, 19.5, "24 + 12 units, tanh\n673 weights\n15 networks", BLUE),
+            (46.0, 20.0, "Chance of a great\nfall in 30 days\n0% to 100%", RED),
             (
-                76,
-                23,
+                69.0,
+                30.0,
                 "Share held = usual / chance\n(max 100%), 0.20 step,\nnext close",
                 RED,
             ),
@@ -2698,22 +2796,48 @@ def atlas(s):
     )
     good, half, bad = TEAL, "#b98200", RED
     for x, color, word in [
-        (38, good, "helped in our tests"),
-        (63, half, "partly or unclear"),
-        (84, bad, "failed"),
+        (42.5, good, "helped in our tests"),
+        (65.5, half, "partly or unclear"),
+        (86.0, bad, "failed"),
     ]:
         a.plot(x, 97.6, "s", color=color, ms=7)
         a.text(x + 1.8, 97.6, word, size=8, va="center")
+    sec = paper_sections()
     groups = [
         (
             "Where will the price go?",
             [
-                ("Simulate the whole system", "miners, funds, traders", bad, "3"),
-                ("Price target", "19 models against “no change”", bad, "H.1"),
-                ("Learned rhythm", "one wave of about four years", half, "5.2"),
-                ("Bubble network", "how rises end, 98 markets", half, "5.3"),
-                ("Boosted trees", "42 inputs, many small trees", half, "5.4"),
-                ("Large networks", "up to 1.4 million weights", bad, "H.2"),
+                (
+                    "Simulate the whole system",
+                    "miners, funds, traders",
+                    bad,
+                    sec["sec-failed"],
+                ),
+                (
+                    "Price target",
+                    "19 models against “no change”",
+                    bad,
+                    sec["sec-price-direction"],
+                ),
+                (
+                    "Learned rhythm",
+                    "one wave of about four years",
+                    half,
+                    sec["sec-rhythm"],
+                ),
+                (
+                    "Bubble network",
+                    "how rises end, 98 markets",
+                    half,
+                    sec["sec-bubble"],
+                ),
+                (
+                    "Boosted trees",
+                    "42 inputs, many small trees",
+                    half,
+                    sec["sec-classic"],
+                ),
+                ("Large networks", "up to 1.4 million weights", bad, sec["sec-more"]),
             ],
         ),
         (
@@ -2723,42 +2847,77 @@ def atlas(s):
                     "HAR and logistic regression",
                     "size of tomorrow’s swing",
                     good,
-                    "7.1",
+                    sec["sec-risk"],
                 ),
-                ("Market stress", "banks, bonds, volatility", good, "5.4"),
-                ("Storm network", "great falls from the price alone", bad, "6.10"),
-                ("Leverage alarm", "borrowed positions, options", bad, "6.10"),
+                ("Market stress", "banks, bonds, volatility", good, sec["sec-classic"]),
+                (
+                    "Storm network",
+                    "great falls from the price alone",
+                    bad,
+                    sec["sec-storm"],
+                ),
+                (
+                    "Leverage alarm",
+                    "borrowed positions, options",
+                    bad,
+                    sec["sec-storm"],
+                ),
             ],
         ),
         (
             "What should I do?",
             [
-                ("Decision matrix", "two forecasts, one action", good, "4"),
-                ("Joint model", "out if either part warns", good, "5.5"),
-                ("Halving clock", "a calendar, no model", half, "6.5"),
+                (
+                    "Decision matrix",
+                    "two forecasts, one action",
+                    good,
+                    sec["sec-decision"],
+                ),
+                ("Joint model", "out if either part warns", good, sec["sec-joint"]),
+                ("Halving clock", "a calendar, no model", half, sec["sec-crude"]),
                 (
                     "200-day average, stop-loss",
                     "react after the fall began",
                     bad,
-                    "6.10",
+                    sec["sec-storm"],
                 ),
-                ("Volatility targeting", "hold less when it swings", half, "6.10"),
-                ("Kelly’s formula", "size of the position", bad, "5.4"),
-                ("Other coins", "as voters or investments", bad, "6.8"),
+                (
+                    "Volatility targeting",
+                    "hold less when it swings",
+                    half,
+                    sec["sec-storm"],
+                ),
+                ("Kelly’s formula", "size of the position", bad, sec["sec-classic"]),
+                (
+                    "Other coins",
+                    "as voters or investments",
+                    bad,
+                    sec["sec-coins-decision"],
+                ),
             ],
         ),
         (
             "Is it more than luck?",
             [
-                ("Chimpanzees", "10,000 random strategies", good, "6.2"),
-                ("Same calls, other days", "destroys only the timing", good, "6.2"),
+                ("Chimpanzees", "10,000 random strategies", good, sec["sec-worth"]),
+                (
+                    "Same calls, other days",
+                    "destroys only the timing",
+                    good,
+                    sec["sec-worth"],
+                ),
                 (
                     "Other markets, failed coins",
                     "out-of-sample & delisted",
                     good,
-                    "6.9",
+                    sec["sec-general"],
                 ),
-                ("Live record", "new prices, play money", half, "6.13"),
+                (
+                    "Live record",
+                    "new prices, play money",
+                    half,
+                    sec["sec-use-strategy"],
+                ),
             ],
         ),
     ]
@@ -2830,7 +2989,7 @@ def blockchain(s):
     b.text(2025.2, 3.2, "dotted:\nhalvings", size=8, color=RED, va="center")
     b.set_ylim(0, 23.5)
     b.set_xlim(2009, 2040)
-    b.set_xticks([2010, 2020, 2030, 2040])
+    b.set_xticks([2012, 2020, 2028, 2036])
     letters(b, "2  Coins in existence (million)", -0.12)
     plain(b)
     c = fig.add_axes([0.5, 0, 0.5, 0.5], xlim=(0, 100), ylim=(0, 100))
@@ -2859,8 +3018,12 @@ def growth(s):
     fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.6), layout="constrained")
     a, b, c = axs
     a.plot([0, 1, 2], [100, 150, 75], "o-", color=RED, lw=2)
-    for x, y, t in [(0, 100, "$100"), (1, 150, "$150"), (2, 75, "$75")]:
-        a.text(x, y + 9, t, size=8.5, ha="center", weight="bold")
+    for x, y, dy, va, t in [
+        (0, 100, -10, "top", "$100"),
+        (1, 150, 10, "bottom", "$150"),
+        (2, 75, -10, "top", "$75"),
+    ]:
+        a.text(x, y + dy, t, size=8.5, ha="center", va=va, weight="bold")
     a.text(0.42, 104, "+50%", size=8, color=GRAY)
     a.text(1.55, 118, "−50%", size=8, color=GRAY)
     a.set_xlim(-0.35, 2.35)
@@ -2952,7 +3115,7 @@ def danger(s):
     )
     b.set_xticks([-50, 0, 50, 100], ["−50%", "0%", "+50%", "+100%"])
     b.set_yticks([])
-    b.set_xlim(-60, 105)
+    b.set_xlim(-60, 122)
     letters(b, "21-day returns of Bitcoin since 2012")
     plain(b, False)
     x = np.linspace(0, 0.62, 200)
@@ -3752,7 +3915,7 @@ def sharealarm(s):
     b.text(held + 0.7, 0.95, "always held", size=8, color=GRAY, va="center")
     b.set_xlim(-72, -48)
     b.set_xticks([-70, -65, -60, -55, -50], ["−70%", "−65%", "−60%", "−55%", "−50%"])
-    b.set_xlabel("Largest fall (from mean log drawdown, 54 markets)")
+    b.set_xlabel("Largest fall (54 markets,\nfrom mean log drawdown)")
     b.set_title("Limiting the loss", size=9, loc="left", weight="bold")
     for x in (a, b):
         x.tick_params(length=0, pad=4)
@@ -3999,8 +4162,9 @@ def macro(s):
         ),
         ("LOGIT JOINT", "o", "white", BLUE, 5.0, (0.4, 0.008), "left", "bottom"),
     ]
+    holm_p = r13("test13")["fresh"]["primary"]["holm"][1]
     short_p = {
-        "EVOLUTION JOINT": f"Bred Joint\n({ef:.1f}%, {eg:.2f}\nHolm p = 0.043)",
+        "EVOLUTION JOINT": f"Bred Joint\n({ef:.1f}%, {eg:.2f}\nHolm p = {holm_p:.3f})",
         "EVOLUTION PRICE": "Bred Price\n(−50.6%, 1.92)",
         "EVOLUTION MACRO": "Bred Macro",
         "SWING": "Swing",
@@ -4108,9 +4272,16 @@ def regimes(s):
     a2.set_xlim(0.46, 0.725)
     a2.set_xticks([0.5, 0.55, 0.6, 0.65, 0.7])
     a2.set_xlabel("Out-of-sample AUC (1990–2026)", size=8)
-    a2.set_title("Post-1989 generalization", size=8.6, loc="left", weight="bold")
+    a2.set_title("Post-1989 panels", size=8.6, loc="left", weight="bold")
     a2.grid(axis="x", color=GRID, lw=0.5)
-    a2.legend(loc="upper left", frameon=False, fontsize=7.2, handletextpad=0.3)
+    a2.legend(
+        loc="lower right",
+        bbox_to_anchor=(1.0, 1.01),
+        frameon=False,
+        fontsize=7.2,
+        handletextpad=0.3,
+        borderaxespad=0.0,
+    )
 
     # Right: 8 retrospective peak diagnostics
     highs = tst["highs"]
@@ -4188,7 +4359,7 @@ def regimes(s):
     b.text(
         0.16,
         -0.78,
-        "*<10% loss in 63 sessions (7.7%, 10.0%).",
+        "*≤10% loss in 63 sessions (7.7%, 10.0%).",
         size=6.8,
         color=GRAY,
         va="bottom",
@@ -4346,17 +4517,18 @@ def simrepair(s):
     )
     b.text(
         date(2026, 6, 15),
-        s.cut["estimated_active_hashrate_ehs"] + 42,
+        1255,
         f"Feb 17 persistence ({s.cut['estimated_active_hashrate_ehs']:.0f} EH/s)",
         size=7.1,
         color=BLUE,
+        va="center",
     )
     b.plot(s.days, base[2], "--", color=GRAY, lw=1.45)
     b.plot(s.days, miner[2], ":", color=PURPLE, lw=1.65)
     b.plot(s.days, etf[2], "-.", color=TEAL, lw=1.55)
     b.plot(s.days, both10k[2], "-", color=RED, lw=1.8)
     b.set_ylabel("Median active\nhashrate (EH/s)", size=8.4)
-    b.set_ylim(-55, 1320)
+    b.set_ylim(-55, 1340)
     b.set_yticks([0, 400, 800, 1200])
     timeline(b, s)
     b.set_title(
@@ -4373,16 +4545,16 @@ def simrepair(s):
         f"Terminal median spot (ETF/Both): ${spot_lo:,.0f}–${spot_hi:,.0f} vs. ${base[3]:,.0f} (v2.1.0)"
     )
     b.text(
-        date(2026, 6, 9),
-        415,
+        date(2026, 6, 15),
+        365,
         box_text,
-        size=6.85,
+        size=6.55,
         color=INK,
         va="center",
         ha="left",
         linespacing=1.35,
         bbox={
-            "boxstyle": "round,pad=0.36",
+            "boxstyle": "round,pad=0.34",
             "facecolor": PALE,
             "edgecolor": GRID,
             "lw": 0.8,
@@ -4615,10 +4787,9 @@ def holdout(s):
             )
 
     d.set_yticks(ys, [lbl for _, lbl in ch_specs])
-    d.set_ylim(-0.82, 3.68)
+    d.set_ylim(-0.55, 3.68)
     d.set_xlim(0.55, 4.55)
     d.set_xticks([1.0, 2.0, 3.0, 4.0], ["1×", "2×", "3×", "4×"])
-    d.set_xlabel("RMSE ÷ Dec 6 persistence (<1× beats rule)", size=7.3)
     d.set_title("D. Holdout RMSE ÷ persistence", size=8.3, loc="left", weight="bold")
     c_base = (
         100.0 * h["forecasts"]["baseline"]["first_completed_paths"] / h["paths_per_arm"]
@@ -4626,13 +4797,11 @@ def holdout(s):
     c_both = (
         100.0 * h["forecasts"]["both"]["first_completed_paths"] / h["paths_per_arm"]
     )
-    d.text(
-        0.58,
-        -0.76,
+    d.set_xlabel(
+        f"RMSE ÷ Dec 6 persistence (<1× beats rule)\n"
         f"*Epoch complete: {c_base:.1f}% base vs. {c_both:.1f}% Both.",
-        size=6.2,
-        color=GRAY,
-        va="bottom",
+        size=6.8,
+        linespacing=1.25,
     )
     d.legend(
         loc="upper right",
@@ -4645,6 +4814,158 @@ def holdout(s):
     )
     for ax in (a, b, c, d):
         ax.tick_params(length=0, pad=3.5, labelsize=7.5)
+    return fig
+
+
+def scorecard(s):
+    """Paper-sized Table 3 scorecard comparison without the CLI 'Figure 2' title."""
+    r9 = s.rows["row9_binned_difficulty_curve"]["three_way_comparison"]
+    exc_specs = [
+        ("R1 Spot", s.rows["row1_spot_btc"]["v2_spot_btc_close_usd"]["scores"]),
+        (
+            "R2 Hash",
+            s.rows["row2_hashrate_and_difficulty"]["v2_daily_active_hashrate_ehs"][
+                "scores"
+            ],
+        ),
+        (
+            "R2 Diff",
+            s.rows["row2_hashrate_and_difficulty"]["v2_daily_difficulty_close"][
+                "scores"
+            ],
+        ),
+        (
+            "R3 Epoch",
+            s.rows["row3_epoch_duration"]["v2_epoch_duration_seconds"]["scores"],
+        ),
+        (
+            "R4 Fee%",
+            s.rows["row4_fee_and_feerate"]["v2_inscription_fee_share"]["scores"],
+        ),
+        (
+            "R5 AI Spd",
+            s.rows["row5_ai_equity_spread"]["v2_equity_spread_log_return"]["scores"],
+        ),
+        (
+            "R6 ETF",
+            s.rows["row6_spot_etf_redemption"]["v2_positive_part_redemption_btc"][
+                "scores"
+            ],
+        ),
+        (
+            "R7 Basis",
+            s.rows["row7_cme_basis_and_unwind"]["v2_cme_annualized_basis_pct"][
+                "scores"
+            ],
+        ),
+    ]
+    fig, (a, b) = plt.subplots(
+        2,
+        1,
+        figsize=(6.5, 4.55),
+        layout="constrained",
+        gridspec_kw={"height_ratios": [0.92, 1.08]},
+    )
+    # Panel A: Row 9 RMSE bars
+    x_a = np.array([0.0, 1.0])
+    bw = 0.24
+    v1_vals = [r9["legacy_equal_bin_rmse"], r9["legacy_realized_weighted_rmse"]]
+    v2_vals = [r9["v2_equal_bin_rmse"], r9["v2_realized_weighted_rmse"]]
+    a.bar(
+        x_a - bw / 2 - 0.02, v1_vals, width=bw, color="#d55e00", label="v1.2.0 baseline"
+    )
+    a.bar(
+        x_a + bw / 2 + 0.02, v2_vals, width=bw, color="#0072b2", label="v2.0 / q50 exc."
+    )
+    for xi, v1, v2 in zip(x_a, v1_vals, v2_vals, strict=True):
+        a.text(
+            xi - bw / 2 - 0.02,
+            v1 + 0.012,
+            f"{v1:.4f}",
+            ha="center",
+            va="bottom",
+            size=7.6,
+            color=INK,
+        )
+        a.text(
+            xi + bw / 2 + 0.02,
+            v2 + 0.012,
+            f"{v2:.4f}",
+            ha="center",
+            va="bottom",
+            size=7.6,
+            color=INK,
+        )
+    a.set_xticks(x_a, ["R9 Eq-Bin RMSE", "R9 Wt RMSE"])
+    a.set_xlim(-0.55, 1.55)
+    a.set_ylim(0, 0.43)
+    a.set_yticks([0.0, 0.1, 0.2, 0.3, 0.4], ["0.00", "0.10", "0.20", "0.30", "0.40"])
+    a.set_ylabel("RMSE (d_t / d_0)", size=8.0)
+    a.set_title(
+        "Panel A: Row 9 Three-Way Binned Difficulty-Ratio RMSE (lower is better)",
+        size=8.3,
+        loc="left",
+        weight="bold",
+    )
+    a.grid(axis="y", color=GRID, lw=0.6)
+    a.tick_params(length=0, pad=4, labelsize=7.8)
+
+    # Panel B: v2.0 empirical strict exceedance vs nominal targets
+    x_b = np.arange(len(exc_specs), dtype=float)
+    for target in (0.95, 0.50, 0.05):
+        b.axhline(target, color="#009e73", lw=1.1, ls="--", zorder=1)
+    b.plot(
+        [],
+        [],
+        color="#009e73",
+        lw=1.2,
+        ls="--",
+        label="Nominal targets (0.95, 0.50, 0.05)",
+    )
+    q_styles = [
+        ("exceedance_q05", -0.18, "#56b4e9", "q05 exc. (target 0.95)"),
+        ("exceedance_q50", 0.0, "#0072b2", None),
+        ("exceedance_q95", 0.18, "#e69f00", "q95 exc. (target 0.05)"),
+    ]
+    for key_q, off, col, lbl in q_styles:
+        ys_q = [sc[key_q] for _, sc in exc_specs]
+        b.plot(
+            x_b + off,
+            ys_q,
+            "o",
+            ms=5.8,
+            mfc=col,
+            mec=INK,
+            mew=0.6,
+            zorder=4,
+            label=lbl,
+        )
+    b.set_xticks(x_b, [lbl for lbl, _ in exc_specs])
+    b.set_xlim(-0.55, len(exc_specs) - 0.45)
+    b.set_ylim(-0.06, 1.07)
+    b.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0], ["0.00", "0.25", "0.50", "0.75", "1.00"])
+    b.set_ylabel("Exceedance rate", size=8.0)
+    b.set_title(
+        "Panel B: v2.0 Empirical Exceedance P(realized > q) vs. Nominal Targets",
+        size=8.3,
+        loc="left",
+        weight="bold",
+    )
+    b.grid(axis="y", color=GRID, lw=0.6)
+    b.tick_params(length=0, pad=4, labelsize=7.5)
+
+    handles_a, labels_a = a.get_legend_handles_labels()
+    handles_b, labels_b = b.get_legend_handles_labels()
+    fig.legend(
+        [*handles_a, *handles_b],
+        [*labels_a, *labels_b],
+        loc="outside lower center",
+        ncols=3,
+        frameon=False,
+        fontsize=7.3,
+        columnspacing=1.1,
+        handlelength=1.6,
+    )
     return fig
 
 
@@ -4713,6 +5034,20 @@ PLOTS = [
 ]
 
 
+EXTRA_PLOTS = [
+    ("study-28-headline", headline),
+    ("study-123-scorecard", scorecard),
+]
+
+
+def all_plots():
+    """Return every (file_stem, plot_fn) pair rendered by this module."""
+    return [
+        *((f"study-{i:02}-{plot.__name__}", plot) for i, plot in enumerate(PLOTS, 1)),
+        *EXTRA_PLOTS,
+    ]
+
+
 def render(folder, output):
     mpl.rcdefaults()
     mpl.rcParams.update(
@@ -4734,9 +5069,8 @@ def render(folder, output):
     )
     study = Study(folder)
     output.mkdir(parents=True, exist_ok=True)
-    for i, plot in enumerate(PLOTS, 1):
+    for name, plot in all_plots():
         fig = plot(study)
-        name = f"study-{i:02}-{plot.__name__}"
         mpl.rcParams["svg.hashsalt"] = name
         for ext, metadata in [("pdf", {"CreationDate": None}), ("svg", {"Date": None})]:
             path = output / f"{name}.{ext}"

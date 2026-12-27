@@ -1,14 +1,188 @@
 """Presentation contracts for the reference study, not a second simulator."""
 
 import csv
+import itertools
 import json
+import re
 import shutil
 from datetime import date
 from xml.etree import ElementTree as ET
 
+import matplotlib as mpl
+import numpy as np
 import pytest
+from matplotlib.text import Text
 
 import figures as f
+import figures_coupled_nn as fc
+
+
+def _apply_study_rc():
+    mpl.rcdefaults()
+    mpl.rcParams.update(
+        {
+            "font.size": 9,
+            "font.family": "DejaVu Sans",
+            "axes.labelcolor": f.INK,
+            "text.color": f.INK,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.spines.left": False,
+            "axes.edgecolor": f.GRAY,
+            "xtick.color": f.INK,
+            "ytick.color": f.INK,
+            "axes.axisbelow": True,
+            "pdf.fonttype": 42,
+            "path.simplify": False,
+        }
+    )
+
+
+def _collect_drawn_texts(fig):
+    """Collect every Text artist actually drawn by Matplotlib on the figure canvas."""
+    texts = []
+    seen: set[int] = set()
+
+    def add(t):
+        if t is None or id(t) in seen or not t.get_visible():
+            return
+        if not t.get_text().strip():
+            return
+        seen.add(id(t))
+        texts.append(t)
+
+    for t in fig.texts:
+        add(t)
+    for leg in fig.legends:
+        if leg.get_visible():
+            for t in leg.get_texts():
+                add(t)
+            add(leg.get_title())
+    for sub in getattr(fig, "subfigs", []):
+        for t in sub.texts:
+            add(t)
+    for ax in fig.axes:
+        if not ax.get_visible():
+            continue
+        for t in ax.texts:
+            add(t)
+        for t in (ax.title, ax._left_title, ax._right_title):
+            add(t)
+        leg = ax.get_legend()
+        if leg is not None and leg.get_visible():
+            for t in leg.get_texts():
+                add(t)
+            add(leg.get_title())
+        if ax.axison:
+            for axis, get_lim in ((ax.xaxis, ax.get_xlim), (ax.yaxis, ax.get_ylim)):
+                if not axis.get_visible():
+                    continue
+                add(axis.label)
+                add(axis.offsetText)
+                lo, hi = sorted(get_lim())
+                tol = 1e-6 * max(1.0, abs(hi - lo))
+                for tick in (*axis.get_major_ticks(), *axis.get_minor_ticks()):
+                    if not tick.get_visible():
+                        continue
+                    loc = tick.get_loc()
+                    if not (lo - tol <= loc <= hi + tol):
+                        continue
+                    add(tick.label1)
+                    add(tick.label2)
+    return texts
+
+
+def assert_figure_text_bounds_and_no_overlap(fig, name, overlap_tol_pt=1.0):
+    """Assert every drawn text box lies inside the figure canvas and no two overlap."""
+    fig.set_dpi(300)
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    width, height = fig.canvas.get_width_height()
+    pt_per_px = 72.0 / fig.dpi
+    boxes = []
+    for t in _collect_drawn_texts(fig):
+        bb = Text.get_window_extent(t, renderer=renderer)
+        if bb.width <= 0 or bb.height <= 0:
+            continue
+        raw = t.get_text().strip()
+        assert 0.0 <= bb.x0 and bb.x1 <= width and 0.0 <= bb.y0 and bb.y1 <= height, (
+            f"{name} clipped text {raw!r}: "
+            f"x=({bb.x0 * pt_per_px:.1f}, {bb.x1 * pt_per_px:.1f})/"
+            f"{width * pt_per_px:.1f}pt, "
+            f"y=({bb.y0 * pt_per_px:.1f}, {bb.y1 * pt_per_px:.1f})/"
+            f"{height * pt_per_px:.1f}pt"
+        )
+        boxes.append((raw, bb))
+
+    tol_px = overlap_tol_pt / pt_per_px
+    for i, (ti, bi) in enumerate(boxes):
+        for tj, bj in boxes[i + 1 :]:
+            ox = min(bi.x1, bj.x1) - max(bi.x0, bj.x0)
+            oy = min(bi.y1, bj.y1) - max(bi.y0, bj.y0)
+            assert not (ox > tol_px and oy > tol_px), (
+                f"{name} text overlap ({ox * pt_per_px:.1f}x{oy * pt_per_px:.1f}pt): "
+                f"{ti!r} vs {tj!r}"
+            )
+
+
+def _line_intersects_text_box(ax, line, tb):
+    xy = line.get_xydata()
+    if len(xy) == 0:
+        return False
+    disp = line.get_transform().transform(xy)
+    if len(disp) == 1:
+        p0 = disp[0]
+        return (
+            tb.x0 - 2.0 <= p0[0] <= tb.x1 + 2.0 and tb.y0 - 2.0 <= p0[1] <= tb.y1 + 2.0
+        )
+    for p0, p1 in itertools.pairwise(disp):
+        if max(p0[0], p1[0]) < tb.x0 or min(p0[0], p1[0]) > tb.x1:
+            continue
+        if max(p0[1], p1[1]) < tb.y0 or min(p0[1], p1[1]) > tb.y1:
+            continue
+        ts = np.linspace(0.0, 1.0, 40)
+        pts = p0[None, :] + ts[:, None] * (p1 - p0)[None, :]
+        if np.any(
+            (pts[:, 0] >= tb.x0)
+            & (pts[:, 0] <= tb.x1)
+            & (pts[:, 1] >= tb.y0)
+            & (pts[:, 1] <= tb.y1)
+        ):
+            return True
+    return False
+
+
+def _verify_atlas_captions(specs, qmd_text):
+    """Fail if any schematic Field Guide plate caption in paper.qmd omits 'schematic'."""
+    captions = {
+        m.group(2): m.group(1)
+        for m in re.finditer(
+            r"!\[([^\]]+)\]\(figures/(study-\d+-atlas)\.pdf\)", qmd_text
+        )
+    }
+    missing = []
+    for spec in specs:
+        stem = spec["file_stem"]
+        if stem not in captions:
+            raise ValueError(f"Atlas plate {stem} missing from paper.qmd")
+        if (
+            spec["panel_b_evidence_class"] == "schematic"
+            and "schematic" not in captions[stem].lower()
+        ):
+            missing.append(stem)
+    if missing:
+        raise ValueError(
+            f"Schematic Field Guide captions missing 'schematic': {', '.join(missing)}"
+        )
+
+
+def _validate_auc_bar_baseline(metrics):
+    """Reject AUC bar panels anchored at a hidden arbitrary non-0.50 start."""
+    baseline = metrics.get("baseline")
+    if baseline not in (0.0, 0.5):
+        raise ValueError(
+            f"AUC bar panel uses hidden non-baseline start {baseline!r}; expected 0.50 or 0.0"
+        )
 
 
 def test_reject_modified_inputs(tmp_path):
@@ -29,14 +203,23 @@ def test_calendar():
 
 
 def test_vectors(tmp_path):
-    f.render(f.PAPER / "inputs", tmp_path)
-    assert len(list(tmp_path.iterdir())) == 2 * len(f.PLOTS)
-    for svg in tmp_path.glob("*.svg"):
+    run_a = tmp_path / "run_a"
+    run_b = tmp_path / "run_b"
+    f.render(f.PAPER / "inputs", run_a)
+    f.render(f.PAPER / "inputs", run_b)
+    expected = len(f.all_plots())
+    assert len(list(run_a.iterdir())) == 2 * expected
+    assert len(list(run_b.iterdir())) == 2 * expected
+    for svg in sorted(run_a.glob("*.svg")):
         root = ET.parse(svg).getroot()
-        assert root.attrib["width"] == "468pt"
+        expected_w = "396pt" if svg.stem == "study-28-headline" else "468pt"
+        assert root.attrib["width"] == expected_w, svg.name
         assert not root.findall(".//{*}image")
         pdf = svg.with_suffix(".pdf").read_bytes()
         assert pdf.startswith(b"%PDF-") and b"/CreationDate" not in pdf
+        # Two consecutive builds must produce identical bytes.
+        assert svg.read_bytes() == (run_b / svg.name).read_bytes(), svg.name
+        assert pdf == (run_b / svg.with_suffix(".pdf").name).read_bytes(), svg.name
 
 
 def test_error_ratios():
@@ -152,7 +335,408 @@ def test_attribution_and_simrepair_bounds_and_round14_dates():
     readme = (f.ROOT / "README.md").read_text()
     r14_readme = (f.ROUND_14 / "README.md").read_text()
     for text in (qmd, readme, r14_readme):
-        assert "16–20" not in text and "16-20" not in text
+        assert not re.search(r"\b16[–-]20\b", text)
         assert "16–17" in text
     for rate in ("95.3%", "25.0%", "21.9%"):
         assert rate in qmd
+
+
+def test_all_generated_plates_bounds_and_no_overlap_f27():
+    """All 63 main/study plates and all 5 coupled-NN plates stay inside bounds without overlaps."""
+    _apply_study_rc()
+    s = f.Study(f.PAPER / "inputs")
+    for name, fn in f.all_plots():
+        fig = fn(s)
+        try:
+            assert_figure_text_bounds_and_no_overlap(fig, name)
+        finally:
+            f.plt.close(fig)
+
+    fc._apply_rc()
+    cdata = fc.CoupledData()
+    for name, fn in fc.PLOTS:
+        fig = fn(cdata)
+        try:
+            assert_figure_text_bounds_and_no_overlap(fig, name)
+        finally:
+            f.plt.close(fig)
+
+
+def test_prefix_clipped_layouts_fail_bounds_checker_negative_f27():
+    """Negative case (AP-07): pre-fix study-42, study-44, and study-55 layouts fail the bounds test."""
+    _apply_study_rc()
+    s = f.Study(f.PAPER / "inputs")
+
+    # 1. Pre-fix study-42-storm: single-line wide x-label clips past right canvas edge ("98 m...").
+    fig42 = f.storm(s)
+    try:
+        fig42.axes[1].set_xlabel("Largest fall (from mean log drawdown, 98 markets)")
+        with pytest.raises(AssertionError, match="clipped text"):
+            assert_figure_text_bounds_and_no_overlap(fig42, "pre-fix-study-42")
+    finally:
+        f.plt.close(fig42)
+
+    # 2. Pre-fix study-44-stormnet: box 4 at x=76, w=23 clips formula right edge past canvas.
+    fig44, ax44 = f.panel(3.6, "The storm network: from the price to a position")
+    try:
+        f.chain(
+            ax44,
+            50,
+            [
+                (
+                    1,
+                    20,
+                    "Shape of the price\n14 inputs, as in the\nbubble network",
+                    f.BLUE,
+                ),
+                (26, 20, "24 + 12 units, tanh\n673 weights\n15 networks", f.BLUE),
+                (51, 20, "Chance of a great\nfall in 30 days\n0% to 100%", f.RED),
+                (
+                    76,
+                    23,
+                    "Share held = usual / chance\n(max 100%), 0.20 step,\nnext close",
+                    f.RED,
+                ),
+            ],
+            27,
+            8,
+        )
+        with pytest.raises(AssertionError, match="clipped text"):
+            assert_figure_text_bounds_and_no_overlap(fig44, "pre-fix-study-44")
+    finally:
+        f.plt.close(fig44)
+
+    # 3. Pre-fix study-55-sharealarm: single-line wide x-label clips right edge AND collides with left x-label.
+    fig55 = f.sharealarm(s)
+    try:
+        fig55.axes[1].set_xlabel("Largest fall (from mean log drawdown, 54 markets)")
+        with pytest.raises(AssertionError, match="clipped text|text overlap"):
+            assert_figure_text_bounds_and_no_overlap(fig55, "pre-fix-study-55")
+    finally:
+        f.plt.close(fig55)
+
+
+def test_study_45_section_refs_and_study_59_swing_legend_f27():
+    """study-45 section labels match paper.qmd dynamically; study-59 Swing legend sits outside data axes."""
+    _apply_study_rc()
+    s = f.Study(f.PAPER / "inputs")
+    sec = f.paper_sections()
+    assert sec["sec-price-direction"] == "J.1"
+    assert sec["sec-more"] == "J.2"
+    assert sec["sec-use-strategy"] == "6.14"
+
+    fig45 = f.atlas(s)
+    try:
+        texts45 = {t.get_text().strip() for t in _collect_drawn_texts(fig45)}
+        for expected in ("J.1", "J.2", "6.14", "3", "4", "5.2", "5.3", "5.4", "7.1"):
+            assert expected in texts45
+        for stale in ("H.1", "H.2", "6.13"):
+            assert stale not in texts45
+    finally:
+        f.plt.close(fig45)
+
+    fig59 = f.regimes(s)
+    try:
+        fig59.set_dpi(200)
+        fig59.canvas.draw()
+        ren = fig59.canvas.get_renderer()
+        a2 = fig59.axes[1]
+        leg = a2.get_legend()
+        assert leg is not None
+        leg_bb = leg.get_window_extent(renderer=ren)
+        # Top data row ("12 fresh countries") sits at y=4 in a2 data coordinates; legend must sit above axes top.
+        ax_bb = a2.get_window_extent(renderer=ren)
+        assert leg_bb.y0 >= ax_bb.y1 - 1.0, (
+            f"study-59 Swing legend sits inside data axes: leg={leg_bb}, ax={ax_bb}"
+        )
+    finally:
+        f.plt.close(fig59)
+
+
+def test_field_guide_schematic_disclosures_and_chart_baselines_f28_f29():
+    """Verify F-28 schematic caption parity, study-69/86 fixes, and F-29 bar baselines & y-ticks."""
+    atlas = json.loads((f.PAPER / "atlas-specs.json").read_text(encoding="utf-8"))
+    plates = atlas["plates"]
+    assert len(plates) == 56
+    schematic = [p for p in plates if p["panel_b_evidence_class"] == "schematic"]
+    assert len(schematic) == 26
+
+    qmd = (f.ROOT / "paper/paper.qmd").read_text(encoding="utf-8")
+    # Positive case: paper.qmd discloses all 26 schematic plates in captions and prose.
+    _verify_atlas_captions(plates, qmd)
+    assert "26 plates" in qmd.splitlines()[1492]
+
+    # Negative case: removing 'schematic' from any schematic plate caption must fail.
+    for stem in ("study-62-atlas", "study-86-atlas", "study-112-atlas"):
+        broken = re.sub(
+            rf"!\[[^\]]+\]\(figures/{stem}\.pdf\)",
+            f"![Plain title without disclosure.](figures/{stem}.pdf)",
+            qmd,
+            count=1,
+        )
+        with pytest.raises(ValueError, match=stem):
+            _verify_atlas_captions(plates, broken)
+
+    # study-86 must not claim exact wiring or links from data.
+    p86 = next(p for p in plates if p["study_id"] == 86)
+    assert p86["panel_b_evidence_class"] == "schematic"
+    svg86 = (f.PAPER / "study-86-atlas.svg").read_text(encoding="utf-8")
+    for forbidden in ("Exact wiring", "Links come from data"):
+        assert forbidden not in json.dumps(p86)
+        assert forbidden not in svg86
+
+    # study-69 must list 6 families and C2 terminal wealth ($2.62m), matching swing8.json.
+    p69 = next(p for p in plates if p["study_id"] == 69)
+    swing8 = json.loads((f.ROUND_8 / "swing8.json").read_text(encoding="utf-8"))
+    expected_69 = f"${swing8['C2']['rhythm'] / 1e6:.2f}m"
+    assert expected_69 == "$2.62m"
+    assert "6 families" in p69["neurons_spec"]["short"]
+    assert expected_69 in p69["verdict_note"]
+    assert "$2.64m" not in p69["verdict_note"]
+
+    # F-29: every auc_compare plate anchors bars at baseline 0.50; arbitrary 0.38 baseline fails.
+    auc_plates = [p for p in plates if p["metrics"]["chart"] == "auc_compare"]
+    assert len(auc_plates) == 7
+    for p in auc_plates:
+        _validate_auc_bar_baseline(p["metrics"])
+    with pytest.raises(ValueError, match="hidden non-baseline start"):
+        _validate_auc_bar_baseline({"chart": "auc_compare", "baseline": 0.38})
+
+    # F-29: study-94..103 and study-113 curve panels must render explicit vertical tick labels.
+    for sid in (*range(94, 99),):
+        svg = (f.PAPER / f"study-{sid}-atlas.svg").read_text(encoding="utf-8")
+        assert "0.45" in svg and "0.65" in svg, f"missing y-ticks on study-{sid}"
+    for sid in (*range(99, 104), 113):
+        svg = (f.PAPER / f"study-{sid}-atlas.svg").read_text(encoding="utf-8")
+        assert re.search(r"<!-- \$[0-9]+\.[0-9]+m -->", svg), (
+            f"missing dollar y-ticks on study-{sid}"
+        )
+
+
+def test_coupled_settling_linearity_and_diagnostics_f29_f43():
+    """F-29: study-105 unnormalized reference is strictly linear (no 35.0 clamp); F-43: cosine split & motif notes."""
+    fc._apply_rc()
+    cdata = fc.CoupledData()
+
+    # F-29: study-105 reference curve must be strictly linear y == x without artificial plateau.
+    fig105 = fc.plot_105_settling(cdata)
+    try:
+        ax_gain = fig105.axes[0]
+        ref_line = next(
+            ln for ln in ax_gain.lines if ln.get_label() == "Unnorm. / row-L1"
+        )
+        xdata, ydata = ref_line.get_xdata(), ref_line.get_ydata()
+        assert np.allclose(ydata, xdata), "study-105 reference curve is not linear"
+        assert float(np.max(ydata)) > 100.0, "study-105 reference curve was clamped"
+    finally:
+        f.plt.close(fig105)
+
+    # F-43 #10: study-106 separates deployed saturating divisive cosine from reference CS/L1 range.
+    fig106 = fc.plot_106_diagnostics(cdata)
+    try:
+        txt106 = "\n".join(t.get_text() for t in _collect_drawn_texts(fig106))
+        assert "−0.11..+0.02" in txt106
+        assert "−0.27..−0.12" in txt106
+        assert "−0.27..+0.02" not in txt106
+    finally:
+        f.plt.close(fig106)
+
+    # F-43 #10: study-107 and study-108 explicitly note schematic recurrent arrows.
+    for fn, label in (
+        (fc.plot_107_nn1_architecture, "study-107"),
+        (fc.plot_108_nn2_architecture, "study-108"),
+    ):
+        fig = fn(cdata)
+        try:
+            txt = "\n".join(t.get_text() for t in _collect_drawn_texts(fig))
+            assert "Schematic recurrent motif" in txt, (
+                f"{label} missing schematic motif note"
+            )
+        finally:
+            f.plt.close(fig)
+
+
+def test_printed_font_sizes_at_least_6pt_and_scorecard_clean_f30():
+    """F-30: every included figure in paper.qmd prints at >= 6.0pt; scorecard removes 'Figure 2' title."""
+    qmd_lines = (f.ROOT / "paper/paper.qmd").read_text(encoding="utf-8").splitlines()
+    textwidth_pt = 6.5 * 72.0
+
+    def parse_dim(val):
+        val = val.strip()
+        if val.endswith("pt"):
+            return float(val[:-2])
+        if val.endswith("px"):
+            return float(val[:-2]) * 0.75
+        if val.endswith("in"):
+            return float(val[:-2]) * 72.0
+        return float(val)
+
+    checked = 0
+    for idx, line in enumerate(qmd_lines, 1):
+        m = re.search(r"figures/([A-Za-z0-9_.-]+)\.pdf", line)
+        if not m:
+            continue
+        stem = m.group(1)
+        svg_path = f.PAPER / f"{stem}.svg"
+        svg_text = svg_path.read_text(encoding="utf-8")
+        root = ET.fromstring(svg_text)
+        vb = root.attrib.get("viewBox")
+        vb_w = float(vb.split()[2]) if vb else parse_dim(root.attrib["width"])
+        w_pt = parse_dim(root.attrib["width"])
+        h_pt = parse_dim(root.attrib["height"])
+        hm = re.search(r"height=([0-9.]+)in", line)
+        wm = re.search(r"width=([0-9.]+)%", line)
+        if hm:
+            scale = (float(hm.group(1)) * 72.0) / h_pt
+        elif wm:
+            scale = ((float(wm.group(1)) / 100.0) * textwidth_pt) / w_pt
+        else:
+            scale = textwidth_pt / w_pt
+
+        glyph_pts = [
+            float(x) * 100.0 * (w_pt / vb_w)
+            for x in re.findall(r"scale\(([0-9.]+)\s+-[0-9.]+\)", svg_text)
+        ]
+        fs_pts = [
+            float(val) * (w_pt / vb_w)
+            for val, _ in re.findall(
+                r'font-size[:=]\s*["\']?([0-9.]+)(pt|px)?', svg_text
+            )
+        ]
+        pts = glyph_pts + fs_pts
+        assert pts, f"No font size markers found in {stem}.svg"
+        eff_min = min(pts) * scale
+        assert eff_min >= 6.0 - 1e-6, (
+            f"paper.qmd:{idx} {stem} prints at {eff_min:.2f}pt < 6.0pt "
+            f"(min_svg={min(pts):.2f}pt, scale={scale:.3f})"
+        )
+        checked += 1
+
+    assert checked == 123
+    assert "study-28-headline.pdf" in qmd_lines[20]
+    assert "study-123-scorecard.pdf" in qmd_lines[2869]
+    sc_svg = (f.PAPER / "study-123-scorecard.svg").read_text(encoding="utf-8")
+    assert "Figure 2" not in sc_svg
+
+
+def test_f43_minor_defects_and_result_alignment():
+    """F-43: verify counts, end date, histogram coverage, rounding, inequality, and line clearance."""
+    _apply_study_rc()
+    s = f.Study(f.PAPER / "inputs")
+
+    # 1. study-36-bubble uses 132,182 cases (matching paper.qmd:186), not 137,018.
+    fig36 = f.bubble(s)
+    try:
+        txt36 = "\n".join(t.get_text() for t in _collect_drawn_texts(fig36))
+        assert "132,182" in txt36
+        assert "137,018" not in txt36
+    finally:
+        f.plt.close(fig36)
+
+    # 2 & 7. study-41-skill labels end date 2026-11-23 and keeps 'Boosted trees' clear of curve.
+    skill10 = json.loads((f.ROUND_10 / "skill10.json").read_text(encoding="utf-8"))
+    fig41 = f.skill(s)
+    try:
+        fig41.set_dpi(200)
+        fig41.canvas.draw()
+        ren = fig41.canvas.get_renderer()
+        txt41 = "\n".join(t.get_text() for t in _collect_drawn_texts(fig41))
+        assert skill10["window"][1] in txt41
+        ax0 = fig41.axes[0]
+        bt = next(t for t in ax0.texts if t.get_text().strip() == "Boosted trees")
+        bt_bb = Text.get_window_extent(bt, renderer=ren)
+        assert not _line_intersects_text_box(ax0, ax0.lines[0], bt_bb)
+    finally:
+        f.plt.close(fig41)
+
+    # 3. study-43-survivors and study-48-danger include 100% of archived non-zero histogram bins.
+    tb11 = json.loads((f.ROUND_11 / "textbook11.json").read_text(encoding="utf-8"))
+    fig43 = f.survivors(s)
+    try:
+        xlo, xhi = fig43.axes[0].get_xlim()
+        edges = tb11["coins"]["edges"]
+        nz = [i for i, c in enumerate(tb11["coins"]["count"]) if c > 0]
+        assert xlo <= edges[nz[0]] and edges[nz[-1] + 1] <= xhi
+    finally:
+        f.plt.close(fig43)
+
+    fig48 = f.danger(s)
+    try:
+        xlo, xhi = fig48.axes[1].get_xlim()
+        edges = tb11["months"]["edges"]
+        nz = [i for i, c in enumerate(tb11["months"]["count"]) if c > 0]
+        assert xlo <= edges[nz[0]] and edges[nz[-1] + 1] <= xhi
+    finally:
+        f.plt.close(fig48)
+
+    # 4. study-58-macro rounds 0.04247 to 0.042, not 0.043.
+    t13 = json.loads((f.ROUND_13 / "test13.json").read_text(encoding="utf-8"))
+    expected_p = f"Holm p = {t13['fresh']['primary']['holm'][1]:.3f}"
+    assert expected_p == "Holm p = 0.042"
+    fig58 = f.macro(s)
+    try:
+        txt58 = "\n".join(t.get_text() for t in _collect_drawn_texts(fig58))
+        assert expected_p in txt58
+        assert "Holm p = 0.043" not in txt58
+    finally:
+        f.plt.close(fig58)
+
+    # 5. study-59-regimes uses <=10% loss instead of <10% loss.
+    fig59 = f.regimes(s)
+    try:
+        txt59 = "\n".join(t.get_text() for t in _collect_drawn_texts(fig59))
+        assert "≤10% loss" in txt59
+        assert "<10% loss" not in txt59
+    finally:
+        f.plt.close(fig59)
+
+    # 6. study-47-growth keeps '$100' and '$75' clear of the red curve.
+    fig47 = f.growth(s)
+    try:
+        fig47.set_dpi(200)
+        fig47.canvas.draw()
+        ren = fig47.canvas.get_renderer()
+        ax0 = fig47.axes[0]
+        for lbl in ("$100", "$75"):
+            t = next(t for t in ax0.texts if t.get_text().strip() == lbl)
+            bb = Text.get_window_extent(t, renderer=ren)
+            assert not _line_intersects_text_box(ax0, ax0.lines[0], bb)
+    finally:
+        f.plt.close(fig47)
+
+    # 8. study-60-simrepair and study-61-holdout keep text boxes/footnotes clear of plotted lines.
+    for fn, nm in ((f.simrepair, "study-60"), (f.holdout, "study-61")):
+        fig = fn(s)
+        try:
+            fig.set_dpi(200)
+            fig.canvas.draw()
+            ren = fig.canvas.get_renderer()
+            for ax in fig.axes:
+                for t in ax.texts:
+                    if not t.get_text().strip():
+                        continue
+                    tb = (
+                        t.get_bbox_patch().get_window_extent(renderer=ren)
+                        if t.get_bbox_patch()
+                        else Text.get_window_extent(t, renderer=ren)
+                    )
+                    for ln in ax.lines:
+                        assert not _line_intersects_text_box(ax, ln, tb), (
+                            f"{nm} text {t.get_text()[:30]!r} covers line {ln.get_label()!r}"
+                        )
+        finally:
+            f.plt.close(fig)
+
+    # 9. study-45-atlas keeps the legend square clear of the header bracket.
+    fig45 = f.atlas(s)
+    try:
+        fig45.set_dpi(200)
+        fig45.canvas.draw()
+        ren = fig45.canvas.get_renderer()
+        ax0 = fig45.axes[0]
+        hdr = next(t for t in ax0.texts if "MAP OF ALL APPROACHES" in t.get_text())
+        hdr_bb = Text.get_window_extent(hdr, renderer=ren)
+        for ln in ax0.lines:
+            assert not _line_intersects_text_box(ax0, ln, hdr_bb)
+    finally:
+        f.plt.close(fig45)

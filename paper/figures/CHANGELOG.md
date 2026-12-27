@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.32.0"
+version: "0.33.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261227-004
+
+```yaml
+id: "CHG-20261227-004"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures/build_atlas.py"
+  - "paper/figures/atlas-specs.json"
+  - "paper/figures/atlas-r16.pdf"
+  - "paper/figures/study-*.svg"
+  - "paper/figures/study-*.pdf"
+breaking: false
+```
+
+Rebuilds all study, coupled-NN, and Field Guide vector plates (`124` `.svg`/`.pdf` pairs plus `atlas-r16.pdf`, verified byte-identical across consecutive builds) while keeping all four frozen `v2.1.0` backtest artifacts (`fig1-*`..`fig4-*`) untouched: adds `study-28-headline` and `study-123-scorecard`, raises every Field Guide and coupled-NN plate to `>= 6.0 pt` printed type size, records `panel_b_evidence_class` across all `56` plates (`26` schematic) with automated caption enforcement in `build_atlas.py`, relabels `study-86` as illustrative schematic correlation wiring, fixes `study-69` to `6` families and `$2.62m` (`C2`), extends Round 15 starting-state verification to all five architectures, anchors `auc_compare` bars (`study-89..93`, `study-110`, `study-112`) at the `0.50` chance baseline, and adds explicit vertical axis ticks to `study-94..103` and `study-113`.
 
 ## CHG-20261227-003
 

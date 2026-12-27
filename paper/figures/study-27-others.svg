@@ -2228,7 +2228,7 @@ z
    </g>
    <g id="text_19">
     <!-- Worse -->
-    <g style="fill: #b64613" transform="translate(178.052231 42.693932) scale(0.08 -0.08)">
+    <g style="fill: #b64613" transform="translate(175.939669 42.693932) scale(0.086 -0.086)">
      <defs>
       <path id="DejaVuSans-Bold-3a" d="M 191 4666
 L 1344 4666
@@ -2256,7 +2256,7 @@ z
    </g>
    <g id="text_20">
     <!-- Better -->
-    <g style="fill: #007564" transform="translate(216.220027 42.693932) scale(0.08 -0.08)">
+    <g style="fill: #007564" transform="translate(216.220027 42.693932) scale(0.086 -0.086)">
      <defs>
       <path id="DejaVuSans-Bold-25" d="M 2456 2859
 Q 2741 2859 2887 2984

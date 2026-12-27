@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.34.0"
+version: "0.35.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261227-006
+
+```yaml
+id: "CHG-20261227-006"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/figures.py"
+  - "programs/python/figures_coupled_nn.py"
+  - "programs/python/test_figures.py"
+breaking: false
+```
+
+Repairs all AP-07 figure bounds, labels, type sizes, and diagnostics: fixes clipped/overlapping labels on `study-42`, `study-44`, `study-55`, and `study-59`; derives `study-45` section/appendix numbers dynamically from `paper/paper.qmd`; adds dedicated Page-1 `study-28-headline` (`396 pt × 116.64 pt`, printed 1:1 at `>= 6.8 pt`) and paper-sized `study-123-scorecard` (without internal "Figure 2" header, leaving sealed `fig2-table3-scorecard-comparison` untouched); removes the artificial `35.0` linear-reference clamp on `study-105`; raises all coupled-NN text (`study-104..108`) to `>= 6.0 pt` and separates deployed saturating-divisive vs. reference Almeida–Pineda cosine ranges on `study-106` while noting schematic recurrent motifs on `study-107` and `study-108`; fixes all ten `F-43` minor count, end-date, histogram-axis, rounding, inequality, and line-clearance defects; and extends `test_figures.py` with full-plate bounds/overlap checks (including pre-fix negative cases), schematic-caption parity, bar-baseline validation, `>= 6.0 pt` printed-size verification across all `123` manuscript figures, and byte-identical determinism checks.
 
 ## CHG-20261227-005
 

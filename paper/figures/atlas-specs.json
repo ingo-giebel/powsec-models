@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
   "plate_count": 56,
   "dimensions_pt": {
     "width": 468.0,
@@ -8,7 +8,8 @@
   "evidence": {
     "Real": "drawn from archived weights, or regenerated from the recorded seed and checked against the archive",
     "Measured": "counts, shares or maps read from the archived results",
-    "Exact": "architecture from the published code; trained weights were not archived and are not drawn",
+    "Schematic": "architecture from the published code; trained weights or final graph were not archived and are not drawn",
+    "Illustrative": "illustrative schematic correlation wiring; thresholded industry graph and trained weights were not archived",
     "Expected": "follows from the random start"
   },
   "plates": [
@@ -39,13 +40,13 @@
       },
       "output_spec": {
         "short": "4 log swings",
-        "detail": "2 measures, 1 + 7 days"
+        "detail": "2 measures, 1 & 7 d"
       },
       "init_graph": {
         "kind": "gru",
         "top_note": "64 days → GRU → dense → 4 outputs",
         "bottom_note": "Output layer is 0: a pure regression",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "label": "16 GRU units, 64 steps",
         "zero_head": true,
@@ -61,7 +62,7 @@
         "kind": "gru",
         "top_note": "34% of outputs never left zero",
         "bottom_note": "Mean training length: 5.2 epochs",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "zero: 34%",
         "label": "16 GRU units, 64 steps",
         "trained": true,
@@ -103,8 +104,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Each day updates a memory. A gate can keep a shock in view long after it drops out of a short moving average. Here a linear summary did about as well.",
-      "verdict_note": "Verdict: −0.7% (1 day) and −0.9% (7 days) against the published formula. With the rhythm $2.54m; rhythm alone $2.72m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: −0.7% (1d) and −0.9% (7d) vs. published formula. With rhythm $2.54m; rhythm alone $2.72m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 2,
@@ -133,13 +135,13 @@
       },
       "output_spec": {
         "short": "4 log swings",
-        "detail": "2 measures, 1 + 7 days"
+        "detail": "2 measures, 1 & 7 d"
       },
       "init_graph": {
         "kind": "attention",
         "top_note": "240 six-hour patches, 4 heads",
         "bottom_note": "Output layer is 0: a pure regression",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "zero_head": true
       },
@@ -147,7 +149,7 @@
         "kind": "attention",
         "top_note": "16% of outputs never left zero",
         "bottom_note": "Mean training length: 13.5 epochs",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "zero: 16%",
         "trained": true
       },
@@ -181,8 +183,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "A query scores earlier observations. A high score gives that observation more influence, regardless of its distance. A linear layer matched the result.",
-      "verdict_note": "Verdict: +0.4% (1 day) and +0.5% (7 days) against the published formula. With the rhythm $2.65m; rhythm alone $2.72m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: +0.4% (1d) and +0.5% (7d) vs. published formula. With rhythm $2.65m; rhythm alone $2.72m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 3,
@@ -211,13 +214,13 @@
       },
       "output_spec": {
         "short": "4 log swings",
-        "detail": "2 measures, 1 + 7 days"
+        "detail": "2 measures, 1 & 7 d"
       },
       "init_graph": {
         "kind": "mlp",
         "top_note": "736 inputs → 5 layers of 32 → 4",
         "bottom_note": "Output layer is 0: a pure regression",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           6,
@@ -240,7 +243,7 @@
         "kind": "mlp",
         "top_note": "45% of outputs never left zero",
         "bottom_note": "Mean training length: 0.9 epochs",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "zero: 45%",
         "layers": [
           6,
@@ -289,8 +292,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "A shortcut carries the linear forecast past the network. The network only has to learn a correction. In 45% of cases it stayed at the linear starting point.",
-      "verdict_note": "Verdict: −0.5% (1 day) and +0.4% (7 days) against the published formula. With the rhythm $2.62m; rhythm alone $2.72m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: −0.5% (1d) and +0.4% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 4,
@@ -319,13 +323,13 @@
       },
       "output_spec": {
         "short": "4 log swings",
-        "detail": "2 measures, 1 + 7 days"
+        "detail": "2 measures, 1 & 7 d"
       },
       "init_graph": {
         "kind": "image",
         "top_note": "30 days × 144 ten-minute steps",
         "bottom_note": "Output layer is 0: a pure regression",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "zero_head": true
       },
@@ -333,7 +337,7 @@
         "kind": "image",
         "top_note": "26% of outputs never left zero",
         "bottom_note": "Mean training length: 12.9 epochs",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "zero: 26%",
         "trained": true
       },
@@ -367,8 +371,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Each row is a day of ten-minute prices. A filter sees nearby times on nearby days. A linear layer on the same image did better at seven days.",
-      "verdict_note": "Verdict: −0.4% (1 day) and −0.5% (7 days) against the published formula. With the rhythm $2.54m; rhythm alone $2.72m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: −0.4% (1d) and −0.5% (7d) vs. published formula. With rhythm $2.54m; rhythm alone $2.72m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 5,
@@ -397,13 +402,13 @@
       },
       "output_spec": {
         "short": "4 log swings",
-        "detail": "2 measures, 1 + 7 days"
+        "detail": "2 measures, 1 & 7 d"
       },
       "init_graph": {
         "kind": "mlp",
         "top_note": "29 inputs → 3 layers of 32 → 4",
         "bottom_note": "Output layer is 0: a pure regression",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           5,
@@ -426,7 +431,7 @@
         "kind": "mlp",
         "top_note": "24% of outputs never left zero",
         "bottom_note": "Then shifted by the errors of 60 days",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "zero: 24%",
         "layers": [
           5,
@@ -475,8 +480,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "The correction follows the last 60 days. After a wild week it raises the next forecast, even when volatility is already falling. This hurt most at seven days.",
-      "verdict_note": "Verdict: −0.8% (1 day) and −8.7% (7 days) against the published formula. With the rhythm $2.61m; rhythm alone $2.72m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: −0.8% (1d) and −8.7% (7d) vs. published formula. With rhythm $2.61m; rhythm alone $2.72m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 6,
@@ -511,7 +517,7 @@
         "kind": "gate",
         "top_note": "All nine models start equal",
         "bottom_note": "Every weight is 1/9 = 11.1%",
-        "evidence": "Exact wiring and equal starting weights",
+        "evidence": "Schematic: equal start weights",
         "tag": "",
         "names": [
           "HAR",
@@ -542,7 +548,7 @@
         "kind": "gate",
         "top_note": "Mean weights, one-day swing",
         "bottom_note": "GJR 22%, 30-day mean 4%",
-        "evidence": "Measured: mean weights 2017 to 2026",
+        "evidence": "Measured: mean weights 2017–2026",
         "tag": "learned mix",
         "names": [
           "HAR",
@@ -600,8 +606,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Instead of forecasting from scratch the network decides how much to trust each statistical model. The apparent gains did not survive correction for multiple tests.",
-      "verdict_note": "Verdict: +3.9% (1 day) and +7.7% (7 days) against the published formula. With the rhythm $2.51m; rhythm alone $2.72m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: +3.9% (1d) and +7.7% (7d) vs. published formula. With rhythm $2.51m; rhythm alone $2.72m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 7,
@@ -626,17 +633,17 @@
       },
       "connections_spec": {
         "short": "1,418,184",
-        "detail": "weights per member, 3 nets"
+        "detail": "weights/member, 3 nets"
       },
       "output_spec": {
         "short": "4 log swings",
-        "detail": "2 measures, 1 + 7 days"
+        "detail": "2 measures, 1 & 7 d"
       },
       "init_graph": {
         "kind": "gru",
         "top_note": "64 days → 2 GRU layers → dense → 4",
         "bottom_note": "Output layer is 0: a pure regression",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "label": "2 × 384 GRU units",
         "zero_head": true,
@@ -652,7 +659,7 @@
         "kind": "gru",
         "top_note": "43% of outputs never left zero",
         "bottom_note": "Trained on 17 coins, tuned on Bitcoin",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "zero: 43%",
         "label": "2 × 384 GRU units",
         "trained": true,
@@ -694,8 +701,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "More histories give a large network more ways to see a volatile week. Pooling repaired much of the loss from scaling up, but a small regression matched it.",
-      "verdict_note": "Verdict: −1.9% (1 day) and +2.5% (7 days) against the published formula. With the rhythm $2.62m; rhythm alone $2.72m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: −1.9% (1d) and +2.5% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 8,
@@ -705,39 +713,39 @@
       "title": "Network averaging",
       "key": "arch-ens",
       "self_modifying": false,
-      "status_tag": "AVERAGE OF NETWORKS",
+      "status_tag": "AVERAGE OF SIX",
       "input_spec": {
         "short": "daily, hourly, 10 min",
         "detail": "each net its own view"
       },
       "layers_spec": {
-        "short": "5 parallel nets",
+        "short": "6 parallel nets",
         "detail": "mean of log forecasts"
       },
       "neurons_spec": {
-        "short": "5 families",
-        "detail": "10 members each"
+        "short": "6 families",
+        "detail": "3–10 members each"
       },
       "connections_spec": {
-        "short": "sum of 5 nets",
+        "short": "sum of 6 nets",
         "detail": "no extra weights"
       },
       "output_spec": {
         "short": "4 log swings",
-        "detail": "2 measures, 1 + 7 days"
+        "detail": "2 measures, 1 & 7 d"
       },
       "init_graph": {
         "kind": "ensemble",
-        "top_note": "All five start as a regression",
+        "top_note": "All six start as a regression",
         "bottom_note": "Corrections are 0, so errors are equal",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": ""
       },
       "trained_graph": {
         "kind": "ensemble",
         "top_note": "Trained errors still agree",
         "bottom_note": "One-day errors correlate at 0.98",
-        "evidence": "Measured: error correlation of two networks",
+        "evidence": "Measured: 2-net error correlation",
         "tag": "r = 0.98",
         "trained": true
       },
@@ -771,8 +779,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Averaging cancels errors only when the mistakes differ. Two networks had one-day errors correlated at 0.98. Their mistakes rarely canceled.",
-      "verdict_note": "Verdict: +1.1% (1 day) and +1.6% (7 days) against the published formula. With the rhythm $2.64m; rhythm alone $2.72m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: +1.1% (1d) and +1.6% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 9,
@@ -801,13 +810,13 @@
       },
       "output_spec": {
         "short": "6 returns",
-        "detail": "2 assets, 30/60/90 days"
+        "detail": "2 assets, 30/60/90d"
       },
       "init_graph": {
         "kind": "mlp",
         "top_note": "88 inputs → 16 units → 6 outputs",
         "bottom_note": "Random start with small output weights",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           8,
@@ -824,7 +833,7 @@
         "kind": "mlp",
         "top_note": "Frozen on December 31, 2019",
         "bottom_note": "0/9 runs beat the rhythm",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "frozen",
         "layers": [
           8,
@@ -869,7 +878,8 @@
       },
       "mechanism_note": "The network compresses the market into 16 intermediate values and predicts surprises. Without a statistical partner its calls missed the rhythm benchmark.",
       "verdict_note": "Verdict: $1.62m on average over delays of 0 to 5 days, rhythm alone $2.77m. 0 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 10,
@@ -904,7 +914,7 @@
         "kind": "hybrid",
         "top_note": "Untrained network + rhythm",
         "bottom_note": "Random start with small output weights",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "in_n": "88",
         "hid_n": "16",
@@ -915,7 +925,7 @@
         "kind": "hybrid",
         "top_note": "Half network, half rhythm",
         "bottom_note": "0/9 runs beat the rhythm",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "½ + ½",
         "trained": true,
         "in_n": "88",
@@ -954,7 +964,8 @@
       },
       "mechanism_note": "The network and the rhythm each get half the vote. When the weaker forecast disagrees, it can dilute a useful signal. No run improved on the rhythm.",
       "verdict_note": "Verdict: $1.31m on average over delays of 0 to 5 days, rhythm alone $2.77m. 0 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 11,
@@ -971,7 +982,7 @@
       },
       "layers_spec": {
         "short": "2 dense layers",
-        "detail": "then added to the rhythm"
+        "detail": "added to the rhythm"
       },
       "neurons_spec": {
         "short": "16 hidden",
@@ -989,7 +1000,7 @@
         "kind": "hybrid",
         "top_note": "Correction starts near zero",
         "bottom_note": "Random start with small output weights",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "in_n": "88",
         "hid_n": "16",
@@ -1000,7 +1011,7 @@
         "kind": "hybrid",
         "top_note": "Refitted every January",
         "bottom_note": "0/9 runs beat the rhythm",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "refit yearly",
         "trained": true,
         "in_n": "88",
@@ -1039,7 +1050,8 @@
       },
       "mechanism_note": "The network sees 88 inputs but learns only the part that the rhythm missed. A smaller learning target did not prevent overfitting.",
       "verdict_note": "Verdict: $1.14m on average over delays of 0 to 5 days, rhythm alone $2.77m. 0 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 12,
@@ -1056,7 +1068,7 @@
       },
       "layers_spec": {
         "short": "2 dense layers",
-        "detail": "then added to the rhythm"
+        "detail": "added to the rhythm"
       },
       "neurons_spec": {
         "short": "4 hidden",
@@ -1074,7 +1086,7 @@
         "kind": "hybrid",
         "top_note": "Correction starts near zero",
         "bottom_note": "Random start with small output weights",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "in_n": "12",
         "hid_n": "4",
@@ -1086,7 +1098,7 @@
         "kind": "hybrid",
         "top_note": "57 weights nudge the rhythm",
         "bottom_note": "4/9 runs beat the rhythm",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "refit yearly",
         "trained": true,
         "in_n": "12",
@@ -1126,7 +1138,8 @@
       },
       "mechanism_note": "Only 57 weights adjust the rhythm. The average strategy edged ahead, but just four runs won. This design was added after earlier results were known.",
       "verdict_note": "Verdict: $2.80m on average over delays of 0 to 5 days, rhythm alone $2.77m. 4 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 13,
@@ -1161,7 +1174,7 @@
         "kind": "hybrid",
         "top_note": "Untrained network + rhythm",
         "bottom_note": "Trust is estimated from past errors",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "in_n": "88",
         "hid_n": "16",
@@ -1172,7 +1185,7 @@
         "kind": "hybrid",
         "top_note": "2026: rhythm 0.59, network 0.05",
         "bottom_note": "2020: rhythm 0.34, network 0.01",
-        "evidence": "Measured: trust weights, mean of 9 runs",
+        "evidence": "Measured: trust weights (9-run mean)",
         "tag": "little trust",
         "trained": true,
         "partner_w": 0.59,
@@ -1213,7 +1226,8 @@
       },
       "mechanism_note": "Past performance guides the weight given to the network and to the rhythm. This later addition did not reliably identify when to switch allegiance.",
       "verdict_note": "Verdict: $1.64m on average over delays of 0 to 5 days, rhythm alone $2.77m. 0 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 14,
@@ -1248,7 +1262,7 @@
         "kind": "gate",
         "top_note": "All seven rules start equal",
         "bottom_note": "Every weight is 1/7 = 14.3%",
-        "evidence": "Exact wiring and equal starting weights",
+        "evidence": "Schematic: equal start weights",
         "tag": "",
         "names": [
           "rhythm",
@@ -1275,7 +1289,7 @@
         "kind": "gate",
         "top_note": "Weights now depend on the day",
         "bottom_note": "0/9 runs beat the rhythm",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "7 votes",
         "names": [
           "rhythm",
@@ -1322,7 +1336,8 @@
       },
       "mechanism_note": "The outputs are votes for statistical rules, not prices. If two rules agree, moving weight between them changes very little. No individual run won.",
       "verdict_note": "Verdict: $1.65m on average over delays of 0 to 5 days, rhythm alone $2.77m. 0 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 15,
@@ -1357,7 +1372,7 @@
         "kind": "mlp",
         "top_note": "90 → 32 → 16 → 3 outputs",
         "bottom_note": "Random start with small output weights",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           8,
@@ -1376,7 +1391,7 @@
         "kind": "mlp",
         "top_note": "Bitcoin, Ether, Litecoin together",
         "bottom_note": "0/9 runs beat the rhythm",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "3 coins",
         "layers": [
           8,
@@ -1423,7 +1438,8 @@
       },
       "mechanism_note": "The rhythm enters alongside market data. Unlike an additive correction, nothing forces the learner to preserve the original forecast. All nine runs lagged.",
       "verdict_note": "Verdict: $1.66m on average over delays of 0 to 5 days, rhythm alone $2.77m. 0 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 16,
@@ -1458,7 +1474,7 @@
         "kind": "mlp",
         "top_note": "90 inputs → 16 units → 3 classes",
         "bottom_note": "Starts near one third per class",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           8,
@@ -1475,7 +1491,7 @@
         "kind": "mlp",
         "top_note": "Learns only who wins",
         "bottom_note": "0/9 runs beat the rhythm",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "3 classes",
         "layers": [
           8,
@@ -1520,7 +1536,8 @@
       },
       "mechanism_note": "The network tries to name the winning asset. A narrow victory and a huge rally have the same class label. Getting the name right need not maximize wealth.",
       "verdict_note": "Verdict: $1.21m on average over delays of 0 to 5 days, rhythm alone $2.77m. 0 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 17,
@@ -1555,7 +1572,7 @@
         "kind": "hybrid",
         "top_note": "Untrained features",
         "bottom_note": "Random start with small output weights",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "in_n": "88",
         "hid_n": "16",
@@ -1566,7 +1583,7 @@
         "kind": "hybrid",
         "top_note": "16 features frozen, 18 weights move",
         "bottom_note": "0/9 runs beat the rhythm",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "frozen",
         "trained": true,
         "in_n": "88",
@@ -1605,7 +1622,8 @@
       },
       "mechanism_note": "Learn a representation once and refit the final regression every 21 sessions. This separates adaptation of the readout from learning new features.",
       "verdict_note": "Verdict: $1.55m on average over delays of 0 to 5 days, rhythm alone $2.77m. 0 of 9 runs beat the rhythm.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 18,
@@ -1640,7 +1658,7 @@
         "kind": "mlp",
         "top_note": "27 → 24 → 12 → 1",
         "bottom_note": "Output starts at the usual frequency",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           8,
@@ -1659,7 +1677,7 @@
         "kind": "mlp",
         "top_note": "Same links, new strengths",
         "bottom_note": "Refitted every five years",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "985 links",
         "trained": true,
         "layers": [
@@ -1699,14 +1717,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.3 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "All links are available throughout training. Learning changes their strengths but never adds a new unit. This is the reference for more flexible designs.",
       "verdict_note": "Verdict: AUC +0.015 against the swing alone, but −0.3 percentage points of growth per year against a constant share.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 19,
@@ -1741,7 +1760,7 @@
         "kind": "gru",
         "top_note": "52 weeks → GRU → 1 output",
         "bottom_note": "Output starts at the usual frequency",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "cells": [
           "−51 w",
@@ -1755,7 +1774,7 @@
         "kind": "gru",
         "top_note": "The gates choose what to keep",
         "bottom_note": "Refitted every five years",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "2,177 weights",
         "cells": [
           "−51 w",
@@ -1790,14 +1809,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.2 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "A gate decides what to retain from earlier weeks. Ranking improved in this historical sample, but holding a constant share still gave higher growth.",
       "verdict_note": "Verdict: AUC +0.023 against the swing alone, but −0.2 percentage points of growth per year against a constant share.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 20,
@@ -1832,7 +1852,7 @@
         "kind": "reservoir",
         "top_note": "300 random units echo the past",
         "bottom_note": "Readout starts at 0",
-        "evidence": "Exact wiring; the random pool stays fixed",
+        "evidence": "Schematic: fixed random pool",
         "tag": "",
         "readout": "0"
       },
@@ -1840,7 +1860,7 @@
         "kind": "reservoir",
         "top_note": "Only the readout learns",
         "bottom_note": "300 echoes + 27 inputs + 1 constant",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "328 trained",
         "trained": true,
         "readout": "328"
@@ -1869,14 +1889,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.3 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "Random recurrent links let old shocks echo. Only the final readout learns which echoes matter. It gained little over the volatility score.",
       "verdict_note": "Verdict: AUC +0.010 against the swing alone, but −0.3 percentage points of growth per year against a constant share.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 21,
@@ -1911,7 +1932,7 @@
         "kind": "masks",
         "top_note": "770 of 7,248 links, at random",
         "bottom_note": "Refit 2025, run 1, first network",
-        "evidence": "Real links at the start, from the archive",
+        "evidence": "Real start links (archived)",
         "tag": "",
         "state": "before"
       },
@@ -1919,7 +1940,7 @@
         "kind": "masks",
         "top_note": "405 kept, 365 regrown (green)",
         "bottom_note": "Cut where weak, regrown by gradient",
-        "evidence": "Real links after training, from the archive",
+        "evidence": "Real trained links (archived)",
         "tag": "365 new links",
         "state": "after"
       },
@@ -1947,14 +1968,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.4 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "A fixed connection budget forces competition between inputs. Dropping a weak link frees a slot for a new one. The gain did not cover the growth shortfall.",
       "verdict_note": "Verdict: AUC +0.016 against the swing alone, but −0.4 percentage points of growth per year against a constant share.",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 22,
@@ -1989,7 +2011,7 @@
         "kind": "slots",
         "top_note": "Two units, room for 24",
         "bottom_note": "59 weights",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "slots": [
           "live",
@@ -2009,7 +2031,7 @@
         "kind": "slots",
         "top_note": "Grew to 8 units, kept the best 5",
         "bottom_note": "Refit 2025, run 1, first network",
-        "evidence": "Measured counts; positions are illustrative",
+        "evidence": "Measured counts (layout illustrative)",
         "tag": "2 → 8 → 5",
         "slots": [
           "live",
@@ -2050,14 +2072,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.5 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "The learner starts small and can add units instead of committing to a large network. Extra capacity did not make timing better than constant exposure.",
       "verdict_note": "Verdict: AUC +0.010 against the swing alone, but −0.5 percentage points of growth per year against a constant share.",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 23,
@@ -2092,7 +2115,7 @@
         "kind": "genome",
         "top_note": "Candidate 1 of 120: no hidden unit",
         "bottom_note": "4 random inputs + constant",
-        "evidence": "Real starting weights, from the recorded seed",
+        "evidence": "Real start weights (recorded seed)",
         "tag": "",
         "edges": [
           [
@@ -2127,7 +2150,7 @@
         "kind": "genome",
         "top_note": "Best of 60 rounds, run 2 of 3",
         "bottom_note": "Loop = memory: only 1 of 24 runs has it",
-        "evidence": "Real trained weights, from the archive",
+        "evidence": "Real trained weights (archived)",
         "tag": "1 unit, 7 links",
         "edges": [
           [
@@ -2193,14 +2216,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.2 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "A population competes on past examples. Strong designs leave descendants with altered links. The largest observed AUC gain was not significant after correction.",
       "verdict_note": "Verdict: AUC +0.025 against the swing alone, but −0.2 percentage points of growth per year against a constant share.",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 24,
@@ -2235,7 +2259,7 @@
         "kind": "slots",
         "top_note": "72 new units in 1926",
         "bottom_note": "Learns every week, never restarts",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "slots": [
           "live",
@@ -2319,7 +2343,7 @@
         "kind": "slots",
         "top_note": "Each unit renewed about 40 times",
         "bottom_note": "Least useful unit goes first",
-        "evidence": "Measured counts; positions are illustrative",
+        "evidence": "Measured counts (layout illustrative)",
         "tag": "2,884 renewed",
         "slots": [
           "new",
@@ -2424,14 +2448,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.2 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "Rather than starting over each year, the network keeps learning and renews little-used units. This was the selected design; it ranked crashes worse than volatility.",
       "verdict_note": "Verdict: AUC −0.014 against the swing alone, but −0.2 percentage points of growth per year against a constant share.",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 25,
@@ -2464,17 +2489,17 @@
       },
       "init_graph": {
         "kind": "industries",
-        "top_note": "Each node hears its 8 neighbors",
-        "bottom_note": "Links come from data, not from learning",
-        "evidence": "Exact wiring; starting weights are random",
+        "top_note": "8 schematic neighbors per node",
+        "bottom_note": "Illustrative 400-link ring; not archived",
+        "evidence": "Illustrative: graph not archived",
         "tag": ""
       },
       "trained_graph": {
         "kind": "industries",
-        "top_note": "Weights shared by all industries",
-        "bottom_note": "Neighbors are recomputed every week",
-        "evidence": "Exact wiring; trained weights were not archived",
-        "tag": "1,921 weights",
+        "top_note": "Weights shared by all 50 industries",
+        "bottom_note": "Thresholded graph & weights not archived",
+        "evidence": "Illustrative: weights/graph unarchived",
+        "tag": "schematic",
         "trained": true
       },
       "metrics": {
@@ -2501,14 +2526,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.2 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "Industries exchange information along links based on the past year of correlations. Two industries moving together can reinforce the same warning.",
       "verdict_note": "Verdict: AUC +0.010 against the swing alone, but −0.2 percentage points of growth per year against a constant share.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 26,
@@ -2543,7 +2569,7 @@
         "kind": "mlp",
         "top_note": "Random start on artificial markets",
         "bottom_note": "40 markets with clustered shocks",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           8,
@@ -2562,7 +2588,7 @@
         "kind": "mlp",
         "top_note": "Then tuned on real shares",
         "bottom_note": "Refitted every five years",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "2 stages",
         "trained": true,
         "layers": [
@@ -2602,14 +2628,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.4 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "In an artificial market a crash raises the short-term risk of another. The network practices on these clusters before learning from real markets.",
       "verdict_note": "Verdict: AUC +0.022 against the swing alone, but −0.4 percentage points of growth per year against a constant share.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 27,
@@ -2644,7 +2671,7 @@
         "kind": "mlp",
         "top_note": "All decades count the same",
         "bottom_note": "Output starts at the usual frequency",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           8,
@@ -2663,7 +2690,7 @@
         "kind": "mlp",
         "top_note": "Decades with high errors count more",
         "bottom_note": "Same wiring, other training goal",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "reweighted",
         "trained": true,
         "layers": [
@@ -2703,14 +2730,15 @@
         "kpi2": {
           "label": "GROWTH",
           "val": "−0.3 pp",
-          "sub": "per year vs. constant",
+          "sub": "per yr vs. constant",
           "good": false
         },
         "foot": "Shares worldwide, 1990 to 2026"
       },
       "mechanism_note": "The decade with the worst errors gets more influence. This changes the training objective, not the wiring. It did not raise growth above a constant share.",
       "verdict_note": "Verdict: AUC +0.019 against the swing alone, but −0.3 percentage points of growth per year against a constant share.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 28,
@@ -2745,7 +2773,7 @@
         "kind": "hubs",
         "top_note": "Base weights before training",
         "bottom_note": "24 strong links of the 6 top inputs",
-        "evidence": "Real starting weights, from the recorded seed",
+        "evidence": "Real start weights (recorded seed)",
         "tag": "",
         "edges": [
           [
@@ -2894,7 +2922,7 @@
         "kind": "hubs",
         "top_note": "Base weights + shift for one case",
         "bottom_note": "Mean size of the shift: 0.36",
-        "evidence": "Real trained weights, from the archive",
+        "evidence": "Real trained weights (archived)",
         "tag": "weights shift",
         "edges": [
           [
@@ -3043,6 +3071,7 @@
       "metrics": {
         "chart": "auc_compare",
         "axis_note": "Ranking of crashes (AUC)",
+        "baseline": 0.5,
         "items": [
           {
             "label": "shares",
@@ -3067,11 +3096,12 @@
           "sub": "swing alone 0.505",
           "good": false
         },
-        "foot": "Orange mark: swing alone; dots: chance"
+        "foot": "Bars from 0.50 chance; mark = swing"
       },
       "mechanism_note": "A small network creates two vectors. Multiplying them forms a temporary update to the main weights. Larger changes on coins did not mean better rankings.",
       "verdict_note": "Verdict: AUC 0.686 on shares (swing alone 0.668) and 0.412 on six coins (0.505).",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 29,
@@ -3106,7 +3136,7 @@
         "kind": "hubs",
         "top_note": "Slow weights, trace is empty",
         "bottom_note": "24 strong links of the 6 top inputs",
-        "evidence": "Real starting weights, from the recorded seed",
+        "evidence": "Real start weights (recorded seed)",
         "tag": "",
         "edges": [
           [
@@ -3251,7 +3281,7 @@
         "kind": "hubs",
         "top_note": "Slow weights + trace after 6 steps",
         "bottom_note": "Size of the trace: 0 → 2.05",
-        "evidence": "Real trained weights, from the archive",
+        "evidence": "Real trained weights (archived)",
         "tag": "trace fills",
         "edges": [
           [
@@ -3396,6 +3426,7 @@
       "metrics": {
         "chart": "auc_compare",
         "axis_note": "Ranking of crashes (AUC)",
+        "baseline": 0.5,
         "items": [
           {
             "label": "shares",
@@ -3420,11 +3451,12 @@
           "sub": "swing alone 0.505",
           "good": false
         },
-        "foot": "Orange mark: swing alone; dots: chance"
+        "foot": "Bars from 0.50 chance; mark = swing"
       },
       "mechanism_note": "A temporary trace strengthens repeated patterns and restrains runaway growth. The trace expires with the window; it is not permanent learning.",
       "verdict_note": "Verdict: AUC 0.679 on shares (swing alone 0.668) and 0.414 on six coins (0.505).",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 30,
@@ -3459,7 +3491,7 @@
         "kind": "hubs",
         "top_note": "8 of 24 slots in use",
         "bottom_note": "216 input links",
-        "evidence": "Real starting weights, from the recorded seed",
+        "evidence": "Real start weights (recorded seed)",
         "tag": "",
         "edges": [
           [
@@ -3599,7 +3631,7 @@
         "kind": "hubs",
         "top_note": "Network 1 of 12: 13 units",
         "bottom_note": "170 input links left, the fewest of 12",
-        "evidence": "Real trained weights, from the archive",
+        "evidence": "Real trained weights (archived)",
         "tag": "8 → 13 units",
         "edges": [
           [
@@ -3751,6 +3783,7 @@
       "metrics": {
         "chart": "auc_compare",
         "axis_note": "Ranking of crashes (AUC)",
+        "baseline": 0.5,
         "items": [
           {
             "label": "shares",
@@ -3775,11 +3808,12 @@
           "sub": "swing alone 0.505",
           "good": false
         },
-        "foot": "Orange mark: swing alone; dots: chance"
+        "foot": "Bars from 0.50 chance; mark = swing"
       },
       "mechanism_note": "Busy units can split into two; unhelpful units can disappear or restart. The array stays the same size while the active network changes.",
       "verdict_note": "Verdict: AUC 0.683 on shares (swing alone 0.668) and 0.426 on six coins (0.505).",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 31,
@@ -3814,7 +3848,7 @@
         "kind": "hubs",
         "top_note": "Nearly equal mix of five shapes",
         "bottom_note": "221 of 432 gates open",
-        "evidence": "Real starting weights, from the recorded seed",
+        "evidence": "Real start weights (recorded seed)",
         "tag": "",
         "edges": [
           [
@@ -4076,7 +4110,7 @@
         "kind": "hubs",
         "top_note": "Every unit has its own mix",
         "bottom_note": "130 of 432 gates open",
-        "evidence": "Real trained weights, from the archive",
+        "evidence": "Real trained weights (archived)",
         "tag": "own shapes",
         "edges": [
           [
@@ -4338,6 +4372,7 @@
       "metrics": {
         "chart": "auc_compare",
         "axis_note": "Ranking of crashes (AUC)",
+        "baseline": 0.5,
         "items": [
           {
             "label": "shares",
@@ -4362,11 +4397,12 @@
           "sub": "swing alone 0.505",
           "good": false
         },
-        "foot": "Orange mark: swing alone; dots: chance"
+        "foot": "Bars from 0.50 chance; mark = swing"
       },
       "mechanism_note": "A unit can blend a straight line, a bend, a threshold, a wave and a bell. It learns both which inputs to use and how to respond to them.",
       "verdict_note": "Verdict: AUC 0.681 on shares (swing alone 0.668) and 0.431 on six coins (0.505).",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 32,
@@ -4401,7 +4437,7 @@
         "kind": "hubs",
         "top_note": "2 of 6 modules in use",
         "bottom_note": "12 units, 324 input links",
-        "evidence": "Real starting weights, from the recorded seed",
+        "evidence": "Real start weights (recorded seed)",
         "tag": "",
         "edges": [
           [
@@ -4553,7 +4589,7 @@
         "kind": "hubs",
         "top_note": "Network 1 of 12: 4 modules",
         "bottom_note": "Right: share of the cases per module",
-        "evidence": "Real trained weights, from the archive",
+        "evidence": "Real trained weights (archived)",
         "tag": "2 → 4 modules",
         "edges": [
           [
@@ -4717,6 +4753,7 @@
       "metrics": {
         "chart": "auc_compare",
         "axis_note": "Ranking of crashes (AUC)",
+        "baseline": 0.5,
         "items": [
           {
             "label": "shares",
@@ -4741,11 +4778,12 @@
           "sub": "swing alone 0.505",
           "good": false
         },
-        "foot": "Orange mark: swing alone; dots: chance"
+        "foot": "Bars from 0.50 chance; mark = swing"
       },
       "mechanism_note": "The router assigns work to specialists. Busy specialists can split; rarely used ones retire. This design won selection among the five, but passed none of four tests.",
       "verdict_note": "Verdict: AUC 0.686 on shares (swing alone 0.668) and 0.396 on six coins (0.505). It passed 0 of 4 main tests.",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 33,
@@ -4860,7 +4898,8 @@
       },
       "mechanism_note": "A tap reads a specified past day. Sliding the same taps across the window asks whether the pattern appeared elsewhere. Pooling summarizes those matches.",
       "verdict_note": "Verdict: AUC 0.499 for swings and 0.653 for direction (30 days); linear model 0.605 and 0.737. It passed 0 main tests.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 34,
@@ -4895,7 +4934,7 @@
         "kind": "branches",
         "top_note": "Fast and slow branch, one gate",
         "bottom_note": "The gate starts near one half",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "gate": 0.5
       },
@@ -4937,7 +4976,8 @@
       },
       "mechanism_note": "One branch samples nearby days and another skips across weeks. Their gate can combine a short burst with a longer period of quiet.",
       "verdict_note": "Verdict: AUC 0.472 for swings and 0.697 for direction (30 days); linear model 0.605 and 0.737.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 35,
@@ -4972,14 +5012,14 @@
         "kind": "decoder",
         "top_note": "126 days → three future blocks",
         "bottom_note": "Anchored at the past range",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": ""
       },
       "trained_graph": {
         "kind": "decoder",
         "top_note": "Gains 7.3% even on shuffled data",
         "bottom_note": "So its gain is no evidence",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "control failed",
         "trained": true
       },
@@ -5012,7 +5052,8 @@
       },
       "mechanism_note": "The decoder predicts days 1–7, 8–14 and 15–30 in turn. It can put a larger range in the last block without pretending to know the price on each day.",
       "verdict_note": "Verdict: AUC 0.491 for swings and 0.650 for direction (30 days); linear model 0.605 and 0.737. It failed its control.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 36,
@@ -5083,7 +5124,7 @@
         "kind": "bars",
         "top_note": "Delay bias peaks at 24 days",
         "bottom_note": "5.1% to 5.5%: nearly even",
-        "evidence": "Measured: mean attention in quiet weeks",
+        "evidence": "Measured: quiet-week attention",
         "tag": "almost flat",
         "values": [
           0.0519,
@@ -5145,7 +5186,8 @@
       },
       "mechanism_note": "A patch moves three days at a time so neighboring weeks overlap. The newest patch asks which older patterns resemble it. Similarity alone does not imply direction.",
       "verdict_note": "Verdict: AUC 0.480 for swings and 0.663 for direction (30 days); linear model 0.605 and 0.737.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 37,
@@ -5307,7 +5349,8 @@
       },
       "mechanism_note": "A link selects both an indicator and its age. During training a weak link can give way to a promising unused one without increasing the number of links.",
       "verdict_note": "Verdict: AUC 0.491 for swings and 0.698 for direction (30 days); linear model 0.605 and 0.737.",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 38,
@@ -5342,7 +5385,7 @@
         "kind": "policy",
         "top_note": "Every day: about one third each",
         "bottom_note": "Map: Bitcoin share, all days alike",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           6,
@@ -5851,7 +5894,7 @@
         "kind": "policy",
         "top_note": "Buys on trend, sells on stress",
         "bottom_note": "Trades 12.4 times a year",
-        "evidence": "Measured: Bitcoin share by trend and stress",
+        "evidence": "Measured: BTC share (trend × stress)",
         "tag": "refit 2026",
         "layers": [
           6,
@@ -6385,7 +6428,8 @@
       },
       "mechanism_note": "Training rewards compounded growth after costs. Without the previous allocation as state, a small change in inputs can prompt another small trade.",
       "verdict_note": "Verdict: $0.82m on average over delays of 0 to 5 days, holding Bitcoin $0.68m. Timing test: p = 0.33 after correction.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 39,
@@ -6420,7 +6464,7 @@
         "kind": "policy",
         "top_note": "Keeps 0.73 of its position",
         "bottom_note": "Maps: held Bitcoin or held bills",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           6,
@@ -7417,7 +7461,7 @@
         "kind": "policy",
         "top_note": "Keeps 0.68: position matters",
         "bottom_note": "Trades 4.7 times a year",
-        "evidence": "Measured: Bitcoin share by trend and stress",
+        "evidence": "Measured: BTC share (trend × stress)",
         "tag": "refit 2026",
         "layers": [
           6,
@@ -8439,7 +8483,8 @@
       },
       "mechanism_note": "The network learns how much of yesterday’s allocation to retain. It traded on more days than the stateless policy but moved far less capital overall.",
       "verdict_note": "Verdict: $1.26m on average over delays of 0 to 5 days, holding Bitcoin $0.68m. Timing test: p = 0.23 after correction.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 40,
@@ -8474,7 +8519,7 @@
         "kind": "bars",
         "top_note": "63 days pass through three filters",
         "bottom_note": "Starts near one third each",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "values": null,
         "n": 63,
@@ -8602,7 +8647,8 @@
       },
       "mechanism_note": "The network turns past patterns directly into allocations. It never has to name a future price. This differs from forecasting a swing and then applying a rule.",
       "verdict_note": "Verdict: $0.88m on average over delays of 0 to 5 days, holding Bitcoin $0.68m. Timing test: p = 0.33 after correction.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 41,
@@ -8637,7 +8683,7 @@
         "kind": "policy",
         "top_note": "All actions are worth about 0",
         "bottom_note": "Map is empty: no preference yet",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           6,
@@ -8662,7 +8708,7 @@
         "kind": "policy",
         "top_note": "Holds Bitcoin? It sells everywhere",
         "bottom_note": "In bills 99% of the time",
-        "evidence": "Measured: next asset when holding Bitcoin",
+        "evidence": "Measured: next asset holding BTC",
         "tag": "refit 2026",
         "layers": [
           6,
@@ -9166,7 +9212,7 @@
             ]
           ]
         ],
-        "map_note": "dark: shares, light: bills",
+        "map_note": "dark: shares/bills",
         "trained": true
       },
       "metrics": {
@@ -9197,7 +9243,8 @@
       },
       "mechanism_note": "The learner compares future outcomes after switching costs. Its preference for avoiding losses left it almost entirely in bills. A shallow loss came with little growth.",
       "verdict_note": "Verdict: $0.13m on average over delays of 0 to 5 days, holding Bitcoin $0.68m. Timing test: p = 0.68 after correction.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 42,
@@ -9222,7 +9269,7 @@
       },
       "connections_spec": {
         "short": "5–14 → 13.8",
-        "detail": "mean links of 9 nets: 7 to 20"
+        "detail": "9 nets: 7 to 20 links"
       },
       "output_spec": {
         "short": "3 weights",
@@ -9232,7 +9279,7 @@
         "kind": "evolve",
         "top_note": "A few random links",
         "bottom_note": "5 to 10 at first, room for 4 hidden units",
-        "evidence": "Exact rules; this candidate is an example",
+        "evidence": "Schematic: example candidate",
         "tag": "",
         "n_in": 25,
         "n_out": 3,
@@ -9244,7 +9291,7 @@
         "kind": "genome",
         "top_note": "Run 1 in 2026: 17 links",
         "bottom_note": "Hollow units lead nowhere or get no input",
-        "evidence": "Real trained weights, from the archive",
+        "evidence": "Real trained weights (archived)",
         "tag": "17 links",
         "edges": [
           [
@@ -9364,7 +9411,8 @@
       },
       "mechanism_note": "Evolution searches networks with at most 20 connections. Six of nine seeds connected the previous risky weight. The timing result did not survive correction.",
       "verdict_note": "Verdict: $0.98m on average over delays of 0 to 5 days, holding Bitcoin $0.68m. Timing test: p = 0.18 after correction.",
-      "badge_label": "SELF-MODIFYING"
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 43,
@@ -9393,13 +9441,13 @@
       },
       "output_spec": {
         "short": "7 chances",
-        "detail": "size of the 30-day move"
+        "detail": "30-day return class"
       },
       "init_graph": {
         "kind": "real",
         "top_note": "All 708 links; width = strength",
         "bottom_note": "Blue: positive, orange: negative",
-        "evidence": "Real starting weights, from the recorded seed",
+        "evidence": "Real start weights (recorded seed)",
         "tag": "",
         "labels": [
           "14",
@@ -9413,7 +9461,7 @@
         "kind": "real",
         "top_note": "Same network after training",
         "bottom_note": "Most used: distance from the 2-year low",
-        "evidence": "Real trained weights, from the archive",
+        "evidence": "Real trained weights (archived)",
         "tag": "98 markets",
         "labels": [
           "14",
@@ -9461,7 +9509,8 @@
       },
       "mechanism_note": "The network first learns on 98 other markets what follows long price runs. Its hidden layers are then frozen and only the last layer is refitted on Bitcoin. Alone it is weak; it helps the rhythm.",
       "verdict_note": "Verdict: alone $0.60m, with the rhythm $3.18m (rhythm alone $2.77m). Without the 98 markets $2.10m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "real"
     },
     {
       "index": 44,
@@ -9490,13 +9539,13 @@
       },
       "output_spec": {
         "short": "1 chance",
-        "detail": "fall of 1.5 swings, 30 days"
+        "detail": "1.5-swing fall, 30d"
       },
       "init_graph": {
         "kind": "mlp",
         "top_note": "14 → 24 → 12 → 1",
         "bottom_note": "Random start with small output weights",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "layers": [
           8,
@@ -9515,7 +9564,7 @@
         "kind": "mlp",
         "top_note": "Trained on markets and coins",
         "bottom_note": "Holds less when the chance is high",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "15 networks",
         "layers": [
           8,
@@ -9534,6 +9583,7 @@
       "metrics": {
         "chart": "auc_compare",
         "axis_note": "Ranking of great falls (AUC)",
+        "baseline": 0.5,
         "items": [
           {
             "label": "Bitcoin",
@@ -9558,11 +9608,12 @@
           "sub": "swing alone 0.524",
           "good": false
         },
-        "foot": "Orange mark: swing alone; dots: chance"
+        "foot": "Bars from 0.50 chance; mark = swing"
       },
       "mechanism_note": "Fifteen small networks read only the shape of a price and state the chance of a great fall. They know no calendar and no cycle. What looked useful on Bitcoin did not carry over to 483 other coins.",
-      "verdict_note": "Verdict: AUC 0.673 on Bitcoin, which was not blind, but 0.481 on 483 new coins (swing alone 0.524). Both main tests failed.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: AUC 0.673 on Bitcoin (not blind), 0.481 on 483 new coins (swing alone 0.524). Both main tests failed.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 45,
@@ -9579,7 +9630,7 @@
       },
       "layers_spec": {
         "short": "3 dense / 5 conv",
-        "detail": "N1 / N2 and N3, + 3 dense"
+        "detail": "N1, N2, N3 + 3 dense"
       },
       "neurons_spec": {
         "short": "32 / 80 + 16",
@@ -9587,7 +9638,7 @@
       },
       "connections_spec": {
         "short": "599 to 5,095",
-        "detail": "N1 599, N2 4,999, N3 5,095"
+        "detail": "599 / 4,999 / 5,095"
       },
       "output_spec": {
         "short": "7 corrections",
@@ -9597,14 +9648,14 @@
         "kind": "risk",
         "top_note": "Every correction starts at 0",
         "bottom_note": "Forecast = published formula",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": ""
       },
       "trained_graph": {
         "kind": "risk",
         "top_note": "Small corrections remain",
         "bottom_note": "At zero: N1 26%, N2 17%, N3 1%",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "0 of 16 better",
         "trained": true
       },
@@ -9648,8 +9699,9 @@
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Every network corrects the published forecast and starts with a correction of zero. N1 is dense, N2 and N3 convolve over 64 days, and N4 takes half of a chosen correction. None was better in the 16 main tests.",
-      "verdict_note": "Verdict: N4 gained +2.0% (1 day), +0.2% (7 days) and +1.0% (range); none of the 16 main tests showed a better network.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: N4 gained +2.0% (1d), +0.2% (7d), +1.0% (range); 0 of 16 main tests beat the formula.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 46,
@@ -9684,7 +9736,7 @@
         "kind": "evolve",
         "top_note": "4 random inputs + constant",
         "bottom_note": "120 candidates, no hidden units",
-        "evidence": "Exact rules; this candidate is an example",
+        "evidence": "Schematic: example candidate",
         "tag": "",
         "n_in": 42,
         "n_out": 1,
@@ -9697,7 +9749,7 @@
         "kind": "evolve",
         "top_note": "Best of 60 rounds, limit 16 units",
         "bottom_note": "Chosen on 1960 to 1989",
-        "evidence": "Final graph was not archived, so none is drawn",
+        "evidence": "Schematic: final graph not archived",
         "tag": "not archived",
         "n_in": 42,
         "n_out": 1,
@@ -9711,6 +9763,7 @@
       "metrics": {
         "chart": "auc_compare",
         "axis_note": "12 new countries (AUC)",
+        "baseline": 0.5,
         "items": [
           {
             "label": "41 inputs",
@@ -9735,11 +9788,12 @@
           "sub": "without economy",
           "good": true
         },
-        "foot": "Orange mark: swing alone; dots: chance"
+        "foot": "Bars from 0.50 chance; mark = swing"
       },
       "mechanism_note": "Interest rates, credit spreads and share valuation join the 27 share inputs. An evolved network won the choice before 1990. On 12 countries it had never seen, the version without the new inputs ranked crashes better.",
-      "verdict_note": "Verdict: AUC 0.645 on 12 new countries, 0.670 without the 14 new inputs, 0.655 for the swing alone. Both main tests failed.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: AUC 0.645 on 12 new countries, 0.670 without the 14 macro inputs, 0.655 for swing alone. Both tests failed.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 47,
@@ -9752,7 +9806,7 @@
       "status_tag": "WINDOW 63, HORIZON 252",
       "input_spec": {
         "short": "72 values + 3",
-        "detail": "18 channels, own position"
+        "detail": "18 ch + own position"
       },
       "layers_spec": {
         "short": "3 dense layers",
@@ -9774,7 +9828,7 @@
         "kind": "holdgate",
         "top_note": "Keeps 0.75 of its position",
         "bottom_note": "Then about one third each",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "gate": "0.75",
         "trunk": "64\n64",
@@ -9785,7 +9839,7 @@
         "kind": "holdgate",
         "top_note": "Learns when to let go",
         "bottom_note": "Goal: wealth after costs in one year",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "1-year goal",
         "gate": "learned",
         "trained": true,
@@ -9821,7 +9875,8 @@
       },
       "mechanism_note": "Window and horizon were chosen before 2020 from a grid of 42 pairs. The network sees its own last position and learns how much of it to keep. It ended above Bitcoin but ranked assets worse than a ridge regression.",
       "verdict_note": "Verdict: $0.78m against $0.68m for Bitcoin, but AUC 0.597 against 0.679 for ridge. It passed 0 of 6 main tests.",
-      "badge_label": "FIXED TOPOLOGY"
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 48,
@@ -9834,7 +9889,7 @@
       "status_tag": "GAIN BEFORE LOSS LIMIT",
       "input_spec": {
         "short": "72 values + 3",
-        "detail": "18 channels, own position"
+        "detail": "18 ch + own position"
       },
       "layers_spec": {
         "short": "3 dense layers",
@@ -9856,7 +9911,7 @@
         "kind": "holdgate",
         "top_note": "Keeps 0.75 of its position",
         "bottom_note": "Same network, other training goal",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "gate": "0.75",
         "trunk": "64\n64",
@@ -9867,7 +9922,7 @@
         "kind": "holdgate",
         "top_note": "Learns the path, not the end",
         "bottom_note": "Goal: gain first, loss limit not hit",
-        "evidence": "Exact wiring; trained weights were not archived",
+        "evidence": "Schematic: weights not archived",
         "tag": "path goal",
         "gate": "learned",
         "trained": true,
@@ -9911,8 +9966,9 @@
         "foot": "Same network, 5 runs, two training goals"
       },
       "mechanism_note": "The same network learns whether an asset reaches its gain before its loss limit within a year, not where it ends. The largest fall became smaller, but so did the final wealth.",
-      "verdict_note": "Verdict: trained on the path, AUC for paths 0.547 instead of 0.510 and a largest fall of −59% instead of −66%, but only $0.61m.",
-      "badge_label": "FIXED TOPOLOGY"
+      "verdict_note": "Verdict: path-trained AUC 0.547 vs. 0.510 and max fall −59% vs. −66%, but only $0.61m.",
+      "badge_label": "FIXED TOPOLOGY",
+      "panel_b_evidence_class": "schematic"
     },
     {
       "index": 49,
@@ -9947,7 +10003,7 @@
         "kind": "lattice",
         "top_note": "36 random days, not yet ordered",
         "bottom_note": "Neighbors do not resemble each other",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": ""
       },
       "trained_graph": {
@@ -9994,8 +10050,9 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Each of the 36 units stands for a typical market day, and neighbors learn together until the sheet covers the data. A linear readout turns the closest units into weights. Chosen before 2020, it ended below Bitcoin.",
-      "verdict_note": "Verdict: $0.63m; Bitcoin $0.68m (no delay), linear rule $1.02m. Timing: p = 0.068 after correction. It stayed below Bitcoin.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: $0.63m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.068; stayed below Bitcoin.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 50,
@@ -10030,7 +10087,7 @@
         "kind": "gas",
         "top_note": "4 units in a ring",
         "bottom_note": "127 weights with the readout",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "nodes": 4,
         "links": 4
@@ -10039,7 +10096,7 @@
         "kind": "gas",
         "top_note": "24 units, 80 links",
         "bottom_note": "1,239 old links were removed",
-        "evidence": "Measured counts; positions are illustrative",
+        "evidence": "Measured counts (layout illustrative)",
         "tag": "4 → 24 units",
         "nodes": 24,
         "links": 80,
@@ -10081,8 +10138,9 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "The graph starts with four units. Every 60 steps a new one appears where the error is largest, and links that go unused for too long vanish. In every run it grew to its limit of 24 units.",
-      "verdict_note": "Verdict: $0.58m; Bitcoin $0.68m (no delay), linear rule $1.02m. Timing: p = 0.068 after correction. It stayed below Bitcoin.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: $0.58m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.068; stayed below Bitcoin.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 51,
@@ -10117,7 +10175,7 @@
         "kind": "fast",
         "top_note": "The fast matrix is empty",
         "bottom_note": "Slow weights are random",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "n_in": 28,
         "trace": "0"
@@ -10168,8 +10226,9 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Slow weights are refitted once a year. A second, fast matrix strengthens recent patterns every day and fades by 8% a day. The static twin without the fast matrix was not measurably worse.",
-      "verdict_note": "Verdict: $1.11m; Bitcoin $0.68m (no delay), linear rule $1.02m. Timing: p = 0.004 after correction. It failed on both coin panels.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: $1.11m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.004; failed coin panels.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 52,
@@ -10204,7 +10263,7 @@
         "kind": "slots",
         "top_note": "12 of 32 slots in use",
         "bottom_note": "336 input + 36 output links",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "slots": [
           "live",
@@ -10248,7 +10307,7 @@
         "kind": "slots",
         "top_note": "6 splits: 18 of 32 slots in use",
         "bottom_note": "152 weak links were cut",
-        "evidence": "Measured counts; positions are illustrative",
+        "evidence": "Measured counts (layout illustrative)",
         "tag": "12 → 18 units",
         "slots": [
           "live",
@@ -10325,8 +10384,9 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Units with unstable gradients split in two, and weak links are cut. The network grows from 12 to about 18 units at every refit. The static twin, which never changes, was not measurably worse.",
-      "verdict_note": "Verdict: $1.03m; Bitcoin $0.68m (no delay), linear rule $1.02m. Timing: p = 0.047 after correction. It failed on both coin panels.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: $1.03m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.047; failed coin panels.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 53,
@@ -10361,7 +10421,7 @@
         "kind": "shapes",
         "top_note": "All units: one fifth of each shape",
         "bottom_note": "560 links open",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "shares": [
           0.2,
@@ -10436,8 +10496,9 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Each unit learns its own mix of five activation shapes. The planned rewiring of links never started in the registered run because of a defect in the program. An asterisk marks the repaired run.",
-      "verdict_note": "Verdict: $1.04m; Bitcoin $0.68m (no delay), linear rule $1.02m. *Repaired run $1.06m, p = 0.015. It failed on both coin panels.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: $1.04m; Bitcoin $0.68m (lag 0), ridge $1.02m. *Repaired $1.06m, Holm p=0.015; failed coin panels.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 54,
@@ -10472,7 +10533,7 @@
         "kind": "modules",
         "top_note": "2 of 6 modules in use",
         "bottom_note": "8 units each",
-        "evidence": "Exact wiring; starting weights are random",
+        "evidence": "Schematic: random start weights",
         "tag": "",
         "states": [
           "live",
@@ -10487,7 +10548,7 @@
         "kind": "modules",
         "top_note": "3 splits: 4 or 5 modules",
         "bottom_note": "A fifth module in 6 of 9 runs",
-        "evidence": "Measured counts; positions are illustrative",
+        "evidence": "Measured counts (layout illustrative)",
         "tag": "2 → 4 or 5",
         "states": [
           "live",
@@ -10535,8 +10596,9 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "A router sends each day to its two best specialists. Busy specialists split and idle ones are removed. The static twin with three fixed specialists was not measurably worse.",
-      "verdict_note": "Verdict: $0.86m; Bitcoin $0.68m (no delay), linear rule $1.02m. Timing: p = 0.014 after correction. It failed on both coin panels.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: $0.86m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.014; failed coin panels.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 55,
@@ -10571,7 +10633,7 @@
         "kind": "evolve",
         "top_note": "6 random inputs per output",
         "bottom_note": "48 candidates, no hidden units",
-        "evidence": "Exact rules; this candidate is an example",
+        "evidence": "Schematic: example candidate",
         "tag": "",
         "n_in": 28,
         "n_out": 3,
@@ -10583,7 +10645,7 @@
         "kind": "evolve",
         "top_note": "3 hidden units, 18 links (mean)",
         "bottom_note": "Links that run backward: 0.4 on average",
-        "evidence": "Measured counts; positions are illustrative",
+        "evidence": "Measured counts (layout illustrative)",
         "tag": "30 rounds",
         "n_in": 28,
         "n_out": 3,
@@ -10628,8 +10690,9 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Evolution starts from 18 random links and may add units and loops. The signals settle for four ticks before each decision. On average less than one link per network ran backward.",
-      "verdict_note": "Verdict: $0.20m; Bitcoin $0.68m (no delay), linear rule $1.02m. Timing: p = 0.858 after correction. It stayed below Bitcoin.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: $0.20m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.858; stayed below Bitcoin.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     },
     {
       "index": 56,
@@ -10664,7 +10727,7 @@
         "kind": "sparse",
         "top_note": "Half of 1,920 links, at random",
         "bottom_note": "941 links (mean of 9 runs)",
-        "evidence": "Measured counts; positions are illustrative",
+        "evidence": "Measured counts (layout illustrative)",
         "tag": "",
         "share": 0.4901
       },
@@ -10672,7 +10735,7 @@
         "kind": "sparse",
         "top_note": "336 times cut and regrown",
         "bottom_note": "Weakest links go, new places are random",
-        "evidence": "Measured counts; positions are illustrative",
+        "evidence": "Measured counts (layout illustrative)",
         "tag": "same budget",
         "share": 0.4901,
         "moved": 0.17512,
@@ -10714,8 +10777,9 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Three sparse convolutions read 63 days. Every cycle the weakest links are cut and as many reappear at random places. This companion was not one of the seven main tests.",
-      "verdict_note": "Verdict: $1.08m; Bitcoin $0.68m (no delay), linear rule $1.02m. It trades 25.5 times a year.",
-      "badge_label": "SELF-MODIFYING"
+      "verdict_note": "Verdict: $1.08m; Bitcoin $0.68m (lag 0), ridge $1.02m. Trades 25.5×/yr.",
+      "badge_label": "SELF-MODIFYING",
+      "panel_b_evidence_class": "measured"
     }
   ]
 }
