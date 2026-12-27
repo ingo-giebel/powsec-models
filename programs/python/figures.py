@@ -1673,186 +1673,196 @@ def chain(a, y, boxes, height=5.4, size=7.5):
 
 
 def designs(s):
-    """Networks of the strategies, alone and joined with statistical models."""
+    """Networks of the strategies: inputs, layers, neurons, weights and outputs."""
     doc = result("comb8")["models"] | result("comb8b")
     fig, a = panel(8.3, "Networks in the strategies: from the inputs to the forecast")
     all_, state = "88 inputs\nof the day", "12 inputs on\nthe economy"
-    wave = "Learned rhythm\n(statistics)"
+    both = "88 inputs +\nrhythm (2)"
+    wave = "Learned\nrhythm"
+    # title, key, weights, their parts, size, boxes, statistical partner, joint
     rows = [
         (
-            "1",
             "Network alone",
             "NET",
             1526,
-            [all_, "16 units\ntanh", "6 outputs"],
+            "1,424 + 102",
+            "2 layers · 16 hidden · 6 outputs",
+            [all_, "16 units\ntanh", "6 returns: 2\nassets, 3 dates"],
             None,
             "",
         ),
         (
-            "2",
             "Average of both",
             "AVERAGE",
             1526,
-            [all_, "16 units\ntanh", "6 outputs"],
+            "1,424 + 102",
+            "2 layers · 16 hidden · 6 outputs",
+            [all_, "16 units\ntanh", "6 returns: 2\nassets, 3 dates"],
             wave,
-            "mean of\nboth",
+            "half and\nhalf",
         ),
         (
-            "3",
             "Network for the rest",
             "RESIDUAL",
             1441,
+            "1,424 + 17",
+            "2 layers · 16 hidden · 1 output",
             [all_, "16 units\ntanh", "1 output:\nthe rest"],
             wave,
             "sum of\nboth",
         ),
         (
-            "4",
             "Very small network for the rest",
             "SMALL REST",
             57,
+            "52 + 5",
+            "2 layers · 4 hidden · 1 output",
             [state, "4 units\ntanh", "1 output:\nthe rest"],
             wave,
             "sum of\nboth",
         ),
         (
-            "5",
             "Learned trust",
             "TRUST",
             1441,
-            [all_, "16 units\ntanh", "1 output"],
+            "+ 2 for trust",
+            "2 layers · 16 hidden · 1 output",
+            [all_, "16 units\ntanh", "1 output:\nreturn"],
             wave,
             "2 weights,\nmonthly",
         ),
         (
-            "6",
             "Weights for seven models",
             "GATE",
             167,
+            "104 + 63",
+            "2 layers · 8 hidden · 7 outputs",
             [state, "8 units\ntanh", "7 weights\n(softmax)"],
             "7 statistical\nmodels",
             "weighted\nmean",
         ),
         (
-            "7",
             "Rhythm inside, three coins",
             "THREE COINS",
             3491,
-            ["88 inputs +\nrhythm (2)", "32, then 16\nunits, tanh", "3 outputs"],
+            "in 3 layers",
+            "3 layers · 48 hidden · 3 outputs",
+            [both, "32, then 16\nunits, tanh", "3 returns:\n3 dates"],
             None,
             "",
         ),
         (
-            "8",
             "Network names the asset",
             "CLASSIFIER",
             1507,
-            ["88 inputs +\nrhythm (2)", "16 units\ntanh", "3 chances\n(softmax)"],
+            "1,456 + 51",
+            "2 layers · 16 hidden · 3 outputs",
+            [both, "16 units\ntanh", "3 chances\n(softmax)"],
             None,
             "",
         ),
         (
-            "9",
             "Features for a regression",
             "FEATURES",
             1441,
+            "+ 18 refitted",
+            "2 layers · 16 hidden, frozen in 2019",
             [all_, "16 units,\nfixed in 2019", "16 features"],
             wave,
             "regression,\nmonthly",
         ),
     ]
-    heads = [(1, "Design"), (73.5, "$100,000 became"), (91.5, "Weights")]
-    for x, text in heads:
-        a.text(x, 92.4, text, size=8, color=GRAY, va="center")
-    for i, (number, title, key_, weights, parts, partner, join) in enumerate(rows):
+    for x, text, align in [
+        (1, "Design: inputs, hidden units, outputs, statistical partner", "left"),
+        (75.5, "$100,000 became", "left"),
+        (99, "Weights", "right"),
+    ]:
+        a.text(x, 92.4, text, size=8, color=GRAY, ha=align, va="center")
+    for i, (title, key_, weights, split, size_, parts, partner, join) in enumerate(
+        rows
+    ):
         top = 90 - 10 * i
         a.plot([0, 100], [top + 0.4, top + 0.4], color=GRID, lw=0.6)
-        a.text(1, top - 1.2, f"{number}  {title}", size=8.5, weight="bold", va="center")
-        boxes = [(1, 14, parts[0], BLUE), (18, 13.5, parts[1], BLUE)]
-        boxes += [(34.5, 12.5, parts[2], BLUE)]
+        a.text(1, top - 1.2, f"{i + 1}  {title}", size=8.5, weight="bold", va="center")
+        a.text(73.8, top - 1.2, size_, size=7.2, color=BLUE, ha="right", va="center")
+        boxes = [
+            (1, 14, parts[0], BLUE),
+            (18, 13.5, parts[1], BLUE),
+            (34.5, 13, parts[2], BLUE),
+        ]
         y = top - 8.6
         if partner:
-            boxes += [(66 - 16, 11.5, join, RED)]
-            chain(a, y, boxes)
+            boxes += [(50.5, 11, join, RED)]
+        chain(a, y, boxes, size=7.3)
+        if partner:
             a.add_patch(Rectangle((62.8, y), 11, 5.4, facecolor="#e4f3ef", lw=0))
             a.plot([73.8, 73.8], [y, y + 5.4], color=TEAL, lw=1.6)
-            a.text(
-                63.2,
-                y + 2.7,
-                partner.replace(" (", "\n(")
-                .replace("Learned rhythm", "Learned\nrhythm")
-                .replace("\n(statistics)", ""),
-                size=7.5,
-                va="center",
-                linespacing=1.2,
-            )
+            a.text(63.3, y + 2.7, partner, size=7.1, va="center", linespacing=1.2)
             arrow(a, 62.6, y + 2.7, 61.8, y + 2.7)
-        else:
-            chain(a, y, boxes)
         row = doc[key_]
         a.text(
             75.5,
-            y + 3.6,
+            y + 3.7,
             amount(row["final"]),
             size=9,
             weight="bold",
             va="center",
             color=RED,
         )
-        better = row.get("runs_better_than_rhythm")
-        a.text(75.5, y + 0.9, f"{better} of 9 runs better", size=7.5, va="center")
-        a.text(91.5, y + 3.6, f"{weights:,}", size=9, va="center")
+        a.text(
+            75.5,
+            y + 0.9,
+            f"{row['runs_better_than_rhythm']} of 9 runs better",
+            size=7,
+            va="center",
+        )
+        a.text(
+            99, y + 3.7, f"{weights:,}", size=9, weight="bold", ha="right", va="center"
+        )
+        a.text(99, y + 0.9, split, size=7, color=GRAY, ha="right", va="center")
     return fig
 
 
 def swingnets(s):
-    """Networks for the size of price swings, with their exact layers."""
+    """Networks for price swings: inputs, layers, neurons, weights and outputs."""
     doc = result("swing8")
     fig, a = panel(8.3, "Networks for price swings: from the inputs to the forecast")
+    days = "64 days x\n30 values"
+    # title, key, weights, size, boxes from the inputs to the outputs
     rows = [
         (
             "Dense network",
             "N1-a",
             "599",
+            "3 layers · 32 hidden · 7 outputs",
             ["12 inputs", "16 units", "16 units", "7 corrections"],
         ),
         (
             "Convolution over days",
             "N2-b",
             "4,999",
-            [
-                "64 days x\n30 values",
-                "5 layers, 16\nchannels",
-                "+ 12 inputs:\n16 units",
-                "7 corrections",
-            ],
+            "5 conv. + 3 dense layers · 80 channels + 16 hidden",
+            [days, "5 layers, 16\nchannels", "+ 12 inputs:\n16 units", "7 corrections"],
         ),
         (
             "The same, six coins",
             "N3",
             "5,095",
-            [
-                "64 days x\n30 values",
-                "5 layers, 16\nchannels",
-                "+ 18 inputs:\n16 units",
-                "7 corrections",
-            ],
+            "5 conv. + 3 dense layers · 80 channels + 16 hidden",
+            [days, "5 layers, 16\nchannels", "+ 18 inputs:\n16 units", "7 corrections"],
         ),
         (
             "Recurrent network (GRU)",
             "gru-16",
             "2,968",
-            [
-                "64 days x\n30 values",
-                "GRU with\n16 units",
-                "+ 16 inputs:\n16 units",
-                "4 swings",
-            ],
+            "1 GRU + 2 dense layers · 32 hidden · 4 outputs",
+            [days, "GRU with\n16 units", "+ 16 inputs:\n16 units", "4 swings"],
         ),
         (
             "Transformer",
             "patch-60",
             "27,720",
+            "2 attention + 2 dense layers · 32 wide · 4 outputs",
             [
                 "60 days in\n240 pieces",
                 "2 layers, 32\nwide, 4 heads",
@@ -1864,6 +1874,7 @@ def swingnets(s):
             "Convolution that starts as HAR",
             "harconv-4",
             "1,292",
+            "4 filters + 2 dense layers · 16 hidden",
             [
                 "30 days x\n144 steps",
                 "4 filters: day,\nweek, month",
@@ -1875,10 +1886,11 @@ def swingnets(s):
             "Residual network",
             "mlp-32",
             "28,008",
+            "6 dense layers · 160 hidden · 4 outputs",
             [
                 "3 time scales,\n720 values",
                 "+ 16 inputs:\n32 units",
-                "2 residual\nblocks",
+                "2 residual blocks,\n4 layers of 32",
                 "4 swings",
             ],
         ),
@@ -1886,6 +1898,7 @@ def swingnets(s):
             "Image network",
             "img-s",
             "2,580",
+            "3 conv. + 2 dense layers · 28 channels + 16 hidden",
             [
                 "picture 30 x\n144, 2 layers",
                 "3 layers: 4, 8,\n16 channels",
@@ -1897,10 +1910,11 @@ def swingnets(s):
             "Network with running correction",
             "level-32",
             "3,324",
+            "4 dense layers · 96 hidden · 4 outputs",
             [
                 "16 inputs +\n13 past errors",
                 "32 units",
-                "1 residual\nblock",
+                "1 residual block,\n2 layers of 32",
                 "4 swings,\ncorrected",
             ],
         ),
@@ -1908,38 +1922,64 @@ def swingnets(s):
             "Network that weights nine models",
             "gate-16",
             "884",
-            ["16 inputs", "16 units", "36 weights\n(softmax)", "mean of nine\nmodels"],
+            "2 dense layers · 16 hidden · 36 outputs",
+            [
+                "16 inputs",
+                "16 units",
+                "36 weights\n(softmax)",
+                "4 swings: mean\nof nine models",
+            ],
         ),
         (
             "Large network, 17 coins",
             "pooled-large",
             "1,418,184",
+            "2 GRU + 2 dense layers · 896 hidden · 4 outputs",
             [
-                "64 days x\n30 values",
-                "2 GRU layers,\n384 units",
+                days,
+                "2 GRU layers,\n384 units each",
                 "+ 16 inputs:\n128 units",
                 "4 swings",
             ],
         ),
     ]
-    for x, text in [(1, "Design"), (73.5, "$100,000 became"), (90.5, "Weights")]:
-        a.text(x, 93, text, size=8, color=GRAY, va="center")
-    for i, (title, key_, weights, parts) in enumerate(rows):
+    for x, text, align in [
+        (1, "Design: inputs, hidden layers, outputs", "left"),
+        (75.5, "$100,000 became", "left"),
+        (99, "Weights", "right"),
+    ]:
+        a.text(x, 93, text, size=8, color=GRAY, ha=align, va="center")
+    for i, (title, key_, weights, size_, parts) in enumerate(rows):
         top = 91 - 8.25 * i
         a.plot([0, 100], [top + 0.3, top + 0.3], color=GRID, lw=0.6)
         a.text(1, top - 1.2, title, size=8.5, weight="bold", va="center")
+        a.text(73.8, top - 1.2, size_, size=7.1, color=BLUE, ha="right", va="center")
         y = top - 7.3
-        chain(a, y, [(1 + 18.4 * j, 15, t, BLUE) for j, t in enumerate(parts)], 4.7)
+        chain(
+            a,
+            y,
+            [(1 + 18.4 * j, 15.9, t, BLUE) for j, t in enumerate(parts)],
+            4.7,
+            size=7.2,
+        )
         a.text(
             75.5,
-            y + 2.4,
+            y + 3.2,
             amount(doc[key_]["rhythm"]),
-            size=9,
+            size=8.2,
             weight="bold",
             va="center",
             color=RED,
         )
-        a.text(90.5, y + 2.4, weights, size=9, va="center")
+        a.text(
+            75.5,
+            y + 0.7,
+            f"{doc[key_]['rhythm days changed']} days differ",
+            size=7,
+            va="center",
+        )
+        a.text(99, y + 3.2, weights, size=8.2, weight="bold", ha="right", va="center")
+        a.text(99, y + 0.7, "per network", size=7, color=GRAY, ha="right", va="center")
     return fig
 
 

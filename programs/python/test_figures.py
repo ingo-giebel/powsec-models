@@ -61,3 +61,21 @@ def test_error_ratios():
         strict=True,
     ):
         assert ratio == pytest.approx(expected, rel=0.005)
+
+
+def test_network_overviews_keep_texts_apart():
+    s = f.Study(f.PAPER / "inputs")
+    for draw in (f.designs, f.swingnets):
+        fig = draw(s)
+        fig.set_dpi(720)  # hinting at low resolution makes texts look narrower
+        width, height = fig.canvas.get_width_height()
+        texts = [t for ax in fig.axes for t in ax.texts if t.get_text().strip()]
+        boxes = [(t.get_text(), t.get_window_extent()) for t in texts]
+        gap = 2 * fig.dpi / 72  # two points between neighbors on a line
+        for i, (name, b) in enumerate(boxes):
+            assert 0 <= b.x0 and b.x1 <= width and 0 <= b.y0 and b.y1 <= height, name
+            for other, c in boxes[i + 1 :]:
+                apart_x = max(b.x0, c.x0) - min(b.x1, c.x1)
+                apart_y = max(b.y0, c.y0) - min(b.y1, c.y1)
+                assert apart_x >= gap or apart_y >= -1, (name, other)
+        f.plt.close(fig)
