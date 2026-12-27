@@ -147,6 +147,30 @@ Table 5 summarizes the five mandatory audit controls verified in [controls18.py]
 | `C4` Pre-2020 nested label maturity | All `42` `(W x H)` cells and `val18.json` folds (`H = 1..252`, e.g., `H=252` last origin `2018-12-31 -> 2019-12-31`) | `0` training or validation targets maturing after `2019-12-31` | Passed |
 | `C5` Shuffled-target null control | Within-year target permutation (`5` null seeds, `H = 21d`) across all `9` neural architectures + `RIDGE_RELATIVE` | Out-of-sample 3-pair AUCs in `[0.472, 0.512]` (`<= 0.028` from `0.500` chance) | Passed |
 
+### 5.1 Wave-2 Additive Controls and Round 17 Ledger Audit
+
+Three additive post-lock controls are implemented in [wave2_controls18.py](wave2_controls18.py), recorded in [wave2_controls18.json](wave2_controls18.json), and sealed separately in [HASHES_WAVE2.txt](HASHES_WAVE2.txt) without touching any file in `HASHES.txt`:
+
+1. **Multi-Cutoff Raw-Data Truncation and Extreme Post-Cutoff Corruption Invariance (`2019-12-31` and `2022-12-30`):** Materializes physically truncated raw archives (zero rows `> t_cut`) and severely corrupted raw archives (alternating `100x` / `0.01x` (`−99%`) prices, `50x` volume surges, and `+5,000 bps` (`+50.0` percentage-point) rate/macro shocks on every session `> t_cut`). Across both cutoffs and all ten models (plus locked `tier2` `STATEFUL_HYSTERESIS_NET` and `RIDGE_RELATIVE`, `tier3` `vw_proxy_5m`, and all four preprocessing scalers), Round 18 achieves **`0.0` max absolute float64 difference** through `t_cut` across raw/tier-3/5-min features, rolling/fold scalers, pre-2020 validation scores/AUCs/wealth, neural and Ridge forecasts, portfolio weights, share/unit holdings, held dollars, and step-local net wealth. Two sealed-loader boundary caveats are noted honestly: `xlm-1h.npz` begins `2020-05-28`, triggering an empty-array `IndexError` in `data18.py:536` under `2019-12-31` truncation (avoided with one pre-calendar zero-volume `NaN` sentinel at `ts = 0`), and the prior-round `causal_stress_ridge` helper (`data18.py:582`) shows a single-row end-of-archive holiday-clipping diff (`1.33e-05` on `2019-12-31`, `4.13e-05` on `2022-12-30`; `0.0` on all interior rows and under corruption).
+2. **Paired Multi-Asset Horizon-Overlap Time-Block Bootstrap Sensitivity (`10,000` resamples):** Replaying `test18.json` to **`0.0` USD** parity over `2020-01-02 .. 2026-12-23` (`1,753` sessions), Table 5b reports paired circular moving time-block bootstrap differences in annualized log growth (with two-sided centered-null p-values) for `STATEFUL_HYSTERESIS_NET(63, 252)` across block lengths `L in {21, 63, 126, 252}` sessions (plus non-overlapping `L = 252` diagnostic). Differences versus `RIDGE_RELATIVE_MATCHED_WH`, `BUY_HOLD_BTC`, and `EQUAL_WEIGHT` remain positive but statistically indistinguishable from zero at every block length, while trailing `JOINT_OR_ALARM` remains statistically significant across all block lengths.
+
+**Table 5b.** Paired circular moving time-block bootstrap (`10,000` resamples, deterministic seed) of annualized log-growth differences (`STATEFUL_HYSTERESIS_NET(63, 252)` minus comparator) on `2020–2026` daily log-wealth increments. `Series` indicates lag-0 or `0–5d` delay mean, `Diff` is the point estimate (per year), and `L = 21 / 63 / 126 / 252` report two-sided centered-null p-values (with `L = 252` percentile 95% CI and non-overlapping `L = 252` p-value).
+
+| Comparator | Series | Diff (/yr) | p (`L=21`) | p (`L=63`) | p (`L=126`) | p (`L=252`) | 95% CI (`L=252`) | p (`L=252` non-ov) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `RIDGE_RELATIVE_MATCHED_WH` | Lag-0 | +0.0327 | 0.5758 | 0.5369 | 0.5420 | 0.5002 | [−0.0601, +0.1278] | 0.5437 |
+| `RIDGE_RELATIVE_MATCHED_WH` | 0–5d mean | +0.0377 | 0.5202 | 0.4921 | 0.4855 | 0.4404 | [−0.0555, +0.1323] | 0.4592 |
+| `BUY_HOLD_BTC` | Lag-0 | +0.0270 | 0.7437 | 0.7198 | 0.7047 | 0.7056 | [−0.1026, +0.1639] | 0.8021 |
+| `BUY_HOLD_BTC` | 0–5d mean | +0.0197 | 0.8092 | 0.8067 | 0.7783 | 0.7869 | [−0.1119, +0.1598] | 0.8304 |
+| `EQUAL_WEIGHT` | Lag-0 | +0.0944 | 0.2696 | 0.3537 | 0.3750 | 0.4097 | [−0.1148, +0.3239] | 0.4477 |
+| `EQUAL_WEIGHT` | 0–5d mean | +0.0871 | 0.3131 | 0.3996 | 0.4350 | 0.4477 | [−0.1313, +0.3169] | 0.5099 |
+| `JOINT_OR_ALARM` | Lag-0 | −0.2462 | 0.0163 | 0.0243 | 0.0058 | 0.0020 | [−0.4101, −0.0949] | 0.0065 |
+| `JOINT_OR_ALARM` | 0–5d mean | −0.2025 | 0.0306 | 0.0334 | 0.0070 | 0.0006 | [−0.3225, −0.0862] | 0.0027 |
+
+3. **Empirical Audit of Round 17 `data17.py:433–494` (`is_discrete_weights` / `wealth_discrete` / `wealth_weights`):** In Round 17's synthetic three-step zero-return test from `$100,000`, `BTC -> MSCI -> MSCI` (`is_discrete_weights == True`) takes `wealth_discrete` and yields **`$99,550.5998`** at step 2 via `(1 − c_0)(1 − c_1)`, whereas `BTC -> MSCI -> [0.5, 0.5, 0.0]` (`is_discrete_weights == False`) takes the continuous branch and yields **`$99,550.5000`** via `1 − (c_0 + c_1)` — a **`$0.0998` (`0.00998 bps`)** future-dependent difference from the `O(c^2)` cross-term `c_0 c_1`, versus **`$99,550.5000` (`$0.0000` difference)** under Round 18's `wealth_ledger`. Replaying all `22` published Round 17 strategies from `test17.json` (read-only; `0.0000` USD replay error across all 22; note `ablation17.json` is not present in `round-17-policy/`) with matched rebalance schedule `rebal_mask[t] = (|W[t] − W[t−1]|_1 > 1e-9)`:
+   - **`9 / 22` discrete** (`Always Bitcoin`, `200-Day Moving Average`, `Stop-Loss 1.5x Swing`, `Learned Rhythm`, `Market Stress & Credit`, `Leading Rhythm+Bubble`, `Joint OR-Alarm Model`, `HYSTERESIS_DEADBAND_JOINT`, `COST_AWARE_Q_POLICY`): max terminal difference **`$177.62`** (`Joint OR-Alarm Model`, `$4,542,986.64` vs. `$4,542,809.02`, `+0.3910 bps`) and max relative difference **`0.5915 bps`** (`Market Stress & Credit`, `+$152.71`), purely from the `O(c^2)` cross-term.
+   - **`13 / 22` fractional**: the `7` deterministic fractional rules/benchmarks plus `NEAT_TINY_POLICY` match Round 18 to **`$0.00` (`0.0000 bps`)** under matched `rebal_mask`. The `5` PyTorch float32-softmax neural ensembles show tiny `0.003–0.154 bps` residuals (max **`$29.33`**, `STATEFUL_HYSTERESIS_SIGNALS`, `0.1487 bps`; `0.1539 bps` on `STATEFUL_HYSTERESIS_NET`, `$21.44`) because `data17.py:wealth_weights` omits `project_simplex(W)` on rows summing to `1 ± 1.12e-7`, leaking `~1e-7` equity into cash per rebalance step. (Omitting `rebal_mask` turns constant-target fractional rules into daily rebalance-to-target, tracked separately in `wave2_controls18.json`.)
+
 ## 6. Reproduce From Clean Environment
 
 Every script resolves data exclusively through `--data-root` or `POWSEC_DATA_ROOT` (zero hardcoded machine paths) and supports `--check` zero-data startup verification:
@@ -158,13 +182,16 @@ python3.14 val18.py --check
 python3.14 test18.py --check
 python3.14 ablation18.py --check
 python3.14 controls18.py --check
+python3.14 wave2_controls18.py --check
 
 export POWSEC_DATA_ROOT=/path/to/cached/powsec-data
 python3.14 val18.py --workers 14
 python3.14 test18.py --workers 14
 python3.14 ablation18.py --workers 14
 python3.14 controls18.py --workers 12
+python3.14 wave2_controls18.py --workers 10
 shasum -a 256 -c HASHES.txt
+shasum -a 256 -c HASHES_WAVE2.txt
 ```
 
 ## Contents
@@ -188,4 +215,7 @@ Table 6 maps every file in this directory to its responsibility.
 | [test18.txt](test18.txt) | Plain-text holdout comparison and `W x H` summary matrix generated by `test18.py` |
 | [ablation18.json](ablation18.json) | Complete machine-readable pre-2020 and `2020–2026` metrics across all 39 nine-axis factorial configurations |
 | [controls18.json](controls18.json) | Complete machine-readable verification report for all five mandatory audit and causality controls |
+| [wave2_controls18.py](wave2_controls18.py) | Additive Wave-2 controls: multi-cutoff raw truncation and extreme post-cutoff corruption invariance, paired horizon-overlap block-bootstrap sensitivity, and full 22-strategy Round 17 ledger audit |
+| [wave2_controls18.json](wave2_controls18.json) | Complete machine-readable report for all three additive Wave-2 controls |
+| [HASHES_WAVE2.txt](HASHES_WAVE2.txt) | Separate `shasum -a 256 -c`-verifiable SHA-256 seal covering `wave2_controls18.py` and `wave2_controls18.json` |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
