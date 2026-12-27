@@ -301,15 +301,15 @@ def test_snapshots_alignment_with_topology20_and_results20():
     )
     froz = snap["trained_pre_test"]["frozen_test_diagnostics"]
     loss = snap["trained_pre_test"]["loss_only_test_diagnostics"]
-    onl = snap["post_test_online"]["online_test_diagnostics"]
+    online_diag = snap["post_test_online"]["online_test_diagnostics"]
     assert froz["switches"] == 0 and froz["updates"] == 0
     assert loss["switches"] == 0 and loss["updates"] == 1753
     assert froz["nn2_decision_margin"]["max"] == pytest.approx(0.000556, abs=2e-6)
     assert froz["nn2_decision_margin"]["sessions_above_gate"] == 0
-    assert onl["switches"] == res01["switches"] == 165
-    assert onl["updates"] == r01["test"]["updates"] == 1124
-    assert onl["terminal_wealth"] == pytest.approx(res01["end"], abs=1e-2)
-    assert onl["nn2_decision_margin"]["sessions_above_gate"] > 1000
+    assert online_diag["switches"] == res01["switches"] == 165
+    assert online_diag["updates"] == r01["test"]["updates"] == 1124
+    assert online_diag["terminal_wealth"] == pytest.approx(res01["end"], abs=1e-2)
+    assert online_diag["nn2_decision_margin"]["sessions_above_gate"] > 1000
 
     # 10k/1M scale coupled edges alignment
     sc_edges = s01["cycles"][-1]["nn1"]["edges"] + s01["cycles"][-1]["nn2"]["edges"]

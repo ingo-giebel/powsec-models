@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.30.0"
+version: "0.31.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Extends [figures_coupled_nn.py](figures_coupled_nn.py) and [test_figures_coupled_nn.py](test_figures_coupled_nn.py) with deterministic `468pt` vector plates `study-107-coupled-nn1-architecture` and `study-108-coupled-nn2-architecture` (`458pt` right-edge glyph bounds in both Agg and 72-DPI unhinted renderers, card-containment checks, and `coupled-nn-snapshots.json` conservation assertions), and upgrades [figures.py](figures.py) (`designs`, `swingnets`) and [test_figures.py](test_figures.py) with exact layer/neuron/connection headers and non-overlap assertions (`73/73` Python tests passing).
 
 ## CHG-20261227-001
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.47.0"
+version: "0.48.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261227-003
+
+```yaml
+id: "CHG-20261227-003"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Sets the manuscript date to `2026-12-27` (`paper.qmd`, `.zenodo.json`) with a single-page front-matter fit on Page 1 and a clickable Monograph-Preprint Table of Contents across Pages 2–4 (`_quarto.yml`, `preamble.tex`, `_extensions/arxiv/partials/before-body.tex`, `\phantomsection` anchors on `References` and `Index`), upgrades all `42` existing Field Guide plates and adds `14` new plates (`study-62-atlas`–`study-103-atlas` and `study-109-atlas`–`study-122-atlas` = `56` initial-versus-trained plates backed by `figures/atlas-specs.json`, plus upgraded `study-32-designs` and `study-33-swingnets`), adds Appendix F concrete `Cycle 0` versus `Cycle 4` topology prose (`#sec-coupled-nn-topology`) and vector plates `study-107-coupled-nn1-architecture` and `study-108-coupled-nn2-architecture` backed by `figures/coupled-nn-snapshots.json` (`126` governed vector figures total), adds the seven-family foundational neural-architecture synthesis (`#sec-nn-foundations`, `@tbl-nn-lineage`) and `21` primary-source-verified BibTeX works (`155` entries, `153` cited), expands `index-terms.csv` (`811` accepted index marks, `0` rejected), and recompiles `paper.tex` and the `178`-page `paper.pdf` (`0` unresolved references).
 
 ## CHG-20261227-002
 

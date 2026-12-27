@@ -1497,7 +1497,9 @@ def _draw_nn1_panel(
     drive_tot = max(sum(drive_vec), 1e-9)
     in_ys = [y_base + dy for dy in (26.7, 20.6, 14.5, 8.4, 2.3)]
     in_centers: list[tuple[float, float]] = []
-    for idx, (iy, s_lbl, ig) in enumerate(zip(in_ys, in_short, in_groups, strict=True)):
+    for idx, (in_y, s_lbl, ig) in enumerate(
+        zip(in_ys, in_short, in_groups, strict=True)
+    ):
         is_meta = idx == 4
         acc = RED if (trained and is_meta) else (TEAL if idx == 3 else BLUE)
         fc = PALE_RED if (trained and is_meta) else (PALE_TEAL if idx == 3 else PALE)
@@ -1512,9 +1514,19 @@ def _draw_nn1_panel(
             else:
                 bdy = f"{ig['out_synapses']:,} syn ({d_syn:+,}) · {drv_pct:.1f}% drive"
         _node_card(
-            ax, 1.5, iy, 24.4, 5.1, acc, fc, hdr, bdy, header_size=5.05, body_size=4.7
+            ax,
+            1.5,
+            in_y,
+            24.4,
+            5.1,
+            acc,
+            fc,
+            hdr,
+            bdy,
+            header_size=5.05,
+            body_size=4.7,
         )
-        in_centers.append((25.9, iy + 2.55))
+        in_centers.append((25.9, in_y + 2.55))
 
     # 2. Center Cyclic Attractor Pool Enclosure
     ax.add_patch(

@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.48.0"
+version: "0.49.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+  - "programs/rust/powsec-cli"
+breaking: false
+```
+
+Adds deterministic `Cycle 0`, `Cycle 4`, and post-test concrete graph architecture snapshot extraction, grouped input/hidden/output bundle summaries, and frozen-versus-online `NN2` decision-margin diagnostics (`powsec-core::coupled_nn_graph`, `powsec-core::coupled_nn`, `powsec-cli coupled-nn --snapshots-out`, `825/825` workspace tests passing).
 
 ## CHG-20261227-001
 

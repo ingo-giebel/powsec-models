@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.122.1"
+version: "0.123.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261227-004
+
+```yaml
+id: "CHG-20261227-004"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - ".typos.toml"
+  - "docs"
+  - "literature"
+  - "paper"
+  - "programs/python"
+  - "programs/rust"
+breaking: false
+```
+
+Publishes the `2026-12-27` `178`-page manuscript edition of [paper](paper/README.md) (`0.18.0`, `paper.tex`, `paper.pdf`, `.zenodo.json`): fits the complete Title, Abstract, Figure 1, and `16` Keywords on Page 1; adds a clickable Monograph-Preprint Table of Contents across Pages 2–4 (`1,558` `/GoTo` links covering Sections 1–11, Appendices A–W, `References`, and `Index`); upgrades all `42` existing Field Guide plates and adds `14` new plates (`study-62-atlas`–`study-103-atlas` and `study-109-atlas`–`study-122-atlas` = `56` initial-versus-trained plates backed by `paper/figures/atlas-specs.json`, plus layer/neuron/connection detail on `study-32-designs` and `study-33-swingnets`); adds safe-Rust `Cycle 0` versus `Cycle 4` concrete architecture snapshot extraction (`powsec-core::coupled_nn*`, `powsec-cli coupled-nn`, `paper/figures/coupled-nn-snapshots.json`, `825/825` Rust tests) and Appendix F vector plates `study-107-coupled-nn1-architecture` and `study-108-coupled-nn2-architecture` (`126` governed vector figures total, `73/73` Python tests); adds the seven-family foundational neural-architecture synthesis (`@tbl-nn-lineage`), `21` verified BibTeX works (`155` entries, `153` cited), `811` accepted index marks, and `33` foundational prior-art records in [literature](literature/README.md) (`0.5.0`, `1,220` records total); and synchronizes [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.121.0`).
 
 ## CHG-20261227-003
 

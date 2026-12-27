@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.30.0"
+version: "0.31.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Redraws Field Guide vector plates 62 through 103 (`study-62-atlas`–`study-103-atlas`) and adds plates 109 through 122 (`study-109-atlas`–`study-122-atlas`, `56` initial-versus-trained plates total) together with `atlas-specs.json` and `atlas-r16.pdf` via `build_atlas.py`, upgrades layer/neuron/connection annotations on `study-32-designs` and `study-33-swingnets`, and adds safe-Rust `Cycle 0` versus `Cycle 4` architecture snapshot receipt `coupled-nn-snapshots.json` and deterministic Appendix F vector plates `study-107-coupled-nn1-architecture` and `study-108-coupled-nn2-architecture` (`126` governed vector figures total: `122` study plates plus `fig1`--`fig4`).
 
 ## CHG-20261227-001
 
