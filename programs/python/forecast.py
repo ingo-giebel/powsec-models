@@ -36,6 +36,9 @@ YEAR = 365
 # Stricter rules added after the main test; they never enter its verdict.
 YEAR_RULES = ("last 365 days", "last 365 days, weekday")
 DAILY_DEADLINE = timedelta(hours=2)
+# Archive size only; these windows do not limit model inputs or scoring.
+TAIL_DAYS = 14
+TAIL_EPOCHS = 2
 # Added in version 1.2.0: name in the scores, key in the forecast file, days ahead.
 ADDED = {
     "volume 1 d": ("log_volume_1", 1),
@@ -569,10 +572,40 @@ class World:
     def digest(self):
         return digest([self.candles, self.epochs, self.closes, self.daily])
 
+    def input_tail(self):
+        """Archive the latest completed days and epochs at publication precision."""
+        days = self.long.days[-TAIL_DAYS:]
+        tail = {
+            name: {day: rows[day] for day in days}
+            for name, rows in self.candles.items()
+        }
+        # Keep whole seconds exact when rounding the other values to six digits.
+        tail["epochs"] = {}
+        for k in sorted(self.epochs)[-TAIL_EPOCHS:]:
+            height, start, adjustment = self.epochs[k]
+            tail["epochs"][str(k)] = [height, int(start), adjustment]
+        tail["closes"] = {
+            day: [height, int(stamp)] for day, height, stamp in self.closes[-TAIL_DAYS:]
+        }
+        tail["daily"] = {day: self.daily[day] for day in days}
+        tail["volume"] = {
+            day: value if np.isfinite(value) else None
+            for day, value in zip(days, self.volume[-TAIL_DAYS:], strict=True)
+        }
+        return rounded(tail)
+
 
 def digest(data):
     source = json.dumps(data, sort_keys=True, default=int)
     return hashlib.sha256(source.encode()).hexdigest()
+
+
+def verify_input_tail(forecast_dict) -> bool:
+    """Check the archived rows offline. Earlier forecasts have no such witness."""
+    tail = forecast_dict.get("input_tail")
+    return isinstance(tail, dict) and digest(tail) == forecast_dict.get(
+        "input_tail_sha256"
+    )
 
 
 # --- commands ---------------------------------------------------------------
@@ -668,6 +701,7 @@ def issue():
         for h in (1, WEEK)
     }
     risk, _ = fall_risk(world.long, [end], 1)
+    input_tail = world.input_tail()
     issued = datetime.now(UTC)
     sealed = rounded(
         {
@@ -675,6 +709,8 @@ def issue():
             "issued_utc": issued.isoformat(timespec="seconds"),
             "data_through": last,
             "input_sha256": world.digest(),
+            "input_tail": input_tail,
+            "input_tail_sha256": digest(input_tail),
             "price_usd": price,
             "next_day": {
                 "date": (now.date()).isoformat(),

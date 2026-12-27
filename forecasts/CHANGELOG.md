@@ -2,17 +2,31 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Explains why revised source data prevent reproducing historical full-series hashes and how to verify the archived input rows offline for forecasts issued from December 28, 2026. No published forecast changed.
 
 ## CHG-20261224-006
 

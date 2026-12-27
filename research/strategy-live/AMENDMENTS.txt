@@ -11,3 +11,6 @@
    - The 45 networks have the weights of January 2026 (`root/round10/networks.npz`) and are never trained again here. Chances of days before 2026 are stored, those of 2026 and later are calculated; both agree on all days of 2026 so far (difference below 0.001, checked in every replay).
    - "Eine Warnung genügt" is worked out from the two LOGGED decisions of the same line, not from recalculated ones.
    - Test: replay of 2026-12-23 gives the positions of rounds 9 and 10 on all 1,753 days since 2020 and the eleven logged decisions and forecasts.
+3. 2026-12-27, before the first paper trade on December 28, 2026. Two operational checks changed. The models, settings, logged decisions and receipts did not change.
+   - A failed refresh of SPY, URTH, BIL, hourly Bitcoin prices or Bitstamp now stops the run and names the source before the program reads the saved SPY session. A successful refresh with no new session still reports NOTHING NEW.
+   - The previous-line hash alone did not protect the last line. The program now also requires one receipt per log line, in order, with the same day and SHA-256 hash. A changed or deleted last decision stops the run even when there is no new session.

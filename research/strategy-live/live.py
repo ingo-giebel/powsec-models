@@ -51,9 +51,19 @@ def close_hour(u):
 def cutoff(u): return (pd.Timestamp(u) + pd.Timedelta(hours=close_hour(u))).tz_localize("America/New_York")
 def sha(t): return hashlib.sha256(t.encode()).hexdigest()
 def lines():
-    """logged decisions with the time at which each line was safely on disk (receipts.jsonl); stops if a line was changed"""
-    T = LOG.read_text().splitlines() if LOG.exists() else []; q = {x["sha256"]: x["on_disk"] for x in map(json.loads, RECEIPTS.read_text().splitlines())} if RECEIPTS.exists() else {}; L = [json.loads(t) for t in T]
-    for i, x in enumerate(L): assert x["previous"] == (sha(T[i - 1]) if i else None), f"log.jsonl: chain broken at line {i + 1}"; x["on_disk"] = q.get(sha(T[i]))
+    """Check the chain and the matching receipt for every decision, including the last."""
+    T = LOG.read_text().splitlines() if LOG.exists() else []
+    R = [json.loads(r) for r in RECEIPTS.read_text().splitlines() if r.strip()] if RECEIPTS.exists() else []
+    # Keep the original assertion contract even when Python runs with -O.
+    if len(T) != len(R):
+        raise AssertionError(f"log.jsonl and receipts.jsonl: different line counts ({len(T)} and {len(R)})")
+    L = [json.loads(t) for t in T]
+    for i, x in enumerate(L):
+        if x["previous"] != (sha(T[i - 1]) if i else None):
+            raise AssertionError(f"log.jsonl: chain broken at line {i + 1}")
+        if R[i]["sha256"] != sha(T[i]) or R[i]["day"] != x["day"]:
+            raise AssertionError(f"log.jsonl: receipt mismatch at line {i + 1}")
+        x["on_disk"] = R[i]["on_disk"]
     return L
 def append(x):
     """write, force to disk, read back, only then take the time"""
@@ -89,9 +99,15 @@ def books(L, p):
 def main():
     if "--replay" in sys.argv:
         day = sys.argv[-1]; p, F, out, Ts = decide(day); print({k: (NAME[A[v[1][-1]]], "held today", A[v[1][-2]], None if v[0] is None else [round(float(x), 5) for x in v[0]]) for k, v in out.items()}); pd.to_pickle(dict(out=out, index=p.index), HERE / "replay.pkl"); return out
-    import fetch_live; bad = fetch_live.refresh(); day = str(last_day().date()); L = lines()
-    if L and L[-1]["day"] >= day: print("NOTHING NEW", day); return
+    import fetch_live
+    bad = fetch_live.refresh()
     if any(b.startswith(("y_SPY", "y_URTH", "y_BIL", "btc-1h", "bitstamp")) for b in bad): sys.exit("price source missing: " + "; ".join(bad))
+    day = str(last_day().date())
+    try:
+        L = lines()
+    except AssertionError as error:
+        sys.exit(str(error))
+    if L and L[-1]["day"] >= day: print("NOTHING NEW", day); return
     p, F, out, Ts = decide(day); dec = {}; ok = list(valid(L, p.index).values()); prev = ok[-1]["decision"] if ok else {}; void = [x["day"] for x in L if not any(x is q for q in ok)]
     for k, (f, path) in out.items():
         if k == JOINT: dec[k] = dec[LEAD] if dec[LEAD] != "B" else dec[STRESS]; continue          # from the two logged decisions of the same line

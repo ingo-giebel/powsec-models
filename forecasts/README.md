@@ -2,11 +2,11 @@
 title: "PoW Security Models live forecasts"
 document_type: "readme"
 status: "current"
-version: "0.7.1"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -113,6 +113,14 @@ A version of the price range that adapts to calmer years beats all simple rules 
 12. These forecasts are research. They are not investment advice.
 
 The first file dates from December 23, 2026. It was made late in the day, so only its difficulty forecast counts.
+
+### 3.1 Checking the inputs offline
+
+The files named for December 23–26, 2026, contain `input_sha256` for the full price, difficulty, block-height and fee histories and `volume_sha256` for the full volume series. We did not archive those series. Providers can revise recent observations, for example when Coin Metrics replaces a provisional fee total calculated from individual blocks. After a revision, downloading the same dates does not recover the original inputs, so the historical hash alone cannot be reproduced. We leave those files unchanged.
+
+Forecasts issued from December 28, 2026, onward keep both hashes and add `input_tail` and `input_tail_sha256`. The first such file covers data through December 27. The archive includes the last 14 days of Coinbase and Bitstamp prices (open, high, low, close), closing block heights and times, daily fees and block counts, Coinbase volume (`null` if unavailable), and the last two difficulty epochs. The program rounds floating-point values to six significant digits before hashing and keeps timestamps in whole seconds.
+
+To check a downloaded file without contacting a provider, pass the parsed JSON to `verify_input_tail` in [forecast.py](../programs/python/forecast.py). It returns `True` if the archived rows match their hash and `False` if they differ or the file predates the archive. This checks only those rows, not the full histories or the accuracy of the providers. Compare the file with its Git commit to see what was published and the recorded commit time. Neither the hash nor the Git timestamp is an independent time stamp.
 
 ## 4. Contents
 

@@ -2,7 +2,7 @@
 
 Materializes the ``root/`` directory layout expected by ``live.py`` and ``fetch_live.py``
 from tracked repository modules, verifies frozen file digests against ``HASHES.txt``
-(cross-checking documented publication redactions in ``research/provenance.csv``),
+(cross-checking documented publication changes in ``research/provenance.csv``),
 optionally downloads public unauthenticated data series and deterministically rebuilds
 ``root/round10/networks.npz``, and runs ``live.py --replay <YYYY-MM-DD>``.
 
@@ -126,6 +126,7 @@ TOP_LEVEL_FILES: tuple[str, ...] = (
     "fetch_live.py",
     "compare_replay.py",
     "test_books.py",
+    "test_live.py",
     "test_main.py",
     "log.jsonl",
     "receipts.jsonl",
@@ -148,9 +149,10 @@ HASH_NAME_ALIASES: dict[str, str] = {
     "AMENDMENTS.md": "AMENDMENTS.txt",
 }
 
-# HASHES.txt entry name -> research/provenance.csv "file" column for publication-redaction checks.
+# Frozen originals with documented redactions or operational amendments.
 PROVENANCE_KEYS: dict[str, str] = {
     "AMENDMENTS.md": "strategy-live/AMENDMENTS.txt",
+    "live.py": "strategy-live/live.py",
     "root/round5/strategy/models.py": "strategy-live/models.py",
 }
 
@@ -254,7 +256,7 @@ def check_code_hashes(workdir: Path) -> int:
         entries.append((expected, rel_path))
 
     exact_ok = 0
-    redacted_ok = 0
+    changed_ok = 0
     data_ok = 0
     data_absent = 0
     failures: list[str] = []
@@ -298,15 +300,15 @@ def check_code_hashes(workdir: Path) -> int:
             and prov_row.get("original_sha256") == expected
             and prov_row.get("published_sha256") == actual
         ):
-            print(f"[REDACTED-OK] {rel_path} ({prov_row.get('change', 'documented redaction')})")
-            redacted_ok += 1
+            print(f"[CHANGE-OK]   {rel_path} ({prov_row['change']})")
+            changed_ok += 1
             continue
 
         failures.append(f"MISMATCH {rel_path}: actual={actual} expected={expected}")
         print(f"[FAIL]        {rel_path}: actual={actual} expected={expected}")
 
     print(
-        f"\nSummary: exact_ok={exact_ok}, documented_redaction_ok={redacted_ok}, "
+        f"\nSummary: exact_ok={exact_ok}, documented_change_ok={changed_ok}, "
         f"data_ok={data_ok}, data_absent_or_revised={data_absent}, failures={len(failures)}"
     )
     return 1 if failures else 0

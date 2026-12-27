@@ -2,7 +2,7 @@
 title: "PoW Security Models live record of the strategies"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -20,15 +20,48 @@ This directory holds the setup of a live record: thirteen frozen strategies deci
 - **Decision:** after each US trading day, every strategy names what it holds next: Bitcoin (`B`), world shares (`M`) or US Treasury bills (`T`).
 - **Trade:** at the close of the next US trading day, with the costs of the earlier tests.
 - **No second chance:** a decision counts only for that one day, and only if it was stored before the close. Otherwise it is void, and the strategy keeps what it holds.
-- **No changes:** models and settings stay as they are. [HASHES.txt](HASHES.txt) lists the hash of every program. In the published copy of `models.py`, one local path is replaced; [provenance.csv](../provenance.csv) gives both hashes.
+- **No changes:** models and settings stay as they are. [HASHES.txt](HASHES.txt) preserves the original hashes. [provenance.csv](../provenance.csv) records the original and published hashes, including the path replacement in `models.py` and the operational amendment to `live.py`.
+
+The [December 27 amendment](AMENDMENTS.txt) adds two checks before the first trade. A failed refresh of SPY, URTH, BIL, hourly Bitcoin prices or Bitstamp stops the run with a nonzero exit code and names the source before the program reads the saved SPY session. After a successful refresh, the program checks the previous-line hashes and requires exactly one receipt per log line, in order, matching both the day and the line's SHA-256 hash. A changed or deleted last decision stops the run. Only after these checks can an already logged session return `NOTHING NEW` with exit code 0.
+
+Run `python3.14 -B research/strategy-live/test_live.py` from the repository root to check both guards offline. The tests read the original record and change only temporary copies. They need no downloaded models or market data.
 
 We will judge the record after one year at the earliest. Most of the strategies trade only 0.5 to 9 times a year, so even a year says little.
 
-## 2. The strategies
+## 2. Contents
 
-Table 1 lists them. The log uses German names.
+Table 1 maps each entry of this directory to its responsibility.
 
-**Table 1.** Frozen strategies. `Name in the log` is the key in `log.jsonl`, `Strategy` explains it, and `Holds` gives the logged decision for December 24, 2026.
+**Table 1.** Directory contents. `Entry` links the file or directory, and `Responsibility` states what it holds.
+
+| Entry | Responsibility |
+|---|---|
+| [live.py](live.py) | Loads the data, lets the strategies decide and writes the log |
+| [fetch_live.py](fetch_live.py) | Refreshes the data |
+| [reproduce_from_github.py](reproduce_from_github.py) | Materializes `root/`, verifies digests, optionally fetches public data and rebuilds `networks.npz`, and replays `live.py` from a clean clone |
+| [models.py](models.py) | Program of the first test; the last trading day is passed in |
+| [lead10.py](lead10.py) | The leading model and the joint rule |
+| [rhythm6.py](rhythm6.py) | Program of the second test; the years are open-ended |
+| [m7.py](m7.py) | Program of the third test; hourly prices of ether and litecoin are extended |
+| [raw.py](raw.py) | Reader of the economic data of round 4; the years are open-ended |
+| [log.jsonl](log.jsonl) | The decisions |
+| [receipts.jsonl](receipts.jsonl) | Time at which each line was stored |
+| [HASHES.txt](HASHES.txt) | Hashes of all programs, as frozen |
+| [AMENDMENTS.txt](AMENDMENTS.txt) | Changes before the first trade |
+| [test_books.py](test_books.py) | Tests of money, sessions and late decisions |
+| [test_books.txt](test_books.txt) | Printed output of `test_books.py` |
+| [test_live.py](test_live.py) | Offline checks of failed refreshes, the no-new-session exit and log-to-receipt integrity |
+| [test_main.py](test_main.py) | Test of a whole run without data |
+| [test_main.txt](test_main.txt) | Printed output of `test_main.py` |
+| [compare_replay.py](compare_replay.py) | Compares the live program with the earlier tests |
+| [compare_replay.txt](compare_replay.txt) | Printed output: days with another decision, because sources had corrected values |
+| [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
+
+## 3. The strategies
+
+Table 2 lists them. The log uses German names.
+
+**Table 2.** Frozen strategies. `Name in the log` is the key in `log.jsonl`, `Strategy` explains it, and `Holds` gives the logged decision for December 24, 2026.
 
 | Name in the log | Strategy | Holds |
 |---|---|---|
@@ -50,7 +83,7 @@ The last two strategies were added on December 24, 2026, after their results sin
 
 The models with the halving assume that the present cycle lasts 1,461 days, until April 20, 2028. For finished cycles they use the true dates, which are known today. The error of the past tests therefore does not exist here.
 
-## 3. What the record can prove, and what not
+## 4. What the record can prove, and what not
 
 Each line of the log carries the hash of the line before, and [receipts.jsonl](receipts.jsonl) says when it was stored. These times come from our own computer. The version history of this repository shows when we published a line. We do not publish every day, so between two uploads nobody outside can check the times.
 
@@ -71,31 +104,3 @@ python3.14 research/strategy-live/reproduce_from_github.py \
 ```
 
 Omitting `--workdir` materializes the gitignored `research/strategy-live/root/` workspace inside the clone while keeping `git status` clean. If upstream providers later revise historical macro or price series, a fresh download sees the revised history whereas the hash-chained `log.jsonl` and `receipts.jsonl` preserve the exact point-in-time decisions stored before each US market close.
-
-## 4. Contents
-
-Table 2 maps each entry of this directory to its responsibility.
-
-**Table 2.** Directory contents. `Entry` links the file or directory, and `Responsibility` states what it holds.
-
-| Entry | Responsibility |
-|---|---|
-| [live.py](live.py) | Loads the data, lets the strategies decide and writes the log |
-| [fetch_live.py](fetch_live.py) | Refreshes the data |
-| [reproduce_from_github.py](reproduce_from_github.py) | Materializes `root/`, verifies digests, optionally fetches public data and rebuilds `networks.npz`, and replays `live.py` from a clean clone |
-| [models.py](models.py) | Program of the first test; the last trading day is passed in |
-| [lead10.py](lead10.py) | The leading model and the joint rule |
-| [rhythm6.py](rhythm6.py) | Program of the second test; the years are open-ended |
-| [m7.py](m7.py) | Program of the third test; hourly prices of ether and litecoin are extended |
-| [raw.py](raw.py) | Reader of the economic data of round 4; the years are open-ended |
-| [log.jsonl](log.jsonl) | The decisions |
-| [receipts.jsonl](receipts.jsonl) | Time at which each line was stored |
-| [HASHES.txt](HASHES.txt) | Hashes of all programs, as frozen |
-| [AMENDMENTS.txt](AMENDMENTS.txt) | Changes before the first trade |
-| [test_books.py](test_books.py) | Tests of money, sessions and late decisions |
-| [test_books.txt](test_books.txt) | Printed output of `test_books.py` |
-| [test_main.py](test_main.py) | Test of a whole run without data |
-| [test_main.txt](test_main.txt) | Printed output of `test_main.py` |
-| [compare_replay.py](compare_replay.py) | Compares the live program with the earlier tests |
-| [compare_replay.txt](compare_replay.txt) | Printed output: days with another decision, because sources had corrected values |
-| [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |

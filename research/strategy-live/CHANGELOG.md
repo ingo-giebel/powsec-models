@@ -2,7 +2,7 @@
 title: "PoW Security Models live record of the strategies changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models live record of the strategies changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/strategy-live"
+breaking: false
+```
+
+Stops the run on a failed price refresh before checking for a new session and verifies the day and hash of every receipt against the log. The dated amendment and offline tests cover both checks. The reproducer checks the published program against its provenance entry. The frozen hashes, models, decisions and receipts are unchanged.
 
 ## CHG-20261227-001
 

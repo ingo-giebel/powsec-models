@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.31.0"
+version: "0.32.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261227-003
+
+```yaml
+id: "CHG-20261227-003"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/forecast.py"
+  - "programs/python/test_forecast.py"
+  - "programs/python/pyproject.toml"
+breaking: false
+```
+
+Archives the latest input rows and their hash with each new forecast. Offline tests verify the serialized rows and detect changes without altering model outputs, historical hashes or scoring. Ruff now resolves local imports from either the repository root or the Python project directory.
 
 ## CHG-20261227-002
 

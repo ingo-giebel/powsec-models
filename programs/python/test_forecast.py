@@ -219,6 +219,32 @@ def test_issue_and_score(offline, tmp_path):
     assert f.score(tmp_path)["forecasts"] == 1
 
 
+def test_archived_tail_verifies_offline_after_serialization(offline):
+    sealed = json.loads(json.dumps(f.issue(), indent=2, allow_nan=False))
+    world = f.World(sealed["data_through"])
+    assert sealed["input_sha256"] == world.digest()
+    assert sealed["volume_sha256"] == f.digest(world.volume.tolist())
+    tail = sealed["input_tail"]
+    assert f.verify_input_tail(sealed)
+    assert f.digest(tail) == sealed["input_tail_sha256"]
+    days = world.long.days[-14:]
+    for source in ("coinbase", "bitstamp", "daily", "closes", "volume"):
+        assert list(tail[source]) == days
+    assert list(tail["epochs"]) == [str(k) for k in sorted(world.epochs)[-2:]]
+    for source, candles in world.candles.items():
+        assert tail[source] == {day: f.rounded(candles[day]) for day in days}
+    assert tail["daily"][days[-1]] == f.rounded(world.daily[days[-1]])
+    assert tail["closes"][days[-1]] == list(world.closes[-1][1:])
+    assert tail["volume"][days[-1]] == f.rounded(world.volume[-1])
+
+    for source, rows in tail.items():
+        for key, row in rows.items():
+            rows[key] = None
+            assert not f.verify_input_tail(sealed), (source, key)
+            rows[key] = row
+    assert f.verify_input_tail(sealed)
+
+
 def test_issue_survives_the_day_of_an_adjustment(offline, monkeypatch):
     epochs, closes = f.blocks("2025-02-23")
     k = max(epochs)
@@ -472,6 +498,9 @@ def test_bad_input_removes_only_what_needs_it(
             rest = {k: v for k, v in good[block].items() if "volume" not in k}
             assert sealed[block] == rest
         assert sealed["input_sha256"] == good["input_sha256"]
+        if day == sealed["data_through"]:
+            assert sealed["input_tail"]["volume"][day] is None
+            assert f.verify_input_tail(json.loads(json.dumps(sealed, allow_nan=False)))
     for block, count in (("next_day", 5), ("next_7_days", 3)):
         first = [k for k in sealed[block] if "volume" not in k and "span" not in k]
         assert len(first) == count
@@ -522,6 +551,8 @@ def test_files_of_earlier_versions_are_still_scored(offline, tmp_path):
     for key, _ in f.ADDED.values():
         del old["for_scoring"][key]
     del old["not_available"], old["volume_sha256"]
+    del old["input_tail"], old["input_tail_sha256"]
+    assert not f.verify_input_tail(old)
     for sealed in (new, old):
         (tmp_path / f"{sealed['data_through']}.json").write_text(json.dumps(sealed))
     mean_loss = f.score(tmp_path)["mean_loss"]
