@@ -2,7 +2,7 @@
 title: "Action plan for review 2026-12-27-01"
 document_type: "operations-guide"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Claude Opus 5.6"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ design_authority: "Ingo Giebel"
 assessed_commit: "023583ce464d182b62b11c8773a2ea210cae4320"
 planning_baseline: "023583ce464d182b62b11c8773a2ea210cae4320"
 target_release: "v2.2.0"
-plan_status: "open"
+plan_status: "in-progress"
 ~~~
 
 **Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
@@ -56,11 +56,11 @@ related_findings:
   - "F-01"
   - "F-06"
 options_summary: "A: anchor the smooth proxy at the hashrate implied by the opening difficulty and rerun. B: set the opening difficulty to match the initial fleet. C: keep the code, disclose the 14.6% surplus, and withdraw the attributions to block production."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Anchor the switched-off Engine 1 continuous difficulty proxy to the equilibrium hashrate implied by initial_difficulty (900.97 EH/s), rerun the 32-coalition ablation and Round 14 switched-off cells, and update active manuscript and overview surfaces while keeping accepted historical M3 and M4 showcases frozen at 2071fa2."
 ~~~
 
 ### 2.2 D-02 — Counterfactual for the switched-off fee link
@@ -79,11 +79,11 @@ title: "Counterfactual for the switched-off fee link"
 related_findings:
   - "F-04"
 options_summary: "A: bound the queue or the clearing fee when the link is off. B: keep the design and remove the fee outcome from the attribution. C: keep both and explain the implausible values."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Keep the configured physical mempool eviction cap mempool_eviction_limit_wu active and hold clearing_fee_sat_per_vb at initial_clearing_fee_sat_per_vb when the Engine 4 fee-thermostat link is switched off, introducing zero hard-coded constants under PSM-REQ-002."
 ~~~
 
 ### 2.3 D-03 — Treatment of the pruned holding inputs in Round 20
@@ -103,11 +103,11 @@ related_findings:
   - "F-08"
   - "F-09"
 options_summary: "A: report the limitation and keep the sealed results. B: plan a new round with protected inputs, and keep Round 20 as it is. C: replace the Round 20 results by a rerun."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Preserve all sealed Round 20 results and provenance digests unchanged; export architecture snapshots for all three seeds, disclose disconnected holding and drawdown channels, unarchived Rust hyperparameter selection, and the thirteen scale-run parameter changes, and add opt-in protected-input and reachability-enforcing pruning tests in powsec-core."
 ~~~
 
 ### 2.4 D-04 — Purpose of the hosted check
@@ -126,11 +126,11 @@ title: "Purpose of the hosted check"
 related_findings:
   - "F-26"
 options_summary: "A: install pinned tools with verified digests in the workflow. B: use an own runner that has the tools. C: remove the workflow and state that validation is local."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Install pinned, SHA-256-verified releases of gitleaks, typos, taplo, uv, and the pinned Rust toolchain in .github/workflows/check.yml under ENG-007 and VCS-032, and emit an explicit hosted-runner report note when the non-public project-scaffolder binary is absent while keeping generated docs/TESTING-STANDARD.md frozen."
 ~~~
 
 ### 2.5 D-05 — Counting rule and wording for the main tests
@@ -150,11 +150,11 @@ related_findings:
   - "F-03"
   - "F-13"
 options_summary: "A: keep one total of 338, write planned instead of pre-registered, and show S01 and S12 separately. B: count only tests whose plan states a pass rule. C: keep the present wording."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Replace pre-registered with planned before the run across manuscript, Zenodo metadata, catalog, and status documents, retain the 338-row catalog denominator, and derive and print exact pass counts under each rule (25/338 catalog, 24/326 excluding S01, 22/338 dual-null S12, 26/338 original S07)."
 ~~~
 
 ### 2.6 D-06 — Serializer of the supplementary workbook
@@ -173,11 +173,11 @@ title: "Serializer of the supplementary workbook"
 related_findings:
   - "F-24"
 options_summary: "A: force the serializer of the standard library in the builder. B: pin lxml in a lock file and document it."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Force standard-library XML serialization in supplementary/build_supplementary.py so workbook bytes do not depend on optional lxml presence, record supplementary/requirements.lock and docs/SOFTWARE.md entries, and run build_supplementary.py --verify in check-full.sh."
 ~~~
 
 ### 2.7 D-07 — Depth of the correction of the literature register
@@ -197,11 +197,11 @@ related_findings:
   - "F-21"
   - "F-41"
 options_summary: "A: label the generic paragraph, remove clearly unrelated works, and state the limits. B: screen all 1,161 works again with two passes and write a contribution for each. C: publish only the works that the paper cites."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Relabel repeated topic paragraphs in literature records as topic inclusion rationales rather than source-specific findings, remove off-domain keyword collisions, disclose the 1,200-character abstract preview cut, separate curated additions from the screened M1 corpus, and normalize author and venue metadata."
 ~~~
 
 ### 2.8 D-08 — Version and tag of the manuscript
@@ -221,11 +221,11 @@ related_findings:
   - "F-22"
   - "F-23"
 options_summary: "A: release the corrected manuscript as version 2.2.0 with a new tag. B: keep version 2.1.0 and move the existing tag. C: keep the version and link a commit in the metadata."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Target release v2.2.0 for the expanded manuscript without altering frozen v2.1.0; align pre-release workspace and Zenodo metadata to 2.2.0-alpha.1 while M5 prospective evaluation runs, synchronize keywords and Round 1-20 reproducibility tables, and enforce path and tag checks in release_seal_gate.rs without creating an unauthorized v2.2.0 tag."
 ~~~
 
 ### 2.9 D-09 — Named miners in PSM-REQ-005
@@ -244,11 +244,11 @@ title: "Named miners in PSM-REQ-005"
 related_findings:
   - "F-38"
 options_summary: "A: amend the requirement so that the companies are examples. B: add BTDR to the data and the cohorts."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-27"
+rationale_and_constraints: "Amend PSM-REQ-005 in BINDING-REQUIREMENTS.md and concept/CONCEPT.md so named AI/HPC-pivot tickers (such as CORZ, WULF, IREN) are illustrative cohort examples rather than an exhaustive mandatory ticker list, keeping frozen M1 dataset manifests untouched."
 ~~~
 
 ## 3. Ordered action packages
