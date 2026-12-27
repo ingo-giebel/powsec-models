@@ -2,11 +2,11 @@
 title: "BIP 22: getblocktemplate - Fundamentals"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0022.mediawiki`). Inspected abstract and bibliographic scope (204 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `12552` bytes, SHA-256 `6338d8e3602db6e55d62838fe1095fca37a461de34116c9eec86729ff128450b`) and full registry metadata snapshot (SHA-256 `289dd17b410da21f9e1ef1bba5b00eb8c05efd48d4e8d84a96c40f65bb48025f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0022.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Bitcoin BIPs; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `12552` bytes, SHA-256 `6338d8e3602db6e55d62838fe1095fca37a461de34116c9eec86729ff128450b`) and full registry metadata snapshot (SHA-256 `c42717161a5745f584a42dcc3ff311e9f1c35925be0acd590c57f795335a08cd`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

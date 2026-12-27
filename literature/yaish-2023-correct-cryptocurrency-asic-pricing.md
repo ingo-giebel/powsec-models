@@ -2,11 +2,11 @@
 title: "Correct Cryptocurrency ASIC Pricing: Are Miners Overpaying?"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `DataCite` (DOI `10.4230/lipics.aft.2023.2`, arXiv `2002.11064`, OpenAlex `W7223747938`). Inspected abstract and bibliographic scope (172 characters of registry abstract text; `9` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1160250` bytes, SHA-256 `19a86fd363b1caa076ddf6f60c1b940a76fa792f1a1865f843fae3323ab48bc3`) and full registry metadata snapshot (SHA-256 `3b43ab2cf4ff10d3817eb0fa450363ed217e175bd3d7e508954515b4f3b4a05b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `DataCite` (DOI `10.4230/lipics.aft.2023.2`, arXiv `2002.11064`, OpenAlex `W7223747938`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by DataCite; `9` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1160250` bytes, SHA-256 `19a86fd363b1caa076ddf6f60c1b940a76fa792f1a1865f843fae3323ab48bc3`) and full registry metadata snapshot (SHA-256 `948c8c4311e0cbac150ce39177db6410c388cebada114b96c3a605785762e5e0`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

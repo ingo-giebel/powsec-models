@@ -2,11 +2,11 @@
 title: "Bitcoin Core Consensus Difficulty Adjustment Implementation (src/pow.cpp)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bitcoin/v28.0/src/pow.cpp`). Inspected abstract and bibliographic scope (198 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `5935` bytes, SHA-256 `0431aede1a788821e9f67660b2928ed8408b5098d1300ef2a5c3204bcc0be7a8`) and full registry metadata snapshot (SHA-256 `ce4fa278791372f13ae2f2d275b12231a892a2af5dc1cba1377eeb32365afde9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bitcoin/v28.0/src/pow.cpp`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `5935` bytes, SHA-256 `0431aede1a788821e9f67660b2928ed8408b5098d1300ef2a5c3204bcc0be7a8`) and full registry metadata snapshot (SHA-256 `7d2f1a1e63503d4ad92f38ec2623bc1826fda92952137a1b10491eff9239f373`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

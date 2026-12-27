@@ -2,11 +2,11 @@
 title: "BIP 331: Ancestor Package Relay"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0331.mediawiki`). Inspected abstract and bibliographic scope (113 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `28629` bytes, SHA-256 `41e672652bd3f337ad492236a1bd2687be900a78eaf8e66c2adf2a9c32e05ed6`) and full registry metadata snapshot (SHA-256 `041c7da09375addf7305f348ca117dc83037f3eeb860d4c491d4dd81fd9ae11e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0331.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `28629` bytes, SHA-256 `41e672652bd3f337ad492236a1bd2687be900a78eaf8e66c2adf2a9c32e05ed6`) and full registry metadata snapshot (SHA-256 `c5e0c2a3b9f6d4b3a16faf23590f7262c1c2a3710cf5e127ef269925b7fc2ca4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

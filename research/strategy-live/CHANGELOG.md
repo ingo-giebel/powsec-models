@@ -2,17 +2,33 @@
 title: "PoW Security Models live record of the strategies changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live record of the strategies changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "research/strategy-live/reproduce_from_github.py"
+  - "research/strategy-live/README.md"
+  - ".gitignore"
+breaking: false
+```
+
+Adds `reproduce_from_github.py` for turnkey independent GitHub reproduction of the thirteen frozen strategies (materializing `root/`, verifying `HASHES.txt` with `provenance.csv` redaction cross-checks, optionally fetching public data and rebuilding `root/round10/networks.npz`, and invoking `live.py --replay`) without altering any frozen file hash in `HASHES.txt`. Updates `README.md` with step-by-step reproduction instructions and adds `.gitignore` rules for `research/strategy-live/root/`, `work.pkl*`, and `replay.pkl`.
 
 ## CHG-20261225-001
 

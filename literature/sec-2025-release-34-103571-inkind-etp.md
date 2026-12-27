@@ -2,11 +2,11 @@
 title: "Order Approving Proposed Rule Changes to Permit In-Kind Creations and Redemptions for Crypto Exchange-Traded Products (Release No. 34-103571)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `SEC Regulatory Order` (canonical URL `https://www.sec.gov/files/rules/sro/nasdaq/2025/34-103571.pdf`). Inspected abstract and bibliographic scope (233 characters of registry abstract text; normative regulatory artifact, `n/a` scholarly citation-index count, authority scored by legal and normative status). A verified local artifact (`application/pdf`, `110667` bytes, SHA-256 `2421754b2f081c4025bc0370eae9297ae0684da085ecbbed7a27b27e3a810a93`) and full registry metadata snapshot (SHA-256 `7c147221d3c6a26ae0f4db3b2bca579057aba8d60b971452c770a5cfb25046d8`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `SEC Regulatory Order` (canonical URL `https://www.sec.gov/files/rules/sro/nasdaq/2025/34-103571.pdf`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by SEC Regulatory Order; normative regulatory artifact, `n/a` scholarly citation-index count, authority scored by legal and normative status). A verified local artifact (`application/pdf`, `110667` bytes, SHA-256 `2421754b2f081c4025bc0370eae9297ae0684da085ecbbed7a27b27e3a810a93`) and full registry metadata snapshot (SHA-256 `148a45d7428525af31e1571168944a936a7caec4d098c3221de12d39cbdfb814`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

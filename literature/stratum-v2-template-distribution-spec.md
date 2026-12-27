@@ -2,11 +2,11 @@
 title: "Stratum V2 Protocol Specification: Template Distribution Subprotocol"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/stratum-mining/sv2-spec/main/07-Template-Distribution-Protocol.md`). Inspected abstract and bibliographic scope (121 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `23064` bytes, SHA-256 `7b233e59e5f3619cb8a9c258ff609e126ab59f4e8ebe627746534b8bc3e5081f`) and full registry metadata snapshot (SHA-256 `0cf95b2c01dd66c106738ce326b5c13e7fc205c17f4d2b20a3b5f6c34a924682`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/stratum-mining/sv2-spec/main/07-Template-Distribution-Protocol.md`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `23064` bytes, SHA-256 `7b233e59e5f3619cb8a9c258ff609e126ab59f4e8ebe627746534b8bc3e5081f`) and full registry metadata snapshot (SHA-256 `e94df5964d5c8c4707bcf45918bfa4b379fb92a43c49ca667eeaf3af14918b7d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "BIP 91: Reduced threshold Segwit MASF"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0091.mediawiki`). Inspected abstract and bibliographic scope (214 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `6634` bytes, SHA-256 `4f28735675d118cbdf49c995bdc373d737d754c266561bc08f3b4e2ee1b0ed91`) and full registry metadata snapshot (SHA-256 `77a38642d19ae43067c3586cb640a26a90d822d1a7283d2b1ed2e1004376b871`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0091.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Bitcoin BIPs; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `6634` bytes, SHA-256 `4f28735675d118cbdf49c995bdc373d737d754c266561bc08f3b4e2ee1b0ed91`) and full registry metadata snapshot (SHA-256 `d51f944d039c57008647677a93f94831912ea4d953d84e8af7cd3385c13bdcb9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

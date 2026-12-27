@@ -2,11 +2,11 @@
 title: "BIP 9: Version Bits with Timeout and Delay"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -72,7 +72,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0009.mediawiki`). Inspected abstract and bibliographic scope (117 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `14058` bytes, SHA-256 `0ffa7b1ad84e1f32c7499d8a8756721c737037cbc91c825d05d11640ed5fedda`) and full registry metadata snapshot (SHA-256 `e3d070f2c8e0fc76cfcd2e04036cc9658692bd2cd5bfed999821e8e14f205642`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0009.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `14058` bytes, SHA-256 `0ffa7b1ad84e1f32c7499d8a8756721c737037cbc91c825d05d11640ed5fedda`) and full registry metadata snapshot (SHA-256 `c64d606404ba5c793e0434ef7abd39e457328a837b5d69df81a8690fcdab2416`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

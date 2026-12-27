@@ -2,11 +2,11 @@
 title: "BIP 148: Mandatory activation of segwit deployment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0148.mediawiki`). Inspected abstract and bibliographic scope (177 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `4224` bytes, SHA-256 `bcea0adbdec3456dd361684f1d01ce6fd9e9b9d06dbed9723e827ed62346889a`) and full registry metadata snapshot (SHA-256 `8885eb485a057368adf6c2a16040695c92feae1cfb7944febcd3e39251a08779`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0148.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Bitcoin BIPs; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `4224` bytes, SHA-256 `bcea0adbdec3456dd361684f1d01ce6fd9e9b9d06dbed9723e827ed62346889a`) and full registry metadata snapshot (SHA-256 `f8cdc02d7dc2e7678672ce922ed2e19f9c76dff5a1b8f382162e26c798c6eba7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

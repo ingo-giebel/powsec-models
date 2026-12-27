@@ -2,11 +2,11 @@
 title: "Practical Hash-based Owen Scrambling"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `JCGT Archival Journal` (canonical URL `https://jcgt.org/published/0009/04/01/paper.pdf`). Inspected abstract and bibliographic scope (211 characters of registry abstract text; peer-reviewed journal article without a resolvable citation-index entry, `n/a` scholarly citation-index count, authority scored by venue and canonical-anchor status). A verified local artifact (`application/pdf`, `2004409` bytes, SHA-256 `a9a2ec8485a9ef79ef4c1298adb8e58f2a7ca88a6b5a386dc64189954be0f7f3`) and full registry metadata snapshot (SHA-256 `57aeb0a5bfbe2e02c2667b624005ecfff5bc9676cc9c50c25d0eb2b1e9982ba1`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `JCGT Archival Journal` (canonical URL `https://jcgt.org/published/0009/04/01/paper.pdf`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by JCGT Archival Journal; peer-reviewed journal article without a resolvable citation-index entry, `n/a` scholarly citation-index count, authority scored by venue and canonical-anchor status). A verified local artifact (`application/pdf`, `2004409` bytes, SHA-256 `a9a2ec8485a9ef79ef4c1298adb8e58f2a7ca88a6b5a386dc64189954be0f7f3`) and full registry metadata snapshot (SHA-256 `23dee1c215410cff014d66e52d6762c10a4e7c3df4381da9bd4ef479ba26be9d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

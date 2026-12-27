@@ -2,11 +2,11 @@
 title: "miningpool-observer: Template-Fingerprinting and Proxy-Pool Consolidation Methodology for Bitcoin Mining Pools"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Measurement Corpus` (canonical URL `https://github.com/0xb10c/miningpool-observer`). Inspected abstract and bibliographic scope (307 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `2462` bytes, SHA-256 `da24316efa831d8dbd8b43b2e7ee9f9c0331352a8d352a139b39f5abe3ba98fe`) and full registry metadata snapshot (SHA-256 `91f00161ec00fb7f215f6f21af53ed41c4b686f528082df025f3e74755b6dfa4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Measurement Corpus` (canonical URL `https://github.com/0xb10c/miningpool-observer`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Measurement Corpus; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `2462` bytes, SHA-256 `da24316efa831d8dbd8b43b2e7ee9f9c0331352a8d352a139b39f5abe3ba98fe`) and full registry metadata snapshot (SHA-256 `f155723cf3f1e81687f60a8c385a0604dea4ea5f31d0dd8ee655d7559cef8646`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

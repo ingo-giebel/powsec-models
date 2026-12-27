@@ -2,11 +2,11 @@
 title: "BIP 141: Segregated Witness (Consensus Layer)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -68,7 +68,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0141.mediawiki`). Inspected abstract and bibliographic scope (121 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `26314` bytes, SHA-256 `d72409335872a32494f75e7547589abf4b3b23b6beebe6bc6999c7a84b135e2c`) and full registry metadata snapshot (SHA-256 `99b2dfa240bc5cd53b9939230d5beaaf6aac08aa0f625c8c4284e5c2899d64d5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0141.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `26314` bytes, SHA-256 `d72409335872a32494f75e7547589abf4b3b23b6beebe6bc6999c7a84b135e2c`) and full registry metadata snapshot (SHA-256 `3b0fcebd632ff46107971681da6d0dc6d39cda21987ed426253fe115f3b17cb0`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

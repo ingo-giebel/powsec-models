@@ -2,11 +2,11 @@
 title: "BIP 90: Buried Deployments"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0090.mediawiki`). Inspected abstract and bibliographic scope (173 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `6318` bytes, SHA-256 `a281b5b059c6f9286f1ef83f698e38942bd4ad18651404f25da0ad440d9bbc80`) and full registry metadata snapshot (SHA-256 `bbe7d57681d4a8842f2ef0a8692a2b1ded3725f79cd930eb705a1cdb87c7c3e7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0090.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Bitcoin BIPs; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `6318` bytes, SHA-256 `a281b5b059c6f9286f1ef83f698e38942bd4ad18651404f25da0ad440d9bbc80`) and full registry metadata snapshot (SHA-256 `1788c43323dcc73cf9fdb3abd5da643a5cd5e0f6cb633fd5734b4241144fe4e9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

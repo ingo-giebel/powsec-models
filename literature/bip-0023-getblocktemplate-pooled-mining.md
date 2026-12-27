@@ -2,11 +2,11 @@
 title: "BIP 23: getblocktemplate - Pooled Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0023.mediawiki`). Inspected abstract and bibliographic scope (204 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `13828` bytes, SHA-256 `31eba1eca15137cc60f5012b05394be87b2f666b50f8012b04f3d3dce4422ae6`) and full registry metadata snapshot (SHA-256 `843476dc94910eb8f1fc11e1f730adc348bb27fdd77eee5efbe091778a2f791e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0023.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Bitcoin BIPs; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `13828` bytes, SHA-256 `31eba1eca15137cc60f5012b05394be87b2f666b50f8012b04f3d3dce4422ae6`) and full registry metadata snapshot (SHA-256 `b3c4eba2fe039c14adc61a4db79e5b692a53076f313e20d78f01cc296125b236`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Backtesting Expected Shortfall"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -64,7 +64,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2292483766`). Inspected abstract and bibliographic scope (190 characters of registry abstract text; `13` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata and abstract provenance (SHA-256 `8d9358358ab07ff025f50b0e7b6039b2688ba32f6be3bf6d8dfcaa25eb747d7b`) are staged outside version control under gitignored `literature/downloads/metadata/acerbi-2014-backtesting-expected-shortfall.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2292483766`). Inspected bibliographic registry record and project screening scope (no verbatim registry abstract returned by OpenAlex; `13` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata provenance (SHA-256 `3ea865e0cd77861017dc2b56f66318bdea42503bbf2499a57ce5752225b0690d`) is staged outside version control under gitignored `literature/downloads/metadata/acerbi-2014-backtesting-expected-shortfall.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

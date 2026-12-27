@@ -2,11 +2,11 @@
 title: "Shadow-Bitcoin: Scalable Simulation via Direct Execution of Multi-threaded Applications"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -64,7 +64,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2207823432`; indexed venue `USENIX CSET`). Inspected abstract and bibliographic scope (180 characters of registry abstract text; `72` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `3399853` bytes, SHA-256 `6970876913290fe65e1cb72196ba71a6bbc752b32d7cda320b1beec948ea7612`) and full registry metadata snapshot (SHA-256 `2173b8bb5ecd43ef0cce171903fadbe8b8ac7e6ee0c9cb7ee4967b22d772e22b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2207823432`; indexed venue `USENIX CSET`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by OpenAlex; `72` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `3399853` bytes, SHA-256 `6970876913290fe65e1cb72196ba71a6bbc752b32d7cda320b1beec948ea7612`) and full registry metadata snapshot (SHA-256 `488ccebf288351b0300172aaca11b53c6232ce2aeebe394912ed257695323d1d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

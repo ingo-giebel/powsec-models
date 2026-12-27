@@ -2,11 +2,11 @@
 title: "Beyond the Square Root: Evidence for Logarithmic Dependence of Market Impact on Size and Participation Rate"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1142/s2382626615500045`, arXiv `1412.2152`, OpenAlex `W1827313970`). Inspected abstract and bibliographic scope (163 characters of registry abstract text; `126` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `4723364` bytes, SHA-256 `b3b140e726298ae693e286bb4e08364298cf3a9c3f99dc1fd636d25ee7a740d1`) and full registry metadata snapshot (SHA-256 `f8a239d9b73d86ef861785de681b25b0180e185f792dd49e570fecdc2c171a9c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1142/s2382626615500045`, arXiv `1412.2152`, OpenAlex `W1827313970`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by OpenAlex; `126` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `4723364` bytes, SHA-256 `b3b140e726298ae693e286bb4e08364298cf3a9c3f99dc1fd636d25ee7a740d1`) and full registry metadata snapshot (SHA-256 `a89047dd245afcb9262cb6de23d91e7181fc787db8788dc529ec41f0a6a4464f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

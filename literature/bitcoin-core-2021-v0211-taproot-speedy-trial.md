@@ -2,11 +2,11 @@
 title: "Bitcoin Core version 0.21.1 Release Notes: Taproot Speedy Trial Activation Parameters"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin Core` (canonical URL `https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-0.21.1.md`). Inspected abstract and bibliographic scope (190 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `8939` bytes, SHA-256 `d97670674ac3aa5b91749b27ee14a0afa26c3612268f6eccd5d0f5a85cdf0ec1`) and full registry metadata snapshot (SHA-256 `761b3d9cac988bdec81b43efff6ad52c070828a18720a1958454d770c84501ba`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin Core` (canonical URL `https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-0.21.1.md`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Bitcoin Core; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `8939` bytes, SHA-256 `d97670674ac3aa5b91749b27ee14a0afa26c3612268f6eccd5d0f5a85cdf0ec1`) and full registry metadata snapshot (SHA-256 `511dc6eacf92c1181161a2900728ee3ddca8ff882b232fb24a69e4b0a5a4b04b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

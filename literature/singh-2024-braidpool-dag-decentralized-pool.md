@@ -2,11 +2,11 @@
 title: "Braidpool: Decentralized Bitcoin Mining Pool Using a DAG Sharechain and Payment Channels"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/braidpool/braidpool/blob/main/docs/braidpool_spec.md`). Inspected abstract and bibliographic scope (165 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `44436` bytes, SHA-256 `b7420936bae8719a15d1481df107afc8a31ce8e2cdaaa1ee180a3485d9edb3b9`) and full registry metadata snapshot (SHA-256 `f21afe3f0df08f5cecb9373d9e110a6079cea0b4f4700f0a03f0863ef61f9125`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/braidpool/braidpool/blob/main/docs/braidpool_spec.md`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `44436` bytes, SHA-256 `b7420936bae8719a15d1481df107afc8a31ce8e2cdaaa1ee180a3485d9edb3b9`) and full registry metadata snapshot (SHA-256 `b2b5260e397671c4705f70b51b298c8289d08e89bfb3b328194b74398a2fb4d5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

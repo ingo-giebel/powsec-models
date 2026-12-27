@@ -2,11 +2,11 @@
 title: "PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Technical Report` (canonical URL `https://www.pcg-random.org/pdf/hmc-cs-2014-0905.pdf`). Inspected abstract and bibliographic scope (282 characters of registry abstract text; technical report without a resolvable citation-index entry, `n/a` scholarly citation-index count, authority scored by deployment and canonical-anchor status). A verified local artifact (`application/pdf`, `2326958` bytes, SHA-256 `7e516ebe5de1a2c6d3ed16cc76e7b5cd5d501fbc7faeeb7bd7ff0cbc699ed7dd`) and full registry metadata snapshot (SHA-256 `0677186939a34a576da61ccde8b55e0d642ef486178240da19d2e0be3e4ee8e6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Technical Report` (canonical URL `https://www.pcg-random.org/pdf/hmc-cs-2014-0905.pdf`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Technical Report; technical report without a resolvable citation-index entry, `n/a` scholarly citation-index count, authority scored by deployment and canonical-anchor status). A verified local artifact (`application/pdf`, `2326958` bytes, SHA-256 `7e516ebe5de1a2c6d3ed16cc76e7b5cd5d501fbc7faeeb7bd7ff0cbc699ed7dd`) and full registry metadata snapshot (SHA-256 `702a7da94f2739c426b0d95ed8bf1cc0c0a2861d038c0aebad75f5e37dd99ed3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

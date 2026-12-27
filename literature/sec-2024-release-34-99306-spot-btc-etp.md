@@ -2,11 +2,11 @@
 title: "Order Granting Accelerated Approval of Proposed Rule Changes to List and Trade Bitcoin-Based Commodity-Based Trust Shares and Trust Units (Release No. 34-99306)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `SEC Regulatory Order` (canonical URL `https://www.sec.gov/files/rules/sro/nysearca/2024/34-99306.pdf`). Inspected abstract and bibliographic scope (307 characters of registry abstract text; normative regulatory artifact, `n/a` scholarly citation-index count, authority scored by legal and normative status). A verified local artifact (`application/pdf`, `319696` bytes, SHA-256 `9dc12e834786e2cfe35da1366242c1ee65124842a57811b6c986380976b7146c`) and full registry metadata snapshot (SHA-256 `246eb12070be45eb7b4029f9c3f4d953347cf22e389c0f1ee044852c05da26d8`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `SEC Regulatory Order` (canonical URL `https://www.sec.gov/files/rules/sro/nysearca/2024/34-99306.pdf`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by SEC Regulatory Order; normative regulatory artifact, `n/a` scholarly citation-index count, authority scored by legal and normative status). A verified local artifact (`application/pdf`, `319696` bytes, SHA-256 `9dc12e834786e2cfe35da1366242c1ee65124842a57811b6c986380976b7146c`) and full registry metadata snapshot (SHA-256 `64bf76461dd65aea39918505b2e4d5471e2073f8af0fc0a64bf6eb5d4271e58b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

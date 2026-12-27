@@ -2,11 +2,11 @@
 title: "Ordinals Inscription Theory and Runes Fungible-Token Protocol Specification (Block 840,000)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/ordinals/ord/blob/master/docs/src/runes.md`). Inspected abstract and bibliographic scope (306 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `5604` bytes, SHA-256 `382a62ea6d29d6ebf47e653b20b31ae0b1a35c380147a97de1e0bde28b7588e7`) and full registry metadata snapshot (SHA-256 `dd2dafbac1aa762f9a02d691818160f42b60764459bc5d8a7c24b044de79abc0`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/ordinals/ord/blob/master/docs/src/runes.md`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `5604` bytes, SHA-256 `382a62ea6d29d6ebf47e653b20b31ae0b1a35c380147a97de1e0bde28b7588e7`) and full registry metadata snapshot (SHA-256 `d08e094e3d549381e18e754c82034259018b9edd32c51136154699168653ead5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

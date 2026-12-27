@@ -2,11 +2,11 @@
 title: "BetterHash Mining Protocol Specification"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/TheBlueMatt/bips/blob/betterhash/bip-XXXX.mediawiki`). Inspected abstract and bibliographic scope (188 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `85377` bytes, SHA-256 `a8aa09096dcc79d7cecbb5e265c40c575143970364ec90fed814825cdaa3de90`) and full registry metadata snapshot (SHA-256 `e4e55a50686b7c6ade5b291a7812d34cd5314a3d0825d0f567a25c125b5d42a9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/TheBlueMatt/bips/blob/betterhash/bip-XXXX.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `85377` bytes, SHA-256 `a8aa09096dcc79d7cecbb5e265c40c575143970364ec90fed814825cdaa3de90`) and full registry metadata snapshot (SHA-256 `f0260f87982cb3fc47c4077915173fcfa2a47897da98983047c7d91007bc0e3f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

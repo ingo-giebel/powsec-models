@@ -2,11 +2,11 @@
 title: "A Transaction Fee Market Exists Without a Block Size Limit"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Grey Literature Specification` (canonical URL `https://www.bitcoinunlimited.info/resources/feemarket.pdf`). Inspected abstract and bibliographic scope (202 characters of registry abstract text; unrefereed working paper without a resolvable citation-index entry, `n/a` scholarly citation-index count, authority scored by historical practitioner influence). A verified local artifact (`application/pdf`, `1372439` bytes, SHA-256 `6ca62f9e34d2044f14a4b8fb447baacece4a0f70293fef249eda274b5a56bc7a`) and full registry metadata snapshot (SHA-256 `90692f39f7470c05fe6c1e90084f5b4ab563584a7d0e585ea5508af3fc09ebd5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Grey Literature Specification` (canonical URL `https://www.bitcoinunlimited.info/resources/feemarket.pdf`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by `Grey Literature Specification`; unrefereed working paper without a resolvable citation-index entry, `n/a` scholarly citation-index count, authority scored by historical practitioner influence). A verified local artifact (`application/pdf`, `1372439` bytes, SHA-256 `6ca62f9e34d2044f14a4b8fb447baacece4a0f70293fef249eda274b5a56bc7a`) and full registry metadata snapshot (SHA-256 `b1c6c549c46e8466a96592ea519c53b16714b8afcbbdc62401a3d5391088f7f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

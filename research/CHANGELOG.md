@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.19.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "research/README.md"
+  - "research/strategy-live/reproduce_from_github.py"
+  - "research/strategy-live/README.md"
+  - "research/strategy-live/CHANGELOG.md"
+  - "research/provenance.csv"
+breaking: false
+```
+
+Adds turnkey independent GitHub reproduction (`strategy-live/reproduce_from_github.py`) for the thirteen frozen live strategies without modifying any file hash in `strategy-live/HASHES.txt`, registers the new script in `provenance.csv` (`848` verified files in `README.md`), and documents clone-to-replay instructions in `strategy-live/README.md`.
 
 ## CHG-20261227-001
 

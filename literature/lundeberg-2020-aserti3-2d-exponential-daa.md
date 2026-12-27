@@ -2,11 +2,11 @@
 title: "ASERT ('aserti3-2d') Exponentially Weighted Difficulty Adjustment Algorithm Specification"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -64,7 +64,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/bitcoincashorg/bitcoincash.org/blob/master/spec/2020-11-15-asert.md`). Inspected abstract and bibliographic scope (210 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `19425` bytes, SHA-256 `f8a62ac73b377b52409489f32b1e7c7f11a56c790a253ad84261b6c0487c064f`) and full registry metadata snapshot (SHA-256 `2b2a65af09a0da1ca04cbddf1e6750458be3a132419aa37b30922e552ec478f0`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/bitcoincashorg/bitcoincash.org/blob/master/spec/2020-11-15-asert.md`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `19425` bytes, SHA-256 `f8a62ac73b377b52409489f32b1e7c7f11a56c790a253ad84261b6c0487c064f`) and full registry metadata snapshot (SHA-256 `87d433dbe60d985aaa9ec073f8f7835d0651beb7eaff6b05d0f89e8731af9a8b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

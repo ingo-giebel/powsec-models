@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.3"
+version: "0.6.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,69 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/acerbi-2014-backtesting-expected-shortfall.md"
+  - "literature/artforz-2011-bitcoin-timewarp-off-by-one.md"
+  - "literature/b10c-2021-miningpool-observer-template-attribution.md"
+  - "literature/bernstein-2008-chacha-variant-salsa20.md"
+  - "literature/bip-0008-version-bits-lockin-height.md"
+  - "literature/bip-0009-version-bits-soft-fork.md"
+  - "literature/bip-0022-getblocktemplate-fundamentals.md"
+  - "literature/bip-0023-getblocktemplate-pooled-mining.md"
+  - "literature/bip-0090-buried-deployments.md"
+  - "literature/bip-0091-reduced-threshold-segwit-masf.md"
+  - "literature/bip-0094-testnet4.md"
+  - "literature/bip-0113-median-time-past.md"
+  - "literature/bip-0125-replace-by-fee.md"
+  - "literature/bip-0141-segregated-witness.md"
+  - "literature/bip-0148-mandatory-activation-segwit-uasf.md"
+  - "literature/bip-0310-stratum-version-rolling.md"
+  - "literature/bip-0320-version-bits-general-purpose.md"
+  - "literature/bip-0331-ancestor-package-relay.md"
+  - "literature/bip-0341-taproot-segwit-v1.md"
+  - "literature/bip-0343-mandatory-activation-taproot.md"
+  - "literature/bip-0431-truc-topology-restrictions.md"
+  - "literature/bip-0433-pay-to-anchor.md"
+  - "literature/bitcoin-core-2021-v0211-taproot-speedy-trial.md"
+  - "literature/bitcoin-core-2024-v28-full-rbf-package-relay.md"
+  - "literature/bitcoin-core-pow-cpp-consensus-daa.md"
+  - "literature/burley-2020-practical-hash-owen-scrambling.md"
+  - "literature/corallo-2018-betterhash-decentralized-mining.md"
+  - "literature/donier-2015-million-metaorder-market-impact.md"
+  - "literature/heilman-2015-eclipse-attacks-bitcoin-p2p.md"
+  - "literature/ieee-2019-std-754-floating-point.md"
+  - "literature/law-2015-simulation-modeling-analysis.md"
+  - "literature/lewenberg-2015-bitcoin-mining-pools-cooperative.md"
+  - "literature/lundeberg-2020-aserti3-2d-exponential-daa.md"
+  - "literature/miller-2013-feather-forks-sub50-blacklist.md"
+  - "literature/miller-2015-shadow-bitcoin-scalable-simulation.md"
+  - "literature/nakamoto-2008-bitcoin-whitepaper.md"
+  - "literature/ocean-2024-datum-decentralized-template-protocol.md"
+  - "literature/oneill-2014-pcg-family-simple.md"
+  - "literature/rizun-2015-transaction-fee-market-without-limit.md"
+  - "literature/rodarmor-2024-ordinals-runes-protocol-spec.md"
+  - "literature/sec-2024-release-34-99306-spot-btc-etp.md"
+  - "literature/sec-2025-release-34-103571-inkind-etp.md"
+  - "literature/singh-2024-braidpool-dag-decentralized-pool.md"
+  - "literature/sobol-1993-sensitivity-estimates-nonlinear.md"
+  - "literature/stratum-v2-job-declaration-spec.md"
+  - "literature/stratum-v2-template-distribution-spec.md"
+  - "literature/voight-2011-p2pool-decentralized-mining-pool.md"
+  - "literature/yaish-2023-correct-cryptocurrency-asic-pricing.md"
+  - "literature/zarinelli-2015-beyond-square-root-impact.md"
+  - "literature/zawy12-2018-lwma-difficulty-algorithms.md"
+breaking: false
+```
+
+Remediates all 50 literature records where the internal `curated_note` string was previously stored in the metadata JSON `abstract` field and described as registry abstract text in Section 3 (*Inspected scope*): sets `abstract` to `null` in the gitignored `literature/downloads/metadata/<slug>.json` copies while preserving `curated_note`, updates each record's Section 3 to remove the false registry-abstract character count and state the actual verification basis (keeping all staged local artifact statements and digests intact for the 45 records with local artifacts), updates the recorded metadata JSON SHA-256 digests, and patch-bumps each affected record to `0.1.3`. This covers the 36 flagged specification, disclosure, standard, and monograph records plus 14 additional exact-match records identified across the full 1,161-record metadata scan (all 14 of which also carry staged local artifacts, except `acerbi-2014-backtesting-expected-shortfall` which is metadata-only).
 
 ## CHG-20261227-001
 

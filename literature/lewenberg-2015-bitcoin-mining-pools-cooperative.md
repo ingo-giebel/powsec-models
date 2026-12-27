@@ -2,11 +2,11 @@
 title: "Bitcoin Mining Pools: A Cooperative Game Theoretic Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -76,7 +76,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2263222003`, canonical URL `https://www.ifaamas.org/Proceedings/aamas2015/aamas/p919.pdf`; indexed venue `IFAAMAS Proceedings`). Inspected abstract and bibliographic scope (188 characters of registry abstract text; `177` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `719801` bytes, SHA-256 `9ceea4875b31b4647a55aa6dfb47be9788477d6d3428a7ded1091bc835d24b8e`) and full registry metadata snapshot (SHA-256 `d83007a4e47c7d14438f5349d0716b702db78db6221c905058f46d3dbe47d0f3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2263222003`, canonical URL `https://www.ifaamas.org/Proceedings/aamas2015/aamas/p919.pdf`; indexed venue `IFAAMAS Proceedings`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by OpenAlex; `177` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `719801` bytes, SHA-256 `9ceea4875b31b4647a55aa6dfb47be9788477d6d3428a7ded1091bc835d24b8e`) and full registry metadata snapshot (SHA-256 `e0ce929423e08395ca6fef33ae816ca112e466027fac14c4b78542f209267699`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

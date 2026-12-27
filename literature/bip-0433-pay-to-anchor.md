@@ -2,11 +2,11 @@
 title: "BIP 433: Pay to Anchor (P2A)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0433.mediawiki`). Inspected abstract and bibliographic scope (117 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `4041` bytes, SHA-256 `4bc2ce5c186c876fd4ec7be9e7e99d947bcfb793e74c58a4cada580915c451ee`) and full registry metadata snapshot (SHA-256 `d8bed261208587219b5a5555bc398aa2aa6991b717f065179a60de1439628af6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0433.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `4041` bytes, SHA-256 `4bc2ce5c186c876fd4ec7be9e7e99d947bcfb793e74c58a4cada580915c451ee`) and full registry metadata snapshot (SHA-256 `ef6c1684af9f2b7766c344b3315c52e2e528226551527e8d8577fb21dc513874`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

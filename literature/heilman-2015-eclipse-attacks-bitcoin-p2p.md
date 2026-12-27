@@ -2,11 +2,11 @@
 title: "Eclipse Attacks on Bitcoin's Peer-to-Peer Network"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -72,7 +72,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2950226614`; indexed venue `USENIX Security`). Inspected abstract and bibliographic scope (197 characters of registry abstract text; `1034` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `975784` bytes, SHA-256 `8ec187494713fbd2f22faabfd968af13e136395065277cf8dc0452021b75be1c`) and full registry metadata snapshot (SHA-256 `68011f3f94041367c0ad7b012df59e947e6fd4fab83d2c115bd0de8fe811216e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2950226614`; indexed venue `USENIX Security`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by OpenAlex; `1034` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `975784` bytes, SHA-256 `8ec187494713fbd2f22faabfd968af13e136395065277cf8dc0452021b75be1c`) and full registry metadata snapshot (SHA-256 `4ea790449e89ab22f4a4e8de2de9ed37f76949501d42b44ecdc8f7fb80615d7a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "BIP 310: Stratum Protocol Extensions for Version Rolling"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -64,7 +64,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0310.mediawiki`). Inspected abstract and bibliographic scope (108 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `12090` bytes, SHA-256 `f130a8f0235e3ff5a1c8780eec4ff45e7dd9206ad90dcd5546468f109fa33103`) and full registry metadata snapshot (SHA-256 `6ea914a31c69ba0a759f0ecd2f57dc4bbf3c4b122fd902194af5d25bbc6cb5da`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0310.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `12090` bytes, SHA-256 `f130a8f0235e3ff5a1c8780eec4ff45e7dd9206ad90dcd5546468f109fa33103`) and full registry metadata snapshot (SHA-256 `528d30fbc9336ecd08124199c6b324fa0cb81fa60c66d61250824d114f4eb8dd`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

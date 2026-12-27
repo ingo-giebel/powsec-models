@@ -2,11 +2,11 @@
 title: "A Million Metaorder Analysis of Market Impact on the Bitcoin"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1142/s2382626615500082`, arXiv `1412.4503`, OpenAlex `W2953233525`). Inspected abstract and bibliographic scope (222 characters of registry abstract text; `89` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1255803` bytes, SHA-256 `ce3cbceeed52c08f760c688dc00710807c23fef6b2e3ec1d79bcbdf4ec4f7c8a`) and full registry metadata snapshot (SHA-256 `965a59a5e58e8d42f0c4e81edaf262f6fe6f291b3c3f4dc7965f31e0219d2a3d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1142/s2382626615500082`, arXiv `1412.4503`, OpenAlex `W2953233525`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by OpenAlex; `89` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1255803` bytes, SHA-256 `ce3cbceeed52c08f760c688dc00710807c23fef6b2e3ec1d79bcbdf4ec4f7c8a`) and full registry metadata snapshot (SHA-256 `63d20bfeb74597f37beb100aa33a209125d2233736ea125baf7b9f42f0124320`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

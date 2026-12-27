@@ -2,11 +2,11 @@
 title: "DATUM: Decentralized Alternative Templates for Universal Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/OCEAN-xyz/datum_gateway`). Inspected abstract and bibliographic scope (174 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `14603` bytes, SHA-256 `2ab47934b4ff0e3c8a85d4646a3511c7ea67a9ca0043ae9731b2f1ba3f6a4d7a`) and full registry metadata snapshot (SHA-256 `82cfc61b12b3a51320ad6bc0d0b584cced0a6c449dcbc8a7a34a5e3a81f86968`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/OCEAN-xyz/datum_gateway`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `14603` bytes, SHA-256 `2ab47934b4ff0e3c8a85d4646a3511c7ea67a9ca0043ae9731b2f1ba3f6a4d7a`) and full registry metadata snapshot (SHA-256 `1e19bea37439243afa75ac39a2c439a691a45f0dcf6d1fc93c7a6d70e197988a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

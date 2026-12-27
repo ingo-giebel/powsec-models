@@ -2,11 +2,11 @@
 title: "BIP 343: Mandatory activation of taproot deployment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -63,7 +63,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0343.mediawiki`). Inspected abstract and bibliographic scope (161 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `4447` bytes, SHA-256 `a30b399b87eacec67561bd49d16371d64c40d9e86d140b9f2bb994941bacde3a`) and full registry metadata snapshot (SHA-256 `fc60ddedb1aa3d0bcd460f1869c62141c88a9abd4e82b2aa38cb46993c9ba260`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/bitcoin/bips/blob/master/bip-0343.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Bitcoin BIPs; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `4447` bytes, SHA-256 `a30b399b87eacec67561bd49d16371d64c40d9e86d140b9f2bb994941bacde3a`) and full registry metadata snapshot (SHA-256 `b98866021bbfb72bb74a54d0e9c83f84fb584ed2161ba7b1854840f0fb27519c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Linearly Weighted Moving Average (LWMA) Difficulty Algorithms and Timestamp Manipulation Corpus"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Practitioner Corpus` (canonical URL `https://github.com/zawy12/difficulty-algorithms`). Inspected abstract and bibliographic scope (183 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). Authoritative bibliographic metadata and abstract provenance (SHA-256 `1094d9aefa3dc7625660560e147d5c7e756e2cbce8731ee0670c304e80f26007`) are staged outside version control under gitignored `literature/downloads/metadata/zawy12-2018-lwma-difficulty-algorithms.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `Practitioner Corpus` (canonical URL `https://github.com/zawy12/difficulty-algorithms`). Inspected bibliographic registry record and project screening scope (no verbatim registry abstract returned by Practitioner Corpus; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). Authoritative bibliographic metadata provenance (SHA-256 `ee24837aaacaab874f883d6e6ba69a470726a65c63b128ebef4e4fdce59261e1`) is staged outside version control under gitignored `literature/downloads/metadata/zawy12-2018-lwma-difficulty-algorithms.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

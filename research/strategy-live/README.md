@@ -2,11 +2,11 @@
 title: "PoW Security Models live record of the strategies"
 document_type: "readme"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -54,7 +54,23 @@ The models with the halving assume that the present cycle lasts 1,461 days, unti
 
 Each line of the log carries the hash of the line before, and [receipts.jsonl](receipts.jsonl) says when it was stored. These times come from our own computer. The version history of this repository shows when we published a line. We do not publish every day, so between two uploads nobody outside can check the times.
 
-The program is not meant to run elsewhere: it expects the data files of the strategy tests and refreshes them. If a source corrects old values, the model may see another past; the log therefore counts only decisions as they were stored.
+The live record can be reproduced independently from a clean clone of this repository using [reproduce_from_github.py](reproduce_from_github.py). It materializes the `root/` layout expected by `live.py` and `fetch_live.py` directly from the tracked repository modules (including the exact compact `root/round5/strategy/config.json` matching [HASHES.txt](HASHES.txt)), verifies code and config digests against [HASHES.txt](HASHES.txt) and [provenance.csv](../provenance.csv), optionally downloads all public unauthenticated data series and deterministically rebuilds `root/round10/networks.npz`, and runs `live.py --replay <YYYY-MM-DD>`:
+
+```bash
+# 1. Materialize root/ in an isolated workspace and verify frozen code digests
+python3.14 research/strategy-live/reproduce_from_github.py \
+  --workdir /tmp/powsec-live-repro \
+  --check-code-hashes
+
+# 2. Download public raw series, rebuild root/round10/networks.npz (requires curl, soffice, PyTorch),
+#    and replay a trading day's 13 frozen strategy calls
+python3.14 research/strategy-live/reproduce_from_github.py \
+  --workdir /tmp/powsec-live-repro \
+  --fetch-and-build \
+  --replay 2026-12-23
+```
+
+Omitting `--workdir` materializes the gitignored `research/strategy-live/root/` workspace inside the clone while keeping `git status` clean. If upstream providers later revise historical macro or price series, a fresh download sees the revised history whereas the hash-chained `log.jsonl` and `receipts.jsonl` preserve the exact point-in-time decisions stored before each US market close.
 
 ## 4. Contents
 
@@ -66,6 +82,7 @@ Table 2 maps each entry of this directory to its responsibility.
 |---|---|
 | [live.py](live.py) | Loads the data, lets the strategies decide and writes the log |
 | [fetch_live.py](fetch_live.py) | Refreshes the data |
+| [reproduce_from_github.py](reproduce_from_github.py) | Materializes `root/`, verifies digests, optionally fetches public data and rebuilds `networks.npz`, and replays `live.py` from a clean clone |
 | [models.py](models.py) | Program of the first test; the last trading day is passed in |
 | [lead10.py](lead10.py) | The leading model and the joint rule |
 | [rhythm6.py](rhythm6.py) | Program of the second test; the years are open-ended |

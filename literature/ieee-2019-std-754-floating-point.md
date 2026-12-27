@@ -2,11 +2,11 @@
 title: "IEEE Standard for Floating-Point Arithmetic (IEEE Std 754-2019)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `IEEE Standard` (DOI `10.1109/ieeestd.2019.8766229`). Inspected abstract and bibliographic scope (288 characters of registry abstract text; normative technical standard, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). Authoritative bibliographic metadata and abstract provenance (SHA-256 `7540b4e5a7470c9d5da2ef023d185076777e703cff1b7fa8bc66278266be8535`) are staged outside version control under gitignored `literature/downloads/metadata/ieee-2019-std-754-floating-point.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `IEEE Standard` (DOI `10.1109/ieeestd.2019.8766229`). Inspected bibliographic registry record and project screening scope (no verbatim registry abstract returned by IEEE Standard; normative technical standard, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). Authoritative bibliographic metadata provenance (SHA-256 `59d0b4f4b613da4e49bb327d8e6cc575e6118f992bf8f350d7066c79283c5a51`) is staged outside version control under gitignored `literature/downloads/metadata/ieee-2019-std-754-floating-point.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

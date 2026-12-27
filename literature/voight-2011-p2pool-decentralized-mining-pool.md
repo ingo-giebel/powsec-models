@@ -2,11 +2,11 @@
 title: "P2Pool: Decentralized Peer-to-Peer Bitcoin Mining Pool Sharechain Architecture"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/p2pool/p2pool`). Inspected abstract and bibliographic scope (172 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `3229` bytes, SHA-256 `d4d3504fb6f4af19b05bfcfc9cd92cd5d0d633abe598eaee30fc13be5d5034c1`) and full registry metadata snapshot (SHA-256 `36398da8a6f16f8927314702353a031c7e67501236f9b15233b5a60908346c3a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/p2pool/p2pool`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `3229` bytes, SHA-256 `d4d3504fb6f4af19b05bfcfc9cd92cd5d0d633abe598eaee30fc13be5d5034c1`) and full registry metadata snapshot (SHA-256 `cef50b36f72191163dd5c25a84e8aa7a8664ee60507a424e9bad8004f7606b6a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

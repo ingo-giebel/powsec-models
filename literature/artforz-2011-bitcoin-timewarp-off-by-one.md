@@ -2,11 +2,11 @@
 title: "Disclosure of Bitcoin's 2015-Interval Retarget Off-by-One and Timewarp Timestamp Vulnerability"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Historical Security Disclosure` (canonical URL `https://bitcointalk.org/index.php?topic=43692.0`). Inspected abstract and bibliographic scope (246 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/html`, `109431` bytes, SHA-256 `ed0138718b99cae7649a5245fe5f6c80472c48cd46b60f4e7ee2e78ee9cf1fce`) and full registry metadata snapshot (SHA-256 `23aa9e877defd6c59a7a4d93cd5e64827dc1313518b778950a0b985b9066d17c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Historical Security Disclosure` (canonical URL `https://bitcointalk.org/index.php?topic=43692.0`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Historical Security Disclosure; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/html`, `109431` bytes, SHA-256 `ed0138718b99cae7649a5245fe5f6c80472c48cd46b60f4e7ee2e78ee9cf1fce`) and full registry metadata snapshot (SHA-256 `abc81d9c512ad6c0a759f0c7fffadfdea1c5e555d97a4f01251d1f673cc7dac4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

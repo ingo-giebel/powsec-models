@@ -2,11 +2,11 @@
 title: "Feather-forks: enforcing a blacklist with sub-50% hash power"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Historical Security Disclosure` (canonical URL `https://bitcointalk.org/index.php?topic=312668.0`). Inspected abstract and bibliographic scope (210 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/html`, `135930` bytes, SHA-256 `3b23304bb0dd132c0e4098a2c2649e3a13c4aa4045051b929fd8e9b82dae5877`) and full registry metadata snapshot (SHA-256 `13453aae1897186a687cbf49d1bd4708106f8579eeb6368fb5c42439f67307dc`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Historical Security Disclosure` (canonical URL `https://bitcointalk.org/index.php?topic=312668.0`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Historical Security Disclosure; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/html`, `135930` bytes, SHA-256 `3b23304bb0dd132c0e4098a2c2649e3a13c4aa4045051b929fd8e9b82dae5877`) and full registry metadata snapshot (SHA-256 `fcd292f071c5fd2156171d13744f629fb6b11d77300755dc9e4405f794c437f5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

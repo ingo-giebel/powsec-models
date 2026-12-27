@@ -2,11 +2,11 @@
 title: "BIP 113: Median Time-Past as Endpoint for Lock-Time Calculations"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -64,7 +64,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0113.mediawiki`). Inspected abstract and bibliographic scope (114 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `4656` bytes, SHA-256 `f0643ba529837a673015a37287c21972bfa24cebfdc67e2844c6ad8d51d1ea69`) and full registry metadata snapshot (SHA-256 `076110b5eb6006feb09380a6ce24b71797e756c5fdcfc2b1462aa1edad2f1a4b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0113.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `4656` bytes, SHA-256 `f0643ba529837a673015a37287c21972bfa24cebfdc67e2844c6ad8d51d1ea69`) and full registry metadata snapshot (SHA-256 `0bd93ca80cfaf143f14443f507fdb562d8a762a9775363fc06a23252bafea0df`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

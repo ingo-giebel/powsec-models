@@ -2,11 +2,11 @@
 title: "BIP 431: Topology Restrictions for Pinning (TRUC)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0431.mediawiki`). Inspected abstract and bibliographic scope (107 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `27577` bytes, SHA-256 `0d1420a7f26f3e6be002da06bc8afae358b25ec468d32dccf2ea086bd8f95f5a`) and full registry metadata snapshot (SHA-256 `9c58f1991926bdd7d1c95f83898ee57e5d16b390940bc125dab00afce531f77a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0431.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `27577` bytes, SHA-256 `0d1420a7f26f3e6be002da06bc8afae358b25ec468d32dccf2ea086bd8f95f5a`) and full registry metadata snapshot (SHA-256 `3254e5338aab68f50e46eda63707cd8b26f3aa3aabc83bd7472f1db19a0ce98f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

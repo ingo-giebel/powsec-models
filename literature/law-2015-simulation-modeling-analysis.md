@@ -2,11 +2,11 @@
 title: "Simulation Modeling and Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2073394185`). Inspected abstract and bibliographic scope (202 characters of registry abstract text; textbook monograph, `n/a` scholarly citation-index count because OpenAlex `W2073394185` indexes a book review rather than the monograph, authority scored by canonical-textbook status). Authoritative bibliographic metadata and abstract provenance (SHA-256 `effd079a0022d9c42ea1dc5033ffa85e6d48712d859a12bf3866cb0fbfd6da6a`) are staged outside version control under gitignored `literature/downloads/metadata/law-2015-simulation-modeling-analysis.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2073394185`). Inspected bibliographic registry record and project screening scope (no verbatim registry abstract returned by OpenAlex; textbook monograph, `n/a` scholarly citation-index count because OpenAlex `W2073394185` indexes a book review rather than the monograph, authority scored by canonical-textbook status). Authoritative bibliographic metadata provenance (SHA-256 `fd582bf29f9a66ecbd71c5d607bd7d023fbf6b55489107e5fed842d559dc5794`) is staged outside version control under gitignored `literature/downloads/metadata/law-2015-simulation-modeling-analysis.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 
