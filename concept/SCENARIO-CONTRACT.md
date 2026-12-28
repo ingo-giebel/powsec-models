@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario configuration contract"
 document_type: "concept"
 status: "current"
-version: "0.5.6"
+version: "0.5.7"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -221,7 +221,7 @@ The `engine5_liquidity_cascade` block specifies price-impact, OTC buffer, Spot E
 - `etf_outflow_return_sensitivity` (`BTC/(day * log-drawdown) >= 0`, $\chi_{\text{ETF}}$, `M0`).
 - `etf_proportional_outflow_mode` (optional boolean, default `false`): true changes the preceding coefficient from BTC to fractional hazard per day per unit negative momentum, without division by remaining custody.
 - `etf_inflow_return_sensitivity` (optional finite number, default `0.0`, nonnegative): fractional daily hazard per unit positive momentum. For either proportional hazard `k * r`, step quantity is `A * (1 - exp(-k * r * days))` with `r` the relevant positive part. Creations additionally cannot exceed unused capacity.
-- `etf_max_aum_btc` (optional finite BTC, defaults to `etf_initial_aum_btc`): cannot be less than initial custody. Redemptions minus creations equal the signed market sale and the negative custody change. Only positive net eligible orders consume OTC headroom. With inflows enabled, signed residual orders use symmetric square-root temporary impact instead of the legacy exponent and linear permanent impact; depth depends on absolute velocity. See [CONCEPT](CONCEPT.md) §2.7. No new random draws occur in either extension.
+- `etf_max_aum_btc` (optional finite BTC, defaults to `etf_initial_aum_btc`): cannot be less than initial custody. Redemptions minus creations equal the signed market sale and the negative custody change. Only positive net eligible orders consume OTC headroom. Temporary impact uses the configured `temporary_impact_exponent_nu` in both modes. With inflows enabled, it uses the signed power `sign(v) * |v|^nu` of residual order velocity `v` for both buys and sells. Permanent impact is linear in signed velocity; depth depends on absolute velocity. See [CONCEPT](CONCEPT.md) §2.7. No new random draws occur in either extension.
 - `basis_initial_stock_btc` (`BTC >= 0`, $A^{\text{basis}}_0$, `M0`).
 - `initial_futures_basis_annual_pct` (`pct/yr` in `[-50, 100]`, $b^{\text{fut}}_0$, `M0`).
 - `equilibrium_futures_basis_annual_pct` (`pct/yr` in `[-50, 100]`, $b^{\text{fut}}_{\text{eq}}$, `M0`).

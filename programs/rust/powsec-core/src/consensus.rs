@@ -582,9 +582,12 @@ impl Bip110DeploymentParams {
     /// Rejects misalignment, unreachable heights, overflow and conflicting bits.
     pub fn validate(&self) -> Result<(), ConsensusError> {
         let period = self.period_blocks;
-        if period == 0
-            || period > MAX_SIGNALING_WINDOW_BLOCKS
-            || !self.started_start_height.is_multiple_of(period)
+        if !(1..=MAX_SIGNALING_WINDOW_BLOCKS).contains(&period) {
+            return Err(ConsensusError::InvalidPolicy(
+                "BIP-110 signaling period (bip110_period_blocks) must be 1 to 52,560 blocks",
+            ));
+        }
+        if !self.started_start_height.is_multiple_of(period)
             || !(1..=period).contains(&self.lock_in_threshold_blocks)
             || !self.max_activation_height.is_multiple_of(period)
             || period
@@ -1678,19 +1681,26 @@ mod tests {
         Ok(())
     }
     #[test]
+    fn bip110_signaling_period_names_the_inclusive_limit() -> TestResult {
+        let aligned = |period| Bip110DeploymentParams {
+            period_blocks: period,
+            started_start_height: 0,
+            lock_in_threshold_blocks: 1,
+            max_activation_height: period * 2,
+            active_duration_blocks: period,
+            ..deployment()
+        };
+        aligned(52_560).validate()?;
+        let error = aligned(52_561).validate().unwrap_err().to_string();
+        assert!(error.contains("bip110_period_blocks") && error.contains("52,560 blocks"));
+        Ok(())
+    }
+    #[test]
     fn invalid_deployment_parameters_and_incomplete_windows() -> TestResult {
         let p = deployment();
         for bad in [
             Bip110DeploymentParams {
                 period_blocks: 0,
-                ..p
-            },
-            Bip110DeploymentParams {
-                period_blocks: MAX_SIGNALING_WINDOW_BLOCKS + 1,
-                started_start_height: 0,
-                lock_in_threshold_blocks: 1,
-                max_activation_height: (MAX_SIGNALING_WINDOW_BLOCKS + 1) * 2,
-                active_duration_blocks: MAX_SIGNALING_WINDOW_BLOCKS + 1,
                 ..p
             },
             Bip110DeploymentParams {

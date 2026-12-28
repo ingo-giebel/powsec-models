@@ -209,7 +209,7 @@
         "bip54_max_period_start_backwarp_seconds": { "type": "integer", "minimum": 0, "maximum": 86400 },
         "bip54_enforce_period_end_monotonicity": { "type": "boolean" },
         "bip94_boundary_grace_seconds": { "type": "integer", "minimum": 0, "maximum": 86400 },
-        "bip110_period_blocks": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "bip110_period_blocks": { "type": "integer", "minimum": 1, "maximum": 52560 },
         "bip110_started_start_height": { "type": "integer", "minimum": 0, "maximum": 10000000 },
         "bip110_lock_in_threshold_blocks": { "type": "integer", "minimum": 1, "maximum": 100000 },
         "bip110_max_activation_height": { "type": "integer", "minimum": 0, "maximum": 10000000 },

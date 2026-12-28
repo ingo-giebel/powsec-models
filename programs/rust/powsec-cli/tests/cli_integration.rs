@@ -502,6 +502,7 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
         "table3-scorecard.csv",
         "engine-ablation-shapley.json",
         "engine-ablation-shapley.csv",
+        "engine-ablation-coalitions.csv",
         "early-warning-indicators.json",
         "early-warning-indicators.csv",
         "hindcast-daily-summary.csv",
@@ -1224,7 +1225,7 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
             s.spawn(move || {
                 let body = format!("gen-{g}");
                 let mut art_entries = Vec::with_capacity(backtest::BACKTEST_ARTIFACT_FILES.len());
-                let payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
+                let mut payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
                     .iter()
                     .map(|&f| {
                         let b = body.as_bytes();
@@ -1240,6 +1241,7 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
                     "{{\"gen\":{g},\"artifacts\":[{}]}}\n",
                     art_entries.join(",")
                 );
+                payloads.push(("engine-ablation-coalitions.csv", body.as_bytes()));
                 match backtest::publish_backtest_bundle_atomic(dir_ref, &payloads, &manifest) {
                     Ok(()) => {
                         ok_ref.fetch_add(1, std::sync::atomic::Ordering::Relaxed);

@@ -50,7 +50,7 @@ use crate::backtest_svg::{
 };
 use crate::{CliError, CliRuntimePolicy};
 
-/// Non-manifest artifacts published by `powsec-cli backtest` (11 files).
+/// Artifacts sealed by `backtest-manifest.json` (11 files).
 pub const BACKTEST_ARTIFACT_FILES: &[&str] = &[
     "table3-scorecard.json",
     "table3-scorecard.csv",
@@ -65,7 +65,9 @@ pub const BACKTEST_ARTIFACT_FILES: &[&str] = &[
     "fig4-early-warning-timeline.svg",
 ];
 
-/// All reserved output filenames inside `--output-dir` (11 artifacts + `backtest-manifest.json`).
+const COALITIONS_CSV: &str = "engine-ablation-coalitions.csv";
+
+/// All reserved output filenames: sealed artifacts, derived coalition table and manifest.
 pub const BACKTEST_ALL_ARTIFACT_FILES: &[&str] = &[
     "table3-scorecard.json",
     "table3-scorecard.csv",
@@ -78,6 +80,7 @@ pub const BACKTEST_ALL_ARTIFACT_FILES: &[&str] = &[
     "fig2-table3-scorecard-comparison.svg",
     "fig3-engine-shapley-attribution.svg",
     "fig4-early-warning-timeline.svg",
+    COALITIONS_CSV,
     "backtest-manifest.json",
 ];
 
@@ -761,7 +764,7 @@ fn staged_bytes_match(actual: &[u8], expected: &[u8]) -> bool {
     actual.len() == expected.len() && sha256_hex(actual) == sha256_hex(expected)
 }
 
-/// Atomically stages all 11 artifacts + `backtest-manifest.json` in an exclusive sibling staging
+/// Atomically stages all payloads and `backtest-manifest.json` in an exclusive sibling staging
 /// directory, verifies every staged file's byte length and SHA-256 digest, serializes competing
 /// publishers with an advisory exclusive lock inside the parent directory, and installs the
 /// complete directory with a single atomic `rename`.
@@ -3848,7 +3851,7 @@ fn period_eval_to_json(pe: &Row10PeriodFilingEvaluation) -> Result<WireJsonValue
 
 fn build_ablation_artifacts(
     ablation: &MatchedStreamAblationReport,
-) -> Result<(String, String), CliError> {
+) -> Result<(String, String, String), CliError> {
     let mut csv = String::from(
         "record_type,estimand,engine,engine_b,all_disabled_mean,all_enabled_mean,total_coupling_effect_mean,total_coupling_effect_se,non_additivity_gap_loo,non_additivity_gap_add_one,loo_mean,loo_se,add_one_mean,add_one_se,shapley_mean,shapley_se,shapley_efficiency_residual,pair_ablated_mean,joint_removal_effect_mean,joint_removal_effect_se,top_coalition_interaction_mean,top_coalition_interaction_se,shapley_interaction_mean,shapley_interaction_se,bottom_coalition_interaction_mean\r\n",
     );
@@ -4078,7 +4081,9 @@ fn build_ablation_artifacts(
         String::from("analyses"),
         WireJsonValue::Array(analyses_json),
     );
-    Ok((serialize_pretty_json(&WireJsonValue::Object(root))?, csv))
+    let report = WireJsonValue::Object(root);
+    let coalitions = render_engine_ablation_coalitions_csv_from_json(&report)?;
+    Ok((serialize_pretty_json(&report)?, csv, coalitions))
 }
 
 /// Renders all executed coalition means across the nine [`AblationEstimand`] outcomes as a
@@ -5485,8 +5490,8 @@ fn sale_window_in_horizon(start: &str, end: &str, horizon_start: &str, horizon_e
     start >= horizon_start && end <= horizon_end
 }
 
-/// Executes the complete Gate `M3.4` backtest pipeline, stages all 11 artifacts plus
-/// `backtest-manifest.json` in an exclusive staging directory, publishes them atomically with
+/// Executes the complete Gate `M3.4` backtest pipeline, stages the 11 sealed artifacts, the
+/// derived coalition CSV and the manifest in an exclusive directory, publishes them atomically with
 /// `backtest-manifest.json` committed last, and returns the pretty-printed manifest receipt.
 ///
 /// # Guarantees
@@ -5689,7 +5694,7 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
         bt_policy.scorecard.binomial_ci_alpha,
         focus_signaling_obs_count,
     )?;
-    let (ab_json, ab_csv) = build_ablation_artifacts(&ablation)?;
+    let (ab_json, ab_csv, coalitions_csv) = build_ablation_artifacts(&ablation)?;
     let (ew_json, ew_csv) = build_early_warning_artifacts(&ew, primary_treasury_entity_id)?;
     let (daily_csv, traj_points) =
         build_daily_summary_and_points(&hindcast, &ew, &spot_by_date, &chain_by_date)?;
@@ -5704,7 +5709,7 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
         &bt_policy.svg_render,
     )?;
 
-    let payloads: Vec<(&str, &[u8])> = vec![
+    let mut payloads: Vec<(&str, &[u8])> = vec![
         ("table3-scorecard.json", sc_json.as_bytes()),
         ("table3-scorecard.csv", sc_csv.as_bytes()),
         ("engine-ablation-shapley.json", ab_json.as_bytes()),
@@ -5959,6 +5964,9 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
     manifest.insert(String::from("artifacts"), WireJsonValue::Array(art_json));
 
     let manifest_text = serialize_pretty_json(&WireJsonValue::Object(manifest))?;
+    // This projection of the sealed Shapley JSON is staged and verified atomically,
+    // but does not extend the historical 11-entry manifest or change its digest.
+    payloads.push((COALITIONS_CSV, coalitions_csv.as_bytes()));
     publish_backtest_bundle_atomic(&resolved_output_dir.target, &payloads, &manifest_text)?;
     Ok(manifest_text)
 }
@@ -5973,6 +5981,74 @@ mod tests {
     fn lock_staging_names() -> std::sync::MutexGuard<'static, ()> {
         static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
         LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    #[test]
+    fn backtest_schema_bounds_bip110_period_at_policy_load()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
+        let tmp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        fs::create_dir(tmp.path().join("configuration"))?;
+        let schema = crate::DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH;
+        fs::copy(root.join(schema), tmp.path().join(schema))?;
+        let path = crate::DEFAULT_BACKTEST_POLICY_REL_PATH;
+        let mut policy = parse_wire_json_bytes(&fs::read(root.join(path))?, 32)?
+            .as_object()?
+            .clone();
+        for period in [52_560, 52_561] {
+            let Some(WireJsonValue::Object(params)) = policy.get_mut("consensus_replay") else {
+                return Err("missing consensus policy".into());
+            };
+            params.insert("bip110_period_blocks".into(), json_u64(period));
+            params.insert("bip110_started_start_height".into(), json_u64(0));
+            params.insert("bip110_max_activation_height".into(), json_u64(2 * period));
+            params.insert("bip110_active_duration_blocks".into(), json_u64(period));
+            fs::write(
+                tmp.path().join(path),
+                serialize_pretty_json(&WireJsonValue::Object(policy.clone()))?,
+            )?;
+            let loaded = BacktestPolicy::load_from_repo(tmp.path(), path);
+            if period == 52_560 {
+                loaded?;
+            } else {
+                assert!(
+                    matches!(loaded, Err(CliError::InvalidBacktestPolicy { detail, .. })
+                    if detail.contains("bip110_period_blocks") && detail.contains("exceeds maximum 52560"))
+                );
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn backtest_exports_the_published_coalitions_without_extending_the_manifest()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
+        let tmp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()?;
+        let out = tmp.path().join("backtest");
+        let mut receipt = Vec::new();
+        crate::run_cli_with_writer(
+            &[
+                "backtest".into(),
+                "--repo-root".into(),
+                root.to_str().ok_or("non-UTF-8 root")?.into(),
+                "--output-dir".into(),
+                out.to_str().ok_or("non-UTF-8 output")?.into(),
+            ],
+            &mut receipt,
+        )?;
+        assert_eq!(
+            fs::read(out.join(COALITIONS_CSV))?,
+            fs::read(root.join("paper/figures/inputs/engine-ablation-coalitions.csv"))?
+        );
+        assert_eq!(receipt, fs::read(out.join(BACKTEST_MANIFEST_FILE))?);
+        assert!(!std::str::from_utf8(&receipt)?.contains(COALITIONS_CSV));
+        verify_published_bundle(&out)?;
+        Ok(())
     }
 
     fn sample_r10_row(

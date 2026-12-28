@@ -1,10 +1,12 @@
 """Presentation contracts for the reference study, not a second simulator."""
 
 import csv
+import hashlib
 import itertools
 import json
 import re
 import shutil
+import subprocess
 from datetime import date
 from xml.etree import ElementTree as ET
 
@@ -265,6 +267,99 @@ def test_network_overviews_keep_texts_apart():
                 apart_y = max(b.y0, c.y0) - min(b.y1, c.y1)
                 assert apart_x >= gap or apart_y >= -1, (name, other)
         f.plt.close(fig)
+
+
+@pytest.fixture(scope="module")
+def assessed_manuscript():
+    return subprocess.check_output(
+        ["git", "show", "4770f56:paper/paper.qmd"], cwd=f.ROOT, text=True
+    ).splitlines()
+
+
+def _assert_run_commits_published(text):
+    # Match revision citations and commands, not truncated SHA-256 file digests.
+    commits = set(
+        re.findall(
+            r"\b(?:commit|git\s+(?:checkout|show))\s+[`\"']?([0-9a-f]{7,40})\b",
+            text,
+            re.IGNORECASE,
+        )
+    )
+    assert commits, "missing run commit"
+    for rev in commits:
+        result = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", rev, "HEAD"],
+            cwd=f.ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0, (
+            f"{rev} is not an ancestor of HEAD: {result.stderr}"
+        )
+
+
+def test_round14_run_commits_are_published(assessed_manuscript):
+    lines = (f.ROOT / "paper/paper.qmd").read_text().splitlines()
+    for text in (
+        "\n".join(lines[2059:2570]),
+        (f.ROOT / "research/KNOWN-ISSUES.md").read_text(),
+        (f.ROUND_14 / "README.md").read_text(),
+        (f.ROUND_14 / "AMENDMENTS.txt").read_text(),
+    ):
+        _assert_run_commits_published(text)
+    with pytest.raises(AssertionError, match="80f46f5 is not an ancestor"):
+        _assert_run_commits_published("\n".join(assessed_manuscript[2059:2570]))
+
+
+def test_round14_replay_digests_match_sealed_tables():
+    readme = (f.ROUND_14 / "README.md").read_text()
+    sealed = f.ROUND_14 / "runs/etf-only-1024"
+    tables = list(sealed.glob("*.csv"))
+    assert len(tables) == 4
+    for table in tables:
+        digest = hashlib.sha256(table.read_bytes()).hexdigest()
+        assert f"{digest}  {sealed.name}/{table.name}" in readme
+
+
+def _check_switched_off_counts(text, expected):
+    checked = 0
+    for paragraph in text.replace("`", "").split("\n\n"):
+        # A version label elsewhere in the paragraph cannot excuse a stale count.
+        paragraph = paragraph.replace("92.2% (59/64) in frozen v2.1.0", "")
+        for match in re.finditer(
+            r"\b(\d+)(?:\s*/\s*64|\s+of\s+(64|them))\b", paragraph
+        ):
+            if match[2] == "them" and "64 paths" not in paragraph[: match.start()]:
+                continue
+            assert int(match[1]) == expected, f"wrong switched-off count: {match[0]}"
+            checked += 1
+    return checked
+
+
+def test_switched_off_collapse_counts_and_versions(assessed_manuscript):
+    with (f.PAPER / "inputs/engine-ablation-coalitions.csv").open(
+        newline=""
+    ) as csvfile:
+        (off,) = (
+            row for row in csv.DictReader(csvfile) if row["coalition_mask"] == "0"
+        )
+    paths = int(off["paths_executed"])
+    rate = float(off["hashrate_survival_exceedance"])
+    assert (paths, rate) == (64, 0.953125)
+    expected = round(rate * paths)
+    assert expected == 61
+    qmd = (f.ROOT / "paper/paper.qmd").read_text()
+    assert _check_switched_off_counts(qmd, expected) >= 3
+    caption = next(line for line in qmd.splitlines() if "{#fig-simrepair " in line)
+    assert (
+        f"{rate:.1%} ({expected}/{paths}) under the corrected counterfactual" in caption
+    )
+    assert "92.2% (59/64) in frozen `v2.1.0`" in caption
+    with pytest.raises(AssertionError, match="wrong switched-off count: 59 of them"):
+        _check_switched_off_counts(assessed_manuscript[2074], expected)
+    with pytest.raises(AssertionError, match="wrong switched-off count: 59/64"):
+        _check_switched_off_counts(caption.replace("v2.1.0", "baseline"), expected)
 
 
 def test_attribution_and_simrepair_bounds_and_round14_dates():

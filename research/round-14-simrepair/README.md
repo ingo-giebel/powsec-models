@@ -2,11 +2,11 @@
 title: "PoW Security Models Round 14 coupled simulation realism repair and December holdout"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.2.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -25,12 +25,44 @@ This directory holds the Round 14 (`Track M5.2`) coupled simulation realism repa
 ## 2. What to know before you use the files
 
 - **Independent second-program recalculation and nine precision findings.** An [independent second program](../checks/round-14-second-program/README.md) reproduced every pre-cutoff calibration parameter, temporal-isolation test, all `75` (`5 x 15`) diagnostic hindcast cell-rows, all `27` holdout observation hashes, and all `4` holdout channel RMSEs and `6` bootstrap `p`-values with `0.0` maximum discrepancy, while documenting nine structural and contract limitations in [AMENDMENTS.txt](AMENDMENTS.txt) and [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) (entries `132`–`140`).
-- **Key errata and interpretation bounds (see [AMENDMENTS.txt](AMENDMENTS.txt)).** (1) `holdout.py` set December holdout `etf_max_aum_btc` to `2,322,312.6738 BTC` (`2 x` December 4 custody) rather than `2,527,282.9796 BTC` (`2 x` February 17 custody) as stated in `holdout14.json` `methods[2]`; maximum simulated holdout custody was `1,462,001.38 BTC` (`0` cap hits across `180,000` path-days, `0.0` numerical effect). (2) `engine5.rs` applies NYSE-session ETF flow slopes on all calendar days (`1.45x` / `1.29x` exposure) and bundles a `|v|^0.65 -> |v|^0.50` temporary impact switch when inflows are enabled. (3) `StrikeReplacement` (`58.1%` of opening active fleet) bills flat curtailment credit rather than the merit-order integral over `[K - delta, K + delta]`. (4) In `both-10000`, `R8 mNAV` mean RMSE (`12.076` vs. `0.0482` median pinball) reflects single-step `P_exo`/`P_close` `$100`-clamp lag. (5) The December 6 partial reset leaves February-17 miner dispatch cutoffs above opening revenue (shutting off `100%` / `93%` of active hashrate on hour 1), cold-starts trailing return/volatility buffers, and evaluates one completed epoch under `25.38%` vs. `84.28%` path completion right-censoring.
+- **Key errata and interpretation bounds (see [AMENDMENTS.txt](AMENDMENTS.txt)).** (1) `holdout.py` set December holdout `etf_max_aum_btc` to `2,322,312.6738 BTC` (`2 x` December 4 custody) rather than `2,527,282.9796 BTC` (`2 x` February 17 custody) as stated in `holdout14.json` `methods[2]`; maximum simulated holdout custody was `1,462,001.38 BTC` (`0` cap hits across `180,000` path-days, `0.0` numerical effect). (2) In the sealed runs, `engine5.rs` applied NYSE-session ETF flow slopes on all calendar days (`1.45x` / `1.29x` exposure) and bundled a `|v|^0.65 -> |v|^0.50` temporary impact switch when inflows were enabled. (3) `StrikeReplacement` (`58.1%` of opening active fleet) bills flat curtailment credit rather than the merit-order integral over `[K - delta, K + delta]`. (4) In `both-10000`, `R8 mNAV` mean RMSE (`12.076` vs. `0.0482` median pinball) reflects single-step `P_exo`/`P_close` `$100`-clamp lag. (5) The December 6 partial reset leaves February-17 miner dispatch cutoffs above opening revenue (shutting off `100%` / `93%` of active hashrate on hour 1), cold-starts trailing return/volatility buffers, and evaluates one completed epoch under `25.38%` vs. `84.28%` path completion right-censoring.
 - **Compact repository packaging.** This directory retains the 27 raw December holdout observation files (`224 KB` under `observations/`), the two generated holdout scenario files (`holdout/configuration/`), and all compact numerical CSV/JSON summaries across the five diagnostic hindcast cells (`runs/<cell>/`). Regenerable backtest SVGs, multi-megabyte per-path holdout CSVs/receipts, compiled helper binaries, and run logs listed in [HASHES.txt](HASHES.txt) are omitted to keep the repository lean.
 
 ## 3. Run it again
 
-Running `python3.14 -B research/run.py step WORK round-14-simrepair-calibrate` executes [calibrate14.py](calibrate14.py) offline against the frozen February 17 repository datasets and reproduces [calib14.json](calib14.json) and the three `scenario-*.json` files byte-for-byte. Re-running the full Monte Carlo hindcast (`round-14-simrepair-hindcast`) and 20,000-path December holdout (`round-14-simrepair-holdout`) additionally requires building `powsec-cli` in release mode (`cargo build --locked --release -p powsec-cli` in `programs/rust`). Never use a holdout replay to retune parameters.
+Running `python3.14 -B research/run.py step WORK round-14-simrepair-calibrate` executes [calibrate14.py](calibrate14.py) offline against the frozen February 17 repository datasets and reproduces [calib14.json](calib14.json) and the three `scenario-*.json` files byte-for-byte. Never use a holdout replay to retune parameters.
+
+**Use the historical executable for the sealed runs.** At run commit `b6bd961`, enabling inflows selected a two-sided square root (effective exponent `0.50`) despite `temporary_impact_exponent_nu = 0.65` in the scenario files. This affects `ETF-only` and `Both` in the hindcast and `Both` in the December holdout. The current program honors `0.65` in both modes. Running `round-14-simrepair-hindcast` or `round-14-simrepair-holdout` with a current build therefore does **not** reproduce those sealed results. Changing the exponent alone would not restore the historical attribution, because the switched-off counterfactuals have also changed. The corrected rates in [remediated_ablation14.json](remediated_ablation14.json) are separate from the sealed tables.
+
+The following example replays `etf-only-1024` (1,024 hindcast paths, 64 paths per coalition). Use a new, full clone: commit `891ad31` first published the run inputs and tables **after** the program commit. Restore the policy and scenario from that revision without changing the historical program. `pwd -P` avoids symlinks in the dataset path.
+
+```sh
+set -e
+git clone https://github.com/ingo-giebel/powsec-models.git replay
+cd replay
+git checkout b6bd961
+REPO="$(pwd -P)"
+(cd programs/rust && cargo build --locked --release -p powsec-cli)
+r14=research/round-14-simrepair
+git show "891ad31:$r14/policy14.json" > configuration/backtest-policy.json
+git show "891ad31:$r14/scenario-etf-only.json" > configuration/scenario-etf-only.json
+programs/rust/target/release/powsec-cli backtest --repo-root "$REPO" \
+  --scenario configuration/scenario-etf-only.json --paths 1024 \
+  --output-dir etf-only-1024 > receipt.json
+shasum -a 256 etf-only-1024/*.csv
+for table in etf-only-1024/*.csv; do
+  git show "891ad31:$r14/runs/$table" | cmp - "$table"
+done
+```
+
+Expected SHA-256 digests on `aarch64-apple-darwin` (`cmp` is silent for each byte-identical table):
+
+```text
+03626f17e7eb2d282d079195a82020b15ae0b751b896459b275c28b114f36149  etf-only-1024/early-warning-indicators.csv
+065d2746b6d9a4cdfbd75a39fe68cdc9ed82ce65f2afe2c12e7b8db324e12a81  etf-only-1024/engine-ablation-shapley.csv
+e694221c5ede6ef80d0012a18e6dee824338182b310acdf308df47848bed06d8  etf-only-1024/hindcast-daily-summary.csv
+82a188c99930406933ee0779a120c78dcf46823fd483609f7b712dd78198f273  etf-only-1024/table3-scorecard.csv
+```
 
 ## 4. Contents
 
