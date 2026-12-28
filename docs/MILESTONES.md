@@ -234,6 +234,8 @@ requires_implementation: false
 
 Scope and milestone decomposition from `M5` onward remain provisional; the design authority may split or insert additional research milestones before `v2.2.0` or before preprint deposit as findings warrant. During pre-release `2.2.0-alpha.1` development, `programs/rust/powsec-cli/tests/release_seal_gate.rs` enforces version and keyword parity between `paper/paper.qmd` and `paper/.zenodo.json` while verifying all cited repository paths against the active checkout without minting `v2.2.0` prematurely; tagging `v2.2.0` remains gated on `M5` acceptance once the `-alpha` pre-release suffix is removed.
 
+For `M5` acceptance, run `check-full.sh` on the clean `2.2.0` release commit **before** tagging. The gate checks cited paths in both `HEAD` and the checkout while `refs/tags/v2.2.0` is absent. Only after the full lane passes and the design authority approves the release, create the annotated `v2.2.0` tag on that same commit and rerun `cargo test -p powsec-cli --test release_seal_gate` from `programs/rust` to verify the tag and checkout.
+
 ```yaml milestone
 id: "M5"
 title: "Exogenous macro-credit structural networks and prospective live evaluation"
@@ -250,7 +252,7 @@ requires_implementation: true
 
 ### 2.8 Milestone M6
 
-`M6` governs external archival preprint publication (provisional timing following `M5` / `v2.2.0`, or earlier if redirected by the design authority). Before deposit, `programs/rust/powsec-cli/tests/release_seal_gate.rs` enforces version, keyword, and cited-path parity across `paper/paper.qmd`, `paper/.zenodo.json`, and the `isSupplementedBy` supplement release tag: once the `-alpha` pre-release suffix is dropped for deposit, `v2.2.0` is required as an existing Git tag containing every repository path cited in `paper/paper.qmd`. Record confirmed external identifiers only after minting.
+`M6` governs external archival preprint publication (provisional timing following `M5` / `v2.2.0`, or earlier if redirected by the design authority). The pre-tag `check-full.sh` result on the clean `2.2.0` commit is not deposit clearance. Before deposit, rerun `programs/rust/powsec-cli/tests/release_seal_gate.rs` with the approved annotated `v2.2.0` tag present. It checks version and keyword parity and requires every path cited in `paper/paper.qmd` to exist in both the checkout and the `isSupplementedBy` tag named in `paper/.zenodo.json`. Record confirmed external identifiers only after minting.
 
 ```yaml milestone
 id: "M6"

@@ -4,21 +4,24 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import re
-import shutil
+import shlex
 import subprocess
 import sys
+import tarfile
+import tempfile
+import tomllib
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import cache
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PAPER_QMD = ROOT / "paper" / "paper.qmd"
-RESEARCH_DIR = ROOT / "research"
-PROVENANCE_CSV = RESEARCH_DIR / "provenance.csv"
 SUPP_DIR = ROOT / "supplementary"
 SUPP_MANIFEST = SUPP_DIR / "supplementary-manifest.json"
 SEAL_GATE_RS = (
@@ -32,6 +35,30 @@ EXPECTED_HEADERS = [
     "Verification / Replay Command",
     "Expected Digest / Count",
 ]
+BASE_TAG = "refs/tags/v2.1.0"
+PYTHON_VERSION = f"{sys.version_info.major}.{sys.version_info.minor}"
+VERIFY = (f"python{PYTHON_VERSION}", "-B", "research/run.py", "verify")
+CATALOG = (
+    "cd",
+    "supplementary",
+    "&&",
+    VERIFY[0],
+    "-B",
+    "build_supplementary.py",
+    "--verify",
+)
+SHASUM = ("shasum", "-a", "256", "-c", "HASHES.txt")
+BACKTEST = (
+    "powsec-cli",
+    "backtest",
+    "--backtest-policy",
+    "configuration/backtest-policy.json",
+)
+REPORT_KEYS = (
+    "table3_scorecard_sha256",
+    "engine_ablation_sha256",
+    "early_warning_sha256",
+)
 SHASUM_CHECK_DIRS = [
     "research/round-15-selfmod",
     "research/round-18-horizons",
@@ -121,9 +148,184 @@ def load_provenance_counts(repo_root: Path) -> tuple[int, Counter[str]]:
     return len(entries), by_top
 
 
+def reference_runs(repo_root: Path) -> dict[str, list[str]]:
+    """Read the four ordered full digests of each Rust ReferenceRun, not a bag of prefixes."""
+    source = (repo_root / SEAL_GATE_RS.relative_to(ROOT)).read_text(encoding="utf-8")
+    return {
+        version: [*re.findall(r'"([0-9a-f]{64})"', reports), manifest]
+        for version, reports, manifest in re.findall(
+            r'ReferenceRun\s*\{\s*version: "([^"]+)",\s*reports: \[([^\]]+)\],\s*manifest: "([0-9a-f]{64})",\s*\}',
+            source,
+        )
+    }
+
+
+def cli_versions(repo_root: Path) -> tuple[str, str]:
+    cargo = "programs/rust/Cargo.toml"
+    tagged = subprocess.check_output(
+        ["git", "show", f"{BASE_TAG}:{cargo}"], cwd=repo_root, text=True
+    )
+    baseline = tomllib.loads(tagged)["workspace"]["package"]["version"]
+    active = tomllib.loads((repo_root / cargo).read_text())["workspace"]["package"][
+        "version"
+    ]
+    assert BASE_TAG == f"refs/tags/v{baseline}"
+    return baseline, active
+
+
+@cache
+def replay(
+    repo_root: Path, tagged: bool, argv: tuple[str, ...]
+) -> tuple[str, str, list[str]]:
+    """Execute each distinct CLI invocation once, never via a shell or a published output path."""
+    with tempfile.TemporaryDirectory() as temp:
+        scratch = Path(temp)
+        source = repo_root
+        if tagged:
+            # Build the actual historical parser and policy without changing the checkout.
+            archive = subprocess.check_output(
+                [
+                    "git",
+                    "archive",
+                    BASE_TAG,
+                    "programs/rust",
+                    "configuration",
+                    "data",
+                    "legacy",
+                ],
+                cwd=repo_root,
+            )
+            source = scratch / "baseline"
+            with tarfile.open(fileobj=io.BytesIO(archive)) as bundle:
+                bundle.extractall(source, filter="data")
+        output = scratch / "replay"
+        args = list(argv[1:])
+        if "--output-dir" in args:
+            args[args.index("--output-dir") + 1] = str(output)
+        proc = subprocess.run(
+            [
+                "cargo",
+                "run",
+                "--locked",
+                "--quiet",
+                "--release",
+                "-p",
+                "powsec-cli",
+                "--",
+                *args,
+                "--repo-root",
+                str(source),
+            ],
+            cwd=source / "programs/rust",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode:
+            return proc.stderr.strip(), "", []
+        receipt = output / "backtest-manifest.json"
+        if not receipt.is_file():
+            return "missing backtest-manifest.json", "", []
+        manifest = json.loads(receipt.read_bytes())
+        assert json.loads(proc.stdout) == manifest
+        provenance = manifest["run_provenance"]
+        return (
+            provenance["crate_version"],
+            provenance["target_triple"],
+            [
+                *(manifest["report_seals"][key] for key in REPORT_KEYS),
+                sha256_full(receipt),
+            ],
+        )
+
+
+def validate_backtest(
+    row: ReproRow,
+    repo_root: Path,
+    argv: tuple[str, ...],
+    versions: tuple[str, str],
+    runs: dict[str, list[str]],
+) -> list[str]:
+    errors = []
+    version = next((v for v in versions if row.program == f"`powsec-cli` `{v}`"), None)
+    if version is None:
+        errors.append(f"invalid powsec-cli version: {row.program}")
+    else:
+        digests = re.findall(r"`([0-9a-f]{12})`", row.expected)
+        pins = runs.get(version, [])
+        if len(pins) != 4 or digests != [digest[:12] for digest in pins]:
+            errors.append(f"{version}: wrong report seals or manifest: {digests}")
+
+    # Accept only the documented read-only inputs. Send missing options and unknown
+    # subcommands to the actual parser too, without allowing arbitrary flags or paths.
+    valid = (
+        argv[:-2] == BACKTEST
+        and argv[-2] == "--output-dir"
+        and re.fullmatch(r"scratch/[a-z0-9-]+", argv[-1]) is not None
+    )
+    bare_command = len(argv) == 2 and argv[0] == "powsec-cli" and argv[1].isalpha()
+    if not valid and argv != BACKTEST and not bare_command:
+        return [*errors, f"invalid backtest command: {row.command}"]
+    result, target, fresh = replay(repo_root, version == versions[0] and valid, argv)
+    if not target:
+        errors.append(f"{row.command}: {result}")
+    elif not valid or result != version:
+        errors.append(f"expected powsec-cli {version}, got {result} for {row.command}")
+    elif target == "aarch64-apple-darwin" and fresh != runs.get(version):
+        errors.append(f"{version}: fresh report seals or manifest differ: {fresh}")
+    return errors
+
+
+def validate_commands(rows: list[ReproRow], repo_root: Path) -> list[str]:
+    versions = cli_versions(repo_root)
+    runs = reference_runs(repo_root)
+    errors = []
+    backtests = Counter(row.program for row in rows if row.folder == "programs/rust")
+    if backtests != Counter(f"`powsec-cli` `{v}`" for v in versions):
+        errors.append(
+            f"expected one Backtest row per version {versions}, got {backtests}"
+        )
+    lock = (repo_root / "supplementary/requirements.lock").read_text()
+    openpyxl = next(
+        line.split()[0].replace("==", " ")
+        for line in lock.splitlines()
+        if line.startswith("openpyxl==")
+    )
+    python = f"Python {PYTHON_VERSION}"
+    cli = f"`powsec-cli` `{versions[1]}`"
+    for row in rows:
+        try:
+            argv = tuple(shlex.split(row.command))
+        except ValueError as exc:
+            errors.append(f"{row.artifact}: {exc}")
+            continue
+        if row.folder == "programs/rust":
+            errors.extend(validate_backtest(row, repo_root, argv, versions, runs))
+            continue
+        command = VERIFY
+        programs = {python, f"{python}, C", f"{python}, PyTorch"}
+        if row.folder == "supplementary":
+            command = CATALOG
+            programs = {f"{python}, {openpyxl}"}
+        elif row.folder in SHASUM_CHECK_DIRS:
+            command = SHASUM
+        if row.folder in {
+            "research/round-14-simrepair",
+            "research/round-20-coupled-rust",
+        }:
+            programs = {f"{cli}, {python}"}
+        elif row.folder == "research/checks":
+            programs = {f"{python}, {cli}"}
+        if row.program not in programs:
+            errors.append(f"{row.artifact}: invalid program/version {row.program}")
+        if argv != command:
+            errors.append(f"{row.artifact}: invalid verification command {row.command}")
+    return errors
+
+
 def validate_repro_rows(rows: list[ReproRow], repo_root: Path) -> list[str]:
     """Validate folder coverage, existence on disk, SHA-256 prefixes, and counts."""
-    errors: list[str] = []
+    errors = validate_commands(rows, repo_root)
     research_root = repo_root / "research"
     expected_research_dirs = {
         f"research/{entry.name}" for entry in research_root.iterdir() if entry.is_dir()
@@ -169,11 +371,11 @@ def validate_repro_rows(rows: list[ReproRow], repo_root: Path) -> list[str]:
                 errors.append(
                     f"Row {row.artifact!r}: provenance.csv digest {hex12_tokens[0]} != {prov_sha12}"
                 )
-            if f"{total_prov} files" not in row.expected:
+            if not re.search(rf"\b{total_prov} files\b", row.expected):
                 errors.append(
                     f"Row {row.artifact!r}: expected '{total_prov} files' in {row.expected!r}"
                 )
-            if "32 plans" not in row.expected:
+            if not re.search(r"\b32 plans\b", row.expected):
                 errors.append(
                     f"Row {row.artifact!r}: expected '32 plans' in {row.expected!r}"
                 )
@@ -191,28 +393,10 @@ def validate_repro_rows(rows: list[ReproRow], repo_root: Path) -> list[str]:
                 errors.append(
                     f"Row {row.artifact!r}: expected '{supp_master_rows:,} rows' in {row.expected!r}"
                 )
-        elif row.folder == "programs/rust":
-            seal_gate_text = (
-                repo_root
-                / "programs"
-                / "rust"
-                / "powsec-cli"
-                / "tests"
-                / "release_seal_gate.rs"
-            ).read_text(encoding="utf-8")
-            for digest in hex12_tokens:
-                if digest not in seal_gate_text:
-                    errors.append(
-                        f"Row {row.artifact!r}: backtest digest {digest} not found in release_seal_gate.rs"
-                    )
-            if len(hex12_tokens) < 4:
-                errors.append(
-                    f"Row {row.artifact!r}: expected 3 report seals plus v2.1.0 manifest prefix, got {hex12_tokens}"
-                )
         elif row.folder.startswith("research/"):
             subdir = row.folder.split("/", 1)[1]
             expected_count = prov_by_top[subdir]
-            if f"{expected_count} files" not in row.expected:
+            if not re.search(rf"\b{expected_count} files\b", row.expected):
                 errors.append(
                     f"Row {row.artifact!r} ({row.folder}): expected '{expected_count} files' in {row.expected!r}"
                 )
@@ -246,55 +430,26 @@ def test_repro_table_is_referenced_and_valid():
 
     headers, rows = parse_repro_table(qmd_text)
     assert headers == EXPECTED_HEADERS
-    assert len(rows) >= 36
+    assert len(rows) >= 37
 
     errors = validate_repro_rows(rows, ROOT)
     assert errors == [], "\n".join(errors)
 
 
 def test_repro_verification_commands_succeed():
-    # 1. Verify all 852 archived research files and 32 sealed plan hashes via research/run.py verify.
-    res = subprocess.run(
-        [sys.executable, "-B", str(RESEARCH_DIR / "run.py"), "verify"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert res.returncode == 0, (
-        f"research/run.py verify failed:\n{res.stdout}\n{res.stderr}"
-    )
-    assert "852 files agree with provenance.csv, 32 plan hashes agree" in res.stdout
-
-    # 2. Verify shasum -a 256 -c HASHES.txt in every round and second-program folder that carries
-    #    a direct shasum manifest.
     _, rows = parse_repro_table(PAPER_QMD.read_text(encoding="utf-8"))
-    table_shasum_dirs = {
-        row.folder for row in rows if row.command == "shasum -a 256 -c HASHES.txt"
-    }
-    assert {
-        "research/round-15-selfmod",
-        "research/round-18-horizons",
-        "research/round-19-selforg",
-        "research/round-20-coupled-rust",
-    }.issubset(table_shasum_dirs)
-
-    for rel_dir in sorted(table_shasum_dirs | set(SHASUM_CHECK_DIRS)):
-        folder = ROOT / rel_dir
-        assert (folder / "HASHES.txt").exists(), f"Missing HASHES.txt in {rel_dir}"
-        chk = subprocess.run(
-            ["shasum", "-a", "256", "-c", "HASHES.txt"],
-            cwd=folder,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert chk.returncode == 0, (
-            f"shasum -a 256 -c HASHES.txt failed in {rel_dir}:\n{chk.stdout}\n{chk.stderr}"
+    assert not validate_commands(rows, ROOT)
+    # The many archive rows share one verifier. Execute each distinct (command, cwd) once.
+    commands = {tuple(shlex.split(row.command)) for row in rows}
+    assert {VERIFY, SHASUM, CATALOG} <= commands
+    res = subprocess.run(VERIFY, cwd=ROOT, capture_output=True, text=True, check=True)
+    assert "852 files agree with provenance.csv, 32 plan hashes agree" in res.stdout
+    for rel_dir in SHASUM_CHECK_DIRS:
+        subprocess.run(
+            SHASUM, cwd=ROOT / rel_dir, capture_output=True, text=True, check=True
         )
 
-    # 3. Verify every supplementary artifact directly against supplementary-manifest.json,
-    #    and run supplementary/build_supplementary.py --verify when openpyxl is installed.
+    # Verify the workbook and run the actual catalog command with its locked dependencies.
     manifest = json.loads(SUPP_MANIFEST.read_text(encoding="utf-8"))
     assert manifest["empirical_stages_count"] == 23
     assert manifest["sheet_row_counts"]["02_All_Models_Master"] == 2487
@@ -304,29 +459,64 @@ def test_repro_verification_commands_succeed():
         assert artifact.stat().st_size == meta["bytes"]
         assert sha256_full(artifact) == meta["sha256"]
 
-    py314 = shutil.which("python3.14")
-    if py314 is not None:
-        has_openpyxl = subprocess.run(
-            [py314, "-B", "-c", "import openpyxl"],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=False,
+    result = subprocess.run(
+        [
+            "uv",
+            "run",
+            "--no-project",
+            "--with-requirements",
+            "requirements.lock",
+            *CATALOG[3:],
+        ],
+        cwd=SUPP_DIR,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "Verified 5/5 supplementary artifacts byte-for-byte" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected_error"),
+    [
+        ("4770f56", "requires `--output-dir"),
+        ("nothing", "unknown subcommand"),
+        ("9.9.9", "invalid powsec-cli version"),
+        ("mixed", "wrong report seals"),
+        ("manifest", "wrong report seals or manifest"),
+        ("verify", "invalid verification command"),
+    ],
+)
+def test_reject_invalid_replay(mutation, expected_error):
+    _, rows = parse_repro_table(PAPER_QMD.read_text(encoding="utf-8"))
+    row = rows[-1]
+    mixed = "`a8cd8c00ce5d`, `a2d01af3656e`, `0e0e9e54b7d6` (`v2.1.0` manifest `d93d43a90491`)"
+    if mutation == "4770f56":
+        rows[-2:] = [
+            replace(
+                row,
+                program="`powsec-cli` `2.1.0` / `2.2.0-alpha.1`",
+                command=" ".join(BACKTEST),
+                expected=mixed,
+            )
+        ]
+    elif mutation == "nothing":
+        rows[-1] = replace(row, command="powsec-cli nothing")
+    elif mutation == "9.9.9":
+        rows[-1] = replace(row, program="`powsec-cli` `9.9.9`")
+    elif mutation == "mixed":
+        rows[-1] = replace(row, expected=mixed)
+    elif mutation == "manifest":
+        rows[-1] = replace(
+            row,
+            expected=re.sub(
+                r"manifest `[0-9a-f]{12}`", "manifest `deadbeef0000`", row.expected
+            ),
         )
-        if has_openpyxl.returncode == 0:
-            supp_res = subprocess.run(
-                [py314, "-B", "build_supplementary.py", "--verify"],
-                cwd=SUPP_DIR,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            assert supp_res.returncode == 0, (
-                f"build_supplementary.py --verify failed:\n{supp_res.stdout}\n{supp_res.stderr}"
-            )
-            assert (
-                "Verified 5/5 supplementary artifacts byte-for-byte" in supp_res.stdout
-            )
+    else:
+        rows[0] = replace(rows[0], command="python3.14 -B research/run.py nothing")
+    errors = validate_repro_rows(rows, ROOT)
+    assert any(expected_error in error for error in errors), errors
 
 
 def test_negative_missing_folder_and_corrupted_digest_are_rejected():

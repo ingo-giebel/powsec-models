@@ -7,8 +7,8 @@
 //! versions, and paper/.zenodo.json version strictly, while its base release version matches
 //! the mutation-policy target_release_tag. Frontmatter keywords in paper/paper.qmd must match
 //! paper/.zenodo.json verbatim in order, and every repository path cited by paper/paper.qmd
-//! must resolve against the isSupplementedBy Git tag once the pre-release suffix is dropped
-//! (or against the active checkout while a pre-release target tag is not yet minted).
+//! must exist in the active checkout. Check the clean release commit before tagging, then
+//! check the isSupplementedBy tag itself as soon as it exists.
 //! Frozen v2.1.0 backtest-manifest.json and report-seal checks remain enforced alongside
 //! canonical numerical CSV replay, Figure 1 panel binding, and negative release-gate checks.
 
@@ -65,30 +65,105 @@ const REQUIRED_CITED_ANCHORS: [&str; 5] = [
     "paper/figures/atlas-specs.json",
     "paper/figures/coupled-nn-snapshots.json",
 ];
-const PINNED_V210_MANIFEST_SHA256: &str =
-    "d93d43a90491a2dcde99e17ef8b2fc08c591283e8910043820c63c0f7e5da553";
+const REFERENCE_TARGET: &str = "aarch64-apple-darwin";
 
-/// (manifest seal key, report artifact, figure whose footer embeds the seal, pinned seal).
-const SEAL_ARTIFACTS: [(&str, &str, &str, &str); 3] = [
+/// The order here is also the order of the report seals in the reproduction table.
+const SEAL_ARTIFACTS: [(&str, &str, &str); 3] = [
     (
         "table3_scorecard_sha256",
         "table3-scorecard.json",
         "fig2-table3-scorecard-comparison.svg",
-        "a8cd8c00ce5db418b8f0d3fadbd67ca58a04f982da3b352e50c0d9652f113891",
     ),
     (
         "engine_ablation_sha256",
         "engine-ablation-shapley.json",
         "fig3-engine-shapley-attribution.svg",
-        "a2d01af3656ed8b697bf5d0fa7d663843ebe1d3cc6360f799798f3886858d794",
     ),
     (
         "early_warning_sha256",
         "early-warning-indicators.json",
         "fig4-early-warning-timeline.svg",
-        "0e0e9e54b7d6e8b9f203503907c6d4c164dae7f801fcdffad805cf3acd685e7a",
     ),
 ];
+
+#[derive(Clone, Copy)]
+struct ReferenceRun {
+    version: &'static str,
+    reports: [&'static str; 3],
+    manifest: &'static str,
+}
+
+// Also read by test_reproduction_table.py. An SVG change affects the manifest, not the reports.
+const REFERENCE_RUNS: [ReferenceRun; 3] = [
+    ReferenceRun {
+        version: "2.1.0",
+        reports: [
+            "a8cd8c00ce5db418b8f0d3fadbd67ca58a04f982da3b352e50c0d9652f113891",
+            "3f1cbf4c1e497fbd5a7bff62e7712ef73f4442024225523d2773fe17a6829bca",
+            "0e0e9e54b7d6e8b9f203503907c6d4c164dae7f801fcdffad805cf3acd685e7a",
+        ],
+        manifest: "d93d43a90491a2dcde99e17ef8b2fc08c591283e8910043820c63c0f7e5da553",
+    },
+    ReferenceRun {
+        version: "2.2.0-alpha.1",
+        reports: [
+            "d229702778bdd8879fbad18e278b43405cda84343085e4b558d519fee110300b",
+            "a2d01af3656ed8b697bf5d0fa7d663843ebe1d3cc6360f799798f3886858d794",
+            "8d8a08847cd44825b2f42667f5d65cf811d5045214009b0d95c503c58957efeb",
+        ],
+        manifest: "1779586dd68aff287eba0f88afd5905798b4904e97b28b7c4327f6c5afcc56ec",
+    },
+    ReferenceRun {
+        version: "2.2.0",
+        reports: [
+            "d8aba67cd7a8eeb4062457a7e27d2e9c869bdde2eb21532a5bb4ac536de9bdba",
+            "f0949d93bdd6952a2aacd85f644a18b3ff688ee9e958b44d50e79d513a195882",
+            "a93584a2c36eef6c88658d9148b6a7847c4fa5555dc0ff02b650b8366329385d",
+        ],
+        manifest: "d0c7a7356263f9057f866c544863020e10b10166c6a7c1b3fdacd4ed03bae682",
+    },
+];
+
+fn reference_run(version: &str) -> Result<ReferenceRun, TestError> {
+    REFERENCE_RUNS
+        .iter()
+        .find(|run| run.version == version)
+        .copied()
+        .ok_or_else(|| missing(&format!("reference seals for powsec-cli {version}")))
+}
+
+impl ReferenceRun {
+    fn prefixes(self) -> [&'static str; 3] {
+        self.reports.map(|digest| &digest[..12])
+    }
+
+    fn verify_reports(self, manifest: &JsonObject) -> TestResult {
+        let provenance = manifest
+            .get("run_provenance")
+            .ok_or_else(|| missing("run_provenance"))?
+            .as_object()?;
+        let target = string_member(provenance, "target_triple")?;
+        assert_eq!(string_member(provenance, "crate_version")?, self.version);
+        let seals = manifest
+            .get("report_seals")
+            .ok_or_else(|| missing("report_seals"))?
+            .as_object()?;
+        for ((key, _, _), expected) in SEAL_ARTIFACTS.into_iter().zip(self.reports) {
+            let fresh = string_member(seals, key)?;
+            if fresh.len() != 64
+                || !is_lower_hex(fresh)
+                || (target == REFERENCE_TARGET && fresh != expected)
+            {
+                return Err(format!(
+                    "powsec-cli {}: fresh {key} {fresh} differs from reference {expected}",
+                    self.version
+                )
+                .into());
+            }
+        }
+        Ok(())
+    }
+}
 
 /// Version-independent CSV and seal-free SVG artifacts frozen in the canonical backtest bundle.
 const PINNED_V210_VERSION_FREE_ARTIFACTS: [(&str, &str); 5] = [
@@ -210,70 +285,156 @@ fn reference_target(qmd: &str) -> Result<String, Box<dyn std::error::Error>> {
     Ok(rest[..end].to_owned())
 }
 
-/// Returns every seal prefix that is printed directly before '(<artifact>)' or directly
-/// after '<artifact>, seal' on one manuscript surface.
-fn seals_bound_to_artifact<'a>(
-    text: &'a str,
-    artifact: &str,
-    open: &str,
-    close: &str,
-) -> Vec<&'a str> {
-    let needle = format!("{open}{artifact}{close}");
-    let mut bound = Vec::new();
-    let mut search_from = 0;
-    while let Some(rel) = text[search_from..].find(&needle) {
-        let start = search_from + rel;
-        let end = start + needle.len();
-        let before = text[..start].trim_end();
-        if let Some(without_paren) = before.strip_suffix('(')
-            && let Some(inside) = without_paren.trim_end().strip_suffix(close)
-            && let Some(open_pos) = inside.rfind(open)
-        {
-            let token = &inside[open_pos + open.len()..];
-            if token.len() == 12 && is_lower_hex(token) {
-                bound.push(token);
-            }
-        }
-        let after = text[end..].trim_start();
-        if let Some(rest) = after.strip_prefix(',').map(str::trim_start)
-            && let Some(rest) = rest.strip_prefix("seal").map(str::trim_start)
-            && let Some(rest) = rest
-                .strip_prefix("\\protect")
-                .unwrap_or(rest)
-                .strip_prefix(open)
-            && let Some(close_pos) = rest.find(close)
-        {
-            let token = &rest[..close_pos];
-            if token.len() == 12 && is_lower_hex(token) {
-                bound.push(token);
-            }
-        }
-        search_from = end;
+/// Inline code in Quarto or its generated LaTeX. A row can wrap across several TeX lines.
+fn code_tokens(text: &str, tex: bool) -> Vec<&str> {
+    if tex {
+        text.split(TEX_TT_OPEN)
+            .skip(1)
+            .filter_map(|s| s.split_once(TEX_TT_CLOSE).map(|(code, _)| code))
+            .collect()
+    } else {
+        text.split(TICK).skip(1).step_by(2).collect()
     }
-    bound
 }
 
-/// Returns every seal prefix printed after the word 'seal' on one manuscript surface.
-fn seals_in_seal_role<'a>(text: &'a str, open: &str, close: &str) -> Vec<&'a str> {
-    let mut tokens = Vec::new();
-    let mut search_from = 0;
-    while let Some(rel) = text[search_from..].find("seal") {
-        search_from += rel + "seal".len();
-        let mut rest = &text[search_from..];
-        rest = rest.trim_start();
-        let rest = rest.strip_prefix("\\protect").unwrap_or(rest);
-        let Some(rest) = rest.strip_prefix(open) else {
-            continue;
-        };
-        let Some(close_pos) = rest.find(close) else {
-            continue;
-        };
-        let token = &rest[..close_pos];
-        if token.len() == 12 && is_lower_hex(token) {
-            tokens.push(token);
+fn validate_manuscript(
+    text: &str,
+    tex: bool,
+    baseline: ReferenceRun,
+    active: ReferenceRun,
+) -> TestResult {
+    let runs = [baseline, active];
+    let allowed = |i: usize, token: &str| runs.iter().any(|run| run.prefixes()[i] == token);
+    // The scorecard and early-warning captions print a single seal each, in this order.
+    let normalized = text.replace("\\protect", "");
+    let open = if tex { TEX_TT_OPEN } else { TICK };
+    let close = if tex { TEX_TT_CLOSE } else { TICK };
+    let captions: Vec<_> = normalized
+        .split("seal")
+        .skip(1)
+        .filter_map(|tail| {
+            tail.trim_start()
+                .strip_prefix(open)?
+                .split_once(close)
+                .map(|(token, _)| token)
+        })
+        .collect();
+    if captions.len() != 2 || !allowed(0, captions[0]) || !allowed(2, captions[1]) {
+        return Err(
+            format!("invalid scorecard or early-warning caption seals: {captions:?}").into(),
+        );
+    }
+
+    // Until the next render only, the old TeX has one unversioned list and one mixed row.
+    // Each slot must still match its own artifact, not just any known report prefix.
+    let paragraphs: Vec<_> = text
+        .split("\n\n")
+        .filter(|p| p.contains("early-warning-indicators.json"))
+        .collect();
+    let rows: Vec<_> = if tex {
+        text.split("Backtest &")
+            .skip(1)
+            .filter_map(|row| row.split_once("\\\\").map(|(cells, _)| cells))
+            .collect()
+    } else {
+        text.lines()
+            .filter(|line| line.starts_with("| Backtest |"))
+            .collect()
+    };
+    let legacy = tex && paragraphs.len() == 1 && paragraphs[0].contains("sealed reports are");
+    if legacy {
+        // The original table caption repeats the frozen manifest outside the row.
+        let caption = normalized
+            .split_once("\\label{tbl-repro-rounds}")
+            .ok_or_else(|| missing("reproduction table label"))?
+            .0;
+        let caption = caption
+            .rsplit_once("\\caption{")
+            .ok_or_else(|| missing("reproduction table caption"))?
+            .1;
+        if !code_tokens(caption, true).contains(&&baseline.manifest[..12]) {
+            return Err(missing("frozen manifest in the reproduction table caption"));
         }
     }
-    tokens
+    let count = if legacy { 1 } else { runs.len() };
+    if paragraphs.len() != count || rows.len() != count {
+        return Err(format!(
+            "expected {count} report lists and backtest rows, found {} and {}",
+            paragraphs.len(),
+            rows.len()
+        )
+        .into());
+    }
+    for ((paragraph, row), run) in paragraphs.into_iter().zip(rows).zip(runs) {
+        let prose = code_tokens(paragraph, tex);
+        let cells = code_tokens(row, tex);
+        let digests = |tokens: &[&str]| {
+            tokens
+                .iter()
+                .copied()
+                .filter(|t| t.len() == 12 && is_lower_hex(t))
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        };
+        let listed = digests(&cells);
+        let printed = digests(&prose);
+        if printed.len() != 4
+            || listed.len() != 4
+            || printed[0] != run.manifest[..12]
+            || listed[3] != run.manifest[..12]
+        {
+            return Err(format!(
+                "invalid {} manifest or report count: {printed:?}, {listed:?}",
+                run.version
+            )
+            .into());
+        }
+        if !legacy
+            && (!prose
+                .windows(2)
+                .any(|pair| pair == ["powsec-cli", run.version])
+                || !cells
+                    .windows(2)
+                    .any(|pair| pair == ["powsec-cli", run.version]))
+        {
+            return Err(missing(&format!("powsec-cli {} attribution", run.version)));
+        }
+        for (i, (_, artifact, _)) in SEAL_ARTIFACTS.iter().enumerate() {
+            let seal = &printed[i + 1];
+            if !prose
+                .windows(2)
+                .any(|pair| pair == [seal.as_str(), *artifact])
+                || !allowed(i, seal)
+                || !allowed(i, &listed[i])
+                || (!legacy && (seal != run.prefixes()[i] || listed[i] != run.prefixes()[i]))
+            {
+                return Err(format!(
+                    "invalid {} seal for {artifact}: {seal}, {}",
+                    run.version, listed[i]
+                )
+                .into());
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_figure(
+    svg: &str,
+    i: usize,
+    baseline: ReferenceRun,
+    active: ReferenceRun,
+) -> Result<&str, TestError> {
+    let tokens: Vec<_> = svg
+        .split(|c: char| !c.is_ascii_hexdigit())
+        .filter(|s| s.len() >= 12)
+        .collect();
+    if let [token] = tokens.as_slice()
+        && [baseline.prefixes()[i], active.prefixes()[i]].contains(token)
+    {
+        return Ok(token);
+    }
+    Err(format!("invalid {} report seal: {tokens:?}", SEAL_ARTIFACTS[i].2).into())
 }
 
 /// Runs the canonical 'powsec-cli backtest' with the committed default policy into the
@@ -499,31 +660,36 @@ fn git_tag_exists(root: &Path, tag: &str) -> Result<bool, TestError> {
             &format!("refs/tags/{tag}"),
         ])
         .output()?;
-    Ok(output.status.success())
+    match output.status.code() {
+        Some(0) => Ok(true),
+        Some(1) => Ok(false),
+        _ => Err(format!(
+            "cannot resolve refs/tags/{tag}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        )
+        .into()),
+    }
 }
 
-fn verify_cited_paths_in_git_tag(
+fn verify_cited_paths_in_revision(
     root: &Path,
-    tag: &str,
+    revision: &str,
     cited_paths: &BTreeSet<String>,
 ) -> Result<(), TestError> {
-    if !git_tag_exists(root, tag)? {
-        return Err(format!("release-seal gate: Git tag refs/tags/{tag} does not exist").into());
-    }
     let output = Command::new("git")
         .arg("-C")
         .arg(root)
-        .args(["ls-tree", "-r", "--name-only", &format!("refs/tags/{tag}")])
+        .args(["ls-tree", "-rz", "--name-only", revision])
         .output()?;
     if !output.status.success() {
         return Err(format!(
-            "release-seal gate: git ls-tree failed for refs/tags/{tag}: {}",
+            "release-seal gate: git ls-tree failed for {revision}: {}",
             String::from_utf8_lossy(&output.stderr)
         )
         .into());
     }
     let stdout = String::from_utf8(output.stdout)?;
-    let tree_files: BTreeSet<&str> = stdout.lines().filter(|l| !l.is_empty()).collect();
+    let tree_files: BTreeSet<&str> = stdout.split_terminator('\0').collect();
     let mut missing_paths = Vec::new();
     for path in cited_paths {
         let dir_prefix = format!("{path}/");
@@ -537,7 +703,7 @@ fn verify_cited_paths_in_git_tag(
     }
     if !missing_paths.is_empty() {
         return Err(format!(
-            "release-seal gate: Git tag {tag} is missing {} cited path(s): {}",
+            "release-seal gate: {revision} is missing {} cited path(s): {}",
             missing_paths.len(),
             missing_paths.join(", ")
         )
@@ -622,11 +788,6 @@ fn validate_zenodo_supplement_and_cited_paths(
             )
             .into());
         }
-        if git_tag_exists(root, &supplement_tag)? {
-            verify_cited_paths_in_git_tag(root, &supplement_tag, &cited_paths)?;
-        } else {
-            verify_cited_paths_on_disk(root, &cited_paths)?;
-        }
     } else {
         let expected_tag = format!("v{crate_version}");
         if supplement_tag != expected_tag || supplement_tag != target_tag {
@@ -635,9 +796,15 @@ fn validate_zenodo_supplement_and_cited_paths(
             )
             .into());
         }
-        verify_cited_paths_in_git_tag(root, &supplement_tag, &cited_paths)?;
     }
 
+    verify_cited_paths_on_disk(root, &cited_paths)?;
+    if git_tag_exists(root, &supplement_tag)? {
+        verify_cited_paths_in_revision(root, &format!("refs/tags/{supplement_tag}"), &cited_paths)?;
+    } else if !is_prerelease {
+        // Untracked files must not satisfy the pre-tag release check (VCS-011).
+        verify_cited_paths_in_revision(root, "HEAD", &cited_paths)?;
+    }
     Ok(cited_paths)
 }
 
@@ -692,7 +859,7 @@ fn release_version_is_uniform_across_workspace_lock_policy_and_zenodo() -> TestR
         );
     }
     let paper_readme = read_repo_text("paper/README.md")?;
-    let manifest_prefix = &PINNED_V210_MANIFEST_SHA256[..12];
+    let manifest_prefix = &reference_run(PINNED_V210_VERSION)?.manifest[..12];
     let expected_readme_binding = format!("`backtest-manifest.json` (`{manifest_prefix}\u{2026}`)");
     assert!(
         paper_readme.contains(&expected_readme_binding),
@@ -787,17 +954,24 @@ fn negative_present_v210_metadata_and_tag_fail_release_gate() -> TestResult {
     .ok_or_else(|| missing("expected error when resolving cited paths against tag v2.1.0"))?;
     let err_msg = err.to_string();
     assert!(
-        err_msg.contains("Git tag v2.1.0 is missing"),
+        err_msg.contains("refs/tags/v2.1.0 is missing"),
         "unexpected error for simulated v2.1.0 tag check: {err_msg}"
     );
 
-    // 4. Directly verify real Git tag refs/tags/v2.1.0 against cited paths in paper/paper.qmd:
-    //    it must fail naming missing Rounds 13-20, supplementary/, and coupled-nn-snapshots.json.
+    Ok(())
+}
+
+#[test]
+fn existing_release_tag_must_contain_each_citation_even_if_checkout_has_it() -> TestResult {
+    // 4. The real annotated v2.1.0 predates these paths in the current checkout.
+    let root = repo_root();
+    let qmd = read_repo_text("paper/paper.qmd")?;
     let cited_paths = extract_cited_repo_paths(&qmd);
-    let tag_err = verify_cited_paths_in_git_tag(&root, "v2.1.0", &cited_paths)
+    verify_cited_paths_on_disk(&root, &cited_paths)?;
+    let tag_err_msg = verify_cited_paths_in_revision(&root, "refs/tags/v2.1.0", &cited_paths)
         .err()
-        .ok_or_else(|| missing("expected refs/tags/v2.1.0 to miss Rounds 13-20 cited paths"))?;
-    let tag_err_msg = tag_err.to_string();
+        .ok_or_else(|| missing("expected cited-path error"))?
+        .to_string();
     for expected_missing in [
         "research/round-13-strategy",
         "research/round-20-coupled-rust",
@@ -810,29 +984,120 @@ fn negative_present_v210_metadata_and_tag_fail_release_gate() -> TestResult {
         );
     }
 
-    // 5. Dropping the pre-release suffix before tagging v2.2.0 must fail until refs/tags/v2.2.0 exists.
-    if crate_version.contains('-') && !git_tag_exists(&root, &target_tag)? {
-        let final_version = crate_version.split('-').next().unwrap_or(crate_version);
-        let final_zenodo = zenodo.replacen(
-            &format!("\"version\": \"{crate_version}\""),
-            &format!("\"version\": \"{final_version}\""),
-            1,
-        );
-        let err = validate_zenodo_supplement_and_cited_paths(
-            &root,
-            final_version,
-            &target_tag,
-            &final_zenodo,
-            &qmd,
-        )
-        .err()
-        .ok_or_else(|| missing("expected non-prerelease version to require existing Git tag"))?;
-        assert!(
-            err.to_string().contains(&format!("refs/tags/{target_tag}")),
-            "unexpected error for untagged final release: {err}"
-        );
-    }
+    Ok(())
+}
 
+#[test]
+fn untagged_final_release_requires_citations_in_both_head_and_checkout() -> TestResult {
+    // 5. Exercise the pre-tag path even after the real release tag has been minted.
+    let guard = TempDirGuard::create_exclusive("powsec-untagged-release")?;
+    let root = &guard.0;
+    let status = Command::new("git")
+        .args(["clone", "--quiet", "--shared", "--no-tags"])
+        .arg(repo_root())
+        .arg(root)
+        .status()?;
+    assert!(status.success());
+    assert!(!git_tag_exists(root, "v2.2.0")?);
+    let zenodo =
+        read_repo_text("paper/.zenodo.json")?.replacen(env!("CARGO_PKG_VERSION"), "2.2.0", 1);
+    let qmd = read_repo_text("paper/paper.qmd")?;
+    let validate =
+        |text| validate_zenodo_supplement_and_cited_paths(root, "2.2.0", "v2.2.0", &zenodo, text);
+    validate(&qmd)?;
+
+    let path = "paper/uncommitted-citation.json";
+    let extra = format!("{qmd}\n`{path}`");
+    let absent = validate(&extra)
+        .err()
+        .ok_or_else(|| missing("expected cited-path error"))?
+        .to_string();
+    assert!(
+        absent.contains("active checkout") && absent.contains(path),
+        "{absent}"
+    );
+    fs::write(root.join(path), "{}")?;
+    let untracked = validate(&extra)
+        .err()
+        .ok_or_else(|| missing("expected cited-path error"))?
+        .to_string();
+    assert!(
+        untracked.contains("HEAD") && untracked.contains(path),
+        "{untracked}"
+    );
+    Ok(())
+}
+
+fn validate_figure_readme(text: &str, run: ReferenceRun) -> TestResult {
+    let [scorecard, attribution, warning] = run.prefixes();
+    let binding = format!(
+        "`powsec-cli` `{}` produced `{scorecard}`, `{attribution}`, and `{warning}`",
+        run.version
+    );
+    if !text.contains(&binding) {
+        return Err(missing(&binding));
+    }
+    Ok(())
+}
+
+#[test]
+fn unknown_versions_and_wrong_artifact_seals_are_rejected() -> TestResult {
+    assert!(reference_run("9.9.9").is_err());
+    let baseline = reference_run(PINNED_V210_VERSION)?;
+    let active = reference_run(env!("CARGO_PKG_VERSION"))?;
+    let svg = fs::read_to_string(fig_path(SEAL_ARTIFACTS[0].2))?;
+    let original = validate_figure(&svg, 0, baseline, active)?;
+    for run in [baseline, active] {
+        let updated = svg.replace(original, run.prefixes()[0]);
+        validate_figure(&updated, 0, baseline, active)?;
+    }
+    for wrong in ["deadbeef0000", active.prefixes()[1]] {
+        assert!(validate_figure(&svg.replace(original, wrong), 0, baseline, active).is_err());
+        for (path, tex) in [("paper/paper.qmd", false), ("paper/paper.tex", true)] {
+            let altered = read_repo_text(path)?.replace(baseline.prefixes()[0], wrong);
+            assert!(validate_manuscript(&altered, tex, baseline, active).is_err());
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn consistent_but_false_attribution_still_fails_fresh_replay() -> TestResult {
+    if powsec_core::crate_target_triple() != REFERENCE_TARGET {
+        return Ok(());
+    }
+    let baseline = reference_run(PINNED_V210_VERSION)?;
+    let active = reference_run(env!("CARGO_PKG_VERSION"))?;
+    let mut forged = active;
+    let original = forged.prefixes()[1];
+    forged.reports[1] = "deadbeef00000000000000000000000000000000000000000000000000000000";
+    let substitute = |text: &str| text.replace(original, forged.prefixes()[1]);
+    let figure = fs::read_to_string(fig_path(SEAL_ARTIFACTS[1].2))?;
+    let embedded = validate_figure(&figure, 1, baseline, active)?;
+    let false_figure = figure.replace(embedded, forged.prefixes()[1]);
+    let readme = substitute(&read_repo_text("paper/figures/README.md")?).replace(
+        &sha256_hex(figure.as_bytes()),
+        &sha256_hex(false_figure.as_bytes()),
+    );
+    assert!(readme.contains(&sha256_hex(false_figure.as_bytes())));
+    validate_figure_readme(&readme, forged)?;
+    assert_eq!(
+        validate_figure(&false_figure, 1, baseline, forged)?,
+        forged.prefixes()[1]
+    );
+    for (path, tex) in [("paper/paper.qmd", false), ("paper/paper.tex", true)] {
+        validate_manuscript(&substitute(&read_repo_text(path)?), tex, baseline, forged)?;
+    }
+    let guard = TempDirGuard::create_exclusive("powsec-false-attribution")?;
+    let (_, manifest) = run_canonical_backtest(&guard)?;
+    let err = forged
+        .verify_reports(&manifest)
+        .err()
+        .ok_or_else(|| missing("fresh attribution mismatch"))?;
+    assert!(
+        err.to_string().contains("fresh engine_ablation_sha256"),
+        "{err}"
+    );
     Ok(())
 }
 
@@ -844,7 +1109,7 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
     let tex = read_repo_text("paper/paper.tex")?;
     let paper_readme = read_repo_text("paper/README.md")?;
     assert!(
-        paper_readme.contains(&PINNED_V210_MANIFEST_SHA256[..12]),
+        paper_readme.contains(&reference_run(PINNED_V210_VERSION)?.manifest[..12]),
         "paper/README.md must print the pinned v2.1.0 backtest-manifest.json prefix"
     );
     let (out_dir, manifest) = run_canonical_backtest(&guard)?;
@@ -866,109 +1131,55 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
         .ok_or_else(|| missing("terminal_median_etf_aum_btc"))?
         .as_f64_finite()?;
     assert!(terminal.is_finite() && terminal >= 0.0);
-    let seals = manifest
-        .get("report_seals")
-        .ok_or_else(|| missing("report_seals"))?
-        .as_object()?;
     let target_triple = string_member(provenance, "target_triple")?;
-    let on_reference_target = target_triple == reference_target(&qmd)?;
-    if !on_reference_target {
-        eprintln!(
-            "release-seal gate: target {target_triple} is not the reference target; \
-             printed-seal equality is not checked"
-        );
-    }
-
-    let mut pinned_prefixes = Vec::new();
-    for (seal_key, artifact, figure, pinned_seal) in SEAL_ARTIFACTS {
-        let fresh_seal = string_member(seals, seal_key)?;
-        assert!(
-            fresh_seal.len() == 64 && is_lower_hex(fresh_seal),
-            "{seal_key} must be a 64-character lower-hex digest"
-        );
-        if on_reference_target && crate_version == PINNED_V210_VERSION {
-            assert_eq!(
-                fresh_seal, pinned_seal,
-                "at v2.1.0, fresh {seal_key} must equal the pinned v2.1.0 digest"
+    assert_eq!(target_triple, powsec_core::crate_target_triple());
+    assert_eq!(reference_target(&qmd)?, REFERENCE_TARGET);
+    let baseline = reference_run(PINNED_V210_VERSION)?;
+    let active = reference_run(crate_version)?;
+    active.verify_reports(&manifest)?;
+    let frozen = fs::read(fig_path("inputs/backtest-manifest.json"))?;
+    assert_eq!(sha256_hex(&frozen), baseline.manifest);
+    baseline.verify_reports(parse_wire_json_bytes(&frozen, 32)?.as_object()?)?;
+    validate_manuscript(&qmd, false, baseline, active)?;
+    validate_manuscript(&tex, true, baseline, active)?;
+    let figures_readme = read_repo_text("paper/figures/README.md")?;
+    let fig1_committed = fs::read_to_string(fig_path("fig1-hindcast-trajectories.svg"))?;
+    for run in [baseline, active] {
+        validate_figure_readme(&figures_readme, run)?;
+        let prefixes = run.prefixes();
+        assert_eq!(prefixes.into_iter().collect::<BTreeSet<_>>().len(), 3);
+        for prefix in prefixes {
+            assert!(
+                !fig1_committed.contains(prefix),
+                "fig1 must not embed {prefix}"
             );
         }
-        let pinned_prefix = &pinned_seal[..12];
-        pinned_prefixes.push(pinned_prefix);
-        let qmd_bound = seals_bound_to_artifact(&qmd, artifact, TICK, TICK);
-        let tex_bound = seals_bound_to_artifact(&tex, artifact, TEX_TT_OPEN, TEX_TT_CLOSE);
+    }
+    for figure in ["fig1-hindcast-trajectories.svg"]
+        .into_iter()
+        .chain(SEAL_ARTIFACTS.map(|(_, _, figure)| figure))
+    {
+        let digest = sha256_hex(&fs::read(fig_path(figure))?);
         assert!(
-            !qmd_bound.is_empty() && !tex_bound.is_empty(),
-            "{artifact} must have its seal printed next to it in paper.qmd and paper.tex"
-        );
-        let figure_svg = fs::read_to_string(fig_path(figure))?;
-        assert!(
-            qmd_bound.iter().all(|token| *token == pinned_prefix),
-            "seals next to {artifact} in paper.qmd must equal pinned {pinned_prefix}: {qmd_bound:?}"
-        );
-        assert!(
-            tex_bound.iter().all(|token| *token == pinned_prefix),
-            "seals next to {artifact} in paper.tex must equal pinned {pinned_prefix}: {tex_bound:?}"
-        );
-        assert!(
-            figure_svg.contains(pinned_prefix),
-            "committed {figure} must embed the pinned {seal_key} prefix {pinned_prefix}"
+            figures_readme.contains(&format!("`{figure}`: `{digest}`")),
+            "invalid SVG digest for {figure}"
         );
     }
-    pinned_prefixes.sort_unstable();
-    pinned_prefixes.dedup();
-    assert_eq!(
-        pinned_prefixes.len(),
-        3,
-        "the three pinned report seals must be pairwise distinct"
-    );
-
-    for token in seals_in_seal_role(&qmd, TICK, TICK) {
-        assert!(
-            pinned_prefixes.contains(&token),
-            "paper.qmd prints stale seal {token}"
-        );
-    }
-    for token in seals_in_seal_role(&tex, TEX_TT_OPEN, TEX_TT_CLOSE) {
-        assert!(
-            pinned_prefixes.contains(&token),
-            "paper.tex prints stale seal {token}"
-        );
-    }
-    for (_, _, figure, own_pinned) in SEAL_ARTIFACTS {
-        let own = &own_pinned[..12];
-        let figure_svg = fs::read_to_string(fig_path(figure))?;
-        for (other_key, _, other_figure, other_pinned) in SEAL_ARTIFACTS {
-            let other = &other_pinned[..12];
-            if other_figure != figure {
-                assert!(
-                    !figure_svg.contains(other),
-                    "{figure} must not embed the {other_key} seal {other}"
-                );
-            }
+    for (i, (_, _, figure)) in SEAL_ARTIFACTS.into_iter().enumerate() {
+        let committed = fs::read_to_string(fig_path(figure))?;
+        let embedded = validate_figure(&committed, i, baseline, active)?;
+        if target_triple == REFERENCE_TARGET {
+            let replayed = fs::read_to_string(out_dir.join(figure))?;
+            let fresh = active.prefixes()[i];
+            assert_eq!(validate_figure(&replayed, i, baseline, active)?, fresh);
+            // Only the already-validated footer may differ from a fresh SVG.
+            let normalized = replayed.replace(fresh, embedded);
+            assert_eq!(
+                sha256_hex(normalized.as_bytes()),
+                sha256_hex(committed.as_bytes()),
+                "fresh {figure} differs beyond its report seal"
+            );
         }
-        assert!(figure_svg.contains(own), "{figure} must embed {own}");
-    }
-    let fig1_committed = fs::read_to_string(fig_path("fig1-hindcast-trajectories.svg"))?;
-    for prefix in &pinned_prefixes {
-        assert!(
-            !fig1_committed.contains(prefix),
-            "fig1 is seal-free and must not embed {prefix}"
-        );
-    }
-
-    let figures_readme = read_repo_text("paper/figures/README.md")?;
-    for figure in [
-        "fig1-hindcast-trajectories.svg",
-        "fig2-table3-scorecard-comparison.svg",
-        "fig3-engine-shapley-attribution.svg",
-        "fig4-early-warning-timeline.svg",
-    ] {
-        let committed = fs::read(fig_path(figure))?;
-        let digest = sha256_hex(&committed);
-        assert!(
-            figures_readme.contains(&digest),
-            "paper/figures/README.md must print the committed v2.1.0 digest of {figure}"
-        );
     }
 
     // Version-independent numerical CSVs and seal-free fig1 must still match the fresh replay.
@@ -1019,22 +1230,6 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
         );
     }
 
-    if on_reference_target {
-        for (seal_key, _, figure, pinned_seal) in SEAL_ARTIFACTS {
-            let fresh_seal_prefix = &string_member(seals, seal_key)?[..12];
-            let pinned_prefix = &pinned_seal[..12];
-            let replayed_svg = fs::read_to_string(out_dir.join(figure))?;
-            let normalized_svg = replayed_svg
-                .replace(crate_version, PINNED_V210_VERSION)
-                .replace(fresh_seal_prefix, pinned_prefix);
-            let committed_svg = fs::read_to_string(fig_path(figure))?;
-            assert_eq!(
-                sha256_hex(normalized_svg.as_bytes()),
-                sha256_hex(committed_svg.as_bytes()),
-                "fresh {figure} normalized for crate version and seal footer must match committed v2.1.0 SVG"
-            );
-        }
-    }
     Ok(())
 }
 
