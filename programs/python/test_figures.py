@@ -5,6 +5,7 @@ import hashlib
 import itertools
 import json
 import re
+import runpy
 import shutil
 import subprocess
 from datetime import date
@@ -178,13 +179,85 @@ def _verify_atlas_captions(specs, qmd_text):
         )
 
 
-def _validate_auc_bar_baseline(metrics):
-    """Reject AUC bar panels anchored at a hidden arbitrary non-0.50 start."""
-    baseline = metrics.get("baseline")
-    if baseline not in (0.0, 0.5):
-        raise ValueError(
-            f"AUC bar panel uses hidden non-baseline start {baseline!r}; expected 0.50 or 0.0"
-        )
+def _check_auc_bars(ax, metrics):
+    assert metrics["baseline"] == 0.50
+    ticks = {t.get_text(): t.get_position()[0] for t in ax.texts if t.get_visible()}
+
+    # Interpolate from the rendered numeric axis independently of the bar code.
+    def map_x(value):
+        return ticks["0.4"] + (value - 0.4) / 0.3 * (ticks["0.7"] - ticks["0.4"])
+
+    assert ticks["0.5"] == pytest.approx(map_x(0.5))
+    bars = [
+        line for line in ax.lines if line.get_visible() and line.get_linewidth() == 5.5
+    ]
+    assert len(bars) == len(metrics["items"]) == 2
+    for bar, item in zip(bars, metrics["items"], strict=True):
+        assert bar.get_ydata()[0] == bar.get_ydata()[1]
+        assert bar.get_xdata() == pytest.approx([map_x(0.5), map_x(item["val"])])
+    return bars, map_x(0.38)
+
+
+def _check_vertical_ticks(ax, chart):
+    # Each horizontal gridline must have its own visible label to the left of
+    # the spine. Text elsewhere (in particular the KPI callouts) cannot count.
+    grid = sorted(
+        (line.get_ydata()[0], line.get_xdata()[0])
+        for line in ax.lines
+        if line.get_linewidth() == 0.45
+        and line.get_ydata()[0] == line.get_ydata()[1]
+        and line.get_xdata()[1] - line.get_xdata()[0] > 40
+    )
+    assert len(grid) == 3
+    labels = []
+    for y, spine in grid:
+        found = [
+            t
+            for t in ax.texts
+            if t.get_visible()
+            and t.get_ha() == "right"
+            and spine - 6 < t.get_position()[0] < spine
+            and t.get_position()[1] == pytest.approx(y)
+        ]
+        assert len(found) == 1
+        labels.append(found[0])
+    values = [t.get_text() for t in labels]
+    if chart == "horizon_lines":
+        assert values == ["0.45", "0.55", "0.65"]
+    else:
+        assert all(re.fullmatch(r"\$\d+\.\d+m", v) for v in values)
+        low, mid, high = (float(v[1:-1]) for v in values)
+        assert low < mid < high
+    return labels
+
+
+def test_field_guide_rendered_bars_and_ticks():
+    plates = json.loads((f.PAPER / "atlas-specs.json").read_bytes())["plates"]
+    charts = {
+        p["study_id"]: p
+        for p in plates
+        if p["metrics"]["chart"] in {"auc_compare", "horizon_lines", "delay_curve"}
+    }
+    assert set(charts) == {*range(89, 104), 110, 112, 113}
+    with mpl.rc_context({"text.parse_math": False}):
+        draw = runpy.run_path(str(f.PAPER / "build_atlas.py"))["draw_plate"]
+        for spec in charts.values():
+            fig, ax = f.plt.subplots()
+            try:
+                draw(ax, spec)
+                metrics = spec["metrics"]
+                if metrics["chart"] == "auc_compare":
+                    bars, wrong_start = _check_auc_bars(ax, metrics)
+                    bars[0].set_xdata([wrong_start, bars[0].get_xdata()[1]])
+                    with pytest.raises(AssertionError):
+                        _check_auc_bars(ax, metrics)
+                else:
+                    labels = _check_vertical_ticks(ax, metrics["chart"])
+                    labels[0].remove()
+                    with pytest.raises(AssertionError):
+                        _check_vertical_ticks(ax, metrics["chart"])
+            finally:
+                f.plt.close(fig)
 
 
 def test_reject_modified_inputs(tmp_path):
@@ -362,7 +435,7 @@ def test_switched_off_collapse_counts_and_versions(assessed_manuscript):
         _check_switched_off_counts(caption.replace("v2.1.0", "baseline"), expected)
 
 
-def test_attribution_and_simrepair_bounds_and_round14_dates():
+def test_attribution_and_simrepair_bounds():
     s = f.Study(f.PAPER / "inputs")
     for draw in (f.attribution, f.simrepair):
         fig = draw(s)
@@ -380,11 +453,15 @@ def test_attribution_and_simrepair_bounds_and_round14_dates():
                 assert apart_x >= gap or apart_y >= -1, (name, other)
         f.plt.close(fig)
 
+
+@pytest.fixture(scope="module")
+def round14_results():
     remediated = json.loads((f.ROUND_14 / "remediated_ablation14.json").read_bytes())[
         "cells"
     ]
     first_zero = {}
     off_rates = {}
+    days_at_zero = {}
     for cell in (
         "baseline-1024",
         "etf-only-1024",
@@ -402,14 +479,11 @@ def test_attribution_and_simrepair_bounds_and_round14_dates():
         first_zero[cell] = date.fromisoformat(
             next(r["date_utc"] for r in daily if float(r["hc_hr_q50"]) == 0.0)
         )
-        off_rates[cell] = round(
-            100.0
-            * float(
-                remediated[cell]["estimands"]["hashrate_survival_exceedance"][
-                    "all_disabled_mean"
-                ]
-            ),
-            1,
+        days_at_zero[cell] = sum(float(r["hc_hr_q50"]) == 0.0 for r in daily)
+        off_rates[cell] = float(
+            remediated[cell]["estimands"]["hashrate_survival_exceedance"][
+                "all_disabled_mean"
+            ]
         )
 
     ref = first_zero["baseline-1024"]
@@ -418,7 +492,7 @@ def test_attribution_and_simrepair_bounds_and_round14_dates():
     assert (first_zero["both-1024"] - ref).days == -17
     assert (first_zero["both-10000"] - ref).days == -16
     assert (first_zero["miner-only-1024"] - ref).days == 6
-    assert off_rates == {
+    assert {key: round(rate * 100, 1) for key, rate in off_rates.items()} == {
         "baseline-1024": 95.3,
         "etf-only-1024": 25.0,
         "miner-only-1024": 95.3,
@@ -426,14 +500,118 @@ def test_attribution_and_simrepair_bounds_and_round14_dates():
         "both-10000": 21.9,
     }
 
-    qmd = (f.ROOT / "paper/paper.qmd").read_text()
-    readme = (f.ROOT / "README.md").read_text()
-    r14_readme = (f.ROUND_14 / "README.md").read_text()
-    for text in (qmd, readme, r14_readme):
-        assert not re.search(r"\b16[–-]20\b", text)
-        assert "16–17" in text
-    for rate in ("95.3%", "25.0%", "21.9%"):
-        assert rate in qmd
+    return first_zero, off_rates, days_at_zero
+
+
+def _check_round14_claims(path, text, results):
+    first, rates, days = results
+    baseline = first["baseline-1024"]
+    both = sorted((first["both-1024"], first["both-10000"]))
+    etf, miner = first["etf-only-1024"], first["miner-only-1024"]
+    shift = f"{(baseline - both[1]).days}–{(baseline - both[0]).days} days earlier"
+    etf_shift = f"{(baseline - etf).days} days earlier"
+    miner_shift = f"{(miner - baseline).days} days later"
+    text = text.replace("`", "").replace("*", "")
+    lines = [
+        line for line in text.splitlines() if "miner tariff-band repair alone" in line
+    ]
+    paper = path.suffix == ".qmd"
+    assert len(lines) == (5 if paper else 1)
+    assert not re.search(r"\b16[–-]20\b", text)
+    for line in lines:
+        if "remediated_ablation14.json" in line:
+            assert baseline.isoformat() in line
+            assert (
+                f"{shift} with both repairs ({both[0]} in both-1024, {both[1]} in both-10000)"
+                in line
+            )
+            assert (
+                f"{etf_shift} with the fund-flow repair alone ({etf} in etf-only-1024"
+                in line
+            )
+            assert (
+                f"{miner_shift} with the miner tariff-band repair alone ({miner} in miner-only-1024)"
+                in line
+            )
+        else:
+            pair = f"{both[0]:%B} {both[0].day}–{both[1].day}"
+            assert f"{baseline:%B} {baseline.day}" in line
+            assert f"with both repairs ({pair}" in line
+            if "{#fig-simrepair " in line:
+                assert f"{shift} than v2.1.0 ({baseline:%B %d})" in line
+                assert (
+                    f"{etf_shift} with the fund-flow repair alone ({etf:%B} {etf.day})"
+                    in line
+                )
+                assert (
+                    f"{miner_shift} with the miner tariff-band repair alone ({miner:%B} {miner.day})"
+                    in line
+                )
+            else:
+                assert f"{shift} with both repairs" in line
+                assert (
+                    f"{etf_shift} on {etf:%B} {etf.day} with the fund-flow repair alone"
+                    in line
+                )
+                assert (
+                    f"{miner_shift} on {miner:%B} {miner.day} with the miner tariff-band repair alone"
+                    in line
+                )
+                continue  # The short summaries don't quote the ablation rates.
+        digits = 1 if paper else 2
+        positions = [
+            line.find(f"{rates[key]:.{digits}%}")
+            for key in ("baseline-1024", "etf-only-1024", "both-1024")
+        ]
+        assert 0 < positions[0] < positions[1] < positions[2]
+    if paper:
+        for cell, when in first.items():
+            (row,) = [
+                line for line in text.splitlines() if line.startswith(f"| {cell} (")
+            ]
+            fields = [c.strip() for c in row.strip("|").split("|")]
+            assert fields[2] == f"{when:%b %d} ({days[cell]})"
+            assert fields[7] == f"{rates[cell]:.1%} -> 100%"
+        for anchor in (
+            "median mining power was zero from",
+            "median mining power is zero from",
+            "median difficulty still changed after",
+        ):
+            assert f"{anchor} {baseline:%B %d}" in text
+
+
+ROUND14_PAGES = [
+    f.ROOT / "paper/paper.qmd",
+    f.ROOT / "README.md",
+    f.ROUND_14 / "README.md",
+]
+
+
+@pytest.mark.parametrize("path", ROUND14_PAGES, ids=["paper", "overview", "round14"])
+def test_round14_dates_and_shifts(path, round14_results):
+    text = path.read_text(encoding="utf-8")
+    _check_round14_claims(path, text, round14_results)
+    # Mutate one occurrence at a time; a correct duplicate must not mask a bad one.
+    plain = text.replace("`", "").replace("*", "")
+    for old, new in (
+        ("May 13–14", "May 23–24"),
+        ("June 5", "June 25"),
+        ("May 10", "May 9"),
+        ("6 days later", "6 days earlier"),
+        ("20 days earlier", "30 days earlier"),
+        ("May 30", "May 3"),
+        ("2026-05-30", "2026-05-03"),
+        ("2026-06-05", "2026-06-25"),
+        ("95.3%", "92.2%"),
+        ("21.88%", "15.63%"),
+    ):
+        for match in re.finditer(re.escape(old), plain):
+            with pytest.raises(AssertionError):
+                _check_round14_claims(
+                    path,
+                    plain[: match.start()] + new + plain[match.end() :],
+                    round14_results,
+                )
 
 
 def test_all_generated_plates_bounds_and_no_overlap_f27():
@@ -548,8 +726,8 @@ def test_study_45_section_refs_and_study_59_swing_legend_f27():
         f.plt.close(fig59)
 
 
-def test_field_guide_schematic_disclosures_and_chart_baselines_f28_f29():
-    """Verify F-28 schematic caption parity, study-69/86 fixes, and F-29 bar baselines & y-ticks."""
+def test_field_guide_schematic_disclosures_f28():
+    """Verify F-28 schematic caption parity and the study-69/86 fixes."""
     atlas = json.loads((f.PAPER / "atlas-specs.json").read_text(encoding="utf-8"))
     plates = atlas["plates"]
     assert len(plates) == 56
@@ -559,7 +737,10 @@ def test_field_guide_schematic_disclosures_and_chart_baselines_f28_f29():
     qmd = (f.ROOT / "paper/paper.qmd").read_text(encoding="utf-8")
     # Positive case: paper.qmd discloses all 26 schematic plates in captions and prose.
     _verify_atlas_captions(plates, qmd)
-    assert "26 plates" in qmd.splitlines()[1492]
+    assert any(
+        "26 plates" in line and "56 architectural plates" in line
+        for line in qmd.splitlines()
+    )
 
     # Negative case: removing 'schematic' from any schematic plate caption must fail.
     for stem in ("study-62-atlas", "study-86-atlas", "study-112-atlas"):
@@ -588,24 +769,6 @@ def test_field_guide_schematic_disclosures_and_chart_baselines_f28_f29():
     assert "6 families" in p69["neurons_spec"]["short"]
     assert expected_69 in p69["verdict_note"]
     assert "$2.64m" not in p69["verdict_note"]
-
-    # F-29: every auc_compare plate anchors bars at baseline 0.50; arbitrary 0.38 baseline fails.
-    auc_plates = [p for p in plates if p["metrics"]["chart"] == "auc_compare"]
-    assert len(auc_plates) == 7
-    for p in auc_plates:
-        _validate_auc_bar_baseline(p["metrics"])
-    with pytest.raises(ValueError, match="hidden non-baseline start"):
-        _validate_auc_bar_baseline({"chart": "auc_compare", "baseline": 0.38})
-
-    # F-29: study-94..103 and study-113 curve panels must render explicit vertical tick labels.
-    for sid in (*range(94, 99),):
-        svg = (f.PAPER / f"study-{sid}-atlas.svg").read_text(encoding="utf-8")
-        assert "0.45" in svg and "0.65" in svg, f"missing y-ticks on study-{sid}"
-    for sid in (*range(99, 104), 113):
-        svg = (f.PAPER / f"study-{sid}-atlas.svg").read_text(encoding="utf-8")
-        assert re.search(r"<!-- \$[0-9]+\.[0-9]+m -->", svg), (
-            f"missing dollar y-ticks on study-{sid}"
-        )
 
 
 def test_coupled_settling_linearity_and_diagnostics_f29_f43():

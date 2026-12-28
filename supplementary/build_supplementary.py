@@ -33,6 +33,7 @@ import sys
 import zipfile
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from xml.etree import ElementTree
 
@@ -63,6 +64,7 @@ def assert_stdlib_openpyxl_serializer() -> None:
         raise RuntimeError(
             f"openpyxl Element bound to {_openpyxl_xml_functions.Element!r}, expected ElementTree.Element"
         )
+
 
 SUPP_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SUPP_DIR.parent
@@ -2100,15 +2102,20 @@ def classify_register_verdict_and_failure(row: dict[str, Any]) -> tuple[str, str
         has_round_holm = p63 is not None or p30 is not None
         dec_raw = row.get("p_better") if has_round_holm else p_raw
         dec_corr = (p63 if p63 is not None else p30) if has_round_holm else p_corr
-        dec_m = (63 if p63 is not None else 30) if has_round_holm else row.get("family_size")
+        dec_m = (
+            (63 if p63 is not None else 30)
+            if has_round_holm
+            else row.get("family_size")
+        )
         if has_round_holm:
-            simple_sub = (
-                f"; vs. simple rules {p_text('raw p', p_raw)}"
-                + (f", {p_text('part Holm p', p_corr)}" if p_corr is not None else "")
+            simple_sub = f"; vs. simple rules {p_text('raw p', p_raw)}" + (
+                f", {p_text('part Holm p', p_corr)}" if p_corr is not None else ""
             )
             numbers = f"({gain}, {p_text('raw p', dec_raw)}, {p_text('Holm p', dec_corr)} over {dec_m}{simple_sub})"
         else:
-            numbers = f"({gain}, {p_text('raw p', dec_raw)}, {p_text('Holm p', dec_corr)})"
+            numbers = (
+                f"({gain}, {p_text('raw p', dec_raw)}, {p_text('Holm p', dec_corr)})"
+            )
         q_low = question.lower()
         holm_only = (
             dec_raw is not None
@@ -6780,21 +6787,21 @@ def network_decisions():
 
     def stage(code, title, universe, directory, headline, failure):
         stages.append(
-            dict(
-                stage_id=code,
-                domain="Neural and decision studies",
-                stage_name=title,
-                period_and_universe=universe,
-                total_documented_rows=0,
-                primary_tests_count=0,
-                passed_count=0,
-                failed_or_non_superior_count=0,
-                pass_rate_pct=0.0,
-                headline_outcome=headline,
-                dominant_failure_mechanism=failure,
-                source_directory="research/" + directory,
-                paper_reference="paper.qmd #sec-nn-field-guide",
-            )
+            {
+                "stage_id": code,
+                "domain": "Neural and decision studies",
+                "stage_name": title,
+                "period_and_universe": universe,
+                "total_documented_rows": 0,
+                "primary_tests_count": 0,
+                "passed_count": 0,
+                "failed_or_non_superior_count": 0,
+                "pass_rate_pct": 0.0,
+                "headline_outcome": headline,
+                "dominant_failure_mechanism": failure,
+                "source_directory": "research/" + directory,
+                "paper_reference": "paper.qmd #sec-nn-field-guide",
+            }
         )
 
     def put(
@@ -6828,36 +6835,36 @@ def network_decisions():
             "failed_or_non_superior_count",
         ):
             s[k] += 1
-        row = dict(
-            entry_id=f"{s['stage_id']}-{s['primary_tests_count']:02d}",
-            domain=s["domain"],
-            stage_id=s["stage_id"],
-            stage_or_round=s["stage_name"],
-            test_family=family,
-            target_or_task=task,
-            horizon=horizon,
-            asset_universe=universe,
-            evaluation_period=period,
-            sample_size_n=None,
-            model_name=model,
-            architecture_family=s["stage_name"],
-            feature_inputs=inputs,
-            role_or_kind="primary_test",
-            benchmark_comparator=comparator,
-            primary_metric_name=metric,
-            model_metric_value=value,
-            benchmark_metric_value=reference,
-            gain_or_delta=value - reference,
-            secondary_metrics=note,
-            raw_p_value=raw,
-            holm_corrected_p_value=adjusted,
-            family_size_m=size,
-            verdict="FAILED",
-            failure_category=s["dominant_failure_mechanism"],
-            detailed_diagnosis=s["headline_outcome"],
-            paper_coverage=s["paper_reference"],
-            source_artifact_path=s["source_directory"] + "/" + source,
-        )
+        row = {
+            "entry_id": f"{s['stage_id']}-{s['primary_tests_count']:02d}",
+            "domain": s["domain"],
+            "stage_id": s["stage_id"],
+            "stage_or_round": s["stage_name"],
+            "test_family": family,
+            "target_or_task": task,
+            "horizon": horizon,
+            "asset_universe": universe,
+            "evaluation_period": period,
+            "sample_size_n": None,
+            "model_name": model,
+            "architecture_family": s["stage_name"],
+            "feature_inputs": inputs,
+            "role_or_kind": "primary_test",
+            "benchmark_comparator": comparator,
+            "primary_metric_name": metric,
+            "model_metric_value": value,
+            "benchmark_metric_value": reference,
+            "gain_or_delta": value - reference,
+            "secondary_metrics": note,
+            "raw_p_value": raw,
+            "holm_corrected_p_value": adjusted,
+            "family_size_m": size,
+            "verdict": "FAILED",
+            "failure_category": s["dominant_failure_mechanism"],
+            "detailed_diagnosis": s["headline_outcome"],
+            "paper_coverage": s["paper_reference"],
+            "source_artifact_path": s["source_directory"] + "/" + source,
+        }
         rows.append(row)
 
     stage(
@@ -7618,11 +7625,12 @@ def annotate_master_governance_columns(
             plan_ref = STAGE_PLAN_MAP.get(sid, "")
 
         if is_headline_main_test_row(row, s4_by_id):
-            if sid == "S01":
-                origin = "catalog"
-            elif sid == "S12":
-                origin = "catalog"
-            elif sid == "S07" and s4_by_id[row["entry_id"]]["round"] in S07_ROUND_WIDE_CATALOG_ROUNDS:
+            if (
+                sid == "S01"
+                or sid == "S12"
+                or sid == "S07"
+                and s4_by_id[row["entry_id"]]["round"] in S07_ROUND_WIDE_CATALOG_ROUNDS
+            ):
                 origin = "catalog"
             else:
                 origin = "plan"
@@ -7830,7 +7838,12 @@ def get_network_appendix_ledger_lookup() -> list[dict[str, Any]]:
             "displayed_usd": 3281440,
             "ledger": "Round 18 step-local prefix-invariant close ledger (0-5d delayed-call mean)",
             "artifact": "research/round-18-horizons/test18.json",
-            "field_path": ("models_holdout", "JOINT_OR_ALARM", "portfolio", "mean_0_5d_final"),
+            "field_path": (
+                "models_holdout",
+                "JOINT_OR_ALARM",
+                "portfolio",
+                "mean_0_5d_final",
+            ),
         },
         {
             "concept": "Round 17 DIFF_WEALTH_POLICY",
@@ -7851,14 +7864,24 @@ def get_network_appendix_ledger_lookup() -> list[dict[str, Any]]:
             "displayed_usd": 819563,
             "ledger": "Round 18 step-local close ledger (lag-0)",
             "artifact": "research/round-18-horizons/test18.json",
-            "field_path": ("models_holdout", "STATEFUL_HYSTERESIS_NET", "portfolio", "final"),
+            "field_path": (
+                "models_holdout",
+                "STATEFUL_HYSTERESIS_NET",
+                "portfolio",
+                "final",
+            ),
         },
         {
             "concept": "Round 18 STATEFUL_HYSTERESIS_NET (63,252)",
             "displayed_usd": 779590,
             "ledger": "Round 18 step-local close ledger (0-5d delayed-call mean)",
             "artifact": "research/round-18-horizons/test18.json",
-            "field_path": ("models_holdout", "STATEFUL_HYSTERESIS_NET", "portfolio", "mean_0_5d_final"),
+            "field_path": (
+                "models_holdout",
+                "STATEFUL_HYSTERESIS_NET",
+                "portfolio",
+                "mean_0_5d_final",
+            ),
         },
         {
             "concept": "Round 19 KOHONEN_KSOM_REGIME",
@@ -7936,9 +7959,11 @@ def verify_network_appendix_ledger_labels(
     if check_manuscript and (REPO_ROOT / "paper/paper.qmd").is_file():
         qmd = (REPO_ROOT / "paper/paper.qmd").read_text("utf-8")
         fg_start = qmd.find("## Neural network field guide {#sec-nn-field-guide}")
-        fg_end = qmd.find("### Forecasting volatility", fg_start if fg_start >= 0 else 0)
+        fg_end = qmd.find("### Forecasting volatility", max(fg_start, 0))
         if fg_start < 0 or fg_end < 0:
-            raise ValueError("Cannot locate #sec-nn-field-guide overview block in paper/paper.qmd")
+            raise ValueError(
+                "Cannot locate #sec-nn-field-guide overview block in paper/paper.qmd"
+            )
         fg = qmd[fg_start:fg_end]
         for required_phrase in (
             r"\$3,281,569 for the existing joint alarm (Round 17 0–5-session delay mean; \$4,542,987 at lag zero)",
@@ -7951,58 +7976,62 @@ def verify_network_appendix_ledger_labels(
                 )
 
 
-def eval_round7_reliable_selection(
-    subperiod_estimates: list[list[float | None]], *, need: int
-) -> list[int]:
-    """Pure-stdlib replica of run7.py lines 25-26: (have >= need) & all-finite-signs-equal."""
-    if not subperiod_estimates:
-        return []
-    n_cols = len(subperiod_estimates[0])
-    selected: list[int] = []
-    for col in range(n_cols):
-        vals = [row[col] for row in subperiod_estimates if row[col] is not None]
-        have = len(vals)
-        signs = [1 if v > 0 else (-1 if v < 0 else 0) for v in vals]
-        net_sum = sum(signs)
-        s = 1 if net_sum > 0 else (-1 if net_sum < 0 else 0)
-        if have >= need and s != 0 and all(sg == s for sg in signs):
-            selected.append(col)
-    return selected
-
-
-def verify_round7_reliable_need3_rule() -> None:
-    """Inspect AST of research/round-7-strategy/run7.py and verify documented need=3 behavior (F-35)."""
-    run7_path = REPO_ROOT / "research/round-7-strategy/run7.py"
-    tree = ast.parse(run7_path.read_text("utf-8"), filename=str(run7_path))
-    rel_fn = next(
-        (node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "reliable"),
-        None,
+def verify_round7_reliable_need3_rule(source: str | None = None) -> None:
+    """Exercise the archived selector without importing the training stack."""
+    path = REPO_ROOT / "research/round-7-strategy/run7.py"
+    tree = ast.parse(
+        path.read_text("utf-8") if source is None else source, filename=str(path)
     )
-    if rel_fn is None:
-        raise ValueError("Function reliable() not found in research/round-7-strategy/run7.py")
-    arg_names = [a.arg for a in rel_fn.args.args]
-    defaults = [ast.literal_eval(d) for d in rel_fn.args.defaults]
-    default_map = dict(zip(arg_names[-len(defaults) :], defaults))
-    if default_map != {"parts": 4, "need": 3}:
-        raise ValueError(
-            f"Expected reliable(..., parts=4, need=3) in run7.py, found defaults {default_map}"
+    (reliable,) = (
+        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "reliable"
+    )
+    defaults = [ast.literal_eval(d) for d in reliable.args.defaults]
+    params = dict(
+        zip(
+            [a.arg for a in reliable.args.args][-len(defaults) :], defaults, strict=True
         )
+    )
+    if params != {"parts": 4, "need": 3}:
+        raise ValueError(f"Expected reliable(..., parts=4, need=3), found {params}")
+    (assignment,) = (
+        node
+        for node in ast.walk(reliable)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "ok" for t in node.targets)
+    )
+    selector = compile(ast.Expression(assignment.value), str(path), "eval")
 
-    # 4 columns across 4 subperiods:
-    #   col 0: + in all 4 parts -> kept under need=3 and need=4
-    #   col 1: missing in part 0, + in parts 1..3 -> kept under need=3, dropped under need=4
-    #   col 2: missing in part 0, + in parts 1..2, - in part 3 -> dropped under both
-    #   col 3: missing in parts 0..1, + in parts 2..3 -> dropped under both
-    synthetic_S: list[list[float | None]] = [
-        [0.12, None, None, None],
-        [0.08, 0.15, 0.11, None],
-        [0.19, 0.09, 0.07, 0.20],
-        [0.14, 0.22, -0.05, 0.18],
-    ]
-    if eval_round7_reliable_selection(synthetic_S, need=default_map["need"]) != [0, 1]:
-        raise ValueError("run7.py need=3 failed to select 3-of-4 missing-subperiod input")
-    if eval_round7_reliable_selection(synthetic_S, need=4) != [0]:
-        raise ValueError("strict need=4 control failed to exclude 3-of-4 missing-subperiod input")
+    # Evaluate the real mask one element at a time; reduce axis 0 across the
+    # four periods below. The figure suite also runs the entire NumPy function.
+    def sign(value):
+        return (value > 0) - (value < 0)
+
+    def where(condition, yes, no):
+        return SimpleNamespace(all=lambda axis: yes if condition else no)
+
+    np = SimpleNamespace(isfinite=math.isfinite, sign=sign, where=where)
+    for estimates, expected in (
+        ((1, 1, 1, 1), (True, True)),
+        ((math.nan, -1, -1, -1), (True, False)),
+        ((math.nan, 1, 1, -1), (False, False)),
+        ((math.nan, math.nan, 1, 1), (False, False)),
+    ):
+        finite = [v for v in estimates if math.isfinite(v)]
+        scope = {
+            "__builtins__": {},
+            "np": np,
+            "parts": params["parts"],
+            "have": len(finite),
+            "s": sign(sum(map(sign, finite))),
+        }
+        for need, keep in zip((params["need"], params["parts"]), expected, strict=True):
+            selected = all(
+                eval(selector, scope, {"S": value, "need": need}) for value in estimates
+            )
+            if selected != keep:
+                raise ValueError(
+                    f"run7.py reliable need={need} selected={selected} for {estimates}"
+                )
 
 
 DIAGNOSIS_COLUMNS = (
@@ -8109,7 +8138,9 @@ def run_unit_tests(
 
     s4_by_id = {r["id"]: r for r in sheet4_rows}
     first_headline_idx = next(
-        idx for idx, r in enumerate(master_rows) if is_headline_main_test_row(r, s4_by_id)
+        idx
+        for idx, r in enumerate(master_rows)
+        if is_headline_main_test_row(r, s4_by_id)
     )
     mutated_missing_plan = [
         ({**r, "plan_reference": ""} if idx == first_headline_idx else r)
@@ -8120,7 +8151,9 @@ def run_unit_tests(
     except ValueError:
         pass
     else:
-        raise AssertionError("F-03 negative test failed: missing plan_reference did not raise ValueError")
+        raise AssertionError(
+            "F-03 negative test failed: missing plan_reference did not raise ValueError"
+        )
 
     # F-14: Holm p-value bounds + two negative cases (holm > raw * m and holm < raw).
     verify_holm_p_value_bounds(master_rows, "02_All_Models_Master")
@@ -8132,8 +8165,18 @@ def run_unit_tests(
         family_key="family_size",
     )
     for bad_row in (
-        {"entry_id": "NEG-T0970", "raw_p_value": 0.0001, "holm_corrected_p_value": 1.0, "family_size_m": 16},
-        {"entry_id": "NEG-UNDER", "raw_p_value": 0.05, "holm_corrected_p_value": 0.01, "family_size_m": 4},
+        {
+            "entry_id": "NEG-T0970",
+            "raw_p_value": 0.0001,
+            "holm_corrected_p_value": 1.0,
+            "family_size_m": 16,
+        },
+        {
+            "entry_id": "NEG-UNDER",
+            "raw_p_value": 0.05,
+            "holm_corrected_p_value": 0.01,
+            "family_size_m": 4,
+        },
     ):
         try:
             verify_holm_p_value_bounds([bad_row], "negative_test")
@@ -8159,16 +8202,16 @@ def run_unit_tests(
     except ValueError:
         pass
     else:
-        raise AssertionError("F-34 negative test failed: colliding ledger labels did not raise ValueError")
+        raise AssertionError(
+            "F-34 negative test failed: colliding ledger labels did not raise ValueError"
+        )
 
     # F-35: Round 7 run7.py need=3 missing-subperiod selection rule.
     verify_round7_reliable_need3_rule()
 
     # F-24 (review-20261228-01): Round 20 settling diagnosis vs. four-variant ablation + negative cases.
     s23_master_diagnoses = [
-        str(r["detailed_diagnosis"])
-        for r in master_rows
-        if r.get("stage_id") == "S23"
+        str(r["detailed_diagnosis"]) for r in master_rows if r.get("stage_id") == "S23"
     ]
     verify_round20_settling_diagnosis(s23_master_diagnoses)
     for bad_s23_diag in (
@@ -8214,7 +8257,9 @@ def verify_round20_settling_diagnosis(
 ) -> None:
     """Reject any S23 diagnosis crediting normalization as the cause of 100% settling when all 4 variants settle 100%."""
     if not s23_diagnoses:
-        raise ValueError("Expected at least one S23 Round 20 diagnosis string to validate")
+        raise ValueError(
+            "Expected at least one S23 Round 20 diagnosis string to validate"
+        )
     r20_ab = (
         ablation
         if ablation is not None
@@ -8239,12 +8284,19 @@ def verify_round20_settling_diagnosis(
                 f"although all four variants (including unnormalized) settle 100%: {norm!r}"
             )
         low = norm.lower()
-        if not ("all four" in low and ("without normalization" in low or "unnormalized" in low)):
+        if not (
+            "all four" in low
+            and ("without normalization" in low or "unnormalized" in low)
+        ):
             raise ValueError(
                 "Round 20 settling diagnosis must disclose that all four variants (including without normalization) settled 100%: "
                 f"{norm!r}"
             )
-        if not (("32-tick" in low or "iteration limit" in low) and "coupling" in low and "faster" in low):
+        if not (
+            ("32-tick" in low or "iteration limit" in low)
+            and "coupling" in low
+            and "faster" in low
+        ):
             raise ValueError(
                 "Round 20 settling diagnosis must credit the iteration limit and coupling for 100% settling and call normalization faster: "
                 f"{norm!r}"
@@ -8274,7 +8326,9 @@ def generate_all_artifacts() -> dict[str, bytes]:
         *sheet09,
     ]
 
-    if len(sheet02) != len(sheet03) + len(sheet04) + len(sheet05) + len(sheet06) + len(sheet09):
+    if len(sheet02) != len(sheet03) + len(sheet04) + len(sheet05) + len(sheet06) + len(
+        sheet09
+    ):
         raise RuntimeError(
             "Master row count does not equal sum of detail sheets 03..06 and 09"
         )
@@ -8283,7 +8337,9 @@ def generate_all_artifacts() -> dict[str, bytes]:
 
     annotate_master_governance_columns(sheet02, sheet04)
     verify_holm_p_value_bounds(sheet05, "05_Trading_Strategies_T1_T7", family_key=None)
-    verify_holm_p_value_bounds(sheet06, "06_Structural_Crash_Nets_T8_T9", family_key=None)
+    verify_holm_p_value_bounds(
+        sheet06, "06_Structural_Crash_Nets_T8_T9", family_key=None
+    )
     verify_holm_p_value_bounds(sheet09, "09_Network_Tests_R15_R20")
     sheet01 = build_executive_summary(sheet02, sheet04, stage17_summary)
     sheet07 = build_failure_taxonomy(sheet02)
@@ -8325,7 +8381,9 @@ def generate_all_artifacts() -> dict[str, bytes]:
         sorted(Counter(r["failure_category"] for r in sheet02).items())
     )
     domain_counts = dict(sorted(Counter(r["domain"] for r in sheet02).items()))
-    rule_origin_counts = dict(sorted(Counter(r["rule_origin"] for r in sheet02).items()))
+    rule_origin_counts = dict(
+        sorted(Counter(r["rule_origin"] for r in sheet02).items())
+    )
     matched_control_counts = dict(
         sorted(Counter(r["matched_mechanism_control"] for r in sheet02).items())
     )

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import ast
+import contextlib
 import itertools
 import json
 import re
 import runpy
+import subprocess
 from datetime import date
+from types import SimpleNamespace
 from xml.etree import ElementTree as ET
 
 import matplotlib as mpl
@@ -326,8 +329,94 @@ def test_snapshots_alignment_with_topology20_and_results20():
 
 
 def _paper_round20_window() -> str:
-    lines = (f.ROOT / "paper/paper.qmd").read_text(encoding="utf-8").splitlines()
-    return "\n".join(lines[1749:1872])
+    text = (f.ROOT / "paper/paper.qmd").read_text(encoding="utf-8")
+    _, heading, body = text.partition("{#sec-app-coupled-nn}")
+    assert heading
+    return re.split(r"^#{1,2} ", body, maxsplit=1, flags=re.MULTILINE)[0]
+
+
+def _check_snapshot_prose(text, snapshots):
+    def paragraph(anchor):
+        (line,) = [line for line in text.splitlines() if anchor in line]
+        return line.replace("`", "").replace(r"$\to$", "→")
+
+    caption = paragraph("{#fig-coupled-nn1-arch ")
+    sensory = paragraph("(@fig-coupled-nn1-arch)")
+    policy = paragraph("(@fig-coupled-nn2-arch)")
+    snapshots_by_seed = {seed: f.snapshot_for_seed(snapshots, seed) for seed in f.SEEDS}
+    stats = {
+        seed: f.compute_metadata_input_stats(snap)
+        for seed, snap in snapshots_by_seed.items()
+    }
+    primary = stats["01"]
+    f.validate_metadata_prose(text, primary)
+    for line in (caption, sensory):
+        f.validate_metadata_prose(line, primary)
+        assert f"{primary['metadata_channel_share_pct']:.1f}%" in line
+        assert f"{primary['drive_share_pct']:.1f}% of test-time" in line
+    assert (
+        f"{primary['initial_synapses']:,} at Cycle 0 to {primary['trained_synapses']:,} at Cycle 4"
+        in sensory
+    )
+    for seed in f.SEEDS[1:]:
+        meta = stats[seed]
+        assert (
+            f"{meta['initial_synapses']:,} → {meta['trained_synapses']:,} in seed {seed}"
+            in sensory
+        )
+        assert (
+            f"{meta['initial_weight_share_pct']:.1f}% → {meta['trained_weight_share_pct']:.1f}% in seed {seed}"
+            in sensory
+        )
+        assert f"{meta['drive_share_pct']:.1f}% in seed {seed}" in sensory
+
+    # Bind each transition to its seed and channel, not to a bag of counts.
+    blocks = re.split(
+        r"\bin seed (\d\d), ", policy.partition("(coupled-nn-snapshots.json):")[2]
+    )
+    assert blocks[1::2] == list(f.SEEDS)
+    for seed, block in zip(f.SEEDS, blocks[2::2], strict=True):
+        channels = f.compute_nn2_channel_pruning(snapshots_by_seed[seed])["channels"]
+        expected = {
+            c["name"]: (c["initial_synapses"], c["trained_synapses"])
+            for c in channels
+            if c["trained_synapses"] <= 2 or c["group"] == 1
+        }
+        found = re.findall(r"(\w+) (?:at |\()?(\d+) → (\d+)", block)
+        assert len(found) == len(expected)
+        assert {name: (int(a), int(b)) for name, a, b in found} == expected
+
+    # Snapshot diagnostics do not constitute a nested selection receipt.
+    samples = snapshots_by_seed["01"]["almeida_pineda"]["nn1"]["samples"]
+    assert f"**read-only diagnostic** on `{samples}` settled test sessions" in text
+    assert (
+        "were fixed prior to the holdout run without an archived nested search receipt"
+        in text
+    )
+    assert "not blind out-of-sample evidence" in text
+
+
+def test_snapshot_prose_is_bound_to_each_claim():
+    text = _paper_round20_window()
+    snapshots = f.CoupledData().snapshots
+    _check_snapshot_prose(text, snapshots)
+    for bad in (
+        text + "\nTraining shifted input weight onto these metadata channels.",
+        text.replace(
+            "58.1% to 52.3%, yet they supplied 89.5%",
+            "68.1% to 42.3%, yet they supplied 99.5%",
+        ),
+        text.replace(
+            r"`pos_weight_btc` (`15` $\to$ `0`)", r"`pos_weight_btc` (`15` $\to$ `9`)"
+        ),
+        text.replace(
+            "were fixed prior to the holdout run without an archived nested search receipt",
+            "were chosen by nested validation before 2020",
+        ),
+    ):
+        assert bad != text
+        with pytest.raises((AssertionError, ValueError)):
+            _check_snapshot_prose(bad, snapshots)
 
 
 def _rendered_text(plot_fn, data: f.CoupledData) -> str:
@@ -477,10 +566,20 @@ def test_metadata_weight_shares_and_prose_guard_f07():
         "training raises metadata weight share onto I5",
         "training increases mask and source-ID weight share",
         "the trained model shows a rising metadata share",
+        "the metadata weight share rose from 52.3% to 58.1%",
+        "The metadata share of input weight grew during training",
+        "Metadata weight share: 52.3% → 58.1%",
+        "Training shifted input weight onto these metadata channels.",
+        *(
+            f"Metadata weight share {verb}"
+            for verb in ("climbed", "jumped", "expanded", "was up from 52.3%")
+        ),
     ]
     for bad in bad_sentences:
         with pytest.raises(ValueError, match="Metadata weight share fell"):
-            f.validate_metadata_prose(bad, meta01)
+            f.validate_metadata_prose(f"{plate107_text}\n{bad}", meta01)
+    with pytest.raises(ValueError, match="transition missing"):
+        f.validate_metadata_prose("Metadata weight share fell.", meta01)
 
 
 def _extract_scale_overrides_from_run20() -> dict[str, object]:
@@ -517,6 +616,7 @@ def test_nested_selection_disclosure_and_thirteen_scale_overrides_f09():
         "Every architecture, capacity budget, tick cap, and learning rate was selected strictly inside nested pre-2020 validation.",
         "regularized capacity selected strictly inside nested pre-2020 validation",
         "Rust neural hyperparameters were selected strictly inside nested pre-2020 validation.",
+        "Rust neural hyperparameters were chosen by nested validation before 2020.",
     ):
         with pytest.raises(ValueError, match="without a named receipt file"):
             f.validate_nested_selection_claims(bad_claim, archived_receipts)
@@ -533,18 +633,160 @@ def test_nested_selection_disclosure_and_thirteen_scale_overrides_f09():
         )
 
 
-def _assert_policy_ledger_state_parity(
-    fed_prev_weight: np.ndarray, held_asset_idx: int
-) -> None:
-    expected = np.zeros(3, dtype=np.float64)
-    expected[held_asset_idx] = 1.0
-    if not np.allclose(fed_prev_weight, expected, atol=1e-12):
-        raise AssertionError(
-            f"Policy state {fed_prev_weight.tolist()} != discrete ledger holding {expected.tolist()}"
+class _Tensor(np.ndarray):
+    """Only the two torch reduction methods used in the sealed evaluation walk."""
+
+    def sum(self, dim, keepdim):
+        return np.asarray(self).sum(axis=dim, keepdims=keepdim).view(_Tensor)
+
+    def clamp(self, min):
+        return np.maximum(self, min)
+
+
+def _baseline_walk(source):
+    """The sealed Wave-2 PyTorch comparator feeds fractional drift, but trades argmax."""
+    tree = ast.parse(source)
+    (fit,) = (
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.FunctionDef) and n.name == "fit_and_eval"
+    )
+    (walk,) = (node for node in fit.body if isinstance(node, ast.With))
+    (ledger,) = (
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "eval_discrete_ledger"
+    )
+    targets = np.array(
+        [[0.6, 0.25, 0.15], [0.1, 0.7, 0.2], [0.25, 0.55, 0.2], [0.05, 0.15, 0.8]]
+    )
+    returns = np.array(
+        [
+            [0.02, -0.01, 0.001],
+            [-0.03, 0.04, 0.002],
+            [0.01, 0.03, 0],
+            [0.12, 0.1, 0.005],
+        ]
+    )
+    states = []
+
+    def step(x, prev):
+        states.append(np.asarray(prev).copy()[0])
+        return targets[x[:, 0]].view(_Tensor), None
+
+    scope = {
+        "np": np,
+        "calls": [],
+        "Xe": np.arange(len(targets))[:, None],
+        "R_eval": returns,
+        "net": SimpleNamespace(step=step),
+        "torch": SimpleNamespace(
+            no_grad=contextlib.nullcontext,
+            tensor=np.array,
+            float32=np.float32,
+            from_numpy=np.asarray,
+            argmax=np.argmax,
+        ),
+    }
+    exec(  # noqa: S102 - selected AST nodes from the sealed research program only
+        compile(ast.Module(body=[ledger, walk], type_ignores=[]), "run20.py", "exec"),
+        scope,
+    )
+    calls = np.asarray(scope["calls"])
+    np.testing.assert_array_equal(calls, targets.argmax(axis=1))
+    np.testing.assert_array_equal(states[0], [0, 0, 1])
+    gross = targets * (1 + returns)
+    np.testing.assert_allclose(
+        [*states[1:], scope["w_prev"][0]], gross / gross.sum(axis=1, keepdims=True)
+    )
+    day = 1 + returns
+    wealth = scope["eval_discrete_ledger"](
+        calls, np.ones_like(day), day, np.zeros(3), 1.0
+    )
+    assert wealth == pytest.approx(day[np.arange(len(day)), calls].prod())
+    return calls
+
+
+def test_baseline_walk_rejects_wrong_position():
+    source = (f.ROUND_20 / "run20.py").read_text(encoding="utf-8")
+    broken = source.replace("w_prev = gross /", "w_prev = 0 * gross /")
+    assert broken != source
+    with pytest.raises(AssertionError):
+        _baseline_walk(broken)
+
+
+def test_nn2_position_channels_match_discrete_ledger(tmp_path):
+    calls = _baseline_walk((f.ROUND_20 / "run20.py").read_text(encoding="utf-8"))
+    # The snapshots publish the channel schema and session totals, not daily
+    # input vectors. Execute the actual ledger and input encoder for the latter.
+    data = f.CoupledData()
+    for seed in f.SEEDS:
+        snap = f.snapshot_for_seed(data.snapshots, seed)
+        schema = snap["nn2_input_schema"]
+        assert "one-hot" in schema["super_nodes"][1]["description"]
+        channels = {
+            c["name"]: c["channel"] for c in schema["channels"] if c["group"] == 1
+        }
+        assert channels == {
+            "pos_weight_btc": 12,
+            "pos_weight_msci": 13,
+            "pos_weight_bil": 14,
+        }
+        diag = snap["post_test_online"]["online_test_diagnostics"]
+        assert (
+            diag["sessions_by_asset"] == data.results["full"][seed]["sessions_by_asset"]
         )
+        assert sum(diag["sessions_by_asset"]) == diag["sessions"]
+
+    source = (f.ROOT / "programs/rust/powsec-core/src/coupled_nn.rs").read_text(
+        encoding="utf-8"
+    )
+    # Compile unchanged production items against minimal market/session inputs.
+    items = []
+    for start in (
+        "fn retention(",
+        "fn one_hot(",
+        "fn best(",
+        "struct Ledger {",
+        "impl Ledger {",
+        "fn build_nn2_input(",
+    ):
+        i = source.index(start)
+        items.append(source[i : source.index("\n}", i) + 2])
+    probe = (
+        "\n".join(items)
+        + r"""
+const NN2_INPUTS: usize = 17;
+struct Policy { costs: [f64;3], initial_wealth: f64, state_smoothing: f32, max_propagation_ticks: usize, feature_limit: f64 }
+struct Session { overnight: [f64;3], intraday: [f64;3] }
+struct SettleOutcome { output: [f32;8], ticks: usize, residual: f32, settled: bool }
+fn main() -> Result<(), String> {
+    let p = Policy { costs: [0.0;3], initial_wealth: 1.0, state_smoothing: 0.05, max_propagation_ticks: 32, feature_limit: 1.0 };
+    let d = Session { overnight: [1.0;3], intraday: [1.0;3] };
+    let s = SettleOutcome { output: [0.0;8], ticks: 4, residual: 0.0, settled: true };
+    let mut ledger = Ledger::start(&p);
+    for arg in std::env::args().skip(1) {
+        let chosen = arg.parse::<usize>().map_err(|e| e.to_string())?;
+        ledger.mark(&p, &d, chosen)?;
+        println!("{:?}", &build_nn2_input(&p, &s, &ledger)[12..15]);
+    }
+    Ok(())
+}
+"""
+    )
+    binary = tmp_path / "ledger"
+    subprocess.run(
+        ["rustc", "--edition=2024", "-o", binary, "-"],
+        cwd=tmp_path,
+        text=True,
+        input=probe,
+        check=True,
+    )
+    rows = subprocess.check_output([binary, *map(str, calls)], text=True).splitlines()
+    np.testing.assert_array_equal([json.loads(r) for r in rows], np.eye(3)[calls])
 
 
-def test_round20_readme_alignment_and_ledger_policy_state_parity_f36():
+def test_round20_readme_alignment_f36():
     d = f.CoupledData()
     r20_readme = (f.ROUND_20 / "README.md").read_text(encoding="utf-8")
     paper_slice = _paper_round20_window()
@@ -617,27 +859,6 @@ def test_round20_readme_alignment_and_ledger_policy_state_parity_f36():
     # Disclosure of PyTorch baseline fractional-position state input.
     assert "fractional softmax target weights" in r20_readme
     assert "fractional softmax target weights" in paper_slice
-
-    # Ledger-vs-policy state parity check:
-    # Positive case: feeding the discrete ledger holding matches parity at every session.
-    held = 2  # starts in BIL
-    for target_w in (
-        np.array([0.60, 0.25, 0.15]),
-        np.array([0.10, 0.70, 0.20]),
-        np.array([0.05, 0.15, 0.80]),
-    ):
-        held = int(np.argmax(target_w))
-        discrete_state = np.eye(3, dtype=np.float64)[held]
-        _assert_policy_ledger_state_parity(discrete_state, held)
-
-    # Negative case: run20.py:471-473 fractional softmax drift breaks discrete ledger parity.
-    w_t = np.array([0.60, 0.25, 0.15], dtype=np.float64)
-    r_eval = np.array([0.02, -0.01, 0.0001], dtype=np.float64)
-    held_discrete = int(np.argmax(w_t))
-    gross = w_t * (1.0 + r_eval)
-    w_prev_fractional = gross / np.maximum(gross.sum(), 1e-6)
-    with pytest.raises(AssertionError, match="discrete ledger holding"):
-        _assert_policy_ledger_state_parity(w_prev_fractional, held_discrete)
 
 
 def _svg_labels(stem):

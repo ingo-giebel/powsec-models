@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import zlib
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 
@@ -136,13 +137,52 @@ def test_plate_breaks_and_table_columns(pdf_text):
         r"^ *first_epoch_ {2,}1 +.*\n *duration_seconds +\(s\)", pdf_text, re.MULTILINE
     )
 
-    # Quarto normally cleans the log. Also check it on a retained-log build.
-    log = PDF.with_suffix(".log")
-    if log.exists():
-        overflows = re.findall(
-            r"Overfull \\hbox \(([\d.]+)pt too wide", log.read_text()
+
+def assert_overfull_log(log_text, max_pt=20.0):
+    assert log_text and re.search(
+        r"^(?:Output written on|No pages of output|Transcript written on)",
+        log_text,
+        re.MULTILINE,
+    ), "Missing or incomplete TeX log"
+    overflows = re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide", log_text)
+    assert max(map(float, overflows), default=0.0) <= max_pt
+
+
+@pytest.mark.skipif(
+    os.environ.get("GITHUB_ACTIONS") == "true", reason="Local XeLaTeX check"
+)
+def test_paper_overfull_boxes():
+    assert shutil.which("xelatex") is not None, "XeLaTeX is required locally"
+    with TemporaryDirectory() as output:
+        subprocess.run(
+            [
+                "xelatex",
+                "-interaction=nonstopmode",
+                "-no-pdf",
+                f"-output-directory={output}",
+                "paper.tex",
+            ],
+            cwd=PAPER,
+            check=True,
         )
-        assert max(map(float, overflows), default=0) <= 20
+        log = Path(output) / "paper.log"
+        assert log.is_file()
+        assert_overfull_log(log.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    "log",
+    [
+        None,
+        "",
+        "This is XeTeX",
+        r"Overfull \hbox (25.0pt too wide) in paragraph at lines 100--105"
+        + "\nOutput written on paper.xdv",
+    ],
+)
+def test_missing_or_overfull_log_is_rejected(log):
+    with pytest.raises(AssertionError):
+        assert_overfull_log(log)
 
 
 @pytest.fixture(scope="module")

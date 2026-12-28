@@ -179,7 +179,9 @@ def replay(
 ) -> tuple[str, str, list[str]]:
     """Execute each distinct CLI invocation once, never via a shell or a published output path."""
     with tempfile.TemporaryDirectory() as temp:
-        scratch = Path(temp)
+        # A system temporary directory can itself be a symlink. The historical
+        # CLI rejects any symlink component in its dataset path.
+        scratch = Path(temp).resolve(strict=True)
         source = repo_root
         if tagged:
             # Build the actual historical parser and policy without changing the checkout.
@@ -442,7 +444,13 @@ def test_repro_verification_commands_succeed():
     # The many archive rows share one verifier. Execute each distinct (command, cwd) once.
     commands = {tuple(shlex.split(row.command)) for row in rows}
     assert {VERIFY, SHASUM, CATALOG} <= commands
-    res = subprocess.run(VERIFY, cwd=ROOT, capture_output=True, text=True, check=True)
+    res = subprocess.run(
+        [sys.executable, *VERIFY[1:]],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     assert "852 files agree with provenance.csv, 32 plan hashes agree" in res.stdout
     for rel_dir in SHASUM_CHECK_DIRS:
         subprocess.run(
@@ -464,9 +472,12 @@ def test_repro_verification_commands_succeed():
             "uv",
             "run",
             "--no-project",
+            "--python",
+            sys.executable,
             "--with-requirements",
             "requirements.lock",
-            *CATALOG[3:],
+            "python",
+            *CATALOG[4:],
         ],
         cwd=SUPP_DIR,
         capture_output=True,

@@ -205,6 +205,15 @@ step "Python figure checks"
     export PYTHONDONTWRITEBYTECODE=1 RUFF_CACHE_DIR="$test_tmp/ruff"
     uv run --locked ruff format --check .
     uv run --locked ruff check .
+    step "research/strategy-live/test_live.py"
+    uv run --locked python -B -m unittest discover -s "$project_root/research/strategy-live" -p "test_live.py"
+    step "research/checks/share-matched-null.py --test"
+    uv run --locked python -B "$project_root/research/checks/share-matched-null.py" --test
+    step "supplementary/build_supplementary.py --test"
+    uv run --no-project --python "$UV_PROJECT_ENVIRONMENT/bin/python" \
+        --with-requirements "$project_root/supplementary/requirements.lock" \
+        python -B "$project_root/supplementary/build_supplementary.py" --test
+    step "pytest"
     uv run --locked pytest
     step "research/run.py verify"
     uv run --locked python -B "$project_root/research/run.py" verify

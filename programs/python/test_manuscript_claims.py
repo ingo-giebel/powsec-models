@@ -1,14 +1,20 @@
 """Check manuscript claims against the archived experiments, not page numbers."""
 
+import ast
 import csv
 import json
 import math
 import os
 import re
+import subprocess
+import sys
 from itertools import product
 from pathlib import Path
 from statistics import fmean
+from types import SimpleNamespace
 
+import numpy as np
+import pandas as pd
 import pytest
 
 import trade_signal
@@ -19,6 +25,8 @@ R10 = ROOT / "research/round-10-strategy"
 R11 = ROOT / "research/round-11-strategy"
 R19 = ROOT / "research/round-19-selforg"
 R20 = ROOT / "research/round-20-coupled-rust"
+SUPP = ROOT / "supplementary"
+RUN7 = ROOT / "research/round-7-strategy/run7.py"
 
 
 def load(path):
@@ -569,6 +577,164 @@ def test_plan_hash_statements_name_the_two_exceptions():
     assert counts == (37, 12, 338)
     for place, text in plan_hash_statements().items():
         assert plan_hash_statement_is_qualified(text, counts), place
+
+
+def _check_round7_selection(source):
+    # Isolate the sealed function, not the training script's imports or driver.
+    (node,) = (
+        n
+        for n in ast.parse(source).body
+        if isinstance(n, ast.FunctionDef) and n.name == "reliable"
+    )
+    dates = pd.date_range("2015-01-01", periods=501)
+    v = np.tile([-1.0, 1.0], 251)[: len(dates)]
+    features = pd.DataFrame(
+        {name: v.copy() for name in ("four", "three", "mixed", "two")}, index=dates
+    )
+    # Each part has 125 rows. Leave fewer than 60 observations in missing parts.
+    features.iloc[:100, 1:] = np.nan
+    features.iloc[125:225, 3] = np.nan
+    features.iloc[375:500, 2] *= -1
+
+    def scale(x, train, test):
+        return np.nan_to_num(x[train]), x[test], np.ones(x.shape[1], dtype=bool)
+
+    scope = {
+        "np": np,
+        "FIRST": dates[500],
+        "r": SimpleNamespace(ix=lambda p, day: p.index.get_loc(day)),
+        "m7": SimpleNamespace(ALL7=["test"]),
+        "cols": lambda frame, group: frame.columns,
+        "target": lambda p, drift: (v, np.arange(len(p)) + 1, None),
+        "m6": SimpleNamespace(scale=scale),
+    }
+    exec(compile(ast.Module(body=[node], type_ignores=[]), str(RUN7), "exec"), scope)  # noqa: S102 - sealed reliable function only
+    for opts, expected in (({}, ["+four", "+three"]), ({"need": 4}, ["+four"])):
+        _, kept = scope["reliable"](features, features, 0, **opts)
+        assert kept == {str(dates[500].date()): expected}
+
+
+def test_round7_reliable_missing_period():
+    source = RUN7.read_text(encoding="utf-8")
+    _check_round7_selection(source)
+    with pytest.raises(AssertionError):
+        _check_round7_selection(source.replace("have >= need", "have >= parts"))
+
+
+def _catalog_rules():
+    summary = load(SUPP / "supplementary-manifest.json")["primary_tests_summary"]
+    rules = []
+    for key in (
+        "catalog_baseline",
+        "excluding_posthoc_s01",
+        "dual_null_s12",
+        "restoring_original_s07_plan_rule",
+    ):
+        row = summary["counts_by_rule"][key]
+        passed, total = row["passed_count"], row["primary_tests_count"]
+        rate = f"{passed / total:.2%}"
+        assert rate == f"{row['pass_rate_pct']:.2f}%"
+        rules.append((str(passed), str(total), rate))
+    return rules
+
+
+def _check_catalog(place, text):
+    expected = _catalog_rules()
+    base, total, rate = expected[0]
+    text = text.replace("`", "")
+    if place == "paper":
+        assert (
+            re.findall(
+                r"\b(\d+) of (\d+)(?: main tests planned before the run)? \(([\d.]+%)\)",
+                text,
+            )
+            == expected
+        )
+    elif place == "zenodo":
+        # The short deposit description prints the baseline rate only; the
+        # other three ratios must still imply the manifest's exact rates.
+        assert f" {base} of {total} main tests [{rate}] met the catalog rule" in text
+        ratios = re.findall(
+            r"\b(\d+)/(\d+) (?=excluding S01|under dual-null S12|restoring the within-family S07)",
+            text,
+        )
+        assert [(a, b, f"{int(a) / int(b):.2%}") for a, b in ratios] == expected[1:]
+    else:
+        assert (
+            f"Of {total} main tests planned before the run across 23 stages, {base} met the catalog rule ({rate})"
+            in text
+        )
+        assert re.findall(r"\| (\d+) / (\d+) \| ([\d.]+%) \|", text) == expected
+        assert f"| **{total}** | **{base}** |" in text
+
+
+@pytest.mark.parametrize("place", ["paper", "zenodo", "supplementary"])
+def test_catalog_rule_claims_and_mutations(place):
+    text = (
+        plan_hash_statements()[place]
+        if place != "supplementary"
+        else (SUPP / "README.md").read_text(encoding="utf-8")
+    )
+    _check_catalog(place, text)
+    for token in {field for row in _catalog_rules() for field in row}:
+        if place == "zenodo" and token.endswith("%") and token not in text:
+            continue
+        with pytest.raises(AssertionError):
+            _check_catalog(
+                place,
+                re.sub(
+                    rf"(?<!\d){re.escape(token)}(?!\d)",
+                    "99.99%" if token.endswith("%") else "999",
+                    text,
+                ),
+            )
+
+
+def test_workbook_serializer_with_lxml_available(tmp_path):
+    # openpyxl probes LXML_VERSION even when its lxml serializer is disabled.
+    package = tmp_path / "lxml"
+    package.mkdir()
+    (package / "__init__.py").touch()
+    (package / "etree.py").write_text(
+        'import os\nif os.environ.get("OPENPYXL_LXML") != "False":\n'
+        '    raise RuntimeError("lxml imported despite guard")\nLXML_VERSION = (6, 0, 0, 0)\n'
+    )
+    source = (SUPP / "build_supplementary.py").read_text(encoding="utf-8")
+    probe = tmp_path / "probe.py"
+
+    def run(script):
+        probe.write_text(
+            script.partition("\nSUPP_DIR =")[0]
+            + '\nassert "lxml.etree" in sys.modules\nassert_stdlib_openpyxl_serializer()\n',
+            encoding="utf-8",
+        )
+        return subprocess.run(
+            [
+                "uv",
+                "run",
+                "--no-project",
+                "--python",
+                sys.executable,
+                "--with-requirements",
+                "requirements.lock",
+                "python",
+                "-B",
+                probe,
+            ],
+            cwd=SUPP,
+            check=False,
+            text=True,
+            capture_output=True,
+            env={**os.environ, "PYTHONPATH": str(tmp_path), "OPENPYXL_LXML": "True"},
+        )
+
+    result = run(source)
+    assert result.returncode == 0, result.stderr
+    broken = run(source.replace('os.environ["OPENPYXL_LXML"] = "False"', ""))
+    assert (
+        broken.returncode != 0
+        and "RuntimeError: lxml imported despite guard" in broken.stderr
+    )
 
 
 @pytest.mark.parametrize(

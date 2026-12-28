@@ -142,8 +142,18 @@ def compute_nn2_channel_pruning(seed_snap: dict) -> dict:
 
 
 _SENTENCE_SPLIT_RE = re.compile(r"(?<!\d)\.(?!\d)|\n")
+_META_TERMS = r"\b(?:metadata|mask|source-id|I5|weight share|share of input weight)\b"
+_UPWARD = r"\b(?:rose|grew|climbed|jumped|expanded|increased|rising|shifted\b.{0,60}\bonto|up from)\b"
+_SHARE_PAIR = re.compile(
+    r"(\d+(?:\.\d+)?)%\s*(?:before training\s*)?(?:to|->|→)\s*(\d+(?:\.\d+)?)%",
+    re.IGNORECASE,
+)
 
 _META_CONCENTRATION_PATTERNS = (
+    re.compile(
+        rf"{_META_TERMS}.{{0,90}}{_UPWARD}|{_UPWARD}.{{0,90}}{_META_TERMS}",
+        re.IGNORECASE,
+    ),
     re.compile(
         r"\b(?:concentrate|concentrates|concentrated|concentrating|concentration|concentrations)\b.{0,140}\b(?:weight|weights|metadata|mask|source-id|drive|I5)\b",
         re.IGNORECASE,
@@ -159,6 +169,7 @@ _META_CONCENTRATION_PATTERNS = (
 )
 
 _RUST_NESTED_SELECTION_PATTERNS = (
+    re.compile(r"\bwere chosen by nested validation before 2020\b", re.IGNORECASE),
     re.compile(
         r"\b(?:all|every)\b.{0,80}\b(?:capacity|architecture|budget|learning[- ]rate).{0,80}\bselected\s+strictly\s+inside\s+nested\s+pre-2020\b",
         re.IGNORECASE,
@@ -175,19 +186,29 @@ _RUST_NESTED_SELECTION_PATTERNS = (
 
 
 def validate_metadata_prose(text: str, meta_stats: dict) -> None:
-    """Reject text claiming training concentrates or raises metadata weight share when it fell."""
+    """Require the reported downward transition and reject contradictory claims."""
     if meta_stats["trained_weight_share_pct"] >= meta_stats["initial_weight_share_pct"]:
         return
+    initial = f"{meta_stats['initial_weight_share_pct']:.1f}"
+    trained = f"{meta_stats['trained_weight_share_pct']:.1f}"
+    message = f"Metadata weight share fell during training ({initial}% -> {trained}%)"
+    found = False
+    text = text.replace("`", "").replace(r"$\to$", "→")
     for sentence in _SENTENCE_SPLIT_RE.split(text):
+        for start, end in _SHARE_PAIR.findall(sentence):
+            found |= (start, end) == (initial, trained)
+            # Settling rates elsewhere in the appendix really did increase.
+            if (start, end) == (trained, initial) or (
+                float(start) < float(end)
+                and re.search(_META_TERMS, sentence, re.IGNORECASE)
+            ):
+                raise ValueError(f"{message}, contradicting {start}% -> {end}%")
         for pattern in _META_CONCENTRATION_PATTERNS:
             m = pattern.search(sentence)
             if m:
-                raise ValueError(
-                    "Metadata weight share fell during training "
-                    f"({meta_stats['initial_weight_share_pct']:.1f}% -> "
-                    f"{meta_stats['trained_weight_share_pct']:.1f}%), "
-                    f"contradicting prose: {m.group(0)!r}"
-                )
+                raise ValueError(f"{message}, contradicting prose: {m.group(0)!r}")
+    if not found:
+        raise ValueError(f"{message}; transition missing")
 
 
 def validate_nested_selection_claims(

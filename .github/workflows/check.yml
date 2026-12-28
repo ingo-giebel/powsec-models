@@ -22,6 +22,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
+          fetch-tags: true
 
       - name: Make the default branch available to the checker
         if: github.event_name == 'pull_request'
