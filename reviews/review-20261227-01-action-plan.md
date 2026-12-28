@@ -2,11 +2,11 @@
 title: "Action plan for review 2026-12-27-01"
 document_type: "operations-guide"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Claude Opus 5.6"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -26,7 +26,7 @@ design_authority: "Ingo Giebel"
 assessed_commit: "023583ce464d182b62b11c8773a2ea210cae4320"
 planning_baseline: "023583ce464d182b62b11c8773a2ea210cae4320"
 target_release: "v2.2.0"
-plan_status: "in-progress"
+plan_status: "done"
 ~~~
 
 **Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
@@ -654,9 +654,9 @@ acceptance_criteria:
   - "README.md and VISION.html give the page, file, and plate counts of the built edition."
   - "Negative case: the documentation test fails when a count is changed by one."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed a4064db and b0d3def: replaced raw LaTeX in code spans with math mode, eliminated table cell collisions and nearly empty pages across the rebuilt 181-page paper/paper.pdf (Title, Abstract, Figure 1, and all 16 Keywords on Page 1; Contents on Pages 2-4; max Overfull \\hbox 7.15 pt), cited all numbered floats, normalized afterward to en-US, updated paper/figures/README.md and programs/python/README.md, synchronized README.md and VISION.html edition counts, and added programs/python/test_layout_and_public_pages.py."
+verification_log: "passed: pytest programs/python/test_layout_and_public_pages.py (18/18 passed including literal-LaTeX, uncited-float, and +/-1 count negative tests), typos, gitleaks, project-scaffolder check (2,773 files, 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.10 AP-10 — Seal one version of paper, code, and metadata
@@ -698,9 +698,9 @@ acceptance_criteria:
   - "The full lane passes on the tagged commit."
   - "Negative case: the release test fails for the present metadata with tag v2.1.0."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed b0d3def: updated paper/.zenodo.json to 2.2.0-alpha.1 targeting tree/v2.2.0 with all 16 frontmatter keywords synchronized in order, clarified M5/M6 release-gate rules in docs/MILESTONES.md and recorded SW-19 poppler in docs/SOFTWARE.md, updated paper/README.md with explicit git checkout v2.1.0 backtest instructions and 181-page metadata, extended Appendix W of paper/paper.qmd with cited Round 1-20 reproducibility Table 48 ({#tbl-repro-rounds}) and rebuilt paper/paper.tex + paper/paper.pdf, extended programs/rust/powsec-cli/tests/release_seal_gate.rs with strict version/keyword/cited-path/tag/seal checks and negative v2.1.0 failure cases, and added programs/python/test_reproduction_table.py."
+verification_log: "passed: cargo test --locked -p powsec-cli --test release_seal_gate (6/6 passed including negative_present_v210_metadata_and_tag_fail_release_gate), pytest programs/python/test_reproduction_table.py (5/5 passed), check-full.sh, project-scaffolder check (2,773 files, 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ## 4. Completion rules
