@@ -2,7 +2,7 @@
 title: "PoW Security Models Round 14 coupled simulation realism repair and December holdout"
 document_type: "readme"
 status: "current"
-version: "0.2.1"
+version: "0.2.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -72,7 +72,7 @@ Table 1 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [PLAN.txt](PLAN.txt) | Pre-registered Round 14 (`M5.2`) study plan, sealed before any code change or run |
+| [PLAN.txt](PLAN.txt) | Round 14 (`M5.2`) study plan, written and sealed before any code change or run |
 | [DEVIATIONS.txt](DEVIATIONS.txt) | Pre-score input-audit record documenting zero power-tariff disclosures across 96 pre-cutoff miner filings and the exploratory scenario proxy |
 | [AMENDMENTS.txt](AMENDMENTS.txt) | Post-run errata and nine precision findings from the independent second-program review |
 | [HASHES.txt](HASHES.txt) | SHA-256 log of the sealed plan, deviation note, programs, raw observations, and full run workspace |

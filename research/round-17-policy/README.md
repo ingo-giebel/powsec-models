@@ -2,11 +2,11 @@
 title: "PoW Security Models Round 17 Buy/Sell/Hold decision rules and neural policy representations"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.2.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -18,9 +18,9 @@ All hyperparameters were tuned strictly on pre-2020 validation data (`2014–201
 
 ## 1. Result
 
-**Neither pre-registered primary beat threshold passed, yet the experiments isolate clear mechanistic gains from stateful hysteresis, direct cost-aware policy gradients, and cross-market risk control—while confirming that extreme Bitcoin gains do not transfer out-of-market.**
+**Neither primary beat threshold planned before the run passed, yet the experiments isolate clear mechanistic gains from stateful hysteresis, direct cost-aware policy gradients, and cross-market risk control—while confirming that extreme Bitcoin gains do not transfer out-of-market.**
 
-- **Part 1 — Decision-layer improvements vs. `Joint OR-Alarm` (`$4,543k`, `0–5d` mean `$3,282k`, `−36.4%` max DD):** None of the four pre-registered rule modifications (`HYSTERESIS_DEADBAND_JOINT`, `FRACTIONAL_KELLY_CONVICTION`, `DRAWDOWN_COOLING_HYBRID`, `REGIME_FILTERED_TREND_STRESS`) beat `Joint OR-Alarm` on `0–5d` execution-delay mean wealth (`0/4` passed `passes_beat_joint_rule`, Holm-adjusted paired shift `p = 1.0`). However, each exposed a concrete structural trade-off:
+- **Part 1 — Decision-layer improvements vs. `Joint OR-Alarm` (`$4,543k`, `0–5d` mean `$3,282k`, `−36.4%` max DD):** None of the four planned rule modifications (`HYSTERESIS_DEADBAND_JOINT`, `FRACTIONAL_KELLY_CONVICTION`, `DRAWDOWN_COOLING_HYBRID`, `REGIME_FILTERED_TREND_STRESS`) beat `Joint OR-Alarm` on `0–5d` execution-delay mean wealth (`0/4` passed `passes_beat_joint_rule`, Holm-adjusted paired shift `p = 1.0`). However, each exposed a concrete structural trade-off:
   - **`HYSTERESIS_DEADBAND_JOINT`** (`$2,781k`, `0–5d` mean `$2,768k`, `−43.7%` DD, `15` trades vs. Joint's `39`) cut turnover by `61%` (`5.6 -> 2.2x/yr`) and **eliminated execution-lag fragility** (`−0.5%` decay across `0..5d` vs. Joint's `−27.8%` decay; at lag `5` it outperformed Joint `$2,815k` vs. `$2,269k`), while retaining `$2,373k` at `5x` trading fees (`−14.7%` erosion vs. Joint's `−33.0%`).
   - **`FRACTIONAL_KELLY_CONVICTION`** (`$567k`, `0–5d` mean `$571k`, Sharpe `1.16`, Calmar `1.33`) compressed maximum drawdown to **`−21.3%`** (`p_fall = 0.0269`, vs. `−76.6%` BTC and `−36.4%` Joint) with zero lag decay (`+0.7%`), but its pre-2020-locked `k_frac = 0.25` held only `20%` average BTC exposure and lagged buy-and-hold on terminal wealth.
   - **`DRAWDOWN_COOLING_HYBRID`** (`$2,779k`, `0–5d` mean `$2,534k`, `−36.4%` DD, Sharpe `1.40`) preserved Joint's exact drawdown floor (`p_itself = 0.0187`, Holm `0.075`; `p_chimp = 0.0018`) while giving up rebound compounding during its 15-day staged re-entry ladder.
@@ -38,7 +38,7 @@ All hyperparameters were tuned strictly on pre-2020 validation data (`2014–201
 
 ## 2. Bitcoin Holdout Summary (`2020-01-02` to `2026-12-23`, `$100,000` Start)
 
-**Table 1.** All nine existing benchmarks, four Part-1 rule improvements (plus two rhythm-free companions), five Part-2 rhythm-free neural policy networks, and two signal-fed policy-head ablations. Values in thousands of USD (`End $k` at next-close execution, `0–5d $k` arithmetic mean across 0–5 trading days extra delay). `HlmS` is the Holm-Bonferroni adjusted circular-shift `p_itself` within each pre-registered family (`A`: 4 rules, `B`: 5 neural policies).
+**Table 1.** All nine existing benchmarks, four Part-1 rule improvements (plus two rhythm-free companions), five Part-2 rhythm-free neural policy networks, and two signal-fed policy-head ablations. Values in thousands of USD (`End $k` at next-close execution, `0–5d $k` arithmetic mean across 0–5 trading days extra delay). `HlmS` is the Holm-Bonferroni adjusted circular-shift `p_itself` within each planned family (`A`: 4 rules, `B`: 5 neural policies).
 
 | Strategy | Group | End ($k) | 0–5d Mean ($k) | Ann LogG | Sharpe | Calmar | Max DD | Trades | Turn (/yr) | Dbl vs BTC | p_itself | p_chimp | p_fall | Score | Holm p_itself |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -101,7 +101,7 @@ Table 2 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [PLAN.txt](PLAN.txt) | Pre-registered plan, sealed before any code execution or scoring |
+| [PLAN.txt](PLAN.txt) | Plan, written and sealed before any code execution or scoring |
 | [AMENDMENTS.txt](AMENDMENTS.txt) | Post-run precision findings from the independent second-program verification (`recalc17.py`) |
 | [HASHES.txt](HASHES.txt) | Timestamped SHA-256 chain of the plan, scripts, locked validation, and results |
 | [data17.py](data17.py) | CLI/env-configurable causal loader, feature builders, exact cost/wealth engine, and statistical tests |

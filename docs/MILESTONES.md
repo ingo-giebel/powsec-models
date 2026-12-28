@@ -12,7 +12,7 @@ parent: "README.md"
 ---
 # PoW Security Models milestones
 
-This plan defines the evidence-gated delivery roadmap of PoW Security Models from `M0` through `M8`, progressing from repository normalization and architectural specification (`M0`), empirical `2023–2026` dataset freeze (`M1`), and the coupled `v2.0.0` Rust simulation engine (`M2`) to the February-vs.-December 2026 out-of-sample backtest (`M3`), the standalone follow-up decision-model monograph, illustrated textbook, and pre-trade live-record freeze (`M4`, completing `v2.1.0`), exogenous macro-credit structural neural networks and prospective live evaluation (`M5`, targeting `v2.2.0`), standalone preprint archival deposit and submission (`M6`), and a two-part public technical community report series (`M7` and `M8`). All post-`v2.1.0` planning (`M5` through `M8` and `v2.2.0`) is provisional and may be adjusted or extended with additional milestones by the design authority as new empirical findings and prospective live data arrive. [PROJECT-STATUS](PROJECT-STATUS.md) tracks live execution state.
+This plan defines the evidence-gated delivery roadmap of PoW Security Models from `M0` through `M8`, progressing from repository normalization and architectural specification (`M0`), empirical `2023–2026` dataset freeze (`M1`), and the coupled `v2.0.0` Rust simulation engine (`M2`) to the February-vs.-December 2026 historical-replay backtest (`M3`), the standalone follow-up decision-model monograph, illustrated textbook, and pre-trade live-record freeze (`M4`, completing `v2.1.0`), exogenous macro-credit structural neural networks and prospective live evaluation (`M5`, targeting `v2.2.0`), standalone preprint archival deposit and submission (`M6`), and a two-part public technical community report series (`M7` and `M8`). All post-`v2.1.0` planning (`M5` through `M8` and `v2.2.0`) is provisional and may be adjusted or extended with additional milestones by the design authority as new empirical findings and prospective live data arrive. [PROJECT-STATUS](PROJECT-STATUS.md) tracks live execution state.
 
 ## 1. Milestone overview
 
@@ -97,7 +97,7 @@ planned_date: "2026-12-27"
 released_date: "2026-12-25"
 tag: "v2.1.0"
 goals:
-  - "Complete reproducible February-vs.-December 2026 out-of-sample backtest (r2 vintage) and simple-benchmark audit, twelve empirical forecast and trading-strategy research rounds (including negative findings on delisted coins and structural neural networks over a century of shares), the standalone 114-page monograph and illustrated textbook, and the pre-trade cryptographic freeze of eleven daily forecasts and thirteen paper-trading strategies"
+  - "Complete reproducible February-vs.-December 2026 historical-replay backtest (r2 vintage) and simple-benchmark audit, twelve empirical forecast and trading-strategy research rounds (including negative findings on delisted coins and structural neural networks over a century of shares), the standalone 114-page monograph and illustrated textbook, and the pre-trade cryptographic freeze of eleven daily forecasts and thirteen paper-trading strategies"
 milestones:
   - "M3"
   - "M4"
@@ -178,7 +178,7 @@ requires_implementation: true
 `M3` executes across four sequential internal quality gates (`M3.1`–`M3.4`), strictly enforcing the `2026-02-17T23:59:59Z` ex-ante calibration boundary against the `2026-12-06T23:59:59Z` evaluation vintage (`CONCEPT.md` §§4.1–4.2):
 
 - **Gate `M3.1`:** Conditioned Regime 2 Stage 0 adaptive conjugate Poisson-Gaussian jump-posterior driver in `powsec-core` (`ln B_bar_N - ln A_N(y_t) <= ln(eps / (1 - eps))` up to `max_posterior_jump_count`, deterministic `SimulationError::PosteriorJumpTruncationExceeded`, ordered `(eps_1, U_post, U_bridge)` draw schedule under `K_{m,0,n}`), strict pre-cutoff (`<= 2026-02-17T23:59:59Z`) scenario calibration config & schema validation, and immutable SHA-256-verified `legacy/python-v1/output/*.csv` `v1.2.0` reader.
-- **Gate `M3.2`:** Head-to-head out-of-sample scoring engine implementing all 12 rows of `CONCEPT.md` Table 3 (calendar hindcasts `2026-02-18`–`2026-12-06` vs. `$5k`-binned stress curves and scenario matrices, exact `256`-bit `SetCompact`/`GetCompact` header replay and fixed `2016`-block `BIP-110` state machine on historical epochs, SEC/CFTC release-gated filing granularity without synthetic daily interpolation, RMSE, asymmetric pinball loss at `q in {0.05, 0.50, 0.95}`, empirical exceedance coverage, Spearman rank agreement, Newey-West HAC, and stationary block-bootstrap SEs).
+- **Gate `M3.2`:** Head-to-head historical-replay scoring engine implementing all 12 rows of `CONCEPT.md` Table 3 (calendar hindcasts `2026-02-18`–`2026-12-06` vs. `$5k`-binned stress curves and scenario matrices, exact `256`-bit `SetCompact`/`GetCompact` header replay and fixed `2016`-block `BIP-110` state machine on historical epochs, SEC/CFTC release-gated filing granularity without synthetic daily interpolation, RMSE, asymmetric pinball loss at `q in {0.05, 0.50, 0.95}`, empirical exceedance coverage, Spearman rank agreement, Newey-West HAC, and stationary block-bootstrap SEs).
 - **Gate `M3.3`:** Matched-stream leave-one-out and pairwise ablation runner across Engines 1–5 (pathwise identical Stage 0 innovations and step-aligned common random numbers across Stages 1, 2, 4, and 5) plus operational early-warning indicator evaluation (hashprice breakeven compression, `2016`-block epoch dilation and attack-cost windows, and Spot ETF / CME basis / corporate-treasury `mNAV` cascade triggers).
 - **Gate `M3.4`:** `powsec-cli backtest` command, deterministic JSON/CSV scorecards and vector SVG comparison figures, property and change-scoped/affected-test clean-tree `cargo-mutants` qualification (`configuration/mutation-policy.json`, `--changed-since v2.0.0` atop the `3,693/3,693` `v2.0.0` baseline; full `--workspace` sweeps reserved for major releases), `docs/showcase/M3.html`, and independent exact-revision architectural and mathematical/schema acceptance reviews.
 
@@ -193,7 +193,7 @@ Conditioned Regime 2 `M3` verification includes the conjugate Poisson-Gaussian c
 ```yaml milestone
 id: "M3"
 title: "February-vs.-December 2026 ex-post backtest and early-warning indicators"
-objective: "Execute reproducible out-of-sample scoring of frozen v1.2.0 predictions against realized Feb-Dec 2026 stress data and compare against v2.0.0 coupled simulations and early-warning indicators."
+objective: "Execute reproducible historical-replay scoring of frozen v1.2.0 predictions against realized Feb-Dec 2026 stress data and compare against v2.0.0 coupled simulations and early-warning indicators."
 exit_criterion: "Complete every M3.4 check above, including fresh-clone reproduction, property and mutation qualification, revision-bound showcase, and independent architecture and mathematical/schema reviews of the implementation and calibration."
 state: "released"
 planned_start: "2026-12-16"
@@ -228,7 +228,7 @@ requires_implementation: false
 
 `M5` opens the provisional `v2.2.0` research and evaluation cycle immediately after the `v2.1.0` pre-trade freeze. Because the `1990–2026` equity price-only test window was consumed in Round 12, further structural-network experiments require genuinely exogenous inputs and fresh out-of-sample discipline:
 
-- **Exogenous macro, rates, and credit signals for self-modifying networks:** Supply long-horizon series outside equity and coin prices—Treasury yield-curve slope and inversions, corporate credit spreads, equity earnings yields, real interest rates, dollar funding liquidity, and cross-asset volatility—to the plastic, pruning, growing, reservoir, and neuro-evolutionary network architectures (`PLASTIC`, `EVOLUTION`, pruning/growing perceptrons) under pre-registered temporal validation/test splits and survivorship-free asset universes.
+- **Exogenous macro, rates, and credit signals for self-modifying networks:** Supply long-horizon series outside equity and coin prices—Treasury yield-curve slope and inversions, corporate credit spreads, equity earnings yields, real interest rates, dollar funding liquidity, and cross-asset volatility—to the plastic, pruning, growing, reservoir, and neuro-evolutionary network architectures (`PLASTIC`, `EVOLUTION`, pruning/growing perceptrons) under temporal validation/test splits planned before the run and survivorship-free asset universes.
 - **Prospective live-record evaluation:** Score the automated daily [forecasts](../forecasts/README.md) and the thirteen frozen `$100,000` [strategy-live](../research/strategy-live/README.md) models trading prospectively from December 28, 2026 against realized market closes, transaction costs, and data-source revisions without retrospective retuning.
 - **Coupled simulation realism and textbook extension:** Test two structural repairs isolated by the `M3` post-mortem—bidirectional Spot ETF net inflows alongside outflows, and heterogeneous miner power-curtailment and cost distributions—against simple rules on fresh dates, and extend the illustrated textbook, failure catalog, and glossary for non-specialist readers.
 
@@ -238,7 +238,7 @@ Scope and milestone decomposition from `M5` onward remain provisional; the desig
 id: "M5"
 title: "Exogenous macro-credit structural networks and prospective live evaluation"
 objective: "Test whether long-horizon exogenous macro, yield-curve, credit-spread, and valuation signals give self-rebuilding plastic and evolutionary neural networks statistically established warning skill beyond price swings, evaluate coupled simulation inflow/cost repairs, extend the textbook, and audit prospective live forecast and paper-trading runs for release v2.2.0."
-exit_criterion: "All pre-registered exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, release_seal_gate.rs tag/path parity, independent peer review, and design-authority acceptance for v2.2.0."
+exit_criterion: "All planned exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, release_seal_gate.rs tag/path parity, independent peer review, and design-authority acceptance for v2.2.0."
 state: "in-progress"
 planned_start: "2026-12-25"
 planned_completion: "2027-02-15"

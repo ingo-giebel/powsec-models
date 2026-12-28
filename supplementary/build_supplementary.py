@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import bisect
 import csv
 import hashlib
 import importlib
@@ -129,11 +130,17 @@ COIN_LABELS = {
 }
 
 
+# Result files read through load_json and load_csv; the dollar check reads them again.
+_LOADED_RESULTS: set[str] = set()
+
+
 def load_json(rel_path: str) -> Any:
+    _LOADED_RESULTS.add(rel_path)
     return json.loads((REPO_ROOT / rel_path).read_text(encoding="utf-8"))
 
 
 def load_csv(rel_path: str) -> list[dict[str, str]]:
+    _LOADED_RESULTS.add(rel_path)
     with (REPO_ROOT / rel_path).open(encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
 
@@ -6978,15 +6985,23 @@ def network_decisions():
                 "Strategy-specific; see Round 17 plan",
                 "A: rules" if rules else "B: neural",
             )
+    r18 = load_json("research/round-18-horizons/test18.json")
+    r18_nn, r18_btc, r18_ridge = (
+        money(r18["models_holdout"][name]["portfolio"]["mean_0_5d_final"])
+        for name in (
+            r18["locked_primary"]["arch"],
+            "BUY_HOLD_BTC",
+            "RIDGE_RELATIVE_MATCHED_WH",
+        )
+    )
     stage(
         "S21",
         "Round 18: multi-horizon forecasting and allocation",
         "2020–2026; Bitcoin, world equities and bills",
         "round-18-horizons",
-        "No adjusted primary win (0/6). Pre-2020-locked STATEFUL_HYSTERESIS_NET(63, 252) led neural wealth ($779,590 mean 0–5d delay vs. $679,308 Bitcoin and $600,247 matched Ridge) but lost on endpoint AUC, exceeded equal-weight drawdown (-66.2% vs. -38.7%), and missed 5% Holm adjustment (min Holm p = 0.1535).",
+        f"No adjusted primary win (0/6). Pre-2020-locked STATEFUL_HYSTERESIS_NET(63, 252) led neural wealth ({r18_nn} mean 0–5d delay vs. {r18_btc} Bitcoin and {r18_ridge} matched Ridge) but lost on endpoint AUC, exceeded equal-weight drawdown (-66.2% vs. -38.7%), and missed 5% Holm adjustment (min Holm p = 0.1535).",
         FT_HOLM,
     )
-    r18 = load_json("research/round-18-horizons/test18.json")
     r18_tests = r18["primary_hypothesis_family"]["tests"]
     assert len(r18_tests) == 6 and all(not t["passed"] for t in r18_tests)
     r18_model = f"{r18['locked_primary']['arch']}(W={r18['locked_primary']['W']},H={r18['locked_primary']['H']})"
@@ -7990,10 +8005,87 @@ def verify_round7_reliable_need3_rule() -> None:
         raise ValueError("strict need=4 control failed to exclude 3-of-4 missing-subperiod input")
 
 
+DIAGNOSIS_COLUMNS = (
+    "detailed_diagnosis",
+    "headline_outcome",
+    "dominant_failure_mechanism",
+    "apparent_uncorrected_metric",
+    "corrected_or_out_of_sample_metric",
+)
+_DOLLAR_RE = re.compile(
+    r"\$(\d[\d,]*(?:\.\d+)?)(k\b|M\b|B\b|\s?million\b|\s?billion\b)?"
+)
+_DOLLAR_SCALE = {"": 1.0, "k": 1e3, "M": 1e6, "million": 1e6, "B": 1e9, "billion": 1e9}
+
+
+def collect_result_values(sheets: list[list[dict[str, Any]]]) -> list[float]:
+    """Sorted numbers of the loaded result files and of the numeric cells computed from them."""
+    values: set[float] = set()
+
+    def walk(obj: Any) -> None:
+        if isinstance(obj, dict):
+            obj = list(obj.values())
+        if isinstance(obj, list):
+            for item in obj:
+                walk(item)
+        elif obj is not None and not isinstance(obj, bool):
+            try:
+                values.add(float(obj))
+            except ValueError:
+                pass
+
+    for rel_path in sorted(_LOADED_RESULTS):
+        load = load_csv if rel_path.endswith(".csv") else load_json
+        walk(load(rel_path))
+    for rows in sheets:
+        for row in rows:
+            walk([v for v in row.values() if not isinstance(v, str)])
+    return sorted(v for v in values if math.isfinite(v))
+
+
+def verify_diagnosis_dollar_values(
+    rows: list[dict[str, Any]], result_values: list[float]
+) -> None:
+    """Reject a dollar amount in a diagnosis that equals no result at its printed precision."""
+    for row in rows:
+        for column in DIAGNOSIS_COLUMNS:
+            text = row.get(column)
+            if not isinstance(text, str):
+                continue
+            for match in _DOLLAR_RE.finditer(text):
+                digits = match[1].rstrip(",").replace(",", "")
+                scale = _DOLLAR_SCALE[(match[2] or "").strip()]
+                target = float(digits) * scale
+                half_step = 0.5 * 10 ** -len(digits.partition(".")[2]) * scale + 1e-9
+                idx = bisect.bisect_left(result_values, target - half_step)
+                if idx == len(result_values) or result_values[idx] > target + half_step:
+                    label = row.get("entry_id") or row.get("stage_id")
+                    raise ValueError(
+                        f"{label} {column}: {match[0]} equals no loaded result"
+                    )
+
+
 def run_unit_tests(
-    master_rows: list[dict[str, Any]], sheet4_rows: list[dict[str, Any]]
+    master_rows: list[dict[str, Any]],
+    sheet4_rows: list[dict[str, Any]],
+    text_sheets: list[list[dict[str, Any]]],
 ) -> dict[str, dict[str, Any]]:
-    """Run positive and negative regression unit tests for F-03, F-11, F-14, F-24, F-34, and F-35."""
+    """Run positive and negative regression unit tests for F-03, F-09, F-11, F-14, F-24, F-34, and F-35."""
+    # F-09 (review-20261228-01): dollar amounts in diagnoses equal results + negative case.
+    result_values = collect_result_values(text_sheets)
+    for rows in text_sheets:
+        verify_diagnosis_dollar_values(rows, result_values)
+    bad_dollar = {
+        "entry_id": "NEG-S21",
+        "detailed_diagnosis": "$779,590 mean 0–5d delay vs. $600,247 matched Ridge",
+    }
+    try:
+        verify_diagnosis_dollar_values([bad_dollar], result_values)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("F-09 negative test failed: $600,247 was accepted")
+
     # F-24: stdlib XML serializer lock.
     assert_stdlib_openpyxl_serializer()
 
@@ -8193,13 +8285,16 @@ def generate_all_artifacts() -> dict[str, bytes]:
     verify_holm_p_value_bounds(sheet05, "05_Trading_Strategies_T1_T7", family_key=None)
     verify_holm_p_value_bounds(sheet06, "06_Structural_Crash_Nets_T8_T9", family_key=None)
     verify_holm_p_value_bounds(sheet09, "09_Network_Tests_R15_R20")
-    rule_counts = run_unit_tests(sheet02, sheet04)
-
     sheet01 = build_executive_summary(sheet02, sheet04, stage17_summary)
+    sheet07 = build_failure_taxonomy(sheet02)
+    rule_counts = run_unit_tests(
+        sheet02,
+        sheet04,
+        [sheet01, sheet02, sheet03, sheet04, sheet05, sheet06, sheet07, sheet09],
+    )
     verify_round20_settling_diagnosis(
         [str(r["headline_outcome"]) for r in sheet01 if r.get("stage_id") == "S23"]
     )
-    sheet07 = build_failure_taxonomy(sheet02)
     sheet08 = build_column_dictionary()
 
     tot_row = sheet01[-1]
@@ -8315,7 +8410,9 @@ def main() -> int:
     manifest_obj = json.loads(expected["supplementary-manifest.json"].decode("utf-8"))
 
     if args.test:
-        print("All supplementary unit tests (F-03, F-11, F-14, F-24, F-34, F-35) passed.")
+        print(
+            "All supplementary unit tests (F-03, F-09, F-11, F-14, F-24, F-34, F-35) passed."
+        )
         print_rule_counts(manifest_obj)
         return 0
 

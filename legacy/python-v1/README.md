@@ -2,17 +2,17 @@
 title: "PoW Security Models Python v1.2.0 reference modules"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models Python v1.2.0 reference modules
 
-This directory holds the frozen `v1.2.0` Python implementation used to generate the simulation results in *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (February 17, 2026; `DOI: 10.5281/zenodo.18675186`). These scripts remain untouched semantically so that `M3` of the `v2.0` roadmap can execute a strict out-of-sample backtest comparing February 2026 predictions against November–December 2026 market realizations.
+This directory holds the frozen `v1.2.0` Python implementation used to generate the simulation results in *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (February 17, 2026; `DOI: 10.5281/zenodo.18675186`). These scripts remain untouched semantically so that `M3` of the `v2.0` roadmap can execute a strict historical-replay backtest comparing February 2026 predictions against November–December 2026 market realizations.
 
 ## 1. Contents
 

@@ -3,6 +3,7 @@
 import csv
 import json
 import math
+import os
 import re
 from itertools import product
 from pathlib import Path
@@ -442,3 +443,293 @@ def test_retracted_claims_are_absent():
         "skill then lies between `0.07` and `0.15`",
     ):
         assert phrase not in text
+
+
+COIN_PAGES = ("VISION.html", "research/README.md")
+
+
+def coin_values():
+    """The three end values of the best coin strategy, as the public pages print them."""
+    fair = load(R11 / "fair11.json")
+    five, traded, everything = (
+        fair[f"Best coin, {group}"]["later"][0]
+        for group in ("five survivors", "all still traded", "all coins")
+    )
+    return f"${five / 1e6:.0f} million", f"${traded:,.0f}", f"${everything:,.0f}"
+
+
+def names_amount(text, amount):
+    return re.search(rf"{re.escape(amount)}(?!\d|[,.]\d)", text) is not None
+
+
+def coin_lines_without_middle_value(page):
+    five, traded, everything = coin_values()
+    return [
+        line
+        for line in page.splitlines()
+        if names_amount(line, five)
+        and names_amount(line, everything)
+        and not names_amount(line, traded)
+    ]
+
+
+@pytest.mark.parametrize("name", COIN_PAGES)
+def test_public_pages_give_all_three_coin_values(name):
+    page = (ROOT / name).read_text(encoding="utf-8")
+    assert any(
+        all(names_amount(line, value) for value in coin_values())
+        for line in page.splitlines()
+    )
+    assert not coin_lines_without_middle_value(page)
+
+
+@pytest.mark.parametrize(
+    "old",
+    [
+        "adding failed coins turned an earlier $18 million five-coin backtest into $49),",
+        "a strategy that had made $18 million with five large coins ends at $49.",
+    ],
+)
+def test_coin_values_without_the_middle_step_are_rejected(old):
+    assert coin_values() == ("$18 million", "$1,786", "$49")
+    assert coin_lines_without_middle_value(old) == [old]
+
+
+def test_random_strategy_count_is_qualified_by_held_shares():
+    lines = (ROOT / "research/README.md").read_text(encoding="utf-8").splitlines()
+    [line] = [line for line in lines if "four of 17 strategies beat random" in line]
+    assert "same average share of Bitcoin" in line
+    assert "only the boosted trees pass" in line
+    assert "(checks/share-matched-null.py)" in line
+
+
+def early_plan_test_counts():
+    """Main tests of the two plans with neither a logged nor a sealed hash, and all."""
+    plans = (ROOT / "research/PLANS.md").read_text(encoding="utf-8")
+    file_date_only = set(
+        re.findall(
+            r"^\|[^|]*\]\(([^)]+)\)[^|]*\| `[0-9a-f]{64}` \| Not logged; file date",
+            plans,
+            re.MULTILINE,
+        )
+    )
+    master = read_csv(ROOT / "supplementary/all-models-master.csv")
+    with_main_tests = {
+        row["plan_reference"].removeprefix("research/")
+        for row in master
+        if row["role_or_kind"] in ("test", "primary_test")
+    }
+    assert file_date_only & with_main_tests == {
+        "first-comparison/PLAN.txt",
+        "round-1/PLAN.txt",
+    }
+    stages = {
+        row["stage_id"]: int(row["primary_tests_count"])
+        for row in read_csv(ROOT / "supplementary/executive-summary.csv")
+    }
+    development = sum(
+        row["plan_reference"] == "research/round-1/PLAN.txt"
+        and row["role_or_kind"] == "test"
+        for row in master
+    )
+    return stages["S02"], development, stages["TOTAL"]
+
+
+def plan_hash_statement_is_qualified(text, counts):
+    first, development, total = counts
+    plain = text.replace("`", "")
+    return "written and hashed locally before" not in plain and all(
+        re.search(pattern, plain)
+        for pattern in (
+            r"two early (?:ones|exceptions|plans)",
+            rf"first comparison(?: \(| with ){first} main tests",
+            rf"Round 1(?: development)?(?: \(| with ){development}\b",
+            rf"together {first + development} of {total}\b",
+            r"research/PLANS\.md",
+        )
+    )
+
+
+def plan_hash_statements():
+    supplementary = (ROOT / "supplementary/README.md").read_text(encoding="utf-8")
+    [catalog_line] = [
+        line
+        for line in supplementary.splitlines()
+        if "main tests planned before the run across" in line
+    ]
+    return {
+        "paper": claim("@tbl-neural-rounds summarizes all six"),
+        "zenodo": load(ROOT / "paper/.zenodo.json")["description"],
+        "supplementary": catalog_line,
+    }
+
+
+def test_plan_hash_statements_name_the_two_exceptions():
+    counts = early_plan_test_counts()
+    assert counts == (37, 12, 338)
+    for place, text in plan_hash_statements().items():
+        assert plan_hash_statement_is_qualified(text, counts), place
+
+
+@pytest.mark.parametrize(
+    "old",
+    [
+        "(plans were written and hashed locally before each run rather than deposited in an external public registry;",
+        "whose plans were written and hashed locally before each run (not deposited in an external public registry;",
+        "Each round's plan was written and hashed locally before its test run rather than deposited in an external public registry",
+    ],
+)
+def test_blanket_plan_hash_statement_is_rejected(old):
+    assert not plan_hash_statement_is_qualified(old, early_plan_test_counts())
+
+
+# Retracted words on active pages. Left out: review records, change logs, the issue
+# record, frozen acceptance pages, bibliography records (other authors' titles),
+# scratch data, and every file that a HASHES*.txt log seals.
+RETRACTED = re.compile(
+    r"pre[-‑ ]?(?:register|registration)|out[-‑ ]of[-‑ ]sample", re.IGNORECASE
+)
+SKIPPED_DIRS = {
+    ".git",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "__pycache__",
+    "literature",
+    "node_modules",
+    "reviews",
+    "scratch",
+    "target",
+}
+SKIPPED_FILES = {"CHANGELOG.md", "KNOWN-ISSUES.md"}
+# Phrases in a statistical sense, not about the period after February 2026.
+ALLOWED_PHRASES = {
+    "concept/CONCEPT.md": ("prospective out-of-sample claims",),
+    "concept/PRIOR-ART-EVALUATION.md": ("independent out-of-sample realizations",),
+    "docs/MILESTONES.md": ("fresh out-of-sample discipline",),
+    "paper/figures/README.md": ("out-of-sample test metrics",),
+    "research/checks/round-13-second-program/README.md": ("lowers out-of-sample AUC",),
+    "research/round-18-horizons/README.md": (
+        "historical out-of-sample backtest",
+        "collapsed out-of-sample AUCs",
+        "Out-of-sample `2020–2026` holdout",
+        "`7 x 6` out-of-sample holdout matrix",
+        "shifts out-of-sample relative",
+        "Out-of-sample 3-pair AUCs",
+    ),
+    "research/round-20-coupled-rust/README.md": ("not blind out-of-sample evidence",),
+}
+FIGURE_2 = "paper/figures/fig2-table3-scorecard-comparison.svg"
+
+
+def sealed_files():
+    sealed = set()
+    for log in (ROOT / "research").rglob("HASHES*.txt"):
+        for name in re.findall(
+            r"\b[0-9a-f]{64}\s+(\S+)", log.read_text(encoding="utf-8")
+        ):
+            sealed.add((log.parent / name).resolve())
+    return sealed
+
+
+def active_pages():
+    sealed = sealed_files()
+    for directory, subdirectories, files in os.walk(ROOT):
+        subdirectories[:] = sorted(set(subdirectories) - SKIPPED_DIRS)
+        for file in sorted(files):
+            path = Path(directory) / file
+            name = path.relative_to(ROOT).as_posix()
+            if (
+                path.suffix in (".md", ".html")
+                and file not in SKIPPED_FILES
+                and not (name.startswith("docs/showcase/") and path.suffix == ".html")
+                and path.resolve() not in sealed
+            ):
+                yield name
+
+
+def retracted_words(name, text):
+    for phrase in ALLOWED_PHRASES.get(name, ()):
+        text = text.replace(phrase, "")
+    return RETRACTED.findall(text)
+
+
+def test_retracted_words_are_absent_from_active_pages():
+    names = [*active_pages(), FIGURE_2]
+    assert {
+        "BINDING-REQUIREMENTS.md",
+        "VISION.html",
+        "docs/MILESTONES.md",
+        "docs/PROJECT-STATUS.md",
+        "research/round-14-simrepair/README.md",
+        "research/round-19-selforg/README.md",
+    } <= set(names)
+    found = {
+        name: words
+        for name in names
+        if (words := retracted_words(name, (ROOT / name).read_text(encoding="utf-8")))
+    }
+    assert not found
+
+
+@pytest.mark.parametrize(
+    ("name", "old"),
+    [
+        ("VISION.html", "but failed both pre-registered 1990–2026 primary tests"),
+        ("docs/MILESTONES.md", "under pre-registered temporal validation/test splits"),
+        ("docs/MILESTONES.md", "All pre-registered exogenous-signal network studies"),
+        ("docs/PROJECT-STATUS.md", "Table 3 out-of-sample backtest scorecard engine"),
+        ("docs/PROJECT-STATUS.md", "`34` out-of-sample filings across `9` tickers"),
+        ("research/round-14-simrepair/README.md", "Pre-registered Round 14 study plan"),
+        ("research/round-17-policy/README.md", "Neither pre-registered primary beat"),
+        ("research/round-18-horizons/README.md", "six pre-registered primary tests"),
+        ("research/round-19-selforg/README.md", "seven pre-registered architectures"),
+        (FIGURE_2, "v1.2.0 vs. v2.0.0 Out-of-Sample Error &amp; Calibration"),
+    ],
+)
+def test_retracted_words_of_the_reviewed_revision_are_found(name, old):
+    assert retracted_words(name, old)
+
+
+def split_coins():
+    """Coins whose history the program cut, from its printed result."""
+    line = (R11 / "eval11.txt").read_text(encoding="utf-8").splitlines()[1]
+    assert line.startswith("cut series ")
+    return sorted(set(re.findall(r"\('([A-Z0-9]+)', '\d{4}-\d\d-\d\d'", line)))
+
+
+def split_statement_is_right(text):
+    words = "zero one two three four five six seven eight nine ten eleven twelve"
+    count = words.split()[len(split_coins())]
+    return (
+        f"splitting {count} coin histories where trading resumed after a pause of at "
+        "least three days at a price more than three times higher or lower"
+    ) in text
+
+
+def test_coin_split_count_matches_the_result_file():
+    assert split_coins() == sorted(
+        [
+            "VEN",
+            "COCOS",
+            "DREP",
+            "LUNA",
+            "SUN",
+            "STRAX",
+            "BTCST",
+            "QUICK",
+            "VIDT",
+            "BNX",
+        ]
+    )
+    program = (R11 / "storm11.py").read_text(encoding="utf-8")
+    assert "(gap >= 3) & (ch > np.log(3))" in program
+    text = claim("**Both leads disappeared.**")
+    assert split_statement_is_right(text)
+    assert "169 delistings and two pre-swap segments" in text
+
+
+def test_two_split_histories_are_rejected():
+    assert not split_statement_is_right(
+        "Bitcoin and the five earlier coins, and splitting two token-swap histories),"
+    )

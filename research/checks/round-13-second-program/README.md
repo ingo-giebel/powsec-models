@@ -2,11 +2,11 @@
 title: "PoW Security Models second program for exogenous macro-credit networks"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -18,7 +18,7 @@ This directory holds an independent second program for the ninth strategy test. 
 
 **Neither primary test passes, and all recorded scores agree.** Every one of the `2,900` fields across `control13.json`, `val13.json`, `test13.json`, and `later13.json` agrees within `2.8×10⁻¹⁴` (run timings are metadata verified against the forecast archive rather than remeasured). All `46` Round-12 `PRICE` controls agree, with only three post-1989 `PLASTIC` runs differing by at most `2.38419×10⁻⁷` log odds.
 
-**Blind native-calendar sensitivity check confirms the negative detection verdict.** Saved in [recalc13_stepA.json](recalc13_stepA.json) before inspecting the production programs, the independent native-session models (`12` eligible fresh countries, `21,322` native weekly test cases; `73,652` blind validation cases, or `73,046` after excluding `606` validation windows ending in `1990`) confirmed that adding macro inputs lowers out-of-sample AUC: `SWING` reached `0.671`, dynamic `PRICE` `0.686`, dynamic `MACRO` `0.613`, and dynamic `JOINT` `0.653` (`JOINT − SWING = −0.018`, `p = 0.602`; `JOINT − PRICE = −0.033`, `p = 0.136`). Fixed and logistic `JOINT` also trailed `PRICE`. Under those alternative native dates, networks, and rounded weights, exploratory dynamic `JOINT` sizing beat matched annual log growth (`0.0600` vs. `0.0584`, `p = 0.0013`), which does not rescue the pre-registered primary test.
+**Blind native-calendar sensitivity check confirms the negative detection verdict.** Saved in [recalc13_stepA.json](recalc13_stepA.json) before inspecting the production programs, the independent native-session models (`12` eligible fresh countries, `21,322` native weekly test cases; `73,652` blind validation cases, or `73,046` after excluding `606` validation windows ending in `1990`) confirmed that adding macro inputs lowers out-of-sample AUC: `SWING` reached `0.671`, dynamic `PRICE` `0.686`, dynamic `MACRO` `0.613`, and dynamic `JOINT` `0.653` (`JOINT − SWING = −0.018`, `p = 0.602`; `JOINT − PRICE = −0.033`, `p = 0.136`). Fixed and logistic `JOINT` also trailed `PRICE`. Under those alternative native dates, networks, and rounded weights, exploratory dynamic `JOINT` sizing beat matched annual log growth (`0.0600` vs. `0.0584`, `p = 0.0013`), which does not rescue the planned primary test.
 
 **Code causality verified under raw truncation.** Truncating raw prices and macro sources at `1989-12-29` and `2007-10-31` left all 71 weekly input histories, missingness masks, completed targets, and refitted `DENSE` and `EVOLUTION JOINT` run-0 forecasts (`13,756` and `10,010` forecasts per model) identical with maximum change `0.0`. Truncation proves code causality rather than unrevised historical statistical releases.
 

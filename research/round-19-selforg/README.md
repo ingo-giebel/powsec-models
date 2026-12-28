@@ -2,21 +2,21 @@
 title: "PoW Security Models Round 19 self-organizing and self-modifying networks for asset-class allocation"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models Round 19 self-organizing and self-modifying networks for asset-class allocation
 
-This directory tests whether neural networks that change their own structure allocate better between Bitcoin, world shares (MSCI World), and short-term US Treasury bills than the same networks with that ability switched off. It covers seven pre-registered architectures and one companion, with settings locked on 2016–2019 data and scored from `2020-01-02` to `2026-12-23` on nine seeds.
+This directory tests whether neural networks that change their own structure allocate better between Bitcoin, world shares (MSCI World), and short-term US Treasury bills than the same networks with that ability switched off. It covers seven planned architectures and one companion, with settings locked on 2016–2019 data and scored from `2020-01-02` to `2026-12-23` on nine seeds.
 
 ## 1. Result
 
-**No. None of the seven architectures passes the pre-registered gate, and none does measurably better than its static twin.** The result is 0 of 7 in the registered first run and still 0 of 7 after the code defects in section 7 were repaired.
+**No. None of the seven architectures passes the planned gate, and none does measurably better than its static twin.** The result is 0 of 7 in the planned first run and still 0 of 7 after the code defects in section 7 were repaired.
 
 - **The network chosen before 2020 failed.** `KOHONEN_KSOM_REGIME`, the self-organizing map, had the best validation score. It ended at $645,962 against $679,308 for holding Bitcoin, with a smaller maximum drawdown (−42.5% against −76.6%).
 - **Structural change added nothing measurable.** The difference between each network and its static twin ranges from −0.022 to +0.035 in annual log growth, and every 95% interval includes zero.
@@ -152,7 +152,7 @@ The first run contained code defects, found by checking its telemetry against it
 
 These limits apply to every number here:
 
-- **The correction run is post-hoc.** The holdout had been seen before it was designed, so its p-values are not pre-registered.
+- **The correction run is post-hoc.** The holdout had been seen before it was designed, so its p-values do not come from tests planned before the run.
 - **Bitcoin's 2020–2026 path was known** from earlier rounds. This is a historical test, not a live forecast.
 - **The order of plan and first run rests on file times**, because the plan was not committed to git beforehand. The code was also last edited after validation ran. The exact replay shows this did not affect validation, but whether the holdout was seen before that edit is unknown.
 - **No second program has checked this round yet**, unlike Rounds 15–17.
@@ -178,7 +178,7 @@ Table 5 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [PLAN.txt](PLAN.txt) | Pre-registered plan, sealed as line 1 of `HASHES.txt` |
+| [PLAN.txt](PLAN.txt) | Plan, sealed as line 1 of `HASHES.txt` |
 | [AMENDMENTS.txt](AMENDMENTS.txt) | Defects found after the first run, reading limits, and the sealed correction design |
 | [HASHES.txt](HASHES.txt) | SHA-256 digests of the plan, programs, and results |
 | [data19.py](data19.py) | Causal data loader, fee ledger, cross-market panels, and statistical tests |

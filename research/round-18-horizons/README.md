@@ -2,11 +2,11 @@
 title: "PoW Security Models Round 18 multi-horizon neural forecasting and asset allocation"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -18,14 +18,14 @@ Every design choice—architecture, input window `W`, forecast horizon `H`, feat
 
 ## 1. Executive Result and Hypothesis Verdicts
 
-**Zero of six pre-registered primary Holm-Bonferroni tests passed (`0 / 6` at family-wise `alpha = 0.05`), even though the pre-2020-locked neural policy (`STATEFUL_HYSTERESIS_NET` at `W* = 63d, H* = 252d`) led all nine neural architectures on net-of-cost holdout wealth (`$819,563` lag-0, `$779,590` `0–5d` delay mean, `9/9` seeds beating `BUY_HOLD_BTC` `$679,308`).**
+**Zero of six primary Holm-Bonferroni tests planned before the run passed (`0 / 6` at family-wise `alpha = 0.05`), even though the pre-2020-locked neural policy (`STATEFUL_HYSTERESIS_NET` at `W* = 63d, H* = 252d`) led all nine neural architectures on net-of-cost holdout wealth (`$819,563` lag-0, `$779,590` `0–5d` delay mean, `9/9` seeds beating `BUY_HOLD_BTC` `$679,308`).**
 
 - **Why the primary family rejected (`0 / 6`):** Nested pre-2020 validation selected `STATEFUL_HYSTERESIS_NET` (`W* = 63` sessions, `H* = 252` sessions, `Tier 2` macro-stress channels, direct `cost_aware_log_utility` loss). On `2020–2026`, it outperformed `BUY_HOLD_BTC` (`+$100.3k` on `0–5d` mean wealth), `SIXTY_FORTY` (`$179.9k`), `EQUAL_WEIGHT` (`$425.2k`), and matched-`(63, 252)` linear `RIDGE_RELATIVE` (`$600.2k`, `+0.379` doublings), and achieved raw `p_shift = 0.0256` (`p_chimp = 0.0072`, beating `99.3%` of `10,000` trade-matched chimpanzees). However, under `H = 252`-overlap-guarded inference and joint 6-test Holm-Bonferroni correction, `p_Holm = 0.1535 > 0.05` (`T4`), linear `RIDGE_RELATIVE(63, 252)` achieved higher pure cross-sectional endpoint AUC (`0.679` vs. `0.597`, `T1`), `STATEFUL_HYSTERESIS_NET`'s `−66.2%` maximum drawdown exceeded `EQUAL_WEIGHT`'s `−38.7%` ceiling (`T5`), and rhythm-free annual-horizon allocation trailed the prior-round `JOINT_OR_ALARM` benchmark (`$3,281.4k` `0–5d` mean, `T6`).
 - **All five mandatory methodological and causal audit controls passed ([controls18.json](controls18.json)):** (1) Unified step-local prefix-invariant simplex ledger gave `0.0` float64 difference (`$99,550.50` vs. `$99,550.50`) after step 2 between `BTC -> MSCI -> MSCI` and `BTC -> MSCI -> [0.5, 0.5, 0.0]` at zero returns (`0.0` max error across `100` random mixed prefix trials); (2) `1,575,360` 5-minute `BTC` bars (`0` missing slots, `114,387` zero-volume bars = `7.26%`) and dividend-adjusted Yahoo OHLCV passed unit tests (`107.5`, `−1.0%`), exact `(1 + r_overnight)(1 + r_intraday) = 1 + r_CC` (`< 1e-12`), and `0.00e+00` afternoon/evening perturbation non-leakage; (3) `2022-12-30` full-pipeline archive truncation produced **`0.00e+00` max feature, forecast, and portfolio-weight difference through `2022-12-29`** across all 10 models; (4) `0` pre-2020 labels matured after `2019-12-31`; and (5) shuffled-target null controls collapsed out-of-sample AUCs to `0.472–0.512`.
 
-Table 1 reports the six pre-registered primary tests from Section 5 of [PLAN.txt](PLAN.txt) and [test18.json](test18.json).
+Table 1 reports the six planned primary tests from Section 5 of [PLAN.txt](PLAN.txt) and [test18.json](test18.json).
 
-**Table 1.** Bounded six-test primary Holm-Bonferroni hypothesis family on the `2020-01-02` to `2026-12-23` holdout for pre-2020-locked `STATEFUL_HYSTERESIS_NET` (`W* = 63d, H* = 252d`, 9-seed ensemble). `ID` identifies the pre-registered test, `Hypothesis` states the comparison, `Effect` gives the observed holdout difference, `Raw p` is the overlap-guarded p-value (`guard = 252` sessions), `Holm p` is the 6-test Holm-Bonferroni adjusted p-value, and `Pass` indicates `Direction & (Holm p < 0.05)`.
+**Table 1.** Bounded six-test primary Holm-Bonferroni hypothesis family on the `2020-01-02` to `2026-12-23` holdout for pre-2020-locked `STATEFUL_HYSTERESIS_NET` (`W* = 63d, H* = 252d`, 9-seed ensemble). `ID` identifies the planned test, `Hypothesis` states the comparison, `Effect` gives the observed holdout difference, `Raw p` is the overlap-guarded p-value (`guard = 252` sessions), `Holm p` is the 6-test Holm-Bonferroni adjusted p-value, and `Pass` indicates `Direction & (Holm p < 0.05)`.
 
 | ID | Hypothesis | Effect | Raw p | Holm p | Pass |
 |---|---|---:|---:|---:|---|
@@ -202,7 +202,7 @@ Table 6 maps every file in this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [PLAN.txt](PLAN.txt) | Pre-registered experimental protocol, sealed as line 1 of `HASHES.txt` before validation or holdout runs |
+| [PLAN.txt](PLAN.txt) | Experimental protocol planned before the run, sealed as line 1 of `HASHES.txt` before validation or holdout runs |
 | [HASHES.txt](HASHES.txt) | `shasum -a 256 -c`-verifiable SHA-256 chain of `PLAN.txt`, scripts, locked pre-2020 validation, and holdout/control outputs |
 | [data18.py](data18.py) | Causal data loader, 5-min bar-volume-weighted proxy, multi-tier macro features, multi-scale windows, unified step-local ledger, and overlap-aware statistical tests |
 | [models18.py](models18.py) | Nine neural network architectures, linear Ridge, static/prior-round comparators, four optimizers (including SAM), four losses, and causal rebalancing translators |

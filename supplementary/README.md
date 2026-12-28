@@ -2,11 +2,11 @@
 title: "PoW Security Models supplementary model catalog"
 document_type: "evidence"
 status: "current"
-version: "0.3.0"
+version: "0.3.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -16,7 +16,7 @@ This content area lists the simulations, forecasts, trading strategies, and cras
 
 ## 1. Result
 
-**Of 338 main tests planned before the run across 23 stages, 25 met the catalog rule (7.40%).** Each round's plan was written and hashed locally before its test run rather than deposited in an external public registry, so we describe these tests throughout as *planned before the run*. Table 1 splits the 338 catalog main tests by domain, and Table 2 gives the exact count derived by `build_supplementary.py` under all four counting rules (`rule_origin` and `plan_reference` in `02_All_Models_Master`). A pass is no proof of skill: for the trading strategies all years were known, the single December 2026 holdout pass in Round 14 (`spot_usd` RMSE `0.988x`, `p = 0.4303`) is statistically indistinguishable from noise, and no correction covers all rounds together.
+**Of 338 main tests planned before the run across 23 stages, 25 met the catalog rule (7.40%).** Plans were written before each run, and all but two early ones were also hashed locally before it: the exceptions are the first comparison (`37` main tests) and the development part of Round 1 (`12` main tests), together `49` of `338` ([research/PLANS.md](../research/PLANS.md) lists the times and their limits). No plan was deposited in an external public registry, so we describe these tests throughout as *planned before the run*. Table 1 splits the 338 catalog main tests by domain, and Table 2 gives the exact count derived by `build_supplementary.py` under all four counting rules (`rule_origin` and `plan_reference` in `02_All_Models_Master`). A pass is no proof of skill: for the trading strategies all years were known, the single December 2026 holdout pass in Round 14 (`spot_usd` RMSE `0.988x`, `p = 0.4303`) is statistically indistinguishable from noise, and no correction covers all rounds together.
 
 **Table 1.** Main tests by domain. `Stages` gives the codes used in the workbook, `Rows` the rows of the master sheet, `Main tests` the tests counted in the catalog baseline, and `Passed` those that met the catalog rule.
 

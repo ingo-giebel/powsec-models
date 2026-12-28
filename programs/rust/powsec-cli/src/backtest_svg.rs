@@ -1150,7 +1150,7 @@ pub fn render_fig1_hindcast_trajectories(
 }
 
 /// Renders Figure 2 (`fig2-table3-scorecard-comparison.svg`): head-to-head `v1.2.0` vs. `v2.0.0`
-/// Row 9 out-of-sample difficulty-ratio RMSE comparison (Panel A) and `v2.0.0` empirical
+/// Row 9 post-cutoff difficulty-ratio RMSE comparison (Panel A) and `v2.0.0` empirical
 /// strict-exceedance calibration across Table 3 daily, session, and epoch rows against nominal
 /// targets derived from [`QUANTILE_LEVELS`] (Panel B).
 ///
@@ -1205,7 +1205,7 @@ pub fn render_fig2_table3_scorecard_comparison<'a>(
         policy,
         2,
         legend_rows.len(),
-        "Figure 2: Table 3 v1.2.0 vs. v2.0.0 Out-of-Sample Error & Calibration",
+        "Figure 2: Table 3 v1.2.0 vs. v2.0.0 Post-Cutoff Error & Calibration",
         "Panel A compares v1.2.0 static baseline against v2.0.0 coupled Regime 2 hindcast on Row 9 three-way difficulty-ratio RMSE (equal-bin and realized-weighted). Panel B shows v2.0.0 empirical strict-exceedance rates against nominal 1 - q quantile targets derived from powsec_core::scoring::QUANTILE_LEVELS.",
         &subtitle,
     )?;
