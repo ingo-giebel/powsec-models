@@ -1,68 +1,75 @@
 {
-  "forecasts": 5,
-  "data_through": "2026-12-26",
+  "forecasts": 6,
+  "data_through": "2026-12-27",
   "mean_loss": {
+    "difficulty": {
+      "count": 1,
+      "no change": 5.94468,
+      "known part": 1.0187,
+      "pace": 0.665914,
+      "model": 0.682098
+    },
     "volatility 1 d": {
-      "count": 3,
-      "last day": 0.170498,
-      "7-day mean": 0.254193,
-      "30-day mean": 0.628491,
-      "all days": 0.360225,
-      "7-day mean, weekday": 0.206266,
-      "30-day mean, weekday": 0.571203,
-      "all days, weekday": 0.304174,
-      "model": 0.207146
+      "count": 4,
+      "last day": 0.12861,
+      "7-day mean": 0.276413,
+      "30-day mean": 0.683317,
+      "all days": 0.400884,
+      "7-day mean, weekday": 0.191008,
+      "30-day mean, weekday": 0.569511,
+      "all days, weekday": 0.299289,
+      "model": 0.217398
     },
     "range 1 d": {
-      "count": 3,
-      "all days": 0.00274485,
-      "all days, weekday": 0.00266812,
-      "last 365 days": 0.00300262,
-      "last 365 days, weekday": 0.00186012,
-      "model": 0.0027275
+      "count": 4,
+      "all days": 0.00274475,
+      "all days, weekday": 0.00252192,
+      "last 365 days": 0.0027641,
+      "last 365 days, weekday": 0.00168414,
+      "model": 0.00265725
     },
     "move 1 d": {
-      "count": 3,
-      "all days": 0.248132,
-      "all days, weekday": 0.232517,
-      "last 365 days": 0.278957,
-      "last 365 days, weekday": 0.266582,
-      "model": 0.222312
+      "count": 4,
+      "all days": 0.193548,
+      "all days, weekday": 0.177589,
+      "last 365 days": 0.211649,
+      "last 365 days, weekday": 0.200503,
+      "model": 0.172671
     },
     "fees 1 d": {
-      "count": 3,
-      "last day": 0.0747332,
-      "7-day mean": 0.0724841,
-      "30-day mean": 0.270641,
-      "same weekday": 0.0995479,
-      "model": 0.0688758
+      "count": 4,
+      "last day": 0.0573966,
+      "7-day mean": 0.0885569,
+      "30-day mean": 0.338287,
+      "same weekday": 0.0769591,
+      "model": 0.0524718
     },
     "volume 1 d": {
-      "count": 3,
-      "last day": 0.245903,
-      "7-day mean": 0.235315,
-      "30-day mean": 0.709863,
-      "same weekday": 0.0522946,
-      "last 365 days, mean": 0.211098,
-      "last 365 days, mean, weekday": 0.0688779,
-      "last 365 days, median": 0.265231,
-      "last 365 days, median, weekday": 0.211271,
-      "last 365 days, mean of logs": 0.285495,
-      "last 365 days, mean of logs, weekday": 0.152354,
-      "model": 0.095664
+      "count": 4,
+      "last day": 0.207629,
+      "7-day mean": 0.220292,
+      "30-day mean": 0.763888,
+      "same weekday": 0.0434077,
+      "last 365 days, mean": 0.169982,
+      "last 365 days, mean, weekday": 0.0835064,
+      "last 365 days, median": 0.19915,
+      "last 365 days, median, weekday": 0.320134,
+      "last 365 days, mean of logs": 0.214178,
+      "last 365 days, mean of logs, weekday": 0.22004,
+      "model": 0.0762444
     },
     "span 1 d": {
-      "count": 3,
-      "last day": 1.77752,
-      "7-day mean": 1.7821,
-      "7-day median": 1.46459,
-      "30-day mean": 2.23753,
-      "30-day median": 1.84732,
-      "all days, median": 1.33675,
-      "30-day median, weekday": 1.34471,
-      "last 365 days, median": 1.16714,
-      "last 365 days, median, weekday": 1.39806,
-      "model": 1.2794
+      "count": 4,
+      "last day": 1.33512,
+      "7-day mean": 1.84834,
+      "7-day median": 1.41703,
+      "30-day mean": 2.52291,
+      "30-day median": 1.88328,
+      "all days, median": 1.22472,
+      "30-day median, weekday": 1.28469,
+      "last 365 days, median": 0.877188,
+      "last 365 days, median, weekday": 1.30336,
+      "model": 1.11132
     }
   }
 }
