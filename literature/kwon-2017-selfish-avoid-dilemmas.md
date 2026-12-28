@@ -2,11 +2,11 @@
 title: "Be Selfish and Avoid Dilemmas: Fork After Withholding (FAW) Attacks on Bitcoin"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -18,7 +18,7 @@ This record registers and evaluates *Be Selfish and Avoid Dilemmas: Fork After W
 
 ## 1. Citation
 
-Kwon, Y., Kim, D., Son, Y., Vasserman, E., & Kim, Y. (2017). *Be Selfish and Avoid Dilemmas: Fork After Withholding (FAW) Attacks on Bitcoin*. arXiv Preprint (1708.09790). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1708.09790), DOI [10.1145/3133956.3134019](https://doi.org/10.1145/3133956.3134019).
+Kwon, Y., Kim, D., Son, Y., Vasserman, E., & Kim, Y. (2017). *Be Selfish and Avoid Dilemmas: Fork After Withholding (FAW) Attacks on Bitcoin*. ACM SIGSAC Conference on Computer and Communications Security (CCS). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1708.09790), DOI [10.1145/3133956.3134019](https://doi.org/10.1145/3133956.3134019).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "kwon-2017-selfish-avoid-dilemmas",
-  "type": "report",
+  "type": "paper-conference",
   "title": "Be Selfish and Avoid Dilemmas: Fork After Withholding (FAW) Attacks on Bitcoin",
   "author": [
     {
@@ -51,7 +51,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Kim"
     }
   ],
-  "container-title": "arXiv Preprint (1708.09790)",
+  "container-title": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+  "publisher": "Association for Computing Machinery",
   "issued": {
     "date-parts": [
       [
@@ -77,7 +78,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.1145/3133956.3134019`, arXiv `1708.09790`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `291` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `2128235` bytes, SHA-256 `b5bfd85110f9d704e2a8dc33b5a5fb37abe9acb486b8847824f7af0b58893b3f`) and full registry metadata snapshot (SHA-256 `d3aa4e1697333ce6034217454d7a1b34352db6013ddb16c41f6c5ceb683e706a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.1145/3133956.3134019`, arXiv `1708.09790`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `291` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `2128235` bytes, SHA-256 `b5bfd85110f9d704e2a8dc33b5a5fb37abe9acb486b8847824f7af0b58893b3f`) and full registry metadata snapshot (SHA-256 `d3aa4e1697333ce6034217454d7a1b34352db6013ddb16c41f6c5ceb683e706a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

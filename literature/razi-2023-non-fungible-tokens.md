@@ -2,11 +2,11 @@
 title: "Non-Fungible Tokens (NFTs)—Survey of Current Applications, Evolution, and Future Directions"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Non-Fungible Tokens (NFTs)—Survey of Curr
 
 ## 1. Citation
 
-Razi, Q., Devrani, A., Abhyankar, H., Chalapathi, G., Hassija, V., & Guizani, M. (2023). *Non-Fungible Tokens (NFTs)—Survey of Current Applications, Evolution, and Future Directions*. IEEE Open Journal of the Communications Society. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/ojcoms.2023.3343926).
+Razi, Q., Devrani, A., Abhyankar, H., Chalapathi, G. S. S., Hassija, V., & Guizani, M. (2023). *Non-Fungible Tokens (NFTs)—Survey of Current Applications, Evolution, and Future Directions*. IEEE Open Journal of the Communications Society. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/ojcoms.2023.3343926).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Abhyankar"
     },
     {
-      "given": "GSS",
+      "given": "G. S. S.",
       "family": "Chalapathi"
     },
     {
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/ojcoms.2023.3343926`, OpenAlex `W4389891229`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `107` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1934947` bytes, SHA-256 `340b66ff5cabeac9605b75e715d74fe873ea096d17b76fa7f1777527b81a4589`) and full registry metadata snapshot (SHA-256 `a790a6af3ec0184c480e0785a47023033a9b5c6c2057f7b7e20f9e04bf861bb1`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/ojcoms.2023.3343926`, OpenAlex `W4389891229`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `107` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1934947` bytes, SHA-256 `340b66ff5cabeac9605b75e715d74fe873ea096d17b76fa7f1777527b81a4589`) and full registry metadata snapshot (SHA-256 `a790a6af3ec0184c480e0785a47023033a9b5c6c2057f7b7e20f9e04bf861bb1`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

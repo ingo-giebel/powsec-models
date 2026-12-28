@@ -2,11 +2,11 @@
 title: "Estimating Value at Risk and Expected Shortfall: A Brief Review and Some New Developments"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Gallagher"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2405.06798`, arXiv `2405.06798`, OpenAlex `W4396913014`). Inspected abstract and bibliographic scope (1124 characters of registry abstract text; `8` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `12974590` bytes, SHA-256 `791ee3d7079f50f2ec0ba0130d83a38ba59d95889b0e1077a12326cb0d301727`) and full registry metadata snapshot (SHA-256 `4478fc02fb7d758bb79de17d7a579606f7c5156c7245252895e95e25a662f29f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2405.06798`, arXiv `2405.06798`, OpenAlex `W4396913014`). Inspected abstract and bibliographic scope (1124 characters of registry abstract text; `8` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `12974590` bytes, SHA-256 `791ee3d7079f50f2ec0ba0130d83a38ba59d95889b0e1077a12326cb0d301727`) and full registry metadata snapshot (SHA-256 `4478fc02fb7d758bb79de17d7a579606f7c5156c7245252895e95e25a662f29f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

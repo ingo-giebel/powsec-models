@@ -2,11 +2,11 @@
 title: "Is VARS more intuitive and efficient than Sobol’ indices?"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Is VARS more intuitive and efficient than S
 
 ## 1. Citation
 
-Puy, A., Piano, S. L., & Saltelli, A. (2021). *Is VARS more intuitive and efficient than Sobol’ indices?*. Environmental Modeling & Software. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.envsoft.2021.104960).
+Puy, A., Lo Piano, S., & Saltelli, A. (2021). *Is VARS more intuitive and efficient than Sobol’ indices?*. Environmental Modeling & Software. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.envsoft.2021.104960).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Puy"
     },
     {
-      "given": "Samuele Lo",
-      "family": "Piano"
+      "given": "Samuele",
+      "family": "Lo Piano"
     },
     {
       "given": "Andrea",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.envsoft.2021.104960`, arXiv `2009.12558`, OpenAlex `W3088868587`). Inspected abstract and bibliographic scope (900 characters of registry abstract text; `25` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `5719cc8fd5e4a0159a2eb435d3d08ee42587cf4130ecbc1c4ab0bcca6c43b296`) are staged outside version control under gitignored `literature/downloads/metadata/puy-2021-vars-more-intuitive.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.envsoft.2021.104960`, arXiv `2009.12558`, OpenAlex `W3088868587`). Inspected abstract and bibliographic scope (900 characters of registry abstract text; `25` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `5719cc8fd5e4a0159a2eb435d3d08ee42587cf4130ecbc1c4ab0bcca6c43b296`) are staged outside version control under gitignored `literature/downloads/metadata/puy-2021-vars-more-intuitive.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

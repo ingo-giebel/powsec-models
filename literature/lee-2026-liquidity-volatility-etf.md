@@ -2,11 +2,11 @@
 title: "Liquidity, Volatility, and ETF Arbitrage in Canadian Equity Markets Evidence from Stress Episodes"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Liquidity, Volatility, and ETF Arbitrage in
 
 ## 1. Citation
 
-Lee, B. S. (2026). *Liquidity, Volatility, and ETF Arbitrage in Canadian Equity Markets Evidence from Stress Episodes*. Zenodo (CERN European Organization for Nuclear Research). Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.18435805).
+Lee, B. S. (2026). *Liquidity, Volatility, and ETF Arbitrage in Canadian Equity Markets Evidence from Stress Episodes*. Zenodo. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.18435805).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "lee-2026-liquidity-volatility-etf",
-  "type": "article-journal",
+  "type": "report",
   "title": "Liquidity, Volatility, and ETF Arbitrage in Canadian Equity Markets Evidence from Stress Episodes",
   "author": [
     {
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Lee"
     }
   ],
-  "container-title": "Zenodo (CERN European Organization for Nuclear Research)",
+  "publisher": "Zenodo",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.18435805`, OpenAlex `W7128375351`). Inspected abstract and bibliographic scope (1102 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `13fedcdf24449e9c08c179b29b7c076aff3f4d46153d13195481e4c2198f5199`) are staged outside version control under gitignored `literature/downloads/metadata/lee-2026-liquidity-volatility-etf.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.18435805`, OpenAlex `W7128375351`). Inspected abstract and bibliographic scope (1102 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `13fedcdf24449e9c08c179b29b7c076aff3f4d46153d13195481e4c2198f5199`) are staged outside version control under gitignored `literature/downloads/metadata/lee-2026-liquidity-volatility-etf.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

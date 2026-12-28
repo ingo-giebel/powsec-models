@@ -2,11 +2,11 @@
 title: "GossipSub: Attack-Resilient Message Propagation in the Filecoin and ETH2.0 Networks"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -51,7 +51,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Psaras"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2007.02754`, arXiv `2007.02754`, OpenAlex `W3040251122`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `100` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1092003` bytes, SHA-256 `a926c8e6741a4268745d46fedbd753bf686380a86f4e3d69bfcb3c90138de01c`) and full registry metadata snapshot (SHA-256 `74d3332954637fc010dbf1117664d6c1c3bc6df48d30e7cbe605bb03e1b541f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2007.02754`, arXiv `2007.02754`, OpenAlex `W3040251122`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `100` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1092003` bytes, SHA-256 `a926c8e6741a4268745d46fedbd753bf686380a86f4e3d69bfcb3c90138de01c`) and full registry metadata snapshot (SHA-256 `74d3332954637fc010dbf1117664d6c1c3bc6df48d30e7cbe605bb03e1b541f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

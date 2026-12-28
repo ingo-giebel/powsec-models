@@ -2,11 +2,11 @@
 title: "Detection of Synchronized AI Data Center Load Episodes Using SCADA Telemetry"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -51,7 +51,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Mitra"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2609.18997`, arXiv `2609.18997`, OpenAlex `W7213522064`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `718019` bytes, SHA-256 `116f12fadf0d8ed5cd941f0d973fc9ea6b987251693b1bb54a51d18032af887f`) and full registry metadata snapshot (SHA-256 `95dac213b1d1bcfccc05636fd98714675ec6c82308bdb059213f210177fa9f4b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2609.18997`, arXiv `2609.18997`, OpenAlex `W7213522064`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `718019` bytes, SHA-256 `116f12fadf0d8ed5cd941f0d973fc9ea6b987251693b1bb54a51d18032af887f`) and full registry metadata snapshot (SHA-256 `95dac213b1d1bcfccc05636fd98714675ec6c82308bdb059213f210177fa9f4b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "SoK: Decentralized Sequencers for Rollups"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *SoK: Decentralized Sequencers for Rollups* 
 
 ## 1. Citation
 
-Motepalli, S., Souza, L. F. d., & Livshits, B. (2023). *SoK: Decentralized Sequencers for Rollups*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2310.03616).
+Motepalli, S., de Souza, L. F., & Livshits, B. (2023). *SoK: Decentralized Sequencers for Rollups*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2310.03616).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,15 +35,15 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Motepalli"
     },
     {
-      "given": "Luciano Freitas de",
-      "family": "Souza"
+      "given": "Luciano Freitas",
+      "family": "de Souza"
     },
     {
       "given": "Benjamin",
       "family": "Livshits"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2310.03616`, arXiv `2310.03616`, OpenAlex `W4387427800`). Inspected abstract and bibliographic scope (833 characters of registry abstract text; `48` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `480866` bytes, SHA-256 `674e029eb6b4b70bbfd722418a344315a5edfdd6a2cc9930aa1d6039740926d4`) and full registry metadata snapshot (SHA-256 `8dcd783063d25a5cb42b44bd8a8b4c201e663794673a393026bf9591ebe13827`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2310.03616`, arXiv `2310.03616`, OpenAlex `W4387427800`). Inspected abstract and bibliographic scope (833 characters of registry abstract text; `48` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `480866` bytes, SHA-256 `674e029eb6b4b70bbfd722418a344315a5edfdd6a2cc9930aa1d6039740926d4`) and full registry metadata snapshot (SHA-256 `8dcd783063d25a5cb42b44bd8a8b4c201e663794673a393026bf9591ebe13827`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

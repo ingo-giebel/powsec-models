@@ -2,11 +2,11 @@
 title: "GhostCite: A Large-Scale Analysis of Citation Validity in the Age of Large Language Models"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *GhostCite: A Large-Scale Analysis of Citati
 
 ## 1. Citation
 
-Xu, Z., Qiu, Y., Sun, L., Miao, F., Wu, F., Li, X., ... Wang, X. (2026). *GhostCite: A Large-Scale Analysis of Citation Validity in the Age of Large Language Models*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2602.06718).
+Xu, Z., Qiu, Y., Sun, L., Miao, F., Wu, F., Li, X., Wang, X., Lu, H., Zhang, Z., Hu, Y., Li, J., Jin, L., Zhang, F., Luo, R., Liu, X., Li, Y., & Liu, J. (2026). *GhostCite: A Large-Scale Analysis of Citation Validity in the Age of Large Language Models*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2602.06718).
 
 ## 2. Canonical CSL-JSON
 
@@ -69,9 +69,37 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     {
       "given": "Yuxin",
       "family": "Hu"
+    },
+    {
+      "given": "Jialu",
+      "family": "Li"
+    },
+    {
+      "given": "Luo",
+      "family": "Jin"
+    },
+    {
+      "given": "Feng",
+      "family": "Zhang"
+    },
+    {
+      "given": "Rui",
+      "family": "Luo"
+    },
+    {
+      "given": "Xinran",
+      "family": "Liu"
+    },
+    {
+      "given": "Yingxian",
+      "family": "Li"
+    },
+    {
+      "given": "Jiaji",
+      "family": "Liu"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -97,7 +125,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2602.06718`, arXiv `2602.06718`, OpenAlex `W7128402130`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `40` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2118387` bytes, SHA-256 `5142d40b814f570c41a3259045aa9a19882764b2e748b6c7c9e1e97a7a5fc240`) and full registry metadata snapshot (SHA-256 `27439092c97fd86e4d10fed7fa362b1fd46cd8571550c649a698e92197f661f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2602.06718`, arXiv `2602.06718`, OpenAlex `W7128402130`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `40` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2118387` bytes, SHA-256 `5142d40b814f570c41a3259045aa9a19882764b2e748b6c7c9e1e97a7a5fc240`) and full registry metadata snapshot (SHA-256 `27439092c97fd86e4d10fed7fa362b1fd46cd8571550c649a698e92197f661f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

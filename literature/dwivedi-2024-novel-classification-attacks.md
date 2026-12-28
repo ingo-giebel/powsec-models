@@ -2,11 +2,11 @@
 title: "A Novel Classification of Attacks on Blockchain Layers: Vulnerabilities, Attacks, Mitigations, and Research Directions"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Tiwari"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2404.18090`, arXiv `2404.18090`, OpenAlex `W4396570411`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `36` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1087027` bytes, SHA-256 `a1ad133f541014e58a90ea56a8bbb69e7623db41f9373f7af8ae7661aef9d0f1`) and full registry metadata snapshot (SHA-256 `68130b2ed4fe1549f5a7dda1c4f5ed6597a755d28525b74e783bb9736064fd59`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2404.18090`, arXiv `2404.18090`, OpenAlex `W4396570411`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `36` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1087027` bytes, SHA-256 `a1ad133f541014e58a90ea56a8bbb69e7623db41f9373f7af8ae7661aef9d0f1`) and full registry metadata snapshot (SHA-256 `68130b2ed4fe1549f5a7dda1c4f5ed6597a755d28525b74e783bb9736064fd59`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

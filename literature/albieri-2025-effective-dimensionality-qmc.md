@@ -2,11 +2,11 @@
 title: "Effective Dimensionality Reduction for Greeks Computation Using Randomized QMC"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Effective Dimensionality Reduction for Gree
 
 ## 1. Citation
 
-Albieri, L. a. B. S. a., Kucherenko, S. S., Bianchetti, M., & Scoleri, S. (2025). *Effective Dimensionality Reduction for Greeks Computation Using Randomized QMC*. Wilmott. Retrieved December 7, 2026, from [primary source](https://doi.org/10.54946/wilm.12142).
+Kucherenko, S. S., Albieri, L., Bianchetti, M., & Scoleri, S. (2025). *Effective Dimensionality Reduction for Greeks Computation Using Randomized QMC*. Wilmott. Retrieved December 7, 2026, from [primary source](https://doi.org/10.54946/wilm.12142).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,12 +31,12 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Effective Dimensionality Reduction for Greeks Computation Using Randomized QMC",
   "author": [
     {
-      "given": "L and Bianchetti S and",
-      "family": "Albieri"
-    },
-    {
       "given": "Sergei S.",
       "family": "Kucherenko"
+    },
+    {
+      "given": "Luca",
+      "family": "Albieri"
     },
     {
       "given": "Marco",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.54946/wilm.12142`, arXiv `2504.11576`, OpenAlex `W4409271029`). Inspected abstract and bibliographic scope (1027 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1514864` bytes, SHA-256 `70de3c4758b6134d5a7ff9603e5a51ffc91c1370ab8f9acb2399c2e8cc269c02`) and full registry metadata snapshot (SHA-256 `150a0f9d4c8e55c20815737e37122c878f84593f41d708a5323690870a37447b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.54946/wilm.12142`, arXiv `2504.11576`, OpenAlex `W4409271029`). Inspected abstract and bibliographic scope (1027 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1514864` bytes, SHA-256 `70de3c4758b6134d5a7ff9603e5a51ffc91c1370ab8f9acb2399c2e8cc269c02`) and full registry metadata snapshot (SHA-256 `150a0f9d4c8e55c20815737e37122c878f84593f41d708a5323690870a37447b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

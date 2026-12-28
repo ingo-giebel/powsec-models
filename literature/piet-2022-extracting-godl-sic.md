@@ -2,11 +2,11 @@
 title: "Extracting Godl (sic) from the Salt Mines: Ethereum Miners Extracting Value"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Weaver"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2203.15930`, arXiv `2203.15930`, OpenAlex `W4221148602`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `70` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `5720374` bytes, SHA-256 `7ae58652c802105d7540e897fcb27b8108a790afe284d4b85faedfeb0830fd51`) and full registry metadata snapshot (SHA-256 `9c4df583d3841885d67b22000936d809e1211263c3df6dc53423ee9483c8481e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2203.15930`, arXiv `2203.15930`, OpenAlex `W4221148602`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `70` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `5720374` bytes, SHA-256 `7ae58652c802105d7540e897fcb27b8108a790afe284d4b85faedfeb0830fd51`) and full registry metadata snapshot (SHA-256 `9c4df583d3841885d67b22000936d809e1211263c3df6dc53423ee9483c8481e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

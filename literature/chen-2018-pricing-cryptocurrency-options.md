@@ -2,11 +2,11 @@
 title: "Pricing Cryptocurrency Options: The Case of CRIX and Bitcoin"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Pricing Cryptocurrency Options: The Case of
 
 ## 1. Citation
 
-Chen, C. Y., HHrdle, W. K., Hou, A. J., & Wang, W. (2018). *Pricing Cryptocurrency Options: The Case of CRIX and Bitcoin*. SSRN Electronic Journal. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3159130).
+Chen, C. Y.-H., Härdle, W. K., Hou, A. J., & Wang, W. (2018). *Pricing Cryptocurrency Options: The Case of CRIX and Bitcoin*. SSRN. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3159130).
 
 ## 2. Canonical CSL-JSON
 
@@ -36,7 +36,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     },
     {
       "given": "Wolfgang K.",
-      "family": "HHrdle"
+      "family": "H\u00e4rdle"
     },
     {
       "given": "Ai Jun",
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wang"
     }
   ],
-  "container-title": "SSRN Electronic Journal",
+  "publisher": "SSRN",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3159130`, OpenAlex `W2901838701`). Inspected registry bibliographic record, venue classification, and citation metadata (`48` recorded citations at verification). A verified local artifact (`application/pdf`, `3685670` bytes, SHA-256 `7ec9332950cf96cd34916e3c32f6e0404ea1b8d4b18556d26fe8eabdf32d8b5f`) and full registry metadata snapshot (SHA-256 `20590eeb3a9e0fd62a717b79397a31bd164ed2bd2ef8191f185b8ab4ff033aca`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3159130`, OpenAlex `W2901838701`). Inspected registry bibliographic record, venue classification, and citation metadata (`48` recorded citations at verification). A verified local artifact (`application/pdf`, `3685670` bytes, SHA-256 `7ec9332950cf96cd34916e3c32f6e0404ea1b8d4b18556d26fe8eabdf32d8b5f`) and full registry metadata snapshot (SHA-256 `20590eeb3a9e0fd62a717b79397a31bd164ed2bd2ef8191f185b8ab4ff033aca`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

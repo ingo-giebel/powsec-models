@@ -2,11 +2,11 @@
 title: "Energy Blockchain in Smart Communities: Towards Affordable Clean Energy Supply for the Built Environment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Energy Blockchain in Smart Communities: Tow
 
 ## 1. Citation
 
-Zhao, M., Liao, L., Liang, P., Li, M., Dong, X., Yang, Y., ... Wang, H. (2024). *Energy Blockchain in Smart Communities: Towards Affordable Clean Energy Supply for the Built Environment*. Energy Engineering. Retrieved December 7, 2026, from [primary source](https://doi.org/10.32604/ee.2024.048261).
+Zhao, M., Liao, L., Liang, P., Li, M., Dong, X., Yang, Y., Wang, H., & Zhang, Z. (2024). *Energy Blockchain in Smart Communities: Towards Affordable Clean Energy Supply for the Built Environment*. Energy Engineering. Retrieved December 7, 2026, from [primary source](https://doi.org/10.32604/ee.2024.048261).
 
 ## 2. Canonical CSL-JSON
 
@@ -89,7 +89,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.32604/ee.2024.048261`, OpenAlex `W4398787044`). Inspected abstract and bibliographic scope (1106 characters of registry abstract text; `7` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `ec51fbcfa0483dc3f853a6e1c4e6e8cbff84f21a808f44bf09e40b27b66e3010`) are staged outside version control under gitignored `literature/downloads/metadata/zhao-2024-energy-blockchain-smart.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.32604/ee.2024.048261`, OpenAlex `W4398787044`). Inspected abstract and bibliographic scope (1106 characters of registry abstract text; `7` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `ec51fbcfa0483dc3f853a6e1c4e6e8cbff84f21a808f44bf09e40b27b66e3010`) are staged outside version control under gitignored `literature/downloads/metadata/zhao-2024-energy-blockchain-smart.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Beyond Value-at-Risk: Expected Shortfall, Tail Dependence, and the Changing Architecture of Market Risk Measurement"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Beyond Value-at-Risk: Expected Shortfall, T
 
 ## 1. Citation
 
-Okonkwo, C., & Obi, N. (2026). *Beyond Value-at-Risk: Expected Shortfall, Tail Dependence, and the Changing Architecture of Market Risk Measurement*. Zenodo (CERN European Organization for Nuclear Research). Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.24020595).
+Okonkwo, C., & Obi, N. (2026). *Beyond Value-at-Risk: Expected Shortfall, Tail Dependence, and the Changing Architecture of Market Risk Measurement*. Zenodo. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.24020595).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "okonkwo-2026-beyond-value-risk",
-  "type": "article-journal",
+  "type": "report",
   "title": "Beyond Value-at-Risk: Expected Shortfall, Tail Dependence, and the Changing Architecture of Market Risk Measurement",
   "author": [
     {
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Obi"
     }
   ],
-  "container-title": "Zenodo (CERN European Organization for Nuclear Research)",
+  "publisher": "Zenodo",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.24020595`, OpenAlex `W7225430819`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `672860` bytes, SHA-256 `205031aa920b1869fee795dd2e43688d6c02964b5b6d6ca799b6c0ab416aa451`) and full registry metadata snapshot (SHA-256 `55d5803fccd1db49ca785e68d333c45bee48092d52bbf4dc0125df5a883b106e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.24020595`, OpenAlex `W7225430819`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `672860` bytes, SHA-256 `205031aa920b1869fee795dd2e43688d6c02964b5b6d6ca799b6c0ab416aa451`) and full registry metadata snapshot (SHA-256 `55d5803fccd1db49ca785e68d333c45bee48092d52bbf4dc0125df5a883b106e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

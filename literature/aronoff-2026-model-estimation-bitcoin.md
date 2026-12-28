@@ -2,11 +2,11 @@
 title: "A Model and Estimation of the Bitcoin Transaction Fee"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Sabouri"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2604.17183`, arXiv `2604.17183`, OpenAlex `W7155087783`). Inspected abstract and bibliographic scope (1170 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2780385` bytes, SHA-256 `41c8487779b5cf38ab38f078e17550eb10eff67227abbb2480e22b35d5a345fc`) and full registry metadata snapshot (SHA-256 `352624a03d1459863d24ea5e8d84ed2343d83170114d94f1653321dca8959ead`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2604.17183`, arXiv `2604.17183`, OpenAlex `W7155087783`). Inspected abstract and bibliographic scope (1170 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2780385` bytes, SHA-256 `41c8487779b5cf38ab38f078e17550eb10eff67227abbb2480e22b35d5a345fc`) and full registry metadata snapshot (SHA-256 `352624a03d1459863d24ea5e8d84ed2343d83170114d94f1653321dca8959ead`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

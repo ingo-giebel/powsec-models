@@ -2,11 +2,11 @@
 title: "Choice of Sample Split in Out-of-Sample Forecast Evaluation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Choice of Sample Split in Out-of-Sample For
 
 ## 1. Citation
 
-Hansen, P. R., & Timmermann, A. (2012). *Choice of Sample Split in Out-of-Sample Forecast Evaluation*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://repec.econ.au.dk/repec/creates/rp/12/rp12_43.pdf).
+Hansen, P. R., & Timmermann, A. (2012). *Choice of Sample Split in Out-of-Sample Forecast Evaluation* (CREATES Research Paper 2012-43). Aarhus University. Retrieved December 7, 2026, from [primary source](https://repec.econ.au.dk/repec/creates/rp/12/rp12_43.pdf).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,9 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Timmermann"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "collection-title": "CREATES Research Paper",
+  "number": "2012-43",
+  "publisher": "Aarhus University",
   "genre": "Working paper",
   "issued": {
     "date-parts": [
@@ -65,7 +67,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W1526398682`). Inspected abstract and bibliographic scope (1164 characters of registry abstract text; `170` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `670675` bytes, SHA-256 `96fd747f20555416dcc236292110e0d024f85a389e15115644656c17d7066509`) and full registry metadata snapshot (SHA-256 `830796ce4d424a6e887df6f946cd67a9adc8e2d6903da3d890f2edf3662c9966`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W1526398682`). Inspected abstract and bibliographic scope (1164 characters of registry abstract text; `170` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `670675` bytes, SHA-256 `96fd747f20555416dcc236292110e0d024f85a389e15115644656c17d7066509`) and full registry metadata snapshot (SHA-256 `830796ce4d424a6e887df6f946cd67a9adc8e2d6903da3d890f2edf3662c9966`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

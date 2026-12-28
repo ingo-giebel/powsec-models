@@ -2,11 +2,11 @@
 title: "The anatomy of out-of-sample forecasting accuracy"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The anatomy of out-of-sample forecasting ac
 
 ## 1. Citation
 
-Borup, D., Philippe, G. C., Rapach, D. E., Christian, M. S. E., & Schwenk-Nebbe, S. (2022). *The anatomy of out-of-sample forecasting accuracy*. Federal Reserve Bank of Atlanta Working Papers. Retrieved December 7, 2026, from [primary source](https://doi.org/10.29338/wp2022-16).
+Borup, D., Goulet Coulombe, P., Rapach, D. E., Montes Schütte, E. C., & Schwenk-Nebbe, S. (2022). *The anatomy of out-of-sample forecasting accuracy*. Federal Reserve Bank of Atlanta Working Papers. Retrieved December 7, 2026, from [primary source](https://doi.org/10.29338/wp2022-16).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,16 +35,16 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Borup"
     },
     {
-      "given": "Goulet Coulombe,",
-      "family": "Philippe"
+      "given": "Philippe",
+      "family": "Goulet Coulombe"
     },
     {
       "given": "David E.",
       "family": "Rapach"
     },
     {
-      "given": "Montes Schütte, Erik",
-      "family": "Christian"
+      "given": "Erik Christian",
+      "family": "Montes Schütte"
     },
     {
       "given": "Sander",
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.29338/wp2022-16`, OpenAlex `W4308464594`). Inspected abstract and bibliographic scope (1065 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1064029` bytes, SHA-256 `da80fe8dd07e6d8b721d38f0fff1d043a7465b328bc20d97ecd1df7609382cc6`) and full registry metadata snapshot (SHA-256 `e7a6574d31c3f9e9436005f24f1184e1652cbbca68034c7f39cdee96b5fb6f9f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.29338/wp2022-16`, OpenAlex `W4308464594`). Inspected abstract and bibliographic scope (1065 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1064029` bytes, SHA-256 `da80fe8dd07e6d8b721d38f0fff1d043a7465b328bc20d97ecd1df7609382cc6`) and full registry metadata snapshot (SHA-256 `e7a6574d31c3f9e9436005f24f1184e1652cbbca68034c7f39cdee96b5fb6f9f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

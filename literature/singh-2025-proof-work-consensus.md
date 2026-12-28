@@ -2,11 +2,11 @@
 title: "Proof-of-work consensus by quantum sampling"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Proof-of-work consensus by quantum sampling
 
 ## 1. Citation
 
-Singh, D., Muraleedharan, G., Fu, B., Cheng, C., Newton, N. R., Rohde, P. P., & Brennen, G. K. (2025). *Proof-of-work consensus by quantum sampling*. Quantum Science and Technology. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1088/2058-9565/adae2b).
+Singh, D., Muraleedharan, G., Fu, B., Cheng, C.-M., Roussy Newton, N., Rohde, P. P., & Brennen, G. K. (2025). *Proof-of-work consensus by quantum sampling*. Quantum Science and Technology. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1088/2058-9565/adae2b).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,8 +47,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Cheng"
     },
     {
-      "given": "Nicolas Roussy",
-      "family": "Newton"
+      "given": "Nicolas",
+      "family": "Roussy Newton"
     },
     {
       "given": "Peter P.",
@@ -85,7 +85,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1088/2058-9565/adae2b`, arXiv `2305.19865`, OpenAlex `W4406789505`). Inspected abstract and bibliographic scope (1178 characters of registry abstract text; `27` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `af487f66164ff3ed76c27152030851f0c50cbb15ef21e5b4480666baf5f7d1d2`) are staged outside version control under gitignored `literature/downloads/metadata/singh-2025-proof-work-consensus.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1088/2058-9565/adae2b`, arXiv `2305.19865`, OpenAlex `W4406789505`). Inspected abstract and bibliographic scope (1178 characters of registry abstract text; `27` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `af487f66164ff3ed76c27152030851f0c50cbb15ef21e5b4480666baf5f7d1d2`) are staged outside version control under gitignored `literature/downloads/metadata/singh-2025-proof-work-consensus.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

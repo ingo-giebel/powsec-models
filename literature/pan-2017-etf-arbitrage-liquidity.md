@@ -2,11 +2,11 @@
 title: "ETF Arbitrage Under Liquidity Mismatch"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *ETF Arbitrage Under Liquidity Mismatch* wit
 
 ## 1. Citation
 
-Pan, K., & Zeng, Y. (2017). *ETF Arbitrage Under Liquidity Mismatch*. SSRN Electronic Journal. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.2895478).
+Pan, K., & Zeng, Y. (2017). *ETF Arbitrage Under Liquidity Mismatch*. SSRN. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.2895478).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Zeng"
     }
   ],
-  "container-title": "SSRN Electronic Journal",
+  "publisher": "SSRN",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.2895478`, OpenAlex `W2573253601`). Inspected registry bibliographic record, venue classification, and citation metadata (`83` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `e9a22a1814ae72d42edce98c6ab72067867747399c637600e49e630c63a84935`) are staged outside version control under gitignored `literature/downloads/metadata/pan-2017-etf-arbitrage-liquidity.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.2895478`, OpenAlex `W2573253601`). Inspected registry bibliographic record, venue classification, and citation metadata (`83` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `e9a22a1814ae72d42edce98c6ab72067867747399c637600e49e630c63a84935`) are staged outside version control under gitignored `literature/downloads/metadata/pan-2017-etf-arbitrage-liquidity.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

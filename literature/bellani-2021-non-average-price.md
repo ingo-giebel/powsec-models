@@ -2,11 +2,11 @@
 title: "Non-average price impact in order-driven markets"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -18,7 +18,7 @@ This record registers and evaluates *Non-average price impact in order-driven ma
 
 ## 1. Citation
 
-Bellani, C., Brigo, D., Pakkanen, M., & Sanchez-Betancourt, L. (2021). *Non-average price impact in order-driven markets*. arXiv Preprint (2110.00771). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2110.00771), DOI [10.48550/arxiv.2110.00771](https://doi.org/10.48550/arxiv.2110.00771).
+Bellani, C., Brigo, D., Pakkanen, M., & Sanchez-Betancourt, L. (2021). *Non-average price impact in order-driven markets*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2110.00771), DOI [10.48550/arxiv.2110.00771](https://doi.org/10.48550/arxiv.2110.00771).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,7 +47,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Sanchez-Betancourt"
     }
   ],
-  "container-title": "arXiv Preprint (2110.00771)",
+  "publisher": "arXiv",
+  "number": "arXiv:2110.00771",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +74,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2110.00771`, arXiv `2110.00771`). Inspected abstract and bibliographic scope (642 characters of registry abstract text; `5` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1293459` bytes, SHA-256 `ccd65807e1f08a55f395408b64da1eda54ca8fcbb4f7b5072bba041242a2549e`) and full registry metadata snapshot (SHA-256 `ed61948a33734b1a4efab55f151ae0b5d15e956f27f8b24acd4a6c5f87f28296`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2110.00771`, arXiv `2110.00771`). Inspected abstract and bibliographic scope (642 characters of registry abstract text; `5` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1293459` bytes, SHA-256 `ccd65807e1f08a55f395408b64da1eda54ca8fcbb4f7b5072bba041242a2549e`) and full registry metadata snapshot (SHA-256 `ed61948a33734b1a4efab55f151ae0b5d15e956f27f8b24acd4a6c5f87f28296`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

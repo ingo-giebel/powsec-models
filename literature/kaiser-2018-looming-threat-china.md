@@ -2,11 +2,11 @@
 title: "The Looming Threat of China: An Analysis of Chinese Influence on Bitcoin"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Ledger"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1810.02466`, arXiv `1810.02466`, OpenAlex `W2895247503`). Inspected abstract and bibliographic scope (1050 characters of registry abstract text; `65` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `465167` bytes, SHA-256 `0ee9eccade5e5cbc27e16c458353001dac7f85194efc19262e8932cfe8dc06e8`) and full registry metadata snapshot (SHA-256 `6d7c4ac7455a35e506731b1794a25c3b23b9b6b1ac74e92db7a0c96c9541e925`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1810.02466`, arXiv `1810.02466`, OpenAlex `W2895247503`). Inspected abstract and bibliographic scope (1050 characters of registry abstract text; `65` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `465167` bytes, SHA-256 `0ee9eccade5e5cbc27e16c458353001dac7f85194efc19262e8932cfe8dc06e8`) and full registry metadata snapshot (SHA-256 `6d7c4ac7455a35e506731b1794a25c3b23b9b6b1ac74e92db7a0c96c9541e925`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Transaction Fee Mechanism Design for the Ethereum Blockchain: An Economic Analysis of EIP-1559"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Transaction Fee Mechanism Design for the Et
 
 ## 1. Citation
 
-Roughgarden, T. (2020). *Transaction Fee Mechanism Design for the Ethereum Blockchain: An Economic Analysis of EIP-1559*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2012.00854).
+Roughgarden, T. (2020). *Transaction Fee Mechanism Design for the Ethereum Blockchain: An Economic Analysis of EIP-1559*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2012.00854).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Roughgarden"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2012.00854`, arXiv `2012.00854`, OpenAlex `W3109883785`). Inspected abstract and bibliographic scope (312 characters of registry abstract text; `181` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `713614` bytes, SHA-256 `2ae84a48586b12377fb06033deba1905b19cb9d9ab3e53518d789fe0190d6aaf`) and full registry metadata snapshot (SHA-256 `e642a64ff322fc50bd043a1020b0a8ce2d8a46fcf3389352fadf48aaf5562463`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2012.00854`, arXiv `2012.00854`, OpenAlex `W3109883785`). Inspected abstract and bibliographic scope (312 characters of registry abstract text; `181` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `713614` bytes, SHA-256 `2ae84a48586b12377fb06033deba1905b19cb9d9ab3e53518d789fe0190d6aaf`) and full registry metadata snapshot (SHA-256 `e642a64ff322fc50bd043a1020b0a8ce2d8a46fcf3389352fadf48aaf5562463`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Democratising blockchain: A minimal agency consensus model"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -51,7 +51,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wong"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2006.05390`, arXiv `2006.05390`, OpenAlex `W3035402929`). Inspected abstract and bibliographic scope (693 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `179819` bytes, SHA-256 `c2a376304a54dbc01421c2a099068973b1f565629f006ece793c9081a86c216d`) and full registry metadata snapshot (SHA-256 `cc27f69999182000ad27fdcdd6024a80cf2efa8531930ec605ab67c960241457`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2006.05390`, arXiv `2006.05390`, OpenAlex `W3035402929`). Inspected abstract and bibliographic scope (693 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `179819` bytes, SHA-256 `c2a376304a54dbc01421c2a099068973b1f565629f006ece793c9081a86c216d`) and full registry metadata snapshot (SHA-256 `cc27f69999182000ad27fdcdd6024a80cf2efa8531930ec605ab67c960241457`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

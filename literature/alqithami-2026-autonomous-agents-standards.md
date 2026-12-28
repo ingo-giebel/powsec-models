@@ -2,11 +2,11 @@
 title: "Autonomous Agents on Blockchains: Standards, Execution Models, and Trust Boundaries"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Alqithami"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2601.04583`, arXiv `2601.04583`, OpenAlex `W7119971411`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `29` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1221990` bytes, SHA-256 `b4cbc01297862cdee7ff3c5a1f7d189841453a32a8b46dca97a00af427252d44`) and full registry metadata snapshot (SHA-256 `98c2ff0a862e35ee0827037f309dae71b536f47212b6e4dc8f2d4803af6b85e9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2601.04583`, arXiv `2601.04583`, OpenAlex `W7119971411`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `29` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1221990` bytes, SHA-256 `b4cbc01297862cdee7ff3c5a1f7d189841453a32a8b46dca97a00af427252d44`) and full registry metadata snapshot (SHA-256 `98c2ff0a862e35ee0827037f309dae71b536f47212b6e4dc8f2d4803af6b85e9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

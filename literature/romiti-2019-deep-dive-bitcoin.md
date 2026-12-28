@@ -2,11 +2,11 @@
 title: "A Deep Dive into Bitcoin Mining Pools: An Empirical Analysis of Mining Shares"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -18,7 +18,7 @@ This record registers and evaluates *A Deep Dive into Bitcoin Mining Pools: An E
 
 ## 1. Citation
 
-Romiti, M., Judmayer, A., Zamyatin, A., & Haslhofer, B. (2019). *A Deep Dive into Bitcoin Mining Pools: An Empirical Analysis of Mining Shares*. arXiv Preprint (1905.05999). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1905.05999), DOI [10.48550/arxiv.1905.05999](https://doi.org/10.48550/arxiv.1905.05999).
+Romiti, M., Judmayer, A., Zamyatin, A., & Haslhofer, B. (2019). *A Deep Dive into Bitcoin Mining Pools: An Empirical Analysis of Mining Shares*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1905.05999), DOI [10.48550/arxiv.1905.05999](https://doi.org/10.48550/arxiv.1905.05999).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,7 +47,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Haslhofer"
     }
   ],
-  "container-title": "arXiv Preprint (1905.05999)",
+  "publisher": "arXiv",
+  "number": "arXiv:1905.05999",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +74,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1905.05999`, arXiv `1905.05999`). Inspected abstract and bibliographic scope (1132 characters of registry abstract text; `70` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `596400` bytes, SHA-256 `cce8f26633ee763eb314f51f31c1ef6422957dd7ecc2be4db7fdae03671baf4a`) and full registry metadata snapshot (SHA-256 `0dcd6017f8bec2e48589212700cf686103af1793cf71652a11d808d7063134cb`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1905.05999`, arXiv `1905.05999`). Inspected abstract and bibliographic scope (1132 characters of registry abstract text; `70` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `596400` bytes, SHA-256 `cce8f26633ee763eb314f51f31c1ef6422957dd7ecc2be4db7fdae03671baf4a`) and full registry metadata snapshot (SHA-256 `0dcd6017f8bec2e48589212700cf686103af1793cf71652a11d808d7063134cb`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

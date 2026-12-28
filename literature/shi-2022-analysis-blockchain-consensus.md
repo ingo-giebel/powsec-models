@@ -2,11 +2,11 @@
 title: "Analysis on Blockchain Consensus Mechanism Based on Proof of Work and Proof of Stake"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Analysis on Blockchain Consensus Mechanism 
 
 ## 1. Citation
 
-Shi, Y. (2022). *Analysis on Blockchain Consensus Mechanism Based on Proof of Work and Proof of Stake*. International Conference on Data Analytics, Computing and Artificial Intelligence (ICDACAI). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/icdacai57211.2022.00098).
+Yan, S. (2022). *Analysis on Blockchain Consensus Mechanism Based on Proof of Work and Proof of Stake*. International Conference on Data Analytics, Computing and Artificial Intelligence (ICDACAI). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/icdacai57211.2022.00098).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Analysis on Blockchain Consensus Mechanism Based on Proof of Work and Proof of Stake",
   "author": [
     {
-      "given": "Yan",
-      "family": "Shi"
+      "given": "Shi",
+      "family": "Yan"
     }
   ],
   "container-title": "International Conference on Data Analytics, Computing and Artificial Intelligence (ICDACAI)",
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/icdacai57211.2022.00098`, arXiv `2209.11545`, OpenAlex `W4312749043`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `49` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `407282` bytes, SHA-256 `22077f24199ac5f04895b44d842c41886e0c6531529531b75fb2ebdb360cb9ea`) and full registry metadata snapshot (SHA-256 `c7fd3117ea5f782723d9a172c20ef5058da64be25aa3b3c407a7a3b61456330d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/icdacai57211.2022.00098`, arXiv `2209.11545`, OpenAlex `W4312749043`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `49` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `407282` bytes, SHA-256 `22077f24199ac5f04895b44d842c41886e0c6531529531b75fb2ebdb360cb9ea`) and full registry metadata snapshot (SHA-256 `c7fd3117ea5f782723d9a172c20ef5058da64be25aa3b3c407a7a3b61456330d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

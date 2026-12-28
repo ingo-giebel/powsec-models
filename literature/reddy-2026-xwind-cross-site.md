@@ -2,11 +2,11 @@
 title: "XWind: A Cross-site Router for Large Language Model Inference Serving at Renewable Energy Farms"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *XWind: A Cross-site Router for Large Langua
 
 ## 1. Citation
 
-Reddy, T. R., Deshmukh, A., Yu, L., Zhang, C., Shepperd, M., Gandhi, R., ... Parayil, A. (2026). *XWind: A Cross-site Router for Large Language Model Inference Serving at Renewable Energy Farms*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2605.23348).
+Reddy, T. R., Deshmukh, A., Yu, L., Zhang, C., Shepperd, M., Gandhi, R., Parayil, A., Iyengar, S., Manchepalli, A., & Bhattacherjee, D. (2026). *XWind: A Cross-site Router for Large Language Model Inference Serving at Renewable Energy Farms*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2605.23348).
 
 ## 2. Canonical CSL-JSON
 
@@ -71,7 +71,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Bhattacherjee"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -97,7 +97,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2605.23348`, arXiv `2605.23348`, OpenAlex `W7162305569`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3314709` bytes, SHA-256 `eb0de20637c0098daf10b8c2fbbefbea06b054b9f0b42d5caf782e8ca5b65caf`) and full registry metadata snapshot (SHA-256 `4370a7d994a196a96caa941677b2631457f02ede03d775ef065f741b79343533`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2605.23348`, arXiv `2605.23348`, OpenAlex `W7162305569`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3314709` bytes, SHA-256 `eb0de20637c0098daf10b8c2fbbefbea06b054b9f0b42d5caf782e8ca5b65caf`) and full registry metadata snapshot (SHA-256 `4370a7d994a196a96caa941677b2631457f02ede03d775ef065f741b79343533`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "NEST: Stale-Robust Tokenized-Stock Measurement for a Crypto-Treasury LETF Stack"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *NEST: Stale-Robust Tokenized-Stock Measurem
 
 ## 1. Citation
 
-Cha, D., Sung, M., Lee, M., Yeo, H., Kim, H., Son, S., ... Seo, D. (2026). *NEST: Stale-Robust Tokenized-Stock Measurement for a Crypto-Treasury LETF Stack*. arXiv Preprint (2610.21491). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2610.21491), DOI [10.48550/arxiv.2610.21491](https://doi.org/10.48550/arxiv.2610.21491).
+Cha, D., Sung, M., Lee, M., Yeo, H., Kim, H., Son, S., Seo, D., & Lee, J. (2026). *NEST: Stale-Robust Tokenized-Stock Measurement for a Crypto-Treasury LETF Stack*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2610.21491), DOI [10.48550/arxiv.2610.21491](https://doi.org/10.48550/arxiv.2610.21491).
 
 ## 2. Canonical CSL-JSON
 
@@ -63,7 +63,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Lee"
     }
   ],
-  "container-title": "arXiv Preprint (2610.21491)",
+  "publisher": "arXiv",
+  "number": "arXiv:2610.21491",
   "issued": {
     "date-parts": [
       [
@@ -89,7 +90,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2610.21491`, arXiv `2610.21491`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `500238` bytes, SHA-256 `660d1e307ef0ae304647d6d896dd944cd1d63fea001aa84be9c0d76443f78533`) and full registry metadata snapshot (SHA-256 `b2e539f2822129b90b3f7239168be6715dd93c17a1aee0c3aeef9a3d6ef5249c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2610.21491`, arXiv `2610.21491`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `500238` bytes, SHA-256 `660d1e307ef0ae304647d6d896dd944cd1d63fea001aa84be9c0d76443f78533`) and full registry metadata snapshot (SHA-256 `b2e539f2822129b90b3f7239168be6715dd93c17a1aee0c3aeef9a3d6ef5249c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

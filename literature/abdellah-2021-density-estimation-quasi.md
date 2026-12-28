@@ -2,11 +2,11 @@
 title: "Density Estimation by Randomized Quasi-Monte Carlo"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Density Estimation by Randomized Quasi-Mont
 
 ## 1. Citation
 
-Abdellah, A. B., L’Ecuyer, P., Owen, A. B., & Puchhammer, F. (2021). *Density Estimation by Randomized Quasi-Monte Carlo*. SIAM/ASA Journal on Uncertainty Quantification. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/19m1259213).
+Ben Abdellah, A., L’Ecuyer, P., Owen, A. B., & Puchhammer, F. (2021). *Density Estimation by Randomized Quasi-Monte Carlo*. SIAM/ASA Journal on Uncertainty Quantification. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/19m1259213).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Density Estimation by Randomized Quasi-Monte Carlo",
   "author": [
     {
-      "given": "Amal Ben",
-      "family": "Abdellah"
+      "given": "Amal",
+      "family": "Ben Abdellah"
     },
     {
       "given": "Pierre",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/19m1259213`, arXiv `1807.06133`, OpenAlex `W2883093498`). Inspected abstract and bibliographic scope (1021 characters of registry abstract text; `17` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `329272` bytes, SHA-256 `55b781a77bc30d874371e88eb47d78e16f37390e648ba9d97888e1456d9bf892`) and full registry metadata snapshot (SHA-256 `fc167657926a387027416f1d39f64b4312ac91ea9687aede8e1d9aa25db05b3b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/19m1259213`, arXiv `1807.06133`, OpenAlex `W2883093498`). Inspected abstract and bibliographic scope (1021 characters of registry abstract text; `17` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `329272` bytes, SHA-256 `55b781a77bc30d874371e88eb47d78e16f37390e648ba9d97888e1456d9bf892`) and full registry metadata snapshot (SHA-256 `fc167657926a387027416f1d39f64b4312ac91ea9687aede8e1d9aa25db05b3b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Accuracy and Stability of Numerical Algorithms: Second Edition"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Accuracy and Stability of Numerical Algorit
 
 ## 1. Citation
 
-Higham, N. J. (2002). *Accuracy and Stability of Numerical Algorithms: Second Edition*. Society for Industrial and Applied Mathematics eBooks. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/1.9780898718027).
+Higham, N. J. (2002). *Accuracy and Stability of Numerical Algorithms: Second Edition*. Society for Industrial and Applied Mathematics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/1.9780898718027).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Higham"
     }
   ],
-  "container-title": "Society for Industrial and Applied Mathematics eBooks",
+  "publisher": "Society for Industrial and Applied Mathematics",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/1.9780898718027`, OpenAlex `W2020804487`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4157` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `9ad4c935cf409ada3c4db94ea2e18a1e61ce1edcff192b19f4d4a3f005923ce0`) are staged outside version control under gitignored `literature/downloads/metadata/higham-2002-accuracy-stability-numerical.json`; only a frontmatter preview was publicly accessible, so full monograph PDF download remained publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/1.9780898718027`, OpenAlex `W2020804487`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4157` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `9ad4c935cf409ada3c4db94ea2e18a1e61ce1edcff192b19f4d4a3f005923ce0`) are staged outside version control under gitignored `literature/downloads/metadata/higham-2002-accuracy-stability-numerical.json`; only a frontmatter preview was publicly accessible, so full monograph PDF download remained publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

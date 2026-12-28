@@ -2,11 +2,11 @@
 title: "Modeling Coordinated vs. P2P Mining: An Analysis of Inefficiency and Inequality in Proof-of-Work Blockchains"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -51,7 +51,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Loiseau"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2106.02970`, arXiv `2106.02970`, OpenAlex `W3167358743`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2708502` bytes, SHA-256 `09eddc647c647d07b7d71d6478c82f0a561e59cda6bfde334c4d89c61060b2bf`) and full registry metadata snapshot (SHA-256 `e79e850e89887ce3a607197f417c39c6d9c711a32206457bef2dee4479b2be68`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2106.02970`, arXiv `2106.02970`, OpenAlex `W3167358743`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2708502` bytes, SHA-256 `09eddc647c647d07b7d71d6478c82f0a561e59cda6bfde334c4d89c61060b2bf`) and full registry metadata snapshot (SHA-256 `e79e850e89887ce3a607197f417c39c6d9c711a32206457bef2dee4479b2be68`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

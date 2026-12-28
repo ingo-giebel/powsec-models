@@ -2,11 +2,11 @@
 title: "Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Quantitative Risk Assessment of Bitcoin's P
 
 ## 1. Citation
 
-Giebel, I. (2026). *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model*. Zenodo (CERN European Organization for Nuclear Research). Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.18675186).
+Giebel, I. (2026). *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model*. Zenodo. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.18675186).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Giebel"
     }
   ],
-  "container-title": "Zenodo (CERN European Organization for Nuclear Research)",
+  "publisher": "Zenodo",
   "genre": "Preprint",
   "issued": {
     "date-parts": [
@@ -62,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.18675186`, OpenAlex `W7129361273`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `300612` bytes, SHA-256 `f37a241a39ca0865e8bb697405ff9d81b8465d8d3150651f4b3b1b6e0a7ff00c`) and full registry metadata snapshot (SHA-256 `74652cd3de4cd3537327f3562af44c743a8948c47c9d4ae2b40350d5f26dce16`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.18675186`, OpenAlex `W7129361273`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `300612` bytes, SHA-256 `f37a241a39ca0865e8bb697405ff9d81b8465d8d3150651f4b3b1b6e0a7ff00c`) and full registry metadata snapshot (SHA-256 `74652cd3de4cd3537327f3562af44c743a8948c47c9d4ae2b40350d5f26dce16`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

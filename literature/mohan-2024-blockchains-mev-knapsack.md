@@ -2,11 +2,11 @@
 title: "Blockchains, MEV and the knapsack problem: a primer"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Blockchains, MEV and the knapsack problem: 
 
 ## 1. Citation
 
-Mohan, V., & Khezr, P. (2024). *Blockchains, MEV and the knapsack problem: a primer*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2403.19077).
+Mohan, V., & Khezr, P. (2024). *Blockchains, MEV and the knapsack problem: a primer*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2403.19077).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Khezr"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2403.19077`, arXiv `2403.19077`, OpenAlex `W4393335301`). Inspected abstract and bibliographic scope (894 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1112309` bytes, SHA-256 `2fd4ace514b74670f3a44e7171744b4fe0698a6f4666d9cc1e0405598d99669c`) and full registry metadata snapshot (SHA-256 `60b617465e9533b178c2ca2d4443c04ea732e7d7eb0824d8ac674a7a6aaab6c8`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2403.19077`, arXiv `2403.19077`, OpenAlex `W4393335301`). Inspected abstract and bibliographic scope (894 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1112309` bytes, SHA-256 `2fd4ace514b74670f3a44e7171744b4fe0698a6f4666d9cc1e0405598d99669c`) and full registry metadata snapshot (SHA-256 `60b617465e9533b178c2ca2d4443c04ea732e7d7eb0824d8ac674a7a6aaab6c8`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

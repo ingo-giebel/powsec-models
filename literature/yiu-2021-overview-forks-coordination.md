@@ -2,11 +2,11 @@
 title: "An Overview of Forks and Coordination in Blockchain Development"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -35,7 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Yiu"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
+  "number": "arXiv:2102.10006",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.13140/rg.2.2.36579.07207`, arXiv `2102.10006`, OpenAlex `W3130746757`). Inspected abstract and bibliographic scope (899 characters of registry abstract text; `35` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `4065324` bytes, SHA-256 `fee532d4b9cb3fe9b67bcee0c4004a56c26ae7f58f2eda8787026829b35e0449`) and full registry metadata snapshot (SHA-256 `1c44b9925a7c35927bfa996de659e75c8fc7db4b941f2b2dba2bf9781fb0df11`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.13140/rg.2.2.36579.07207`, arXiv `2102.10006`, OpenAlex `W3130746757`). Inspected abstract and bibliographic scope (899 characters of registry abstract text; `35` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `4065324` bytes, SHA-256 `fee532d4b9cb3fe9b67bcee0c4004a56c26ae7f58f2eda8787026829b35e0449`) and full registry metadata snapshot (SHA-256 `1c44b9925a7c35927bfa996de659e75c8fc7db4b941f2b2dba2bf9781fb0df11`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

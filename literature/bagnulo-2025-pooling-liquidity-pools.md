@@ -2,11 +2,11 @@
 title: "Pooling Liquidity Pools in AMMs"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Pooling Liquidity Pools in AMMs* within the
 
 ## 1. Citation
 
-Bagnulo, M., Hernando-Veciana, Á., & Smyrniotis, E. (2025). *Pooling Liquidity Pools in AMMs*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2503.09765).
+Bagnulo, M., Hernando-Veciana, Á., & Smyrniotis, E. (2025). *Pooling Liquidity Pools in AMMs*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2503.09765).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Smyrniotis"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2503.09765`, arXiv `2503.09765`, OpenAlex `W4416032573`). Inspected abstract and bibliographic scope (809 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1928815` bytes, SHA-256 `7455d6b36b39b89c261fb7273ebe91aa258c3f728ba9480ea9e93bc580825ffd`) and full registry metadata snapshot (SHA-256 `c39994a09e42787afbe38e7665791233d671b4f19d77d1dd8cdbdfc01861d032`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2503.09765`, arXiv `2503.09765`, OpenAlex `W4416032573`). Inspected abstract and bibliographic scope (809 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1928815` bytes, SHA-256 `7455d6b36b39b89c261fb7273ebe91aa258c3f728ba9480ea9e93bc580825ffd`) and full registry metadata snapshot (SHA-256 `c39994a09e42787afbe38e7665791233d671b4f19d77d1dd8cdbdfc01861d032`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Kernel-based ANOVA decomposition and Shapley effects -- Application to global sensitivity analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Kernel-based ANOVA decomposition and Shaple
 
 ## 1. Citation
 
-Veiga, S. d. (2021). *Kernel-based ANOVA decomposition and Shapley effects -- Application to global sensitivity analysis*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2101.05487).
+Da Veiga, S. (2021). *Kernel-based ANOVA decomposition and Shapley effects -- Application to global sensitivity analysis*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2101.05487).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,11 +31,11 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Kernel-based ANOVA decomposition and Shapley effects -- Application to global sensitivity analysis",
   "author": [
     {
-      "given": "S\u00e9bastien da",
-      "family": "Veiga"
+      "given": "S\u00e9bastien",
+      "family": "Da Veiga"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2101.05487`, arXiv `2101.05487`, OpenAlex `W3121043521`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `64` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2960443` bytes, SHA-256 `c3f6d44b12add67039a33bee15a678c8cff24e2cbb33dc082c14ece1b49445cd`) and full registry metadata snapshot (SHA-256 `7ae75646a2457b87f2e4eebd9777db7abf5ef01293980313f697b2247bbb1967`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2101.05487`, arXiv `2101.05487`, OpenAlex `W3121043521`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `64` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2960443` bytes, SHA-256 `c3f6d44b12add67039a33bee15a678c8cff24e2cbb33dc082c14ece1b49445cd`) and full registry metadata snapshot (SHA-256 `7ae75646a2457b87f2e4eebd9777db7abf5ef01293980313f697b2247bbb1967`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Exploring the Attack Surface of Blockchain: A Comprehensive Survey"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Exploring the Attack Surface of Blockchain:
 
 ## 1. Citation
 
-Saad, M., Spaulding, J., Njilla, L., Kamhoua, C., Shetty, S. S., Nyang, D., & Mohaisen, A. (2020). *Exploring the Attack Surface of Blockchain: A Comprehensive Survey*. IEEE Communications Surveys & Tutorials. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/comst.2020.2975999).
+Saad, M., Spaulding, J., Njilla, L., Kamhoua, C., Shetty, S. S., Nyang, D., & Mohaisen, D. (2020). *Exploring the Attack Surface of Blockchain: A Comprehensive Survey*. IEEE Communications Surveys & Tutorials. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/comst.2020.2975999).
 
 ## 2. Canonical CSL-JSON
 
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Nyang"
     },
     {
-      "given": "Aziz",
+      "given": "David",
       "family": "Mohaisen"
     }
   ],
@@ -85,7 +85,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/comst.2020.2975999`, arXiv `1904.03487`, OpenAlex `W3009153228`). Inspected abstract and bibliographic scope (1083 characters of registry abstract text; `550` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2806614` bytes, SHA-256 `b7c080cb8ea0f511b93c2eeb78f5088fb2e2571a6c4b8c307350e79d25b7800f`) and full registry metadata snapshot (SHA-256 `13cec67e512713856c3e6eb42c0f769c9def284ac919d91b8383778c13700ebd`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/comst.2020.2975999`, arXiv `1904.03487`, OpenAlex `W3009153228`). Inspected abstract and bibliographic scope (1083 characters of registry abstract text; `550` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2806614` bytes, SHA-256 `b7c080cb8ea0f511b93c2eeb78f5088fb2e2571a6c4b8c307350e79d25b7800f`) and full registry metadata snapshot (SHA-256 `13cec67e512713856c3e6eb42c0f769c9def284ac919d91b8383778c13700ebd`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

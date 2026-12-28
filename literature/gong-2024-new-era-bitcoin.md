@@ -2,11 +2,11 @@
 title: "The new era of Bitcoin: Profits, progress and potential in the inscription-driven crypto industry"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The new era of Bitcoin: Profits, progress a
 
 ## 1. Citation
 
-Gong, H., & Wang, H. (2024). *The new era of Bitcoin: Profits, progress and potential in the inscription-driven crypto industry*. Journal of digital banking.. Retrieved December 7, 2026, from [primary source](https://doi.org/10.69554/vvok4884).
+Gong, H., & Wang, H. (2024). *The new era of Bitcoin: Profits, progress and potential in the inscription-driven crypto industry*. Journal of Digital Banking. Retrieved December 7, 2026, from [primary source](https://doi.org/10.69554/vvok4884).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wang"
     }
   ],
-  "container-title": "Journal of digital banking.",
+  "container-title": "Journal of Digital Banking",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.69554/vvok4884`, OpenAlex `W4403037359`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `9930737` bytes, SHA-256 `4137dd28b73a53a19885f3bfaf377a2def083ba61306d92a21971bd55468a700`) and full registry metadata snapshot (SHA-256 `7326e8433946d043be2c153d30359c634206fed5c6be2d8ec29702f2ea8db84d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.69554/vvok4884`, OpenAlex `W4403037359`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `9930737` bytes, SHA-256 `4137dd28b73a53a19885f3bfaf377a2def083ba61306d92a21971bd55468a700`) and full registry metadata snapshot (SHA-256 `7326e8433946d043be2c153d30359c634206fed5c6be2d8ec29702f2ea8db84d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

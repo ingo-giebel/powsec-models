@@ -2,11 +2,11 @@
 title: "Fast pick-freeze estimation of Sobol’ sensitivity maps using basis expansions"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Fast pick-freeze estimation of Sobol’ sen
 
 ## 1. Citation
 
-Sáo, Y. T., Roustant, O., & Maciel, G. d. F. (2025). *Fast pick-freeze estimation of Sobol’ sensitivity maps using basis expansions*. Reliability Engineering & System Safety. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.ress.2025.111504).
+Sáo, Y. T., Roustant, O., & de Freitas Maciel, G. (2025). *Fast pick-freeze estimation of Sobol’ sensitivity maps using basis expansions*. Reliability Engineering & System Safety. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.ress.2025.111504).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Roustant"
     },
     {
-      "given": "Geraldo de Freitas",
-      "family": "Maciel"
+      "given": "Geraldo",
+      "family": "de Freitas Maciel"
     }
   ],
   "container-title": "Reliability Engineering & System Safety",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.ress.2025.111504`, arXiv `2412.08224`, OpenAlex `W4412981636`). Inspected registry bibliographic record, venue classification, and citation metadata (`12` recorded citations at verification). A verified local artifact (`application/pdf`, `3403750` bytes, SHA-256 `c6226dbdac5736b69363dbb2e7eeb330267d451d67dd2d171dc8174b20b87b8d`) and full registry metadata snapshot (SHA-256 `ac2320f50c7d426dad323b3145d8047532f1fb2bf297176322e1de53a8e96a48`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.ress.2025.111504`, arXiv `2412.08224`, OpenAlex `W4412981636`). Inspected registry bibliographic record, venue classification, and citation metadata (`12` recorded citations at verification). A verified local artifact (`application/pdf`, `3403750` bytes, SHA-256 `c6226dbdac5736b69363dbb2e7eeb330267d451d67dd2d171dc8174b20b87b8d`) and full registry metadata snapshot (SHA-256 `ac2320f50c7d426dad323b3145d8047532f1fb2bf297176322e1de53a8e96a48`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

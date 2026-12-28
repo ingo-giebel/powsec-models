@@ -2,11 +2,11 @@
 title: "Bitcoin Security under Temporary Dishonest Majority"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wattenhofer"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1908.00427`, arXiv `1908.00427`, OpenAlex `W2966855322`). Inspected abstract and bibliographic scope (566 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `287574` bytes, SHA-256 `fed1e2adec3d23f28103b927c083c6b8cda656053e5d8a98b367c44efa84a0b3`) and full registry metadata snapshot (SHA-256 `d140d87f12b8164bffb5f0b451cea0aaedfba61d336bd3040aa608f65a36953a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1908.00427`, arXiv `1908.00427`, OpenAlex `W2966855322`). Inspected abstract and bibliographic scope (566 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `287574` bytes, SHA-256 `fed1e2adec3d23f28103b927c083c6b8cda656053e5d8a98b367c44efa84a0b3`) and full registry metadata snapshot (SHA-256 `d140d87f12b8164bffb5f0b451cea0aaedfba61d336bd3040aa608f65a36953a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

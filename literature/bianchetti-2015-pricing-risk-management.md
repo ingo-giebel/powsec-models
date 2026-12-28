@@ -2,11 +2,11 @@
 title: "Pricing and Risk Management with High-Dimensional Quasi Monte Carlo and Global Sensitivity Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Pricing and Risk Management with High-Dimen
 
 ## 1. Citation
 
-Bianchetti, M., Kucherenko, S. S., & Scoleri, S. (2015). *Pricing and Risk Management with High-Dimensional Quasi Monte Carlo and Global Sensitivity Analysis*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.1504.02896).
+Bianchetti, M., Kucherenko, S. S., & Scoleri, S. (2015). *Pricing and Risk Management with High-Dimensional Quasi Monte Carlo and Global Sensitivity Analysis*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.1504.02896).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Scoleri"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1504.02896`, arXiv `1504.02896`, OpenAlex `W2949101674`). Inspected abstract and bibliographic scope (1123 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `702218` bytes, SHA-256 `ee03dcec11a3153a7311f877b6719802b91a0b08e8d6af0162a483ccb6bf606d`) and full registry metadata snapshot (SHA-256 `8cd2f1587eb45fcdbebfee95f0cdb07fbbf25b37b5d0f5928ae55b2d2a7d3711`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1504.02896`, arXiv `1504.02896`, OpenAlex `W2949101674`). Inspected abstract and bibliographic scope (1123 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `702218` bytes, SHA-256 `ee03dcec11a3153a7311f877b6719802b91a0b08e8d6af0162a483ccb6bf606d`) and full registry metadata snapshot (SHA-256 `8cd2f1587eb45fcdbebfee95f0cdb07fbbf25b37b5d0f5928ae55b2d2a7d3711`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

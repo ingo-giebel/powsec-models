@@ -2,11 +2,11 @@
 title: "Valuation Ratios and the Long-Run Stock Market Outlook"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -74,4 +74,4 @@ Verified on `2026-12-27` via `Crossref and OpenAlex` (DOI `10.3905/jpm.24.2.11`,
 
 Assigned evaluation status **Tier S** (composite score `90/100`: methodological rigor `24/25`, coupled-model relevance `21/25`, citation authority `25/25`, openness and reproducibility `20/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting Round 13 Macro-Equity Inputs Motivation (`#sec-macro-shares`) across **M3, M5**.
 
-Examines aggregate valuation price ratios—specifically price-earnings (`P/E`, including smoothed ten-year earnings) and dividend-price (`D/P`) ratios—showing that elevated valuation ratios forecast weak long-run stock price changes rather than subsequent dividend or earnings growth. Specific anchor note: Cited in `#sec-macro-shares` specifically for the long-horizon predictability of `P/E` and `D/P` valuation price ratios (distinct from our Round 13 feature transform to excess CAPE earnings yield). Source-specific methodological boundary: Long-horizon (ten-year) valuation predictability does not translate into short-horizon weekly crash timing.
+Examines aggregate valuation price ratios—specifically price-earnings (`P/E`, including smoothed ten-year earnings) and dividend-price (`D/P`) ratios—and reports that the ratios forecast stock price changes rather than subsequent dividend or earnings growth. High equity valuations show as elevated price-earnings ratios and low (depressed) dividend-price ratios, and both precede weak long-run real stock returns. Specific anchor note: Cited in `#sec-macro-shares` specifically for the long-horizon predictability of `P/E` and `D/P` valuation price ratios (distinct from our Round 13 feature transform to excess CAPE earnings yield). Source-specific methodological boundary: Long-horizon (ten-year) valuation predictability does not translate into short-horizon weekly crash timing.

@@ -2,11 +2,11 @@
 title: "Global Debt Report 2024: Bond Markets in a High-debt Environment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Global Debt Report 2024: Bond Markets in a 
 
 ## 1. Citation
 
-OECD (2024). *Global Debt Report 2024: Bond Markets in a High-debt Environment*. OECD eBooks. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1787/91844ea2-en).
+OECD (2024). *Global Debt Report 2024: Bond Markets in a High-debt Environment*. OECD Publishing. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1787/91844ea2-en).
 
 ## 2. Canonical CSL-JSON
 
@@ -34,7 +34,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "literal": "OECD"
     }
   ],
-  "container-title": "OECD eBooks",
+  "publisher": "OECD Publishing",
   "issued": {
     "date-parts": [
       [
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1787/91844ea2-en`, OpenAlex `W4392510260`). Inspected abstract and bibliographic scope (926 characters of registry abstract text; `75` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `4913721` bytes, SHA-256 `510b3cd0ff6b0998a9bb3c429e33d74814ad76d4d5824eabeda0bcde7ba301fc`) and full registry metadata snapshot (SHA-256 `a89841447e0d32f12e4546d81c3cfe228b1145dc91825906ef3c6a50b23761c6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1787/91844ea2-en`, OpenAlex `W4392510260`). Inspected abstract and bibliographic scope (926 characters of registry abstract text; `75` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `4913721` bytes, SHA-256 `510b3cd0ff6b0998a9bb3c429e33d74814ad76d4d5824eabeda0bcde7ba301fc`) and full registry metadata snapshot (SHA-256 `a89841447e0d32f12e4546d81c3cfe228b1145dc91825906ef3c6a50b23761c6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

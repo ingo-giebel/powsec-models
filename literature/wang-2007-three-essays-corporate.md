@@ -2,11 +2,11 @@
 title: "Three essays on corporate debt, capital structure and managerial entrenchment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Three essays on corporate debt, capital str
 
 ## 1. Citation
 
-Wang, H. (2007). *Three essays on corporate debt, capital structure and managerial entrenchment*. eScholarship@McGill (McGill). Retrieved December 7, 2026, from [primary source](https://doi.org/10.82308/4812).
+Wang, H. (2007). *Three essays on corporate debt, capital structure and managerial entrenchment* [Thesis, McGill University]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.82308/4812).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "wang-2007-three-essays-corporate",
-  "type": "article-journal",
+  "type": "thesis",
   "title": "Three essays on corporate debt, capital structure and managerial entrenchment",
   "author": [
     {
@@ -35,7 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wang"
     }
   ],
-  "container-title": "eScholarship@McGill (McGill)",
+  "publisher": "McGill University",
+  "genre": "Thesis",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.82308/4812`, OpenAlex `W2951147126`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `5e5908b92b9c7dd63540dc3aabd7150a17c72c35ac9d614009541dc58a841392`) are staged outside version control under gitignored `literature/downloads/metadata/wang-2007-three-essays-corporate.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.82308/4812`, OpenAlex `W2951147126`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `5e5908b92b9c7dd63540dc3aabd7150a17c72c35ac9d614009541dc58a841392`) are staged outside version control under gitignored `literature/downloads/metadata/wang-2007-three-essays-corporate.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

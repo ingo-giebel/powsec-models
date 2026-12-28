@@ -2,11 +2,11 @@
 title: "Out-of-sample comparison of copula specifications in multivariate density forecasts"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Out-of-sample comparison of copula specific
 
 ## 1. Citation
 
-Diks, C. G. H., Panchenko, V., & Dijk, D. J. v. (2010). *Out-of-sample comparison of copula specifications in multivariate density forecasts*. Journal of Economic Dynamics and Control. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.jedc.2010.06.021).
+Diks, C. G. H., Panchenko, V., & van Dijk, D. J. C. (2010). *Out-of-sample comparison of copula specifications in multivariate density forecasts*. Journal of Economic Dynamics and Control. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.jedc.2010.06.021).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Panchenko"
     },
     {
-      "given": "Dick J.C. van",
-      "family": "Dijk"
+      "given": "Dick J. C.",
+      "family": "van Dijk"
     }
   ],
   "container-title": "Journal of Economic Dynamics and Control",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.jedc.2010.06.021`, OpenAlex `W2132874634`). Inspected registry bibliographic record, venue classification, and citation metadata (`66` recorded citations at verification). A verified local artifact (`application/pdf`, `433065` bytes, SHA-256 `ec79e0f98fbc94a16419db729e1be2b14c9f1e74ba7c3e30b8e6e804cb2b43f5`) and full registry metadata snapshot (SHA-256 `e8818e305b70af124d1e3ac0e44d1a404c5b6024d0db90fec401f9ed91b073ee`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.jedc.2010.06.021`, OpenAlex `W2132874634`). Inspected registry bibliographic record, venue classification, and citation metadata (`66` recorded citations at verification). A verified local artifact (`application/pdf`, `433065` bytes, SHA-256 `ec79e0f98fbc94a16419db729e1be2b14c9f1e74ba7c3e30b8e6e804cb2b43f5`) and full registry metadata snapshot (SHA-256 `e8818e305b70af124d1e3ac0e44d1a404c5b6024d0db90fec401f9ed91b073ee`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

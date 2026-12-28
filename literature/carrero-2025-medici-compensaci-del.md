@@ -2,11 +2,11 @@
 title: "Medición de la compensación del riesgo en el mercado de criptomonedas"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Medición de la compensación del riesgo en
 
 ## 1. Citation
 
-Carrero, A. C., Cortés, J. A. C., Murillo, W. A. B., & Garzón, M. A. M. (2025). *Medición de la compensación del riesgo en el mercado de criptomonedas*. Suma de Negocios. Retrieved December 7, 2026, from [primary source](https://doi.org/10.14349/sumneg/2025.v16.n34.a3).
+Caicedo Carrero, A., Cortés Cortés, J. A., Bravo Murillo, W. A., & Moreno Garzón, M. A. (2025). *Medición de la compensación del riesgo en el mercado de criptomonedas*. Suma de Negocios. Retrieved December 7, 2026, from [primary source](https://doi.org/10.14349/sumneg/2025.v16.n34.a3).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,20 +31,20 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Medici\u00f3n de la compensaci\u00f3n del riesgo en el mercado de criptomonedas",
   "author": [
     {
-      "given": "Andr\u00e9s Caicedo",
-      "family": "Carrero"
+      "given": "Andr\u00e9s",
+      "family": "Caicedo Carrero"
     },
     {
-      "given": "Jorge Alexander Cort\u00e9s",
-      "family": "Cort\u00e9s"
+      "given": "Jorge Alexander",
+      "family": "Cort\u00e9s Cort\u00e9s"
     },
     {
-      "given": "Wilmar Arnulfo Bravo",
-      "family": "Murillo"
+      "given": "Wilmar Arnulfo",
+      "family": "Bravo Murillo"
     },
     {
-      "given": "Myriam Aydee Moreno",
-      "family": "Garz\u00f3n"
+      "given": "Myriam Aydee",
+      "family": "Moreno Garz\u00f3n"
     }
   ],
   "container-title": "Suma de Negocios",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.14349/sumneg/2025.v16.n34.a3`, OpenAlex `W4406605889`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `5418df48f46a62355706ddf16ac93bbed4f791442061f7dc6894d698c531933c`) are staged outside version control under gitignored `literature/downloads/metadata/carrero-2025-medici-compensaci-del.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.14349/sumneg/2025.v16.n34.a3`, OpenAlex `W4406605889`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `5418df48f46a62355706ddf16ac93bbed4f791442061f7dc6894d698c531933c`) are staged outside version control under gitignored `literature/downloads/metadata/carrero-2025-medici-compensaci-del.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

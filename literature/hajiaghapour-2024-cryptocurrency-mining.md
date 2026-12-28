@@ -2,11 +2,11 @@
 title: "Cryptocurrency mining as a novel virtual energy storage system in islanded and grid-connected microgrids"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Cryptocurrency mining as a novel virtual en
 
 ## 1. Citation
 
-Hajiaghapour‐Moghimi, M., Hajipour, E., Hosseini, K. A., Vakilian, M., & Lehtonen, M. (2024). *Cryptocurrency mining as a novel virtual energy storage system in islanded and grid-connected microgrids*. International Journal of Electrical Power & Energy Systems. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.ijepes.2024.109915).
+Hajiaghapour‐Moghimi, M., Hajipour, E., Azimi Hosseini, K., Vakilian, M., & Lehtonen, M. (2024). *Cryptocurrency mining as a novel virtual energy storage system in islanded and grid-connected microgrids*. International Journal of Electrical Power & Energy Systems. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.ijepes.2024.109915).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Hajipour"
     },
     {
-      "given": "Kamyar Azimi",
-      "family": "Hosseini"
+      "given": "Kamyar",
+      "family": "Azimi Hosseini"
     },
     {
       "given": "Mehdi",
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.ijepes.2024.109915`, OpenAlex `W4392452501`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `34` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b08f8c289d80166584bc7448f6e9f78a615bb9e87d82e782712d5c43b32abc69`) are staged outside version control under gitignored `literature/downloads/metadata/hajiaghapour-2024-cryptocurrency-mining.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.ijepes.2024.109915`, OpenAlex `W4392452501`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `34` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b08f8c289d80166584bc7448f6e9f78a615bb9e87d82e782712d5c43b32abc69`) are staged outside version control under gitignored `literature/downloads/metadata/hajiaghapour-2024-cryptocurrency-mining.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

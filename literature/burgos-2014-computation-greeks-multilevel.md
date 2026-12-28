@@ -2,11 +2,11 @@
 title: "The computation of Greeks with multilevel Monte Carlo"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -35,7 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Burgos"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
+  "number": "arXiv:1102.1348",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5287/ora-no8pqnad5`, arXiv `1102.1348`, OpenAlex `W3121662808`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `280848` bytes, SHA-256 `5b4ea808d2593a308d56facccb04a9693a4fa5b595a9ae84db0ca45d2f8709b9`) and full registry metadata snapshot (SHA-256 `24871780dbb8893d468332767ff5f7784d90fbe85f1bb2863be37abef476c37e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5287/ora-no8pqnad5`, arXiv `1102.1348`, OpenAlex `W3121662808`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `280848` bytes, SHA-256 `5b4ea808d2593a308d56facccb04a9693a4fa5b595a9ae84db0ca45d2f8709b9`) and full registry metadata snapshot (SHA-256 `24871780dbb8893d468332767ff5f7784d90fbe85f1bb2863be37abef476c37e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

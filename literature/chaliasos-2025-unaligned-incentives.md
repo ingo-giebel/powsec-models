@@ -2,11 +2,11 @@
 title: "Unaligned Incentives: Pricing Attacks Against Blockchain Rollups"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Kattis"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2509.17126`, arXiv `2509.17126`, OpenAlex `W4414746080`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `538019` bytes, SHA-256 `7826ffe957c2491c9fa1ce9c03b67dad6711fed838cc14c03cdaf97f2dca7fc3`) and full registry metadata snapshot (SHA-256 `b4c46617069091cb396a5030dcd2d3995149003798b2d0d084e8afd4b745ea04`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2509.17126`, arXiv `2509.17126`, OpenAlex `W4414746080`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `538019` bytes, SHA-256 `7826ffe957c2491c9fa1ce9c03b67dad6711fed838cc14c03cdaf97f2dca7fc3`) and full registry metadata snapshot (SHA-256 `b4c46617069091cb396a5030dcd2d3995149003798b2d0d084e8afd4b745ea04`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

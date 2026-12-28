@@ -2,11 +2,11 @@
 title: "Calibration and option pricing with stochastic volatility and double exponential jumps"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Calibration and option pricing with stochas
 
 ## 1. Citation
 
-Agazzotti, G., Aguilar, J., Rinella, C. A., & Kirkby, J. (2025). *Calibration and option pricing with stochastic volatility and double exponential jumps*. Journal of Computational and Applied Mathematics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.cam.2025.116563).
+Agazzotti, G., Aguilar, J.-P., Aglieri Rinella, C., & Kirkby, J. (2025). *Calibration and option pricing with stochastic volatility and double exponential jumps*. Journal of Computational and Applied Mathematics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.cam.2025.116563).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Aguilar"
     },
     {
-      "given": "Claudio Aglieri",
-      "family": "Rinella"
+      "given": "Claudio",
+      "family": "Aglieri Rinella"
     },
     {
       "given": "Justin",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.cam.2025.116563`, arXiv `2502.13824`, OpenAlex `W4407800551`). Inspected registry bibliographic record, venue classification, and citation metadata (`8` recorded citations at verification). A verified local artifact (`application/pdf`, `8674436` bytes, SHA-256 `e21ed14eced613edd3ccf8a8f097b0f4a1b886aa37380b92eb297b53c3755257`) and full registry metadata snapshot (SHA-256 `30c71cf51085142ca75a78dfd2d074feae072e4ad46d7a7cbd27232c95240b51`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.cam.2025.116563`, arXiv `2502.13824`, OpenAlex `W4407800551`). Inspected registry bibliographic record, venue classification, and citation metadata (`8` recorded citations at verification). A verified local artifact (`application/pdf`, `8674436` bytes, SHA-256 `e21ed14eced613edd3ccf8a8f097b0f4a1b886aa37380b92eb297b53c3755257`) and full registry metadata snapshot (SHA-256 `30c71cf51085142ca75a78dfd2d074feae072e4ad46d7a7cbd27232c95240b51`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Validation of point process predictions with proper scoring rules"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Validation of point process predictions wit
 
 ## 1. Citation
 
-Heinrich, C., Thorarinsdottir, T. L., Guttorp, P. M., & Schneider, M. (2024). *Validation of point process predictions with proper scoring rules*. Scandinavian Journal of Statistics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1111/sjos.12736).
+Heinrich-Mertsching, C., Thorarinsdottir, T. L., Guttorp, P. M., & Schneider, M. (2024). *Validation of point process predictions with proper scoring rules*. Scandinavian Journal of Statistics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1111/sjos.12736).
 
 ## 2. Canonical CSL-JSON
 
@@ -32,7 +32,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "author": [
     {
       "given": "Claudio",
-      "family": "Heinrich"
+      "family": "Heinrich-Mertsching"
     },
     {
       "given": "Thordis Linda",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1111/sjos.12736`, arXiv `2110.11803`, OpenAlex `W3208515759`). Inspected abstract and bibliographic scope (978 characters of registry abstract text; `14` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `828329` bytes, SHA-256 `bffe4f3096fdc3d628b68ef82de93661c16c636986a57c57a1ba305bc18408e2`) and full registry metadata snapshot (SHA-256 `8206616c3a02ac83204ca2349a4c7507e60cf5770537655af011c4fb2c8abaae`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1111/sjos.12736`, arXiv `2110.11803`, OpenAlex `W3208515759`). Inspected abstract and bibliographic scope (978 characters of registry abstract text; `14` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `828329` bytes, SHA-256 `bffe4f3096fdc3d628b68ef82de93661c16c636986a57c57a1ba305bc18408e2`) and full registry metadata snapshot (SHA-256 `8206616c3a02ac83204ca2349a4c7507e60cf5770537655af011c4fb2c8abaae`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

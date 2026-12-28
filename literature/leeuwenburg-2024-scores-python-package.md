@@ -2,11 +2,11 @@
 title: "scores: A Python package for verifying and evaluating models and predictions with xarray"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *scores: A Python package for verifying and 
 
 ## 1. Citation
 
-Leeuwenburg, T., Loveday, N., Ebert, E. E., Cook, H., Khanarmuei, M., Taggart, R. J., ... Ramanathan, N. (2024). *scores: A Python package for verifying and evaluating models and predictions with xarray*. The Journal of Open Source Software. Retrieved December 7, 2026, from [primary source](https://doi.org/10.21105/joss.06889).
+Leeuwenburg, T., Loveday, N., Ebert, E. E., Cook, H., Khanarmuei, M., Taggart, R. J., Ramanathan, N., Carroll, M., Chong, S., Griffiths, A., & Sharples, J. (2024). *scores: A Python package for verifying and evaluating models and predictions with xarray*. The Journal of Open Source Software. Retrieved December 7, 2026, from [primary source](https://doi.org/10.21105/joss.06889).
 
 ## 2. Canonical CSL-JSON
 
@@ -69,6 +69,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     {
       "given": "Aidan",
       "family": "Griffiths"
+    },
+    {
+      "given": "John",
+      "family": "Sharples"
     }
   ],
   "container-title": "The Journal of Open Source Software",
@@ -97,7 +101,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.21105/joss.06889`, arXiv `2406.07817`, OpenAlex `W4399694268`). Inspected abstract and bibliographic scope (418 characters of registry abstract text; `34` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `249302` bytes, SHA-256 `3860c3d1bb4d171023bce4b7cdbadd61614712127a4c7bbd5e44eae9fc2bb58b`) and full registry metadata snapshot (SHA-256 `dd655f34146330f2bb0f9d4df7997c4e2b43341c74db8de217e50ed19456aff0`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.21105/joss.06889`, arXiv `2406.07817`, OpenAlex `W4399694268`). Inspected abstract and bibliographic scope (418 characters of registry abstract text; `34` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `249302` bytes, SHA-256 `3860c3d1bb4d171023bce4b7cdbadd61614712127a4c7bbd5e44eae9fc2bb58b`) and full registry metadata snapshot (SHA-256 `dd655f34146330f2bb0f9d4df7997c4e2b43341c74db8de217e50ed19456aff0`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

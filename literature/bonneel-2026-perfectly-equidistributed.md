@@ -2,11 +2,11 @@
 title: "Perfectly equidistributed Quasi-Monte Carlo sequences from Artin-Schreier polynomials"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Ostromoukhov"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2607.15141`, arXiv `2607.15141`, OpenAlex `W7169615501`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `11854834` bytes, SHA-256 `e4ed3e2bada5b2718d4d9c1b4d2465d7da588b495046c68d2f58067e1baa7cd1`) and full registry metadata snapshot (SHA-256 `fb15924aee8d09f28161498f838cdecb1b0a1c1db887a598515a4f6e1fc3a786`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2607.15141`, arXiv `2607.15141`, OpenAlex `W7169615501`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `11854834` bytes, SHA-256 `e4ed3e2bada5b2718d4d9c1b4d2465d7da588b495046c68d2f58067e1baa7cd1`) and full registry metadata snapshot (SHA-256 `fb15924aee8d09f28161498f838cdecb1b0a1c1db887a598515a4f6e1fc3a786`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

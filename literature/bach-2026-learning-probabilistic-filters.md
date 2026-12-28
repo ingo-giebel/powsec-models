@@ -2,11 +2,11 @@
 title: "Learning Probabilistic Filters with Strictly Proper Scoring Rules"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -51,7 +51,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Stuart"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.26497`, arXiv `2606.26497`, OpenAlex `W7166176883`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `9` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `6164152` bytes, SHA-256 `5178184bc0459cd4d83ec271bbc9226ad3bc6e066296bc858297d51e230c65ef`) and full registry metadata snapshot (SHA-256 `c35d0ff5d2c7c4373f969f4a65a2f99e89f08d312ab233955fdbce109e769e9c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.26497`, arXiv `2606.26497`, OpenAlex `W7166176883`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `9` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `6164152` bytes, SHA-256 `5178184bc0459cd4d83ec271bbc9226ad3bc6e066296bc858297d51e230c65ef`) and full registry metadata snapshot (SHA-256 `c35d0ff5d2c7c4373f969f4a65a2f99e89f08d312ab233955fdbce109e769e9c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

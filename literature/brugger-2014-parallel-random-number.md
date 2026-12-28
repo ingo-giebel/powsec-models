@@ -2,11 +2,11 @@
 title: "On parallel random number generation for accelerating simulations of communication systems"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *On parallel random number generation for ac
 
 ## 1. Citation
 
-Brugger, C., Weithoffer, S., Schryver, C. D., Wasenmüller, U., & Wehn, N. (2014). *On parallel random number generation for accelerating simulations of communication systems*. Advances in radio science. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5194/ars-12-75-2014).
+Brugger, C., Weithoffer, S., De Schryver, C., Wasenmüller, U., & Wehn, N. (2014). *On parallel random number generation for accelerating simulations of communication systems*. Advances in radio science. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5194/ars-12-75-2014).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Weithoffer"
     },
     {
-      "given": "Christian De",
-      "family": "Schryver"
+      "given": "Christian",
+      "family": "De Schryver"
     },
     {
       "given": "Uwe",
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5194/ars-12-75-2014`, OpenAlex `W2152642884`). Inspected abstract and bibliographic scope (1119 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `141504` bytes, SHA-256 `5d2d6a6edf5259f58ba4f3fa1c22dfdb92a3a8bebbca23b5a2c90932ad062abb`) and full registry metadata snapshot (SHA-256 `7b55c99ab4c880a884a3d7128933f4834cecfd4e91fd18ed970fb94e88c6ec5e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5194/ars-12-75-2014`, OpenAlex `W2152642884`). Inspected abstract and bibliographic scope (1119 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `141504` bytes, SHA-256 `5d2d6a6edf5259f58ba4f3fa1c22dfdb92a3a8bebbca23b5a2c90932ad062abb`) and full registry metadata snapshot (SHA-256 `7b55c99ab4c880a884a3d7128933f4834cecfd4e91fd18ed970fb94e88c6ec5e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

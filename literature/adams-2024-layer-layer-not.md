@@ -2,11 +2,11 @@
 title: "Layer 2 be or Layer not 2 be: Scaling on Uniswap v3"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Layer 2 be or Layer not 2 be: Scaling on Un
 
 ## 1. Citation
 
-Adams, A. (2024). *Layer 2 be or Layer not 2 be: Scaling on Uniswap v3*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2403.09494).
+Adams, A. (2024). *Layer 2 be or Layer not 2 be: Scaling on Uniswap v3*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2403.09494).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Adams"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2403.09494`, arXiv `2403.09494`, OpenAlex `W4392873895`). Inspected abstract and bibliographic scope (1026 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1710073` bytes, SHA-256 `e1b1d6e4519263f14b2474ee958b1ec6ea501284c5299bf7fef829cd2b586620`) and full registry metadata snapshot (SHA-256 `ec06c7279eeacaaa23575f751c5fafa79ccfdd0e02dba5c6804c1ed61976f997`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2403.09494`, arXiv `2403.09494`, OpenAlex `W4392873895`). Inspected abstract and bibliographic scope (1026 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1710073` bytes, SHA-256 `e1b1d6e4519263f14b2474ee958b1ec6ea501284c5299bf7fef829cd2b586620`) and full registry metadata snapshot (SHA-256 `ec06c7279eeacaaa23575f751c5fafa79ccfdd0e02dba5c6804c1ed61976f997`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

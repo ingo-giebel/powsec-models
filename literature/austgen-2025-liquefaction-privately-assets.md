@@ -2,11 +2,11 @@
 title: "Liquefaction: Privately Liquefying Blockchain Assets"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Liquefaction: Privately Liquefying Blockcha
 
 ## 1. Citation
 
-Austgen, J., Fábrega, A., Kelkar, M., Vilardell, D., Allen, S., Babel, K., ... Yu, J. (2025). *Liquefaction: Privately Liquefying Blockchain Assets*. IEEE Symposium on Security and Privacy (S&P). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/sp61157.2025.00156).
+Austgen, J., Fábrega, A., Kelkar, M., Vilardell, D., Allen, S., Babel, K., Yu, J., & Juels, A. (2025). *Liquefaction: Privately Liquefying Blockchain Assets*. IEEE Symposium on Security and Privacy (S&P). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/sp61157.2025.00156).
 
 ## 2. Canonical CSL-JSON
 
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Babel"
     },
     {
-      "given": "Jia",
+      "given": "Jay",
       "family": "Yu"
     },
     {
@@ -89,7 +89,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp61157.2025.00156`, arXiv `2412.02634`, OpenAlex `W4411337326`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `8` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `606242` bytes, SHA-256 `2a969942f35e0b58474607335f6d7c7c9cf9021db9aacff3e9f9db8f1e659aa8`) and full registry metadata snapshot (SHA-256 `5a4098d9fcd66e300f506925c21004a26eb68ef05b3340d0f08278a84f770995`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp61157.2025.00156`, arXiv `2412.02634`, OpenAlex `W4411337326`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `8` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `606242` bytes, SHA-256 `2a969942f35e0b58474607335f6d7c7c9cf9021db9aacff3e9f9db8f1e659aa8`) and full registry metadata snapshot (SHA-256 `5a4098d9fcd66e300f506925c21004a26eb68ef05b3340d0f08278a84f770995`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

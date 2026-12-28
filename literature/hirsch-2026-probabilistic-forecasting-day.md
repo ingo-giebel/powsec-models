@@ -2,11 +2,11 @@
 title: "Probabilistic Forecasting for Day-ahead Electricity Prices, Battery Trading Strategies and the Economic Evaluation of Predictive Accuracy"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Ziel"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2604.19580`, arXiv `2604.19580`, OpenAlex `W7155172292`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `10` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3907780` bytes, SHA-256 `0b45efef4c8d1b7de2ee258adb504bf53819b8480fd8183c196a67e2ad0fd4b1`) and full registry metadata snapshot (SHA-256 `2139d664ed8b0ba1f230bc029a1c862a21abd271421a327c296807bdca5d46a1`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2604.19580`, arXiv `2604.19580`, OpenAlex `W7155172292`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `10` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3907780` bytes, SHA-256 `0b45efef4c8d1b7de2ee258adb504bf53819b8480fd8183c196a67e2ad0fd4b1`) and full registry metadata snapshot (SHA-256 `2139d664ed8b0ba1f230bc029a1c862a21abd271421a327c296807bdca5d46a1`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Koltun"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-27` via `OpenAlex and arXiv` (DOI `10.48550/arxiv.1803.01271`, arXiv `1803.01271`, OpenAlex `W2792764867`). Inspected verbatim OpenAlex registry abstract and bibliographic scope (`1072` characters of verbatim OpenAlex abstract text; `11688` recorded scholarly citations in OpenAlex on `2026-12-27`). Verified directly against live OpenAlex and arXiv registry endpoints during the Wave-2 neural-architecture and coupled-policy prior-art expansion; raw full-text artifacts and local registry snapshots remain outside version control under gitignored `literature/downloads/`.
+Verified on `2026-12-27` via `OpenAlex and arXiv` (DOI `10.48550/arxiv.1803.01271`, arXiv `1803.01271`, OpenAlex `W2792764867`). Inspected verbatim OpenAlex registry abstract and bibliographic scope (`1072` characters of verbatim OpenAlex abstract text; `11688` recorded scholarly citations in OpenAlex on `2026-12-27`). Verified directly against live OpenAlex and arXiv registry endpoints during the Wave-2 neural-architecture and coupled-policy prior-art expansion; raw full-text artifacts and local registry snapshots remain outside version control under gitignored `literature/downloads/`. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Evolutionary Random Graph for Bitcoin Overlay and Blockchain Mining Networks"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Hossain"
     }
   ],
-  "container-title": "Research Square",
+  "publisher": "Research Square",
   "genre": "Preprint",
   "issued": {
     "date-parts": [
@@ -74,7 +74,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.21203/rs.3.rs-1359611/v1`, arXiv `2206.09011`, OpenAlex `W4283261004`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `10093462` bytes, SHA-256 `40677658192719dd9ee8fc0e2c44f1b9b2483d1f291190c2c85b0e4f836c0a78`) and full registry metadata snapshot (SHA-256 `5cfe23a3ca85a63aef2e22ea47ea25d4aa388d1615eecb4f4585072cfd832f8a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.21203/rs.3.rs-1359611/v1`, arXiv `2206.09011`, OpenAlex `W4283261004`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `10093462` bytes, SHA-256 `40677658192719dd9ee8fc0e2c44f1b9b2483d1f291190c2c85b0e4f836c0a78`) and full registry metadata snapshot (SHA-256 `5cfe23a3ca85a63aef2e22ea47ea25d4aa388d1615eecb4f4585072cfd832f8a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

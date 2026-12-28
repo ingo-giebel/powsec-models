@@ -2,11 +2,11 @@
 title: "An Equilibrium Valuation of Bitcoin and Decentralized Network Assets"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *An Equilibrium Valuation of Bitcoin and Dec
 
 ## 1. Citation
 
-Pagnotta, E., & Buraschi, A. (2018). *An Equilibrium Valuation of Bitcoin and Decentralized Network Assets*. SSRN Electronic Journal. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3142022).
+Pagnotta, E., & Buraschi, A. (2018). *An Equilibrium Valuation of Bitcoin and Decentralized Network Assets*. SSRN. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3142022).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Buraschi"
     }
   ],
-  "container-title": "SSRN Electronic Journal",
+  "publisher": "SSRN",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3142022`, OpenAlex `W2797891494`). Inspected registry bibliographic record, venue classification, and citation metadata (`212` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `4d03be5c6219b462f9cf6fd05fcfae41a0dbdaebd70704c1101828299ba2f52a`) are staged outside version control under gitignored `literature/downloads/metadata/pagnotta-2018-equilibrium-valuation-bitcoin.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3142022`, OpenAlex `W2797891494`). Inspected registry bibliographic record, venue classification, and citation metadata (`212` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `4d03be5c6219b462f9cf6fd05fcfae41a0dbdaebd70704c1101828299ba2f52a`) are staged outside version control under gitignored `literature/downloads/metadata/pagnotta-2018-equilibrium-valuation-bitcoin.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

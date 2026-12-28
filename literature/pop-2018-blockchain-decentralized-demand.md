@@ -2,11 +2,11 @@
 title: "Blockchain Based Decentralized Management of Demand Response Programs in Smart Energy Grids"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Blockchain Based Decentralized Management o
 
 ## 1. Citation
 
-Pop, C. D., Cioara, T., Antal, C., Anghel, I. M., Salomie, I., & Bertoncini, M. (2018). *Blockchain Based Decentralized Management of Demand Response Programs in Smart Energy Grids*. Sensors. Retrieved December 7, 2026, from [primary source](https://doi.org/10.3390/s18010162).
+Pop, C. D., Cioara, T., Antal, M., Anghel, I. M., Salomie, I., & Bertoncini, M. (2018). *Blockchain Based Decentralized Management of Demand Response Programs in Smart Energy Grids*. Sensors. Retrieved December 7, 2026, from [primary source](https://doi.org/10.3390/s18010162).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Cioara"
     },
     {
-      "given": "Claudia",
+      "given": "Marcel",
       "family": "Antal"
     },
     {
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.3390/s18010162`, OpenAlex `W2783275103`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `707` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `eb4c6f1fcce0dd318f395eb9ed64a00f6111522d32951f15cab4e42b68689c78`) are staged outside version control under gitignored `literature/downloads/metadata/pop-2018-blockchain-decentralized-demand.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.3390/s18010162`, OpenAlex `W2783275103`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `707` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `eb4c6f1fcce0dd318f395eb9ed64a00f6111522d32951f15cab4e42b68689c78`) are staged outside version control under gitignored `literature/downloads/metadata/pop-2018-blockchain-decentralized-demand.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

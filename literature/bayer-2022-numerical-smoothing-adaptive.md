@@ -2,11 +2,11 @@
 title: "Numerical smoothing with hierarchical adaptive sparse grids and quasi-Monte Carlo methods for efficient option pricing"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Numerical smoothing with hierarchical adapt
 
 ## 1. Citation
 
-Bayer, C., Hammouda, C. B., & Tempone, R. F. (2022). *Numerical smoothing with hierarchical adaptive sparse grids and quasi-Monte Carlo methods for efficient option pricing*. Quantitative Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/14697688.2022.2135455).
+Bayer, C., Ben Hammouda, C., & Tempone, R. F. (2022). *Numerical smoothing with hierarchical adaptive sparse grids and quasi-Monte Carlo methods for efficient option pricing*. Quantitative Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/14697688.2022.2135455).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Bayer"
     },
     {
-      "given": "Chiheb Ben",
-      "family": "Hammouda"
+      "given": "Chiheb",
+      "family": "Ben Hammouda"
     },
     {
       "given": "Raul F.",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/14697688.2022.2135455`, arXiv `2111.01874`, OpenAlex `W3208342601`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `23` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `533610` bytes, SHA-256 `79e9c16825e7759e7c76b8c4cee34f654c050e08eb526e46b63ed0fbf296b78c`) and full registry metadata snapshot (SHA-256 `f5e3cf9f89bc54d8fc1d1478a80a4f18cc991d45c18b0019e7a31cf0f96794f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/14697688.2022.2135455`, arXiv `2111.01874`, OpenAlex `W3208342601`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `23` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `533610` bytes, SHA-256 `79e9c16825e7759e7c76b8c4cee34f654c050e08eb526e46b63ed0fbf296b78c`) and full registry metadata snapshot (SHA-256 `f5e3cf9f89bc54d8fc1d1478a80a4f18cc991d45c18b0019e7a31cf0f96794f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

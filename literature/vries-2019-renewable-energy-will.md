@@ -2,11 +2,11 @@
 title: "Renewable Energy Will Not Solve Bitcoin’s Sustainability Problem"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Renewable Energy Will Not Solve Bitcoin’s
 
 ## 1. Citation
 
-Vries, A. d. (2019). *Renewable Energy Will Not Solve Bitcoin’s Sustainability Problem*. Joule. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.joule.2019.02.007).
+de Vries, A. (2019). *Renewable Energy Will Not Solve Bitcoin’s Sustainability Problem*. Joule. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.joule.2019.02.007).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Renewable Energy Will Not Solve Bitcoin\u2019s Sustainability Problem",
   "author": [
     {
-      "given": "Alex de",
-      "family": "Vries"
+      "given": "Alex",
+      "family": "de Vries"
     }
   ],
   "container-title": "Joule",
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.joule.2019.02.007`, OpenAlex `W2922313990`). Inspected registry bibliographic record, venue classification, and citation metadata (`168` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `e1c847d7ebc129540e1a2110b18b5b9605237e925b8fc6060f7213e1a9f8ef4b`) are staged outside version control under gitignored `literature/downloads/metadata/vries-2019-renewable-energy-will.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.joule.2019.02.007`, OpenAlex `W2922313990`). Inspected registry bibliographic record, venue classification, and citation metadata (`168` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `e1c847d7ebc129540e1a2110b18b5b9605237e925b8fc6060f7213e1a9f8ef4b`) are staged outside version control under gitignored `literature/downloads/metadata/vries-2019-renewable-energy-will.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

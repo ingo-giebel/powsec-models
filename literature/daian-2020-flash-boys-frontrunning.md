@@ -2,11 +2,11 @@
 title: "Flash Boys 2.0: Frontrunning in Decentralized Exchanges, Miner Extractable Value, and Consensus Instability"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Flash Boys 2.0: Frontrunning in Decentraliz
 
 ## 1. Citation
 
-Daian, P., Goldfeder, S., Kell, T., Li, Y., Zhao, X., Bentov, I., ... Breidenbach, L. (2020). *Flash Boys 2.0: Frontrunning in Decentralized Exchanges, Miner Extractable Value, and Consensus Instability*. IEEE Symposium on Security and Privacy (S&P). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/sp40000.2020.00040).
+Daian, P., Goldfeder, S., Kell, T., Li, Y., Zhao, X., Bentov, I., Breidenbach, L., & Juels, A. (2020). *Flash Boys 2.0: Frontrunning in Decentralized Exchanges, Miner Extractable Value, and Consensus Instability*. IEEE Symposium on Security and Privacy (S&P). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/sp40000.2020.00040).
 
 ## 2. Canonical CSL-JSON
 
@@ -89,7 +89,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp40000.2020.00040`, arXiv `1904.05234`, OpenAlex `W3016124762`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1254` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1129511` bytes, SHA-256 `4443199406a5c63184e87970eb75ebd796290944d7faa9eea2b670ff11011b7e`) and full registry metadata snapshot (SHA-256 `b756729359a09b47823f8f61b2fc22f4b08df207f70d23a7de9d8a71d9abaae3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp40000.2020.00040`, arXiv `1904.05234`, OpenAlex `W3016124762`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1254` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1129511` bytes, SHA-256 `4443199406a5c63184e87970eb75ebd796290944d7faa9eea2b670ff11011b7e`) and full registry metadata snapshot (SHA-256 `b756729359a09b47823f8f61b2fc22f4b08df207f70d23a7de9d8a71d9abaae3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

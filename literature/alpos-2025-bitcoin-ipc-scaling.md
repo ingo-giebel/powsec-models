@@ -2,11 +2,11 @@
 title: "Bitcoin-IPC: Scaling Bitcoin with a Network of Proof-of-Stake Subnets"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Vukoli\u0107"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2512.23439`, arXiv `2512.23439`, OpenAlex `W7117754123`). Inspected abstract and bibliographic scope (1092 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1078569` bytes, SHA-256 `f6cd989289571759d8d38e3ce0f65237a9cd329c13a91c68f94c332de7173080`) and full registry metadata snapshot (SHA-256 `feb27af59c4c5030eabff0a3b2301d61c089466755ab506254337bc835a7d53f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2512.23439`, arXiv `2512.23439`, OpenAlex `W7117754123`). Inspected abstract and bibliographic scope (1092 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1078569` bytes, SHA-256 `f6cd989289571759d8d38e3ce0f65237a9cd329c13a91c68f94c332de7173080`) and full registry metadata snapshot (SHA-256 `feb27af59c4c5030eabff0a3b2301d61c089466755ab506254337bc835a7d53f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

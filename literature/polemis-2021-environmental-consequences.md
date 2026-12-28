@@ -2,11 +2,11 @@
 title: "The environmental consequences of blockchain technology: A Bayesian quantile cointegration analysis for Bitcoin"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The environmental consequences of blockchai
 
 ## 1. Citation
 
-Polemis, M., & Tsionas, E. G. (2021). *The environmental consequences of blockchain technology: A Bayesian quantile cointegration analysis for Bitcoin*. International Journal of Finance & Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1002/ijfe.2496).
+Polemis, M., & Tsionas, M. G. (2021). *The environmental consequences of blockchain technology: A Bayesian quantile cointegration analysis for Bitcoin*. International Journal of Finance & Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1002/ijfe.2496).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Polemis"
     },
     {
-      "given": "Efthymios G.",
+      "given": "Mike G.",
       "family": "Tsionas"
     }
   ],
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1002/ijfe.2496`, OpenAlex `W3126189887`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `68` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `639593` bytes, SHA-256 `2572a4624d65316373f739b8368da06ed99b844a24a7c40a99aa9b6403861ff5`) and full registry metadata snapshot (SHA-256 `fd584c28f9a0ad39038382c75310ee5fc24952b6450eb3534cd64eb1f27fb194`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1002/ijfe.2496`, OpenAlex `W3126189887`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `68` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `639593` bytes, SHA-256 `2572a4624d65316373f739b8368da06ed99b844a24a7c40a99aa9b6403861ff5`) and full registry metadata snapshot (SHA-256 `fd584c28f9a0ad39038382c75310ee5fc24952b6450eb3534cd64eb1f27fb194`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

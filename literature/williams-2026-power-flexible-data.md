@@ -2,11 +2,11 @@
 title: "Power-Flexible AI Data Centers: A New Paradigm for Grid-Responsive Compute"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Power-Flexible AI Data Centers: A New Parad
 
 ## 1. Citation
 
-Williams, C., Colangelo, P., Coskun, A. K., Levine, E., Neale, A., Roberts, C., ... Sengupta, S. (2026). *Power-Flexible AI Data Centers: A New Paradigm for Grid-Responsive Compute*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2606.25098).
+Williams, C., Colangelo, P., Coskun, A. K., Levine, E., Neale, A., Roberts, C., Sengupta, S., Shirolkar, N., Sivaram, V., Soares, S., Tiao, E., Underwood, S., Wilson, D., Sharp, F., Wainwright, L., Petty, H., Wallace, S., & Records, B. (2026). *Power-Flexible AI Data Centers: A New Paradigm for Grid-Responsive Compute*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2606.25098).
 
 ## 2. Canonical CSL-JSON
 
@@ -69,9 +69,41 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     {
       "given": "Sarah",
       "family": "Soares"
+    },
+    {
+      "given": "Ethan",
+      "family": "Tiao"
+    },
+    {
+      "given": "Scott",
+      "family": "Underwood"
+    },
+    {
+      "given": "Daniel",
+      "family": "Wilson"
+    },
+    {
+      "given": "Frank",
+      "family": "Sharp"
+    },
+    {
+      "given": "Luke",
+      "family": "Wainwright"
+    },
+    {
+      "given": "Harry",
+      "family": "Petty"
+    },
+    {
+      "given": "Scott",
+      "family": "Wallace"
+    },
+    {
+      "given": "Brandon",
+      "family": "Records"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -97,7 +129,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.25098`, arXiv `2606.25098`, OpenAlex `W7165960430`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `12` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2244046` bytes, SHA-256 `e8b77df2864d1bea34b76e47c34479bf98a9ddff81c6f39985df816bc7e11d32`) and full registry metadata snapshot (SHA-256 `8f309d1b5d99edc512982189ab74d22f1d9666bcd9d03c09c03eb21a3479e99c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.25098`, arXiv `2606.25098`, OpenAlex `W7165960430`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `12` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2244046` bytes, SHA-256 `e8b77df2864d1bea34b76e47c34479bf98a9ddff81c6f39985df816bc7e11d32`) and full registry metadata snapshot (SHA-256 `8f309d1b5d99edc512982189ab74d22f1d9666bcd9d03c09c03eb21a3479e99c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

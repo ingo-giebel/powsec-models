@@ -2,11 +2,11 @@
 title: "A Survey on Applications of Game Theory in Blockchain"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Kim"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -85,7 +85,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1902.10865`, arXiv `1902.10865`, OpenAlex `W2917360260`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `161` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1142382` bytes, SHA-256 `57ef1dcdda6899a3214c615344481e16afe40b9b33b8b00d0b850796434890e2`) and full registry metadata snapshot (SHA-256 `b0f8475e191ffb546dcfd16df87e80b03042328ad8de2d0c4d903dfaf4c66615`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1902.10865`, arXiv `1902.10865`, OpenAlex `W2917360260`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `161` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1142382` bytes, SHA-256 `57ef1dcdda6899a3214c615344481e16afe40b9b33b8b00d0b850796434890e2`) and full registry metadata snapshot (SHA-256 `b0f8475e191ffb546dcfd16df87e80b03042328ad8de2d0c4d903dfaf4c66615`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

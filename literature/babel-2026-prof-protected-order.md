@@ -2,11 +2,11 @@
 title: "PROF: Protected Order Flow in a Profit-Seeking World"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *PROF: Protected Order Flow in a Profit-Seek
 
 ## 1. Citation
 
-Babel, K., Jean-Louis, N., Ji, Y., Misra, U., Kelkar, M., Mudiyanselage, K. Y., ... Miller, A. (2026). *PROF: Protected Order Flow in a Profit-Seeking World*. IEEE European Symposium on Security and Privacy. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/eurosp68448.2026.00034).
+Babel, K., Jean-Louis, N., Ji, Y., Misra, U., Kelkar, M., Mudiyanselage, K. Y., Miller, A., & Juels, A. (2026). *PROF: Protected Order Flow in a Profit-Seeking World*. IEEE European Symposium on Security and Privacy. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/eurosp68448.2026.00034).
 
 ## 2. Canonical CSL-JSON
 
@@ -89,7 +89,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/eurosp68448.2026.00034`, arXiv `2408.02303`, OpenAlex `W4403369866`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `16` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2251593` bytes, SHA-256 `28430d5bf91bee365cdda8b92ddbed4abb2b40a63729d079088fa91e4fa6ed4c`) and full registry metadata snapshot (SHA-256 `2d52060940977ce2cf656a884e20ceb646c38503ef84dd7b6e1d671beee635a6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/eurosp68448.2026.00034`, arXiv `2408.02303`, OpenAlex `W4403369866`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `16` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2251593` bytes, SHA-256 `28430d5bf91bee365cdda8b92ddbed4abb2b40a63729d079088fa91e4fa6ed4c`) and full registry metadata snapshot (SHA-256 `2d52060940977ce2cf656a884e20ceb646c38503ef84dd7b6e1d671beee635a6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

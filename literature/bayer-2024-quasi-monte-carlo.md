@@ -2,11 +2,11 @@
 title: "Quasi-Monte Carlo with Domain Transformation for Efficient Fourier Pricing of Multi-Asset Options"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Quasi-Monte Carlo with Domain Transformatio
 
 ## 1. Citation
 
-Bayer, C., Hammouda, C. B., Papapantoleon, A., Samet, M., & Tempone, R. F. (2024). *Quasi-Monte Carlo with Domain Transformation for Efficient Fourier Pricing of Multi-Asset Options*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2403.02832).
+Bayer, C., Ben Hammouda, C., Papapantoleon, A., Samet, M., & Tempone, R. F. (2024). *Quasi-Monte Carlo with Domain Transformation for Efficient Fourier Pricing of Multi-Asset Options*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2403.02832).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Bayer"
     },
     {
-      "given": "Chiheb Ben",
-      "family": "Hammouda"
+      "given": "Chiheb",
+      "family": "Ben Hammouda"
     },
     {
       "given": "Antonis",
@@ -51,7 +51,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Tempone"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2403.02832`, arXiv `2403.02832`, OpenAlex `W4392538356`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `13` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `703652` bytes, SHA-256 `09f550f1c2a52cda2960abff2517e1de1412ca16f743d130764cdd2197d6bfbf`) and full registry metadata snapshot (SHA-256 `802a94bdd7df8f9a6a23aaa7906fdc52ca86be132a69ab89e7d255689f2c26a5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2403.02832`, arXiv `2403.02832`, OpenAlex `W4392538356`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `13` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `703652` bytes, SHA-256 `09f550f1c2a52cda2960abff2517e1de1412ca16f743d130764cdd2197d6bfbf`) and full registry metadata snapshot (SHA-256 `802a94bdd7df8f9a6a23aaa7906fdc52ca86be132a69ab89e7d255689f2c26a5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

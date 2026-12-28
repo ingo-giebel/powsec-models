@@ -2,11 +2,11 @@
 title: "Global sensitivity analysis with dependence measures"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Global sensitivity analysis with dependence
 
 ## 1. Citation
 
-Veiga, S. d. (2014). *Global sensitivity analysis with dependence measures*. Journal of Statistical Computation and Simulation. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/00949655.2014.945932).
+Da Veiga, S. (2014). *Global sensitivity analysis with dependence measures*. Journal of Statistical Computation and Simulation. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/00949655.2014.945932).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Global sensitivity analysis with dependence measures",
   "author": [
     {
-      "given": "S\u00e9bastien da",
-      "family": "Veiga"
+      "given": "S\u00e9bastien",
+      "family": "Da Veiga"
     }
   ],
   "container-title": "Journal of Statistical Computation and Simulation",
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/00949655.2014.945932`, arXiv `1311.2483`, OpenAlex `W2008870058`). Inspected abstract and bibliographic scope (1058 characters of registry abstract text; `305` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2254216` bytes, SHA-256 `e2b10060e3ca98f4ab175c23856e1f783f5f25bc37f39930b0a5f9f9264d5aca`) and full registry metadata snapshot (SHA-256 `8889f550c8b2543a02a2868cc144ccc5c82d9ce7b54d94c133db30225562d46d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/00949655.2014.945932`, arXiv `1311.2483`, OpenAlex `W2008870058`). Inspected abstract and bibliographic scope (1058 characters of registry abstract text; `305` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2254216` bytes, SHA-256 `e2b10060e3ca98f4ab175c23856e1f783f5f25bc37f39930b0a5f9f9264d5aca`) and full registry metadata snapshot (SHA-256 `8889f550c8b2543a02a2868cc144ccc5c82d9ce7b54d94c133db30225562d46d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

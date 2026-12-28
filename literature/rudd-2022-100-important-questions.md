@@ -2,11 +2,11 @@
 title: "100 important questions about Bitcoin’s energy use and ESG impacts"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Rudd"
     }
   ],
-  "container-title": "Research Square",
+  "publisher": "Research Square",
   "genre": "Preprint",
   "issued": {
     "date-parts": [
@@ -62,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.21203/rs.3.rs-2200238/v2`, OpenAlex `W4307527352`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `337723` bytes, SHA-256 `955cd301660d08cab2de72dd9eed0bdf4bcfd0d160076c24a64c1c2a4f3bd0cf`) and full registry metadata snapshot (SHA-256 `98539ead871cf4cdec0a15142359707b3940294e6b33db877c34ac3700e76e58`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.21203/rs.3.rs-2200238/v2`, OpenAlex `W4307527352`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `337723` bytes, SHA-256 `955cd301660d08cab2de72dd9eed0bdf4bcfd0d160076c24a64c1c2a4f3bd0cf`) and full registry metadata snapshot (SHA-256 `98539ead871cf4cdec0a15142359707b3940294e6b33db877c34ac3700e76e58`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

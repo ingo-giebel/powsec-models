@@ -2,11 +2,11 @@
 title: "There Will Be Spam: Characterizing State-Invariant Transactions and Speculative MEV"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Torres"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2607.24172`, arXiv `2607.24172`, OpenAlex `W7171501066`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1119547` bytes, SHA-256 `79f62ff4542e784ae4d7880ca796e30f8dbc5edfb6597431d4a5f86afb3a10d5`) and full registry metadata snapshot (SHA-256 `62e6d417154c7d7dc76c8d818afc2983c9b96f49bbc7c49481b1b5a9f7387e9b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2607.24172`, arXiv `2607.24172`, OpenAlex `W7171501066`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1119547` bytes, SHA-256 `79f62ff4542e784ae4d7880ca796e30f8dbc5edfb6597431d4a5f86afb3a10d5`) and full registry metadata snapshot (SHA-256 `62e6d417154c7d7dc76c8d818afc2983c9b96f49bbc7c49481b1b5a9f7387e9b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

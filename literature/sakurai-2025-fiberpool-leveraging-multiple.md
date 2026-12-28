@@ -2,11 +2,11 @@
 title: "FiberPool: Leveraging Multiple Blockchains for Decentralized Pooled Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Shudo"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2501.15459`, arXiv `2501.15459`, OpenAlex `W4406880618`). Inspected abstract and bibliographic scope (1077 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1310615` bytes, SHA-256 `a4116063f476d2c8776fa418e6186499fe7c59ee121ac281463729397909c9f3`) and full registry metadata snapshot (SHA-256 `35b3eb92061a61f44b6482f289f300bddbd6d42a61e534119017e20a064f6755`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2501.15459`, arXiv `2501.15459`, OpenAlex `W4406880618`). Inspected abstract and bibliographic scope (1077 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1310615` bytes, SHA-256 `a4116063f476d2c8776fa418e6186499fe7c59ee121ac281463729397909c9f3`) and full registry metadata snapshot (SHA-256 `35b3eb92061a61f44b6482f289f300bddbd6d42a61e534119017e20a064f6755`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Local Bitcoin Network Simulator for Performance Evaluation using Lightweight Virtualization"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -18,7 +18,7 @@ This record registers and evaluates *Local Bitcoin Network Simulator for Perform
 
 ## 1. Citation
 
-Alsahan, L., Lasla, N., & Abdallah, M. (2020). *Local Bitcoin Network Simulator for Performance Evaluation using Lightweight Virtualization*. arXiv Preprint (2002.01243). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2002.01243), DOI [10.48550/arxiv.2002.01243](https://doi.org/10.48550/arxiv.2002.01243).
+Alsahan, L., Lasla, N., & Abdallah, M. (2020). *Local Bitcoin Network Simulator for Performance Evaluation using Lightweight Virtualization*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2002.01243), DOI [10.48550/arxiv.2002.01243](https://doi.org/10.48550/arxiv.2002.01243).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Abdallah"
     }
   ],
-  "container-title": "arXiv Preprint (2002.01243)",
+  "publisher": "arXiv",
+  "number": "arXiv:2002.01243",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +70,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2002.01243`, arXiv `2002.01243`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `26` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `894605` bytes, SHA-256 `237a94cf29162cdc5dc64f73e2bf58fc49ca83ee00e0fe789bbcf80df2ad778f`) and full registry metadata snapshot (SHA-256 `3be602c64f268625bd149a7cbca7eabd56cbe11e41c14291f2f8f52eb44c18b9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2002.01243`, arXiv `2002.01243`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `26` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `894605` bytes, SHA-256 `237a94cf29162cdc5dc64f73e2bf58fc49ca83ee00e0fe789bbcf80df2ad778f`) and full registry metadata snapshot (SHA-256 `3be602c64f268625bd149a7cbca7eabd56cbe11e41c14291f2f8f52eb44c18b9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

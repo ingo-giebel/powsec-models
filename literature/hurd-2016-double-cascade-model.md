@@ -2,11 +2,11 @@
 title: "DOUBLE CASCADE MODEL OF FINANCIAL CRISES"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *DOUBLE CASCADE MODEL OF FINANCIAL CRISES* w
 
 ## 1. Citation
 
-Hurd, T. R., Cellai, D., MELNIK, S., & Shao, Q. (2016). *DOUBLE CASCADE MODEL OF FINANCIAL CRISES*. International Journal of Theoretical and Applied Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1142/s0219024916500412).
+Hurd, T. R., Cellai, D., Melnik, S., & Shao, Q. (2016). *DOUBLE CASCADE MODEL OF FINANCIAL CRISES*. International Journal of Theoretical and Applied Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1142/s0219024916500412).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Cellai"
     },
     {
-      "given": "SERGEY",
-      "family": "MELNIK"
+      "given": "Sergey",
+      "family": "Melnik"
     },
     {
       "given": "Quentin",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1142/s0219024916500412`, arXiv `1310.6873`, OpenAlex `W2528420755`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `30` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `738116` bytes, SHA-256 `b4853645e8f6ac4979fd8e91e0aec3a1bb7a7377dba1fb840d04fb90fba6460f`) and full registry metadata snapshot (SHA-256 `8a185bb839f06d5fc2ab7389ec00cca61050220573cb53af6be1b3f36cc45410`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1142/s0219024916500412`, arXiv `1310.6873`, OpenAlex `W2528420755`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `30` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `738116` bytes, SHA-256 `b4853645e8f6ac4979fd8e91e0aec3a1bb7a7377dba1fb840d04fb90fba6460f`) and full registry metadata snapshot (SHA-256 `8a185bb839f06d5fc2ab7389ec00cca61050220573cb53af6be1b3f36cc45410`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

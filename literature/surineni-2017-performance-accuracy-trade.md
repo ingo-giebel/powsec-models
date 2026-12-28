@@ -2,11 +2,11 @@
 title: "Performance/accuracy trade-offs of floating-point arithmetic on NVidia GPUs : from a characterization to an auto-tuner"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Performance/accuracy trade-offs of floating
 
 ## 1. Citation
 
-Surineni, S. (2017). *Performance/accuracy trade-offs of floating-point arithmetic on NVidia GPUs : from a characterization to an auto-tuner*. MOspace Institutional Repository (University of Missouri). Retrieved December 7, 2026, from [primary source](https://doi.org/10.32469/10355/66752).
+Surineni, S. (2017). *Performance/accuracy trade-offs of floating-point arithmetic on NVidia GPUs : from a characterization to an auto-tuner* [Thesis, University of Missouri]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.32469/10355/66752).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "surineni-2017-performance-accuracy-trade",
-  "type": "article-journal",
+  "type": "thesis",
   "title": "Performance/accuracy trade-offs of floating-point arithmetic on NVidia GPUs : from a characterization to an auto-tuner",
   "author": [
     {
@@ -35,7 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Surineni"
     }
   ],
-  "container-title": "MOspace Institutional Repository (University of Missouri)",
+  "publisher": "University of Missouri",
+  "genre": "Thesis",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.32469/10355/66752`, OpenAlex `W2930605373`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `d18e8e761b1c12a8fb9b79496dd68cb7e8730e2f07753b1213ef4f3358125d77`) are staged outside version control under gitignored `literature/downloads/metadata/surineni-2017-performance-accuracy-trade.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.32469/10355/66752`, OpenAlex `W2930605373`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `d18e8e761b1c12a8fb9b79496dd68cb7e8730e2f07753b1213ef4f3358125d77`) are staged outside version control under gitignored `literature/downloads/metadata/surineni-2017-performance-accuracy-trade.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

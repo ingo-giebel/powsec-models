@@ -2,11 +2,11 @@
 title: "Resonance: Transaction Fees for Heterogeneous Computation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Durvasula"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2411.11789`, arXiv `2411.11789`, OpenAlex `W4404573296`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `322758` bytes, SHA-256 `83b322bf5d6b4ee9a5c5aaff21644843c7fe6a196f6596fa4915f4560c30d200`) and full registry metadata snapshot (SHA-256 `e85b8eb93de76b769687d5d4f77338a6f7fad37abccc4751cf0cc59de6be0d2c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2411.11789`, arXiv `2411.11789`, OpenAlex `W4404573296`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `322758` bytes, SHA-256 `83b322bf5d6b4ee9a5c5aaff21644843c7fe6a196f6596fa4915f4560c30d200`) and full registry metadata snapshot (SHA-256 `e85b8eb93de76b769687d5d4f77338a6f7fad37abccc4751cf0cc59de6be0d2c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

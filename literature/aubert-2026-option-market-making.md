@@ -2,11 +2,11 @@
 title: "Option Market Making with Hedging-Induced Market Impact"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Option Market Making with Hedging-Induced M
 
 ## 1. Citation
 
-Aubert, P., Chevalier, E., & Vath, V. L. (2026). *Option Market Making with Hedging-Induced Market Impact*. Applied Mathematical Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/1350486x.2026.2671725).
+Aubert, P., Chevalier, E., & Ly Vath, V. (2026). *Option Market Making with Hedging-Induced Market Impact*. Applied Mathematical Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/1350486x.2026.2671725).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Chevalier"
     },
     {
-      "given": "Vathana Ly",
-      "family": "Vath"
+      "given": "Vathana",
+      "family": "Ly Vath"
     }
   ],
   "container-title": "Applied Mathematical Finance",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/1350486x.2026.2671725`, arXiv `2511.02518`, OpenAlex `W4416008773`). Inspected abstract and bibliographic scope (956 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3428989` bytes, SHA-256 `d32139e7d78fce704e0865e4863a8afff80054833dc9d094f8288c1835b6945a`) and full registry metadata snapshot (SHA-256 `154f29a0f5c970a6387931c5a22fba6f250c5da0ebfebb434ac304c6b3bac0bc`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/1350486x.2026.2671725`, arXiv `2511.02518`, OpenAlex `W4416008773`). Inspected abstract and bibliographic scope (956 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3428989` bytes, SHA-256 `d32139e7d78fce704e0865e4863a8afff80054833dc9d094f8288c1835b6945a`) and full registry metadata snapshot (SHA-256 `154f29a0f5c970a6387931c5a22fba6f250c5da0ebfebb434ac304c6b3bac0bc`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

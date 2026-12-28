@@ -2,11 +2,11 @@
 title: "From Econometrics to E.conometrics: Models, Forecasting, and Conditions of Validity"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *From Econometrics to E.conometrics: Models,
 
 ## 1. Citation
 
-STELLA, L. L. (2026). *From Econometrics to E.conometrics: Models, Forecasting, and Conditions of Validity*. Modern Economy. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4236/me.2026.179059).
+La Stella, L. (2026). *From Econometrics to E.conometrics: Models, Forecasting, and Conditions of Validity*. Modern Economy. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4236/me.2026.179059).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "From Econometrics to E.conometrics: Models, Forecasting, and Conditions of Validity",
   "author": [
     {
-      "given": "Luciana LA",
-      "family": "STELLA"
+      "given": "Luciana",
+      "family": "La Stella"
     }
   ],
   "container-title": "Modern Economy",
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.4236/me.2026.179059`, OpenAlex `W7214156945`). Inspected abstract and bibliographic scope (645 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `334454` bytes, SHA-256 `0db80fbaec39965b44178571023452d229a7c36b0c99288f95e12cd3d7abecce`) and full registry metadata snapshot (SHA-256 `8c43260265dbf7e2a4c9d3b29bee772ac69e65ff992114a62968ccf91174beab`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.4236/me.2026.179059`, OpenAlex `W7214156945`). Inspected abstract and bibliographic scope (645 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `334454` bytes, SHA-256 `0db80fbaec39965b44178571023452d229a7c36b0c99288f95e12cd3d7abecce`) and full registry metadata snapshot (SHA-256 `8c43260265dbf7e2a4c9d3b29bee772ac69e65ff992114a62968ccf91174beab`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

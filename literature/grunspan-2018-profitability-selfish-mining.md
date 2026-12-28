@@ -2,11 +2,11 @@
 title: "On profitability of selfish mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -18,7 +18,7 @@ This record registers and evaluates *On profitability of selfish mining* within 
 
 ## 1. Citation
 
-Grunspan, C., & Pérez-Marco, R. (2018). *On profitability of selfish mining*. arXiv Preprint (1805.08281). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1805.08281), DOI [10.48550/arxiv.1805.08281](https://doi.org/10.48550/arxiv.1805.08281).
+Grunspan, C., & Pérez-Marco, R. (2018). *On profitability of selfish mining*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1805.08281), DOI [10.48550/arxiv.1805.08281](https://doi.org/10.48550/arxiv.1805.08281).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "P\u00e9rez-Marco"
     }
   ],
-  "container-title": "arXiv Preprint (1805.08281)",
+  "publisher": "arXiv",
+  "number": "arXiv:1805.08281",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +66,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1805.08281`, arXiv `1805.08281`). Inspected abstract and bibliographic scope (963 characters of registry abstract text; `46` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata and abstract provenance (SHA-256 `dba2efe9d61b25d4d7cc32c7649c8ade8d99dd17f33a06c7c6f364b28ff3e639`) are staged outside version control under gitignored `literature/downloads/metadata/grunspan-2018-profitability-selfish-mining.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1805.08281`, arXiv `1805.08281`). Inspected abstract and bibliographic scope (963 characters of registry abstract text; `46` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata and abstract provenance (SHA-256 `dba2efe9d61b25d4d7cc32c7649c8ade8d99dd17f33a06c7c6f364b28ff3e639`) are staged outside version control under gitignored `literature/downloads/metadata/grunspan-2018-profitability-selfish-mining.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

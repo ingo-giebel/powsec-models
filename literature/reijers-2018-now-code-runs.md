@@ -2,11 +2,11 @@
 title: "Now the Code Runs Itself: On-Chain and Off-Chain Governance of Blockchain Technologies"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Now the Code Runs Itself: On-Chain and Off-
 
 ## 1. Citation
 
-Reijers, W., Wuisman, I., Mannan, M., Filippi, P. D., Wray, C., Rae-Looi, V., ... Vélez, Á. C. (2018). *Now the Code Runs Itself: On-Chain and Off-Chain Governance of Blockchain Technologies*. Topoi. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1007/s11245-018-9626-5).
+Reijers, W., Wuisman, I. S., Mannan, M., De Filippi, P., Wray, C., Rae-Looi, V., Cubillos Vélez, Á., & Orgad, L. (2018). *Now the Code Runs Itself: On-Chain and Off-Chain Governance of Blockchain Technologies*. Topoi. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1007/s11245-018-9626-5).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,8 +43,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Mannan"
     },
     {
-      "given": "Primavera De",
-      "family": "Filippi"
+      "given": "Primavera",
+      "family": "De Filippi"
     },
     {
       "given": "Christopher",
@@ -55,8 +55,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Rae-Looi"
     },
     {
-      "given": "\u00c1ngela Cubillos",
-      "family": "V\u00e9lez"
+      "given": "\u00c1ngela",
+      "family": "Cubillos V\u00e9lez"
     },
     {
       "given": "Liav",
@@ -89,7 +89,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/s11245-018-9626-5`, OpenAlex `W2903571258`). Inspected registry bibliographic record, venue classification, and citation metadata (`245` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `d71e5b2f5c3a8407470b6bafcae0de65fa73c411d0d7bc7fe5e746a9fc22fb3c`) are staged outside version control under gitignored `literature/downloads/metadata/reijers-2018-now-code-runs.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/s11245-018-9626-5`, OpenAlex `W2903571258`). Inspected registry bibliographic record, venue classification, and citation metadata (`245` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `d71e5b2f5c3a8407470b6bafcae0de65fa73c411d0d7bc7fe5e746a9fc22fb3c`) are staged outside version control under gitignored `literature/downloads/metadata/reijers-2018-now-code-runs.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

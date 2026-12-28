@@ -2,11 +2,11 @@
 title: "Reviewing the socio-technical dynamics of AI, data centers and digitalization on energy and the environment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Reviewing the socio-technical dynamics of A
 
 ## 1. Citation
 
-Kim, J., Kim, J., Sovacool, B. K., Griffiths, S., Bazilian, M., Creutzig, F., ... Rio, D. D. F. D. (2026). *Reviewing the socio-technical dynamics of AI, data centers and digitalization on energy and the environment*. Renewable and Sustainable Energy Reviews. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.rser.2026.116861).
+Kim, J., Kim, J., Sovacool, B. K., Griffiths, S., Bazilian, M., Creutzig, F., Furszyfer Del Rio, D. D., Agarwala, M., Choi, M., & Debnath, R. (2026). *Reviewing the socio-technical dynamics of AI, data centers and digitalization on energy and the environment*. Renewable and Sustainable Energy Reviews. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.rser.2026.116861).
 
 ## 2. Canonical CSL-JSON
 
@@ -55,8 +55,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Creutzig"
     },
     {
-      "given": "Dylan D. Furszyfer Del",
-      "family": "Rio"
+      "given": "Dylan D.",
+      "family": "Furszyfer Del Rio"
     },
     {
       "given": "Matthew",
@@ -97,7 +97,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.rser.2026.116861`, OpenAlex `W7135020641`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `36` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `0d4dd97eabb1fad996e70137418097716432c3dfa9a5a8545054151dee00f8e7`) are staged outside version control under gitignored `literature/downloads/metadata/kim-2026-reviewing-socio-technical.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.rser.2026.116861`, OpenAlex `W7135020641`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `36` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `0d4dd97eabb1fad996e70137418097716432c3dfa9a5a8545054151dee00f8e7`) are staged outside version control under gitignored `literature/downloads/metadata/kim-2026-reviewing-socio-technical.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

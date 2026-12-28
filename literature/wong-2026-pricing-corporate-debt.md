@@ -2,11 +2,11 @@
 title: "The pricing of corporate debt and related issues"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The pricing of corporate debt and related i
 
 ## 1. Citation
 
-Wong, C. W. M. (2026). *The pricing of corporate debt and related issues*. Warwick Research Archive Portal (University of Warwick). Retrieved December 7, 2026, from [primary source](https://doi.org/10.82444/warw.33489520).
+Wong, C. W. M. (2026). *The pricing of corporate debt and related issues* [Thesis, University of Warwick]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.82444/warw.33489520).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "wong-2026-pricing-corporate-debt",
-  "type": "article-journal",
+  "type": "thesis",
   "title": "The pricing of corporate debt and related issues",
   "author": [
     {
@@ -35,7 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wong"
     }
   ],
-  "container-title": "Warwick Research Archive Portal (University of Warwick)",
+  "publisher": "University of Warwick",
+  "genre": "Thesis",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.82444/warw.33489520`, OpenAlex `W1854896204`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `28fbf86b1e6e8d0bf25111655d767396137bae43f7e537897d17860d29e648f5`) are staged outside version control under gitignored `literature/downloads/metadata/wong-2026-pricing-corporate-debt.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.82444/warw.33489520`, OpenAlex `W1854896204`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `28fbf86b1e6e8d0bf25111655d767396137bae43f7e537897d17860d29e648f5`) are staged outside version control under gitignored `literature/downloads/metadata/wong-2026-pricing-corporate-debt.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

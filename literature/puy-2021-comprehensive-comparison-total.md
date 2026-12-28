@@ -2,11 +2,11 @@
 title: "A COMPREHENSIVE COMPARISON OF TOTAL-ORDER ESTIMATORS FOR GLOBAL SENSITIVITY ANALYSIS"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *A COMPREHENSIVE COMPARISON OF TOTAL-ORDER E
 
 ## 1. Citation
 
-Puy, A., Becker, W., Piano, S. L., & Saltelli, A. (2021). *A COMPREHENSIVE COMPARISON OF TOTAL-ORDER ESTIMATORS FOR GLOBAL SENSITIVITY ANALYSIS*. International Journal for Uncertainty Quantification. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1615/int.j.uncertaintyquantification.2021038133).
+Puy, A., Becker, W., Lo Piano, S., & Saltelli, A. (2021). *A COMPREHENSIVE COMPARISON OF TOTAL-ORDER ESTIMATORS FOR GLOBAL SENSITIVITY ANALYSIS*. International Journal for Uncertainty Quantification. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1615/int.j.uncertaintyquantification.2021038133).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Becker"
     },
     {
-      "given": "Samuele Lo",
-      "family": "Piano"
+      "given": "Samuele",
+      "family": "Lo Piano"
     },
     {
       "given": "Andrea",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1615/int.j.uncertaintyquantification.2021038133`, arXiv `2009.01147`, OpenAlex `W3183167243`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `87` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `4ad5b5e0acc289bfc03ed73d009f177f2b43320f006fe212f628fe3f8098094b`) are staged outside version control under gitignored `literature/downloads/metadata/puy-2021-comprehensive-comparison-total.json`; unauthenticated publisher HTTP retrieval returned a landing, redirect, or anti-bot challenge shell rather than verifiable primary full text, so no local full-text artifact is claimed.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1615/int.j.uncertaintyquantification.2021038133`, arXiv `2009.01147`, OpenAlex `W3183167243`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `87` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `4ad5b5e0acc289bfc03ed73d009f177f2b43320f006fe212f628fe3f8098094b`) are staged outside version control under gitignored `literature/downloads/metadata/puy-2021-comprehensive-comparison-total.json`; unauthenticated publisher HTTP retrieval returned a landing, redirect, or anti-bot challenge shell rather than verifiable primary full text, so no local full-text artifact is claimed. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

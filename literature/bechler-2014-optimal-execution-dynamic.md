@@ -2,11 +2,11 @@
 title: "Optimal Execution with Dynamic Order Flow Imbalance"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Optimal Execution with Dynamic Order Flow I
 
 ## 1. Citation
 
-Bechler, K., & Ludkovski, M. (2014). *Optimal Execution with Dynamic Order Flow Imbalance*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.1409.2618).
+Bechler, K., & Ludkovski, M. (2014). *Optimal Execution with Dynamic Order Flow Imbalance*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.1409.2618).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Ludkovski"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1409.2618`, arXiv `1409.2618`, OpenAlex `W2951189632`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2446588` bytes, SHA-256 `01c9b991b6dd87701ba57ff84d85c2dc5ab8ff79f6824b623982f420c84baf88`) and full registry metadata snapshot (SHA-256 `e98da7ee97701b44235f4544dcf1270b2fcf0c9569c4fb185436b05849c29100`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1409.2618`, arXiv `1409.2618`, OpenAlex `W2951189632`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2446588` bytes, SHA-256 `01c9b991b6dd87701ba57ff84d85c2dc5ab8ff79f6824b623982f420c84baf88`) and full registry metadata snapshot (SHA-256 `e98da7ee97701b44235f4544dcf1270b2fcf0c9569c4fb185436b05849c29100`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

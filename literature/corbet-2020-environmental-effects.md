@@ -2,11 +2,11 @@
 title: "The environmental effects of cryptocurrencies"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The environmental effects of cryptocurrenci
 
 ## 1. Citation
 
-Corbet, S., & Yarovaya, L. (2020). *The environmental effects of cryptocurrencies*. De Gruyter eBooks. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1515/9783110660807-009).
+Corbet, S., & Yarovaya, L. (2020). *The environmental effects of cryptocurrencies*. In *Cryptocurrency and Blockchain Technology*. De Gruyter. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1515/9783110660807-009).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Yarovaya"
     }
   ],
-  "container-title": "De Gruyter eBooks",
+  "container-title": "Cryptocurrency and Blockchain Technology",
+  "publisher": "De Gruyter",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +66,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1515/9783110660807-009`, OpenAlex `W3133500315`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2590406` bytes, SHA-256 `b278995856ff28fac2a1aafcec5b16a328688388d056d3e170bd3d6b6aab6fc6`) and full registry metadata snapshot (SHA-256 `a292c2bf3cc30c253785a6234bd60977274d1bb17426de01191e5cf9b1be0f60`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1515/9783110660807-009`, OpenAlex `W3133500315`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2590406` bytes, SHA-256 `b278995856ff28fac2a1aafcec5b16a328688388d056d3e170bd3d6b6aab6fc6`) and full registry metadata snapshot (SHA-256 `a292c2bf3cc30c253785a6234bd60977274d1bb17426de01191e5cf9b1be0f60`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

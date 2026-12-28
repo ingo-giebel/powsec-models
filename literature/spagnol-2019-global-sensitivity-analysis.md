@@ -2,11 +2,11 @@
 title: "Global Sensitivity Analysis for Optimization with Variable Selection"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Global Sensitivity Analysis for Optimizatio
 
 ## 1. Citation
 
-Spagnol, A., Riche, R. L., & Veiga, S. d. (2019). *Global Sensitivity Analysis for Optimization with Variable Selection*. SIAM/ASA Journal on Uncertainty Quantification. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/18m1167978).
+Spagnol, A., Le Riche, R., & Da Veiga, S. (2019). *Global Sensitivity Analysis for Optimization with Variable Selection*. SIAM/ASA Journal on Uncertainty Quantification. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/18m1167978).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,12 +35,12 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Spagnol"
     },
     {
-      "given": "Rodolphe Le",
-      "family": "Riche"
+      "given": "Rodolphe",
+      "family": "Le Riche"
     },
     {
-      "given": "S\u00e9bastien da",
-      "family": "Veiga"
+      "given": "S\u00e9bastien",
+      "family": "Da Veiga"
     }
   ],
   "container-title": "SIAM/ASA Journal on Uncertainty Quantification",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/18m1167978`, arXiv `1811.04646`, OpenAlex `W2951769871`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `66` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1770131` bytes, SHA-256 `f81522636fc458c23f424d5263c7ffc8ebb1954103c36b3058a696bd858cb779`) and full registry metadata snapshot (SHA-256 `c1a10168dc453af1a3d55a9c8163380ddfc461397a01e549c63e646859dd194c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/18m1167978`, arXiv `1811.04646`, OpenAlex `W2951769871`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `66` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1770131` bytes, SHA-256 `f81522636fc458c23f424d5263c7ffc8ebb1954103c36b3058a696bd858cb779`) and full registry metadata snapshot (SHA-256 `c1a10168dc453af1a3d55a9c8163380ddfc461397a01e549c63e646859dd194c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

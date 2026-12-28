@@ -2,11 +2,11 @@
 title: "Bitcoin's Security Model Revisited"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Zohar"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1605.09193`, arXiv `1605.09193`, OpenAlex `W2413522668`). Inspected abstract and bibliographic scope (1183 characters of registry abstract text; `93` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `364506` bytes, SHA-256 `db839b2deff249b7ba9a8b4ebd192c35a6394907a0fc54bfb7be864f25213c4e`) and full registry metadata snapshot (SHA-256 `7491ec4a5a5b48d05ca5b0436bb96acecd80f6f1df2cdcc4a7e6a0a5ccc8ea9a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1605.09193`, arXiv `1605.09193`, OpenAlex `W2413522668`). Inspected abstract and bibliographic scope (1183 characters of registry abstract text; `93` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `364506` bytes, SHA-256 `db839b2deff249b7ba9a8b4ebd192c35a6394907a0fc54bfb7be864f25213c4e`) and full registry metadata snapshot (SHA-256 `7491ec4a5a5b48d05ca5b0436bb96acecd80f6f1df2cdcc4a7e6a0a5ccc8ea9a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

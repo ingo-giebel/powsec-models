@@ -2,11 +2,11 @@
 title: "Multinomial Backtesting of Distortion Risk Measures"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Multinomial Backtesting of Distortion Risk 
 
 ## 1. Citation
 
-Bettels, S., Kim, S., & Weber, S. (2022). *Multinomial Backtesting of Distortion Risk Measures*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2201.06319).
+Bettels, S., Kim, S., & Weber, S. (2022). *Multinomial Backtesting of Distortion Risk Measures*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2201.06319).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Weber"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2201.06319`, arXiv `2201.06319`, OpenAlex `W4221155489`). Inspected abstract and bibliographic scope (307 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1368744` bytes, SHA-256 `c35eea7dc8fbf5095d734f5287a58538fe29dbc97749c3a4c7e372fb2158f4b4`) and full registry metadata snapshot (SHA-256 `336a8f466645b40e0db3b957d86489377639dad3c974b78f2d8acde892adaba5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2201.06319`, arXiv `2201.06319`, OpenAlex `W4221155489`). Inspected abstract and bibliographic scope (307 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1368744` bytes, SHA-256 `c35eea7dc8fbf5095d734f5287a58538fe29dbc97749c3a4c7e372fb2158f4b4`) and full registry metadata snapshot (SHA-256 `336a8f466645b40e0db3b957d86489377639dad3c974b78f2d8acde892adaba5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

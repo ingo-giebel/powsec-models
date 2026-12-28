@@ -2,11 +2,11 @@
 title: "Statistically validated network of portfolio overlaps and systemic risk"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Statistically validated network of portfoli
 
 ## 1. Citation
 
-Gualdi, S., Cimini, G., Primicerio, K., Clemente, R. D., & Challet, D. (2016). *Statistically validated network of portfolio overlaps and systemic risk*. Scientific Reports. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1038/srep39467).
+Gualdi, S., Cimini, G., Primicerio, K., Di Clemente, R., & Challet, D. (2016). *Statistically validated network of portfolio overlaps and systemic risk*. Scientific Reports. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1038/srep39467).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,8 +43,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Primicerio"
     },
     {
-      "given": "Riccardo Di",
-      "family": "Clemente"
+      "given": "Riccardo",
+      "family": "Di Clemente"
     },
     {
       "given": "Damien",
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1038/srep39467`, arXiv `1603.05914`, OpenAlex `W2527974714`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `119` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `6660721` bytes, SHA-256 `f0a4126873e4906d0854bc44822748c43f696abae04746a75f88fe5addc43fcd`) and full registry metadata snapshot (SHA-256 `f90c6c85a11c5377f6262ff1ad0824138b901cd626d989266dc82f860a84d0f4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1038/srep39467`, arXiv `1603.05914`, OpenAlex `W2527974714`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `119` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `6660721` bytes, SHA-256 `f0a4126873e4906d0854bc44822748c43f696abae04746a75f88fe5addc43fcd`) and full registry metadata snapshot (SHA-256 `f90c6c85a11c5377f6262ff1ad0824138b901cd626d989266dc82f860a84d0f4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

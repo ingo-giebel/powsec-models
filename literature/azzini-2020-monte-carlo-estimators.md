@@ -2,11 +2,11 @@
 title: "Monte Carlo estimators of first-and total-orders Sobol' indices"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Rosati"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2006.08232`, arXiv `2006.08232`, OpenAlex `W3034317233`). Inspected abstract and bibliographic scope (832 characters of registry abstract text; `20` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `389099` bytes, SHA-256 `f859b09b1c000a880d9547c47ed8956565271e94b4adee57bc4534fbe1c24466`) and full registry metadata snapshot (SHA-256 `c1178d30b724e7742239647a3d074a73a62386ae935d44542c15bc26b6d59e8c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2006.08232`, arXiv `2006.08232`, OpenAlex `W3034317233`). Inspected abstract and bibliographic scope (832 characters of registry abstract text; `20` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `389099` bytes, SHA-256 `f859b09b1c000a880d9547c47ed8956565271e94b4adee57bc4534fbe1c24466`) and full registry metadata snapshot (SHA-256 `c1178d30b724e7742239647a3d074a73a62386ae935d44542c15bc26b6d59e8c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Truth in Web Mining: Measuring the Profitability and Cost of Cryptominers as a Web Monetization Model"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Markatos"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1806.01994`, arXiv `1806.01994`, OpenAlex `W2807008354`). Inspected abstract and bibliographic scope (1045 characters of registry abstract text; `26` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `834510` bytes, SHA-256 `4d68a4aab9dc2585fcf5c1c0c6c7b27c9d7ff8439e7e7b58653676c6a56a6e60`) and full registry metadata snapshot (SHA-256 `578645a6fbd73cf311eefa400f3923e87e18f288695677b71746ed4ad83a1981`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1806.01994`, arXiv `1806.01994`, OpenAlex `W2807008354`). Inspected abstract and bibliographic scope (1045 characters of registry abstract text; `26` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `834510` bytes, SHA-256 `4d68a4aab9dc2585fcf5c1c0c6c7b27c9d7ff8439e7e7b58653676c6a56a6e60`) and full registry metadata snapshot (SHA-256 `578645a6fbd73cf311eefa400f3923e87e18f288695677b71746ed4ad83a1981`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

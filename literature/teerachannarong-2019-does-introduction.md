@@ -2,11 +2,11 @@
 title: "Does the Introduction of Equity ETFs in the Emerging Markets Improve the Liquidity of the Underlying Stocks?"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Does the Introduction of Equity ETFs in the
 
 ## 1. Citation
 
-Teerachannarong, L., & Likitapiwat, T. (2019). *Does the Introduction of Equity ETFs in the Emerging Markets Improve the Liquidity of the Underlying Stocks?*. Chula Digiverse. Retrieved December 7, 2026, from [primary source](https://doi.org/10.58837/chula.is.2019.63).
+Teerachannarong, L., & Likitapiwat, T. (2019). *Does the Introduction of Equity ETFs in the Emerging Markets Improve the Liquidity of the Underlying Stocks?* [Independent study, Chulalongkorn University]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.58837/chula.is.2019.63).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "teerachannarong-2019-does-introduction",
-  "type": "article-journal",
+  "type": "thesis",
   "title": "Does the Introduction of Equity ETFs in the Emerging Markets Improve the Liquidity of the Underlying Stocks?",
   "author": [
     {
@@ -39,7 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Likitapiwat"
     }
   ],
-  "container-title": "Chula Digiverse",
+  "publisher": "Chulalongkorn University",
+  "genre": "Independent study",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +66,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.58837/chula.is.2019.63`, OpenAlex `W4386786071`). Inspected abstract and bibliographic scope (985 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `893a215d4840c3647bd1ad098d2c331d8f9a2a0cc4ca9c051f6e3cb8ecdc9580`) are staged outside version control under gitignored `literature/downloads/metadata/teerachannarong-2019-does-introduction.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.58837/chula.is.2019.63`, OpenAlex `W4386786071`). Inspected abstract and bibliographic scope (985 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `893a215d4840c3647bd1ad098d2c331d8f9a2a0cc4ca9c051f6e3cb8ecdc9580`) are staged outside version control under gitignored `literature/downloads/metadata/teerachannarong-2019-does-introduction.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Exclusive Mining of blockchain transactions"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Exclusive Mining of blockchain transactions
 
 ## 1. Citation
 
-Strehle, E., & Ante, L. (2021). *Exclusive Mining of blockchain transactions*. MOnAMi (Hochschule Mittweida Hochschulbibliothek). Retrieved December 7, 2026, from [primary source](https://doi.org/10.48446/opus-11870).
+Strehle, E., & Ante, L. (2021). *Exclusive Mining of blockchain transactions*. Wissenschaftliche Berichte / Scientific Reports (Hochschule Mittweida). Retrieved December 7, 2026, from [primary source](https://doi.org/10.48446/opus-11870).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "strehle-2021-exclusive-mining-blockchain",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Exclusive Mining of blockchain transactions",
   "author": [
     {
@@ -39,7 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Ante"
     }
   ],
-  "container-title": "MOnAMi (Hochschule Mittweida Hochschulbibliothek)",
+  "container-title": "Wissenschaftliche Berichte / Scientific Reports (Hochschule Mittweida)",
+  "publisher": "Hochschule Mittweida",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +66,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48446/opus-11870`, OpenAlex `W3169138452`). Inspected abstract and bibliographic scope (1102 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `748502` bytes, SHA-256 `f5b7ada5f1236e1048452c2ed8d53f3535c663269e297d442d3a09b0dc4988ba`) and full registry metadata snapshot (SHA-256 `60113d896ec8c6eed152f85f2ea849c6dc693b6c5152c7535991500954087198`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48446/opus-11870`, OpenAlex `W3169138452`). Inspected abstract and bibliographic scope (1102 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `748502` bytes, SHA-256 `f5b7ada5f1236e1048452c2ed8d53f3535c663269e297d442d3a09b0dc4988ba`) and full registry metadata snapshot (SHA-256 `60113d896ec8c6eed152f85f2ea849c6dc693b6c5152c7535991500954087198`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

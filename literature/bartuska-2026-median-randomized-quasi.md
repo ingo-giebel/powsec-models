@@ -2,11 +2,11 @@
 title: "Median randomized quasi-Monte Carlo for nested integration"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Tempone"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2610.12643`, arXiv `2610.12643`, OpenAlex `W7221519741`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `4382271` bytes, SHA-256 `2c48fe206ee181370df9c070680c4c5471a818bb5c458b4e053f9f6ff61a235f`) and full registry metadata snapshot (SHA-256 `517982c2bfa88039b8b9547f3e899a15eec7642304503df3c1ce540031d643e1`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2610.12643`, arXiv `2610.12643`, OpenAlex `W7221519741`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `4382271` bytes, SHA-256 `2c48fe206ee181370df9c070680c4c5471a818bb5c458b4e053f9f6ff61a235f`) and full registry metadata snapshot (SHA-256 `517982c2bfa88039b8b9547f3e899a15eec7642304503df3c1ce540031d643e1`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

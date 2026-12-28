@@ -2,11 +2,11 @@
 title: "Blockchain Consensus Algorithms: A Survey"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Colman"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2001.07091`, arXiv `2001.07091`, OpenAlex `W4287902712`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `217` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1600918` bytes, SHA-256 `166911d2777a98c3b76126fa0330d9a887a1089852e8691b11f450adcd419f18`) and full registry metadata snapshot (SHA-256 `4160b2e788a65da1b972628ad2305a7657f3632e9382687b75b4a66039e2e49c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2001.07091`, arXiv `2001.07091`, OpenAlex `W4287902712`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `217` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1600918` bytes, SHA-256 `166911d2777a98c3b76126fa0330d9a887a1089852e8691b11f450adcd419f18`) and full registry metadata snapshot (SHA-256 `4160b2e788a65da1b972628ad2305a7657f3632e9382687b75b4a66039e2e49c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

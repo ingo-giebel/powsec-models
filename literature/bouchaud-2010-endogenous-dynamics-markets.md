@@ -2,11 +2,11 @@
 title: "The endogenous dynamics of markets: price impact and feedback loops"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The endogenous dynamics of markets: price i
 
 ## 1. Citation
 
-Bouchaud, J. (2010). *The endogenous dynamics of markets: price impact and feedback loops*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.1009.2928).
+Bouchaud, J. (2010). *The endogenous dynamics of markets: price impact and feedback loops*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.1009.2928).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Bouchaud"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1009.2928`, arXiv `1009.2928`, OpenAlex `W1549304019`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `37` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `406255` bytes, SHA-256 `5a1ea3d75421b33da921197b86c046c678fc38e27d0ae5eb99676f88994c81bf`) and full registry metadata snapshot (SHA-256 `543b90ca0088bc9eeea337962ea6ff8a83a16d03ca937cd08d573fee79ccade9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1009.2928`, arXiv `1009.2928`, OpenAlex `W1549304019`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `37` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `406255` bytes, SHA-256 `5a1ea3d75421b33da921197b86c046c678fc38e27d0ae5eb99676f88994c81bf`) and full registry metadata snapshot (SHA-256 `543b90ca0088bc9eeea337962ea6ff8a83a16d03ca937cd08d573fee79ccade9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

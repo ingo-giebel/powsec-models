@@ -2,11 +2,11 @@
 title: "High Performance Computing in Cloud Environment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *High Performance Computing in Cloud Environ
 
 ## 1. Citation
 
-Sharma, H. (2019). *High Performance Computing in Cloud Environment*. HAL. Retrieved December 7, 2026, from [primary source](https://doi.org/10.13140/rg.2.2.14582.82240).
+Sharma, H. (2019). *High Performance Computing in Cloud Environment*. ResearchGate. Retrieved December 7, 2026, from [primary source](https://doi.org/10.13140/rg.2.2.14582.82240).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "sharma-2019-high-performance-computing",
-  "type": "article-journal",
+  "type": "report",
   "title": "High Performance Computing in Cloud Environment",
   "author": [
     {
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Sharma"
     }
   ],
-  "container-title": "HAL",
+  "publisher": "ResearchGate",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.13140/rg.2.2.14582.82240`, OpenAlex `W4402345309`). Inspected abstract and bibliographic scope (961 characters of registry abstract text; `13` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `626209` bytes, SHA-256 `a780675372db98ff9dc412c365f9a045e0148344d9dbaaa0ebddc6b3e5591c12`) and full registry metadata snapshot (SHA-256 `7380e72c8114f51fc22d1f937b7a5474928ebdbad113f85228bbbdb59d034f7b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.13140/rg.2.2.14582.82240`, OpenAlex `W4402345309`). Inspected abstract and bibliographic scope (961 characters of registry abstract text; `13` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `626209` bytes, SHA-256 `a780675372db98ff9dc412c365f9a045e0148344d9dbaaa0ebddc6b3e5591c12`) and full registry metadata snapshot (SHA-256 `7380e72c8114f51fc22d1f937b7a5474928ebdbad113f85228bbbdb59d034f7b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

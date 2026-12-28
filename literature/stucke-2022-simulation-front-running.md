@@ -2,11 +2,11 @@
 title: "Simulation of Front-Running Attacks and Privacy Mitigations in Ethereum Blockchain"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Simulation of Front-Running Attacks and Pri
 
 ## 1. Citation
 
-Stucke, Z., Theodoros, C., & Cartlidge, J. (2022). *Simulation of Front-Running Attacks and Privacy Mitigations in Ethereum Blockchain*. The ...European modeling & simulation symposium. Retrieved December 7, 2026, from [primary source](https://doi.org/10.46354/i3m.2022.emss.041).
+Stucke, Z., Constantinides, T., & Cartlidge, J. (2022). *Simulation of Front-Running Attacks and Privacy Mitigations in Ethereum Blockchain*. European Modeling and Simulation Symposium (EMSS). Retrieved December 7, 2026, from [primary source](https://doi.org/10.46354/i3m.2022.emss.041).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,15 +35,15 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Stucke"
     },
     {
-      "given": "Constantinides,",
-      "family": "Theodoros"
+      "given": "Theodoros",
+      "family": "Constantinides"
     },
     {
       "given": "John",
       "family": "Cartlidge"
     }
   ],
-  "container-title": "The ...European modeling & simulation symposium",
+  "container-title": "European Modeling and Simulation Symposium (EMSS)",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.46354/i3m.2022.emss.041`, OpenAlex `W4313025221`). Inspected abstract and bibliographic scope (901 characters of registry abstract text; `13` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `508325dbeae093da897be882a7703859a1292ec17a6788c68b9d2abce936e7f9`) are staged outside version control under gitignored `literature/downloads/metadata/stucke-2022-simulation-front-running.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.46354/i3m.2022.emss.041`, OpenAlex `W4313025221`). Inspected abstract and bibliographic scope (901 characters of registry abstract text; `13` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `508325dbeae093da897be882a7703859a1292ec17a6788c68b9d2abce936e7f9`) are staged outside version control under gitignored `literature/downloads/metadata/stucke-2022-simulation-front-running.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

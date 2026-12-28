@@ -2,11 +2,11 @@
 title: "A Comprehensive Review of Denial of Service Attacks in Blockchain Ecosystem and Open Challenges"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *A Comprehensive Review of Denial of Service
 
 ## 1. Citation
 
-Chaganti, R., Boppana, R. V., Ravi, V., Munir, K., Almutairi, M. S., Rustam, F., ... Lee, E. (2022). *A Comprehensive Review of Denial of Service Attacks in Blockchain Ecosystem and Open Challenges*. IEEE Access. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/access.2022.3205019).
+Chaganti, R., Boppana, R. V., Ravi, V., Munir, K., Almutairi, M. S., Rustam, F., Lee, E., & Ashraf, I. (2022). *A Comprehensive Review of Denial of Service Attacks in Blockchain Ecosystem and Open Challenges*. IEEE Access. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/access.2022.3205019).
 
 ## 2. Canonical CSL-JSON
 
@@ -89,7 +89,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/access.2022.3205019`, OpenAlex `W4296437702`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `104` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2625378` bytes, SHA-256 `3867b4aba977eed68be02255af1dc16bbfa16fa7a9c055ac20eb380aece65945`) and full registry metadata snapshot (SHA-256 `13947d634ce614ab2a12fd486731cf13d2ca68e5184162462e2377f199c68d8d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/access.2022.3205019`, OpenAlex `W4296437702`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `104` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2625378` bytes, SHA-256 `3867b4aba977eed68be02255af1dc16bbfa16fa7a9c055ac20eb380aece65945`) and full registry metadata snapshot (SHA-256 `13947d634ce614ab2a12fd486731cf13d2ca68e5184162462e2377f199c68d8d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

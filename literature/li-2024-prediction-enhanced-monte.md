@@ -2,11 +2,11 @@
 title: "Prediction-Enhanced Monte Carlo: A Machine Learning View on Control Variate"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Prediction-Enhanced Monte Carlo: A Machine 
 
 ## 1. Citation
 
-Li, F., Chen, H., Lin, J., Gupta, A., Tan, X., Honglei, Z., ... Xu, G. (2024). *Prediction-Enhanced Monte Carlo: A Machine Learning View on Control Variate*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2412.11257).
+Li, F., Chen, H., Lin, J., Gupta, A., Tan, X., Zhao, H., Xu, G., Nevmyvaka, Y., Capponi, A., & Lam, H. (2024). *Prediction-Enhanced Monte Carlo: A Machine Learning View on Control Variate*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2412.11257).
 
 ## 2. Canonical CSL-JSON
 
@@ -51,8 +51,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Tan"
     },
     {
-      "given": "Zhao,",
-      "family": "Honglei"
+      "given": "Honglei",
+      "family": "Zhao"
     },
     {
       "given": "Gang",
@@ -71,7 +71,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Lam"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -97,7 +97,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2412.11257`, arXiv `2412.11257`, OpenAlex `W4405469849`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `8` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `97a321ee9de0779033c51628277f98dc86b8ccbda97e002093b4dfc833c905e9`) are staged outside version control under gitignored `literature/downloads/metadata/li-2024-prediction-enhanced-monte.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2412.11257`, arXiv `2412.11257`, OpenAlex `W4405469849`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `8` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `97a321ee9de0779033c51628277f98dc86b8ccbda97e002093b4dfc833c905e9`) are staged outside version control under gitignored `literature/downloads/metadata/li-2024-prediction-enhanced-monte.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

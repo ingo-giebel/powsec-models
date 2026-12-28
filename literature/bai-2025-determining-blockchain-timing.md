@@ -2,11 +2,11 @@
 title: "Determining Blockchain Transaction Timing and Fee with Observable Mempools"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Determining Blockchain Transaction Timing a
 
 ## 1. Citation
 
-Bai, Q., Xu, Y., Zhou, Z., & Wang, X. (2025). *Determining Blockchain Transaction Timing and Fee with Observable Mempools*. arXiv Preprint (2512.21923). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2512.21923), DOI [10.48550/arxiv.2512.21923](https://doi.org/10.48550/arxiv.2512.21923).
+Bai, Q., Xu, Y., Zhou, Z., & Wang, X. (2025). *Determining Blockchain Transaction Timing and Fee with Observable Mempools*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2512.21923), DOI [10.48550/arxiv.2512.21923](https://doi.org/10.48550/arxiv.2512.21923).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,7 +47,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wang"
     }
   ],
-  "container-title": "arXiv Preprint (2512.21923)",
+  "publisher": "arXiv",
+  "number": "arXiv:2512.21923",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +74,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2512.21923`, arXiv `2512.21923`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `874870` bytes, SHA-256 `1b3328ec79ecf549ea9d7b3b963a7f0220e61cebfbfe16fb9a073cb24f079a9e`) and full registry metadata snapshot (SHA-256 `db33cee67b2789f65069b6becbeecb3a5cf255c2659d25dc9ec397ecd78cc4e9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2512.21923`, arXiv `2512.21923`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `874870` bytes, SHA-256 `1b3328ec79ecf549ea9d7b3b963a7f0220e61cebfbfe16fb9a073cb24f079a9e`) and full registry metadata snapshot (SHA-256 `db33cee67b2789f65069b6becbeecb3a5cf255c2659d25dc9ec397ecd78cc4e9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

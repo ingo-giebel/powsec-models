@@ -2,11 +2,11 @@
 title: "Quasi-Monte Carlo Methods for Calculating Derivatives Sensitivities on the GPU"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Quasi-Monte Carlo Methods for Calculating D
 
 ## 1. Citation
 
-Bilokon, P., Kucherenko, S. S., & Williams, C. (2022). *Quasi-Monte Carlo Methods for Calculating Derivatives Sensitivities on the GPU*. SSRN Electronic Journal. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.4227386).
+Bilokon, P., Kucherenko, S. S., & Williams, C. (2022). *Quasi-Monte Carlo Methods for Calculating Derivatives Sensitivities on the GPU*. SSRN. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.4227386).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Williams"
     }
   ],
-  "container-title": "SSRN Electronic Journal",
+  "publisher": "SSRN",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.4227386`, arXiv `2209.11337`, OpenAlex `W4312892470`). Inspected registry bibliographic record, venue classification, and citation metadata (`2` recorded citations at verification). A verified local artifact (`application/pdf`, `853925` bytes, SHA-256 `15c5a8933cc45068a0bbbbc29519c5518b313f1ac51970c8465e84e2cbdd9edd`) and full registry metadata snapshot (SHA-256 `d1a2df3a01a399ef3b81ec45df6ca338cb8529656873e3ce6322bf826dc7adc3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.4227386`, arXiv `2209.11337`, OpenAlex `W4312892470`). Inspected registry bibliographic record, venue classification, and citation metadata (`2` recorded citations at verification). A verified local artifact (`application/pdf`, `853925` bytes, SHA-256 `15c5a8933cc45068a0bbbbc29519c5518b313f1ac51970c8465e84e2cbdd9edd`) and full registry metadata snapshot (SHA-256 `d1a2df3a01a399ef3b81ec45df6ca338cb8529656873e3ce6322bf826dc7adc3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

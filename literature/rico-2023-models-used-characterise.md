@@ -2,11 +2,11 @@
 title: "Models used to characterise blockchain features. A systematic literature review and bibliometric analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Models used to characterise blockchain feat
 
 ## 1. Citation
 
-Rico-Peña, J. J., Sanz, R. A., & López-Martín, C. (2023). *Models used to characterise blockchain features. A systematic literature review and bibliometric analysis*. Technovation. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.technovation.2023.102711).
+Rico-Peña, J. J., Arguedas-Sanz, R., & López-Martín, C. (2023). *Models used to characterise blockchain features. A systematic literature review and bibliometric analysis*. Technovation. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.technovation.2023.102711).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Rico-Pe\u00f1a"
     },
     {
-      "given": "Raquel Arguedas",
-      "family": "Sanz"
+      "given": "Raquel",
+      "family": "Arguedas-Sanz"
     },
     {
       "given": "Carmen",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.technovation.2023.102711`, OpenAlex `W4320518807`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `44` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `450a7d7eb6d19cb6d85c4ee0d4e457f5fccf28cf542d0e815d2a24047423c7b7`) are staged outside version control under gitignored `literature/downloads/metadata/rico-2023-models-used-characterise.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.technovation.2023.102711`, OpenAlex `W4320518807`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `44` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `450a7d7eb6d19cb6d85c4ee0d4e457f5fccf28cf542d0e815d2a24047423c7b7`) are staged outside version control under gitignored `literature/downloads/metadata/rico-2023-models-used-characterise.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

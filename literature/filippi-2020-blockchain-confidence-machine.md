@@ -2,11 +2,11 @@
 title: "Blockchain as a confidence machine: The problem of trust & challenges of governance"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Blockchain as a confidence machine: The pro
 
 ## 1. Citation
 
-Filippi, P. D., Mannan, M., & Reijers, W. (2020). *Blockchain as a confidence machine: The problem of trust & challenges of governance*. Technology in Society. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.techsoc.2020.101284).
+De Filippi, P., Mannan, M., & Reijers, W. (2020). *Blockchain as a confidence machine: The problem of trust & challenges of governance*. Technology in Society. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.techsoc.2020.101284).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Blockchain as a confidence machine: The problem of trust & challenges of governance",
   "author": [
     {
-      "given": "Primavera De",
-      "family": "Filippi"
+      "given": "Primavera",
+      "family": "De Filippi"
     },
     {
       "given": "Morshed",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.techsoc.2020.101284`, OpenAlex `W3035899014`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `589` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `9ccd5eaabe27b6acd8c28564e5f93ceeb6d8c5d4bb5cf16b39a05c78913a1000`) are staged outside version control under gitignored `literature/downloads/metadata/filippi-2020-blockchain-confidence-machine.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.techsoc.2020.101284`, OpenAlex `W3035899014`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `589` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `9ccd5eaabe27b6acd8c28564e5f93ceeb6d8c5d4bb5cf16b39a05c78913a1000`) are staged outside version control under gitignored `literature/downloads/metadata/filippi-2020-blockchain-confidence-machine.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

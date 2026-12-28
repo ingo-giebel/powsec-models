@@ -2,11 +2,11 @@
 title: "Trading activity and price impact in parallel markets: SETS vs. off-book market at the London Stock Exchange"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -18,7 +18,7 @@ This record registers and evaluates *Trading activity and price impact in parall
 
 ## 1. Citation
 
-Carollo, A., Vaglica, G., Lillo, F., & Mantegna, R. N. (2011). *Trading activity and price impact in parallel markets: SETS vs. off-book market at the London Stock Exchange*. arXiv Preprint (1102.0687). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1102.0687), DOI [10.48550/arxiv.1102.0687](https://doi.org/10.48550/arxiv.1102.0687).
+Carollo, A., Vaglica, G., Lillo, F., & Mantegna, R. N. (2011). *Trading activity and price impact in parallel markets: SETS vs. off-book market at the London Stock Exchange*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1102.0687), DOI [10.48550/arxiv.1102.0687](https://doi.org/10.48550/arxiv.1102.0687).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,7 +47,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Mantegna"
     }
   ],
-  "container-title": "arXiv Preprint (1102.0687)",
+  "publisher": "arXiv",
+  "number": "arXiv:1102.0687",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +74,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1102.0687`, arXiv `1102.0687`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `3876747` bytes, SHA-256 `a03dc27b4e70fb050a8c29a80e6439eeb91d13d560200aac1d7517504cb6eea3`) and full registry metadata snapshot (SHA-256 `88f247bcabc6f2d1b1bdb293b2e31ab2cf6f251503c0074f5db808f13e60636f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1102.0687`, arXiv `1102.0687`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `3876747` bytes, SHA-256 `a03dc27b4e70fb050a8c29a80e6439eeb91d13d560200aac1d7517504cb6eea3`) and full registry metadata snapshot (SHA-256 `88f247bcabc6f2d1b1bdb293b2e31ab2cf6f251503c0074f5db808f13e60636f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

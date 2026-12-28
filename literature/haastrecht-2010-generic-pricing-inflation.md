@@ -2,11 +2,11 @@
 title: "Generic pricing of FX, inflation and stock options under stochastic interest rates and stochastic volatility"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Generic pricing of FX, inflation and stock 
 
 ## 1. Citation
 
-Haastrecht, A. v., & Pelsser, A. A. J. (2010). *Generic pricing of FX, inflation and stock options under stochastic interest rates and stochastic volatility*. Quantitative Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/14697688.2010.504734).
+van Haastrecht, A., & Pelsser, A. A. J. (2010). *Generic pricing of FX, inflation and stock options under stochastic interest rates and stochastic volatility*. Quantitative Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/14697688.2010.504734).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Generic pricing of FX, inflation and stock options under stochastic interest rates and stochastic volatility",
   "author": [
     {
-      "given": "A. van",
-      "family": "Haastrecht"
+      "given": "Alexander",
+      "family": "van Haastrecht"
     },
     {
       "given": "Antoon A. J.",
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/14697688.2010.504734`, OpenAlex `W3124589484`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `56` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `531115` bytes, SHA-256 `67873f4bf4298a3bb58bfaf16c7670481900677f051fb4baca753b425cff392f`) and full registry metadata snapshot (SHA-256 `6b7a1f2dcf1877dace05b3c338c0b7bafd98558d6e2062b566dc2379f859f100`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/14697688.2010.504734`, OpenAlex `W3124589484`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `56` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `531115` bytes, SHA-256 `67873f4bf4298a3bb58bfaf16c7670481900677f051fb4baca753b425cff392f`) and full registry metadata snapshot (SHA-256 `6b7a1f2dcf1877dace05b3c338c0b7bafd98558d6e2062b566dc2379f859f100`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

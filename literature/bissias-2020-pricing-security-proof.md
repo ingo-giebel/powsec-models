@@ -2,11 +2,11 @@
 title: "Pricing Security in Proof-of-Work Systems"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Levine"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2012.03706`, arXiv `2012.03706`, OpenAlex `W3115318028`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1698100` bytes, SHA-256 `bc1cc8134fac70f101ba95df9c6241e52502fb5597b1a0b8ea6c46206e533c08`) and full registry metadata snapshot (SHA-256 `b42be406656ab4c99b29f43d3e69454d539eb82a0590b177d8f91dc1fae3eebf`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2012.03706`, arXiv `2012.03706`, OpenAlex `W3115318028`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1698100` bytes, SHA-256 `bc1cc8134fac70f101ba95df9c6241e52502fb5597b1a0b8ea6c46206e533c08`) and full registry metadata snapshot (SHA-256 `b42be406656ab4c99b29f43d3e69454d539eb82a0590b177d8f91dc1fae3eebf`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

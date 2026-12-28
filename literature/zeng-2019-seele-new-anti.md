@@ -2,11 +2,11 @@
 title: "Seele's New Anti-ASIC Consensus Algorithm with Emphasis on Matrix Computation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Zheng"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1905.04565`, arXiv `1905.04565`, OpenAlex `W2944539888`). Inspected abstract and bibliographic scope (639 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `619605` bytes, SHA-256 `b7a4773ff5b740ae6cc8be4021d80d7e3b20058d6fdbdd67b83018cde0fddbb0`) and full registry metadata snapshot (SHA-256 `d5c31560b7069d0852953536482a2e2d85bcb936bb792900c508973cb2f04f70`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1905.04565`, arXiv `1905.04565`, OpenAlex `W2944539888`). Inspected abstract and bibliographic scope (639 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `619605` bytes, SHA-256 `b7a4773ff5b740ae6cc8be4021d80d7e3b20058d6fdbdd67b83018cde0fddbb0`) and full registry metadata snapshot (SHA-256 `d5c31560b7069d0852953536482a2e2d85bcb936bb792900c508973cb2f04f70`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

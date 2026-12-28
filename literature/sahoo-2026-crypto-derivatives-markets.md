@@ -2,11 +2,11 @@
 title: "Crypto Derivatives Markets: Price Discovery, Volatility Dynamics, Market Efficiency, and DeFi Risk: A Structural Analysis."
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Crypto Derivatives Markets: Price Discovery
 
 ## 1. Citation
 
-Sahoo, D. R., & Sahoo, V. D. (2026). *Crypto Derivatives Markets: Price Discovery, Volatility Dynamics, Market Efficiency, and DeFi Risk: A Structural Analysis.*. Zenodo (CERN European Organization for Nuclear Research). Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.20963323).
+Sahoo, D. R., & Sahoo, V. D. (2026). *Crypto Derivatives Markets: Price Discovery, Volatility Dynamics, Market Efficiency, and DeFi Risk: A Structural Analysis.*. Zenodo. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.20963323).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "sahoo-2026-crypto-derivatives-markets",
-  "type": "article-journal",
+  "type": "report",
   "title": "Crypto Derivatives Markets: Price Discovery, Volatility Dynamics, Market Efficiency, and DeFi Risk: A Structural Analysis.",
   "author": [
     {
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Sahoo"
     }
   ],
-  "container-title": "Zenodo (CERN European Organization for Nuclear Research)",
+  "publisher": "Zenodo",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.20963323`, OpenAlex `W7166292333`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `20` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `6260ef16122edafdcf0ebd73c451cf009aa44890366618b8916028febaa5318d`) are staged outside version control under gitignored `literature/downloads/metadata/sahoo-2026-crypto-derivatives-markets.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.20963323`, OpenAlex `W7166292333`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `20` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `6260ef16122edafdcf0ebd73c451cf009aa44890366618b8916028febaa5318d`) are staged outside version control under gitignored `literature/downloads/metadata/sahoo-2026-crypto-derivatives-markets.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

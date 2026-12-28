@@ -2,11 +2,11 @@
 title: "Open vs. Sealed: Auction Format Choice for Maximal Extractable Value"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Valitov"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2603.16333`, arXiv `2603.16333`, OpenAlex `W7138894207`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1377366` bytes, SHA-256 `29b154d79d91a32813172d6be9490c9dd158fedb5475bdd4ca1e64d96f712611`) and full registry metadata snapshot (SHA-256 `d880594c51b9113f1e45655cd074a122f016388e4faf8742fff21ca0a3ee1b3b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2603.16333`, arXiv `2603.16333`, OpenAlex `W7138894207`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1377366` bytes, SHA-256 `29b154d79d91a32813172d6be9490c9dd158fedb5475bdd4ca1e64d96f712611`) and full registry metadata snapshot (SHA-256 `d880594c51b9113f1e45655cd074a122f016388e4faf8742fff21ca0a3ee1b3b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

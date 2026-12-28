@@ -2,11 +2,11 @@
 title: "The role of measurement practices in the replicability of empirical findings"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The role of measurement practices in the re
 
 ## 1. Citation
 
-Böhm, C. M. (2026). *The role of measurement practices in the replicability of empirical findings*. Publication Server of Kaiserslautern University of Technology (Kaiserslautern University of Technology). Retrieved December 7, 2026, from [primary source](https://doi.org/10.26204/kluedo/13582).
+Böhm, C. M. (2026). *The role of measurement practices in the replicability of empirical findings* [Doctoral dissertation, RPTU Kaiserslautern-Landau]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.26204/kluedo/13582).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "b-2026-role-measurement-practices",
-  "type": "article-journal",
+  "type": "thesis",
   "title": "The role of measurement practices in the replicability of empirical findings",
   "author": [
     {
@@ -35,7 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "B\u00f6hm"
     }
   ],
-  "container-title": "Publication Server of Kaiserslautern University of Technology (Kaiserslautern University of Technology)",
+  "publisher": "RPTU Kaiserslautern-Landau",
+  "genre": "Doctoral dissertation",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.26204/kluedo/13582`, OpenAlex `W7212054642`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3450076` bytes, SHA-256 `8226baac590eedaa402b4fd5af4d3c268ceb60ea261af37ff61d57bd8b65b31a`) and full registry metadata snapshot (SHA-256 `adfd4e38a8f2e07396448ddb50758859f9d023f15f9daf7f2c78e3e95cd915fc`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.26204/kluedo/13582`, OpenAlex `W7212054642`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3450076` bytes, SHA-256 `8226baac590eedaa402b4fd5af4d3c268ceb60ea261af37ff61d57bd8b65b31a`) and full registry metadata snapshot (SHA-256 `adfd4e38a8f2e07396448ddb50758859f9d023f15f9daf7f2c78e3e95cd915fc`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

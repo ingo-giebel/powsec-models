@@ -2,11 +2,11 @@
 title: "BLOCKCHAIN TECHNOLOGY"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *BLOCKCHAIN TECHNOLOGY* within the Milestone
 
 ## 1. Citation
 
-PARVIN, N., Rathod, S., Raman, C. J., Mohammed, A. K., Vanguri, G. L. N., & SUKHI, D. Y. (2025). *BLOCKCHAIN TECHNOLOGY*. Zenodo (CERN European Organization for Nuclear Research). Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.17853661).
+Parvin, N., Rathod, S., Raman, C. J., Mohammed, A. K., Vanguri, G. L. N., & Sukhi, Y. (2025). *BLOCKCHAIN TECHNOLOGY*. Zenodo. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.17853661).
 
 ## 2. Canonical CSL-JSON
 
@@ -32,7 +32,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "author": [
     {
       "given": "N.",
-      "family": "PARVIN"
+      "family": "Parvin"
     },
     {
       "given": "Shrikat",
@@ -51,11 +51,11 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Vanguri"
     },
     {
-      "given": "Dr. Y",
-      "family": "SUKHI"
+      "given": "Y.",
+      "family": "Sukhi"
     }
   ],
-  "container-title": "Zenodo (CERN European Organization for Nuclear Research)",
+  "publisher": "Zenodo",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.17853661`, OpenAlex `W7111288427`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3758344` bytes, SHA-256 `ca799947a32bed32da98f81135bde388ed79faa88102e3b09b32efe21506cf30`) and full registry metadata snapshot (SHA-256 `ee8ffb55b2f55f1111d61f58a4cf3c3cd32831025353ceaaf54f23b85c9531d3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.17853661`, OpenAlex `W7111288427`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3758344` bytes, SHA-256 `ca799947a32bed32da98f81135bde388ed79faa88102e3b09b32efe21506cf30`) and full registry metadata snapshot (SHA-256 `ee8ffb55b2f55f1111d61f58a4cf3c3cd32831025353ceaaf54f23b85c9531d3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

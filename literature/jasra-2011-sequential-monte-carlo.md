@@ -2,11 +2,11 @@
 title: "Sequential Monte Carlo Methods for Option Pricing"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Sequential Monte Carlo Methods for Option P
 
 ## 1. Citation
 
-Jasra, A., & Moral, P. D. (2011). *Sequential Monte Carlo Methods for Option Pricing*. Stochastic Analysis and Applications. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/07362994.2011.548993).
+Jasra, A., & Del Moral, P. (2011). *Sequential Monte Carlo Methods for Option Pricing*. Stochastic Analysis and Applications. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/07362994.2011.548993).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Jasra"
     },
     {
-      "given": "Pierre Del",
-      "family": "Moral"
+      "given": "Pierre",
+      "family": "Del Moral"
     }
   ],
   "container-title": "Stochastic Analysis and Applications",
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/07362994.2011.548993`, arXiv `1005.4797`, OpenAlex `W2038064624`). Inspected abstract and bibliographic scope (1037 characters of registry abstract text; `42` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `315142` bytes, SHA-256 `988d1684e885520d923c52b43041d97a6ed44bb6d90614da7c1f4180590e0e77`) and full registry metadata snapshot (SHA-256 `5a161787a85e4e893064df1a2421526f73b0ee837e8a5507804ead43fd2f70ce`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/07362994.2011.548993`, arXiv `1005.4797`, OpenAlex `W2038064624`). Inspected abstract and bibliographic scope (1037 characters of registry abstract text; `42` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `315142` bytes, SHA-256 `988d1684e885520d923c52b43041d97a6ed44bb6d90614da7c1f4180590e0e77`) and full registry metadata snapshot (SHA-256 `5a161787a85e4e893064df1a2421526f73b0ee837e8a5507804ead43fd2f70ce`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

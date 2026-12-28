@@ -2,11 +2,11 @@
 title: "Foundations of Transaction Fee Mechanism Design"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Foundations of Transaction Fee Mechanism De
 
 ## 1. Citation
 
-Chung, H., & Shi, E. (2023). *Foundations of Transaction Fee Mechanism Design*. Society for Industrial and Applied Mathematics eBooks. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/1.9781611977554.ch150).
+Chung, H., & Shi, E. (2023). *Foundations of Transaction Fee Mechanism Design*. Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/1.9781611977554.ch150).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "chung-2023-foundations-transaction-fee",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Foundations of Transaction Fee Mechanism Design",
   "author": [
     {
@@ -39,7 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Shi"
     }
   ],
-  "container-title": "Society for Industrial and Applied Mathematics eBooks",
+  "container-title": "Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)",
+  "publisher": "Society for Industrial and Applied Mathematics",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +66,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/1.9781611977554.ch150`, arXiv `2111.03151`, OpenAlex `W3211582955`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `139` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `614718` bytes, SHA-256 `0ce551b3524d1f4df4113cee28c3f6ce1f31a1694cc9048c291e24b67a5f294e`) and full registry metadata snapshot (SHA-256 `e9b5975270db5ccc092e5a872960050977ee5c129a95adbb17910604cb582a6d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/1.9781611977554.ch150`, arXiv `2111.03151`, OpenAlex `W3211582955`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `139` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `614718` bytes, SHA-256 `0ce551b3524d1f4df4113cee28c3f6ce1f31a1694cc9048c291e24b67a5f294e`) and full registry metadata snapshot (SHA-256 `e9b5975270db5ccc092e5a872960050977ee5c129a95adbb17910604cb582a6d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

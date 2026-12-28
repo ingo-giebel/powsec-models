@@ -2,11 +2,11 @@
 title: "The Revaluation of Bitcoin Miners: Right Time, Right Place"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The Revaluation of Bitcoin Miners: Right Ti
 
 ## 1. Citation
 
-Borras, M. A. (2026). *The Revaluation of Bitcoin Miners: Right Time, Right Place*. Zenodo (CERN European Organization for Nuclear Research). Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.20475179).
+Borras, M. A. (2026). *The Revaluation of Bitcoin Miners: Right Time, Right Place*. Zenodo. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5281/zenodo.20475179).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "borras-2026-revaluation-bitcoin-miners",
-  "type": "article-journal",
+  "type": "report",
   "title": "The Revaluation of Bitcoin Miners: Right Time, Right Place",
   "author": [
     {
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Borras"
     }
   ],
-  "container-title": "Zenodo (CERN European Organization for Nuclear Research)",
+  "publisher": "Zenodo",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.20475179`, OpenAlex `W7162949074`). Inspected abstract and bibliographic scope (1064 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `365937` bytes, SHA-256 `18acb4c83663a1786e8f27b911fb1c55478754b72d8f33b7f7bd305062e5afa5`) and full registry metadata snapshot (SHA-256 `655fc04b1a9e8303b78f492669b8f018ebb27623eb58ec84990d5ce6469db61c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.20475179`, OpenAlex `W7162949074`). Inspected abstract and bibliographic scope (1064 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `365937` bytes, SHA-256 `18acb4c83663a1786e8f27b911fb1c55478754b72d8f33b7f7bd305062e5afa5`) and full registry metadata snapshot (SHA-256 `655fc04b1a9e8303b78f492669b8f018ebb27623eb58ec84990d5ce6469db61c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

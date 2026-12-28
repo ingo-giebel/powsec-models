@@ -2,11 +2,11 @@
 title: "Strong Federations: An Interoperable Blockchain Solution to Centralized Third-Party Risks"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Friedenbach"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1612.05491`, arXiv `1612.05491`, OpenAlex `W2576933313`). Inspected abstract and bibliographic scope (1059 characters of registry abstract text; `108` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `423854` bytes, SHA-256 `e9dbf9200a2334e4c9c93998789d16941f0f78e13181cb73eafcbd50657a7659`) and full registry metadata snapshot (SHA-256 `81d877a5b96b4937d506dc7dde1f7e9c03bfde3a8291e0459c823b0144e4b5b9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1612.05491`, arXiv `1612.05491`, OpenAlex `W2576933313`). Inspected abstract and bibliographic scope (1059 characters of registry abstract text; `108` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `423854` bytes, SHA-256 `e9dbf9200a2334e4c9c93998789d16941f0f78e13181cb73eafcbd50657a7659`) and full registry metadata snapshot (SHA-256 `81d877a5b96b4937d506dc7dde1f7e9c03bfde3a8291e0459c823b0144e4b5b9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

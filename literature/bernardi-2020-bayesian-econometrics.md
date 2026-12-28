@@ -2,11 +2,11 @@
 title: "Bayesian Econometrics"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Bayesian Econometrics* within the Milestone
 
 ## 1. Citation
 
-Bernardi, M., Grassi, S., & Ravazzolo, F. (2020). *Bayesian Econometrics*. MDPI eBooks. Retrieved December 7, 2026, from [primary source](https://doi.org/10.3390/books978-3-03943-786-3).
+Bernardi, M., Grassi, S., & Ravazzolo, F. (2020). *Bayesian Econometrics*. MDPI. Retrieved December 7, 2026, from [primary source](https://doi.org/10.3390/books978-3-03943-786-3).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Ravazzolo"
     }
   ],
-  "container-title": "MDPI eBooks",
+  "publisher": "MDPI",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.3390/books978-3-03943-786-3`, OpenAlex `W4211209003`). Inspected abstract and bibliographic scope (1062 characters of registry abstract text; `1` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `c2803e27c7fd70a0cb1bee31d80db766cb05e2f2adcf18fc6e3c8440403bb874`) are staged outside version control under gitignored `literature/downloads/metadata/bernardi-2020-bayesian-econometrics.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.3390/books978-3-03943-786-3`, OpenAlex `W4211209003`). Inspected abstract and bibliographic scope (1062 characters of registry abstract text; `1` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `c2803e27c7fd70a0cb1bee31d80db766cb05e2f2adcf18fc6e3c8440403bb874`) are staged outside version control under gitignored `literature/downloads/metadata/bernardi-2020-bayesian-econometrics.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

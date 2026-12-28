@@ -2,11 +2,11 @@
 title: "The Evolution of Blockchain: from Lit to Dark"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -18,7 +18,7 @@ This record registers and evaluates *The Evolution of Blockchain: from Lit to Da
 
 ## 1. Citation
 
-Capponi, A., Jia, R., & Wang, Y. (2022). *The Evolution of Blockchain: from Lit to Dark*. arXiv Preprint (2202.05779). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2202.05779), DOI [10.48550/arxiv.2202.05779](https://doi.org/10.48550/arxiv.2202.05779).
+Capponi, A., Jia, R., & Wang, Y. (2022). *The Evolution of Blockchain: from Lit to Dark*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2202.05779), DOI [10.48550/arxiv.2202.05779](https://doi.org/10.48550/arxiv.2202.05779).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wang"
     }
   ],
-  "container-title": "arXiv Preprint (2202.05779)",
+  "publisher": "arXiv",
+  "number": "arXiv:2202.05779",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +70,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2202.05779`, arXiv `2202.05779`). Inspected abstract and bibliographic scope (897 characters of registry abstract text; `43` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `841102` bytes, SHA-256 `1719866e596843ee9a498e7b49bf0a68106f3cb0e9bdc869d14c43954cee6cd9`) and full registry metadata snapshot (SHA-256 `24b0a128027a554bbdb5f37542479f2656c6ac68b63dc85a3f268364b5e23c02`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2202.05779`, arXiv `2202.05779`). Inspected abstract and bibliographic scope (897 characters of registry abstract text; `43` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `841102` bytes, SHA-256 `1719866e596843ee9a498e7b49bf0a68106f3cb0e9bdc869d14c43954cee6cd9`) and full registry metadata snapshot (SHA-256 `24b0a128027a554bbdb5f37542479f2656c6ac68b63dc85a3f268364b5e23c02`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

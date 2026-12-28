@@ -2,11 +2,11 @@
 title: "Understand Waiting Time in Transaction Fee Mechanism: An Interdisciplinary Perspective"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Understand Waiting Time in Transaction Fee 
 
 ## 1. Citation
 
-Zhang, L., & Zhang, F. (2023). *Understand Waiting Time in Transaction Fee Mechanism: An Interdisciplinary Perspective*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2305.02552).
+Zhang, L., & Zhang, F. (2023). *Understand Waiting Time in Transaction Fee Mechanism: An Interdisciplinary Perspective*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2305.02552).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Zhang"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2305.02552`, arXiv `2305.02552`, OpenAlex `W4372272941`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `33` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `11323298` bytes, SHA-256 `56a6df848d0eb85044c06e9545d731b9b5a71c253df269046c6b89b26d88cfbd`) and full registry metadata snapshot (SHA-256 `50d1dc5d3894af57e3d8df1bdcc62e582b0f3fe9794d2c1b72c34f1471d55e65`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2305.02552`, arXiv `2305.02552`, OpenAlex `W4372272941`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `33` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `11323298` bytes, SHA-256 `56a6df848d0eb85044c06e9545d731b9b5a71c253df269046c6b89b26d88cfbd`) and full registry metadata snapshot (SHA-256 `50d1dc5d3894af57e3d8df1bdcc62e582b0f3fe9794d2c1b72c34f1471d55e65`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

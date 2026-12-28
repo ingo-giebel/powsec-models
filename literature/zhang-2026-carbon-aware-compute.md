@@ -2,11 +2,11 @@
 title: "Carbon-Aware Compute--Power Scheduling for AI Data Centers with Microgrid Prosumer Operations"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Sun"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2605.03751`, arXiv `2605.03751`, OpenAlex `W7160443609`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `536912` bytes, SHA-256 `310a200c9c6f3b1a9d8319ff853919e46b66a2d5a0edffa0e4e2a299e965fd86`) and full registry metadata snapshot (SHA-256 `50d8ca2d757f038059536040ba0a9d75be546a8e2047e8fb2774b3979ec5d153`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2605.03751`, arXiv `2605.03751`, OpenAlex `W7160443609`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `536912` bytes, SHA-256 `310a200c9c6f3b1a9d8319ff853919e46b66a2d5a0edffa0e4e2a299e965fd86`) and full registry metadata snapshot (SHA-256 `50d8ca2d757f038059536040ba0a9d75be546a8e2047e8fb2774b3979ec5d153`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

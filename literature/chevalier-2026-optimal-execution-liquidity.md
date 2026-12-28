@@ -2,11 +2,11 @@
 title: "Optimal Execution under Liquidity Uncertainty"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Optimal Execution under Liquidity Uncertain
 
 ## 1. Citation
 
-Chevalier, E., Hafsi, Y., Vath, V. L., & Pulido, S. (2026). *Optimal Execution under Liquidity Uncertainty*. SIAM Journal on Financial Mathematics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/25m1772952).
+Chevalier, E., Hafsi, Y., Ly Vath, V., & Pulido, S. (2026). *Optimal Execution under Liquidity Uncertainty*. SIAM Journal on Financial Mathematics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/25m1772952).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Hafsi"
     },
     {
-      "given": "Vathana Ly",
-      "family": "Vath"
+      "given": "Vathana",
+      "family": "Ly Vath"
     },
     {
       "given": "Sergio",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/25m1772952`, arXiv `2506.11813`, OpenAlex `W4414565288`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `958738` bytes, SHA-256 `9de29f27c5846b80e4b7d887046caa57f6d08b38bd36014f95cd3213b94edbae`) and full registry metadata snapshot (SHA-256 `7ec2ee676eeea5eee95dc42d41242698d5a203dfdd2d1eb13931af6b9b889631`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/25m1772952`, arXiv `2506.11813`, OpenAlex `W4414565288`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `958738` bytes, SHA-256 `9de29f27c5846b80e4b7d887046caa57f6d08b38bd36014f95cd3213b94edbae`) and full registry metadata snapshot (SHA-256 `7ec2ee676eeea5eee95dc42d41242698d5a203dfdd2d1eb13931af6b9b889631`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

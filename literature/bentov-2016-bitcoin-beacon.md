@@ -2,11 +2,11 @@
 title: "Bitcoin Beacon"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Zuckerman"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1605.04559`, arXiv `1605.04559`, OpenAlex `W4394669279`). Inspected abstract and bibliographic scope (755 characters of registry abstract text; `46` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `361340` bytes, SHA-256 `6a258d02f7fe8aa68478a523afbf7e7bc03433f32c19db3989b0f9414144a5b7`) and full registry metadata snapshot (SHA-256 `87424e92fffcb2f8df93d89a1b69d657968f10728eebb4f295f660e108f86227`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1605.04559`, arXiv `1605.04559`, OpenAlex `W4394669279`). Inspected abstract and bibliographic scope (755 characters of registry abstract text; `46` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `361340` bytes, SHA-256 `6a258d02f7fe8aa68478a523afbf7e7bc03433f32c19db3989b0f9414144a5b7`) and full registry metadata snapshot (SHA-256 `87424e92fffcb2f8df93d89a1b69d657968f10728eebb4f295f660e108f86227`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Decentralized Finance: Protocols, Risks, and Governance"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Sethuraman"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2312.01018`, arXiv `2312.01018`, OpenAlex `W4389363325`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `698221` bytes, SHA-256 `7e36c9ac314821204a838e55045a3332bc56aa2d4f7538a9437e5f36a1cdd312`) and full registry metadata snapshot (SHA-256 `1ec3d7bda47bc7241610440c103c362cf736fa582911b027511e159b00f922b4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2312.01018`, arXiv `2312.01018`, OpenAlex `W4389363325`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `698221` bytes, SHA-256 `7e36c9ac314821204a838e55045a3332bc56aa2d4f7538a9437e5f36a1cdd312`) and full registry metadata snapshot (SHA-256 `1ec3d7bda47bc7241610440c103c362cf736fa582911b027511e159b00f922b4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

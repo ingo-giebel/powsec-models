@@ -2,11 +2,11 @@
 title: "Volmageddon and the Failure of Short Volatility Products"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Volmageddon and the Failure of Short Volati
 
 ## 1. Citation
 
-Augustin, P., Cheng, I., & Bergen, L. V. d. (2021). *Volmageddon and the Failure of Short Volatility Products*. Financial Analysts Journal. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/0015198x.2021.1913040).
+Augustin, P., Cheng, I.-H., & Van den Bergen, L. (2021). *Volmageddon and the Failure of Short Volatility Products*. Financial Analysts Journal. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1080/0015198x.2021.1913040).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Cheng"
     },
     {
-      "given": "Ludovic Van den",
-      "family": "Bergen"
+      "given": "Ludovic",
+      "family": "Van den Bergen"
     }
   ],
   "container-title": "Financial Analysts Journal",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/0015198x.2021.1913040`, OpenAlex `W3164443293`). Inspected abstract and bibliographic scope (607 characters of registry abstract text; `25` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b8429204312ec861c1f79d458da1a313e5dc53eafda4dfdd730932701bbb0066`) are staged outside version control under gitignored `literature/downloads/metadata/augustin-2021-volmageddon-failure-short.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1080/0015198x.2021.1913040`, OpenAlex `W3164443293`). Inspected abstract and bibliographic scope (607 characters of registry abstract text; `25` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b8429204312ec861c1f79d458da1a313e5dc53eafda4dfdd730932701bbb0066`) are staged outside version control under gitignored `literature/downloads/metadata/augustin-2021-volmageddon-failure-short.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

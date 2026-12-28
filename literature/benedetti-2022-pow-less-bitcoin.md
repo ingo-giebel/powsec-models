@@ -2,11 +2,11 @@
 title: "A PoW-less Bitcoin with Certified Byzantine Consensus"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *A PoW-less Bitcoin with Certified Byzantine
 
 ## 1. Citation
 
-Benedetti, M., Sclavis, F. D., Favorito, M., Galano, G., Giammusso, S., Muci, A., & Nardelli, M. (2022). *A PoW-less Bitcoin with Certified Byzantine Consensus*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2207.06870).
+Benedetti, M., De Sclavis, F., Favorito, M., Galano, G., Giammusso, S., Muci, A., & Nardelli, M. (2022). *A PoW-less Bitcoin with Certified Byzantine Consensus*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2207.06870).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Benedetti"
     },
     {
-      "given": "Francesco De",
-      "family": "Sclavis"
+      "given": "Francesco",
+      "family": "De Sclavis"
     },
     {
       "given": "Marco",
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Nardelli"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -85,7 +85,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2207.06870`, arXiv `2207.06870`, OpenAlex `W4285596389`). Inspected abstract and bibliographic scope (720 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1183374` bytes, SHA-256 `d867a7e3144f7d339c573555ad48ae88f48eaf8b022de6f2b065f2f4d65dd67f`) and full registry metadata snapshot (SHA-256 `666dce1fc10f1378d384cdc4bc6586191fd6503e2de2e2eb8fd8bd5eaa6c9a8d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2207.06870`, arXiv `2207.06870`, OpenAlex `W4285596389`). Inspected abstract and bibliographic scope (720 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1183374` bytes, SHA-256 `d867a7e3144f7d339c573555ad48ae88f48eaf8b022de6f2b065f2f4d65dd67f`) and full registry metadata snapshot (SHA-256 `666dce1fc10f1378d384cdc4bc6586191fd6503e2de2e2eb8fd8bd5eaa6c9a8d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

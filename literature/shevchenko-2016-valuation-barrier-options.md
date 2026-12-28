@@ -2,11 +2,11 @@
 title: "Valuation of barrier options using sequential Monte Carlo"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Valuation of barrier options using sequenti
 
 ## 1. Citation
 
-Shevchenko, P. V., & Moral, P. D. (2016). *Valuation of barrier options using sequential Monte Carlo*. The Journal of Computational Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.21314/jcf.2016.324).
+Shevchenko, P. V., & Del Moral, P. (2016). *Valuation of barrier options using sequential Monte Carlo*. The Journal of Computational Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.21314/jcf.2016.324).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Shevchenko"
     },
     {
-      "given": "Pierre Del",
-      "family": "Moral"
+      "given": "Pierre",
+      "family": "Del Moral"
     }
   ],
   "container-title": "The Journal of Computational Finance",
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.21314/jcf.2016.324`, arXiv `1405.5294`, OpenAlex `W3105258611`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `14` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `459890` bytes, SHA-256 `1a569f83bdb3b250153bf2790ce1ba8ebae1b5743963144c7959f34ccca12478`) and full registry metadata snapshot (SHA-256 `9641fd0d39d73ab278576d559464f1bb910743b0c93b2443cca00e88ff491070`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.21314/jcf.2016.324`, arXiv `1405.5294`, OpenAlex `W3105258611`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `14` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `459890` bytes, SHA-256 `1a569f83bdb3b250153bf2790ce1ba8ebae1b5743963144c7959f34ccca12478`) and full registry metadata snapshot (SHA-256 `9641fd0d39d73ab278576d559464f1bb910743b0c93b2443cca00e88ff491070`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

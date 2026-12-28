@@ -2,11 +2,11 @@
 title: "A Blockchain based Witness Model for Trustworthy Cloud Service Level Agreement Enforcement"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *A Blockchain based Witness Model for Trustw
 
 ## 1. Citation
 
-Zhou, H., Ouyang, X., Ren, Z., Su, J., Laat, C. d., & Zhao, Z. (2019). *A Blockchain based Witness Model for Trustworthy Cloud Service Level Agreement Enforcement*. IEEE Conference on Computer Communications (INFOCOM). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/infocom.2019.8737580).
+Zhou, H., Ouyang, X., Ren, Z., Su, J., de Laat, C. T. A. M., & Zhao, Z. (2019). *A Blockchain based Witness Model for Trustworthy Cloud Service Level Agreement Enforcement*. IEEE Conference on Computer Communications (INFOCOM). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/infocom.2019.8737580).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,8 +47,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Su"
     },
     {
-      "given": "C.T.A.M. de",
-      "family": "Laat"
+      "given": "C. T. A. M.",
+      "family": "de Laat"
     },
     {
       "given": "Zhiming",
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/infocom.2019.8737580`, OpenAlex `W2919781810`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `103` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `884856` bytes, SHA-256 `7bf3fd1f8aa38a5b769c25848ef57090ef27193a26b09db12f1f2f6a0db9e348`) and full registry metadata snapshot (SHA-256 `1488111697fb77a97b50b4f8ec4ac625d629e3f53462db8eb985ce8552a03800`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/infocom.2019.8737580`, OpenAlex `W2919781810`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `103` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `884856` bytes, SHA-256 `7bf3fd1f8aa38a5b769c25848ef57090ef27193a26b09db12f1f2f6a0db9e348`) and full registry metadata snapshot (SHA-256 `1488111697fb77a97b50b4f8ec4ac625d629e3f53462db8eb985ce8552a03800`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

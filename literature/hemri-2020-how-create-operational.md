@@ -2,11 +2,11 @@
 title: "How to create an operational multi-model of seasonal forecasts?"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *How to create an operational multi-model of
 
 ## 1. Citation
 
-Hemri, S., Bhend, J., Liniger, M. A., Manzanas, R., Siegert, S., Stephenson, D. B., ... Gutiérrez, J. M. (2020). *How to create an operational multi-model of seasonal forecasts?*. Climate Dynamics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1007/s00382-020-05314-2).
+Hemri, S., Bhend, J., Liniger, M. A., Manzanas, R., Siegert, S., Stephenson, D. B., Gutiérrez, J. M., Brookshaw, A., & Doblas-Reyes, F. J. (2020). *How to create an operational multi-model of seasonal forecasts?*. Climate Dynamics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1007/s00382-020-05314-2).
 
 ## 2. Canonical CSL-JSON
 
@@ -93,7 +93,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/s00382-020-05314-2`, OpenAlex `W3035936220`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `44` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `7651131` bytes, SHA-256 `99009f12ecee99524dfd39d3e24305922037e7a5b2dce9f25528587ea64f8610`) and full registry metadata snapshot (SHA-256 `b5b86b776f2916dffec469cd84977d9ff97c57e6e19a6d291af6ce924d945c2c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/s00382-020-05314-2`, OpenAlex `W3035936220`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `44` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `7651131` bytes, SHA-256 `99009f12ecee99524dfd39d3e24305922037e7a5b2dce9f25528587ea64f8610`) and full registry metadata snapshot (SHA-256 `b5b86b776f2916dffec469cd84977d9ff97c57e6e19a6d291af6ce924d945c2c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

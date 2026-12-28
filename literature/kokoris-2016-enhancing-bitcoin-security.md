@@ -2,11 +2,11 @@
 title: "Enhancing Bitcoin Security and Performance with Strong Consistency via Collective Signing"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Ford"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1602.06997`, arXiv `1602.06997`, OpenAlex `W2281208003`). Inspected abstract and bibliographic scope (1158 characters of registry abstract text; `423` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `572985` bytes, SHA-256 `53646e777cd1f62ca33143b899d846f4abf229fae8905cfecc698c0551c2d4a7`) and full registry metadata snapshot (SHA-256 `412f8f52e42d4a96e53231d82ea1c259ce15a56c3359ebf0707ea02e5b4b4035`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1602.06997`, arXiv `1602.06997`, OpenAlex `W2281208003`). Inspected abstract and bibliographic scope (1158 characters of registry abstract text; `423` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `572985` bytes, SHA-256 `53646e777cd1f62ca33143b899d846f4abf229fae8905cfecc698c0551c2d4a7`) and full registry metadata snapshot (SHA-256 `412f8f52e42d4a96e53231d82ea1c259ce15a56c3359ebf0707ea02e5b4b4035`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

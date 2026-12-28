@@ -2,11 +2,11 @@
 title: "Decentralization in Bitcoin and Ethereum Networks"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Decentralization in Bitcoin and Ethereum Ne
 
 ## 1. Citation
 
-Gencer, A. E., Basu, S., Eyal, I., Renesse, R. v., & Sirer, E. G. (2018). *Decentralization in Bitcoin and Ethereum Networks*. Lecture notes in computer science. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1007/978-3-662-58387-6_24).
+Gencer, A. E., Basu, S., Eyal, I., van Renesse, R., & Sirer, E. G. (2018). *Decentralization in Bitcoin and Ethereum Networks*. Lecture notes in computer science. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1007/978-3-662-58387-6_24).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,8 +43,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Eyal"
     },
     {
-      "given": "Robbert van",
-      "family": "Renesse"
+      "given": "Robbert",
+      "family": "van Renesse"
     },
     {
       "given": "Emin G\u00fcn",
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-662-58387-6_24`, arXiv `1801.03998`, OpenAlex `W2783808332`). Inspected registry bibliographic record, venue classification, and citation metadata (`551` recorded citations at verification). A verified local artifact (`application/pdf`, `1190996` bytes, SHA-256 `bc66c9f9750813f61dc6950b2cb62713c8f200d63dc92cb440b0549c6e9d0132`) and full registry metadata snapshot (SHA-256 `2a129f11369c452120e0da04b842a9d22ac99303086d5271c8c777363f6a8c54`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-662-58387-6_24`, arXiv `1801.03998`, OpenAlex `W2783808332`). Inspected registry bibliographic record, venue classification, and citation metadata (`551` recorded citations at verification). A verified local artifact (`application/pdf`, `1190996` bytes, SHA-256 `bc66c9f9750813f61dc6950b2cb62713c8f200d63dc92cb440b0549c6e9d0132`) and full registry metadata snapshot (SHA-256 `2a129f11369c452120e0da04b842a9d22ac99303086d5271c8c777363f6a8c54`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

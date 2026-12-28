@@ -2,11 +2,11 @@
 title: "A Structural Analysis of Bitcoin Cash's Emergency Difficulty Adjustment Algorithm"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *A Structural Analysis of Bitcoin Cash's Eme
 
 ## 1. Citation
 
-Aggarwal, V., & Tan, Y. (2019). *A Structural Analysis of Bitcoin Cash's Emergency Difficulty Adjustment Algorithm*. SSRN Electronic Journal. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3383739).
+Aggarwal, V., & Tan, Y. (2019). *A Structural Analysis of Bitcoin Cash's Emergency Difficulty Adjustment Algorithm*. SSRN. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3383739).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Tan"
     }
   ],
-  "container-title": "SSRN Electronic Journal",
+  "publisher": "SSRN",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3383739`, OpenAlex `W2997967831`). Inspected registry bibliographic record, venue classification, and citation metadata (`12` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `67ae26f16543c30ffe3e24f47e96f9d1f0c6fcbc389de109dd0b3ac454bea25d`) are staged outside version control under gitignored `literature/downloads/metadata/aggarwal-2019-structural-analysis-bitcoin.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3383739`, OpenAlex `W2997967831`). Inspected registry bibliographic record, venue classification, and citation metadata (`12` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `67ae26f16543c30ffe3e24f47e96f9d1f0c6fcbc389de109dd0b3ac454bea25d`) are staged outside version control under gitignored `literature/downloads/metadata/aggarwal-2019-structural-analysis-bitcoin.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

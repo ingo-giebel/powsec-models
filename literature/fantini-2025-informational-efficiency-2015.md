@@ -2,11 +2,11 @@
 title: "Informational Efficiency in Cryptocurrency Markets: A Bibliometric and Thematic Literature Review (2015–2024)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Fantini"
     },
     {
-      "given": "Jinyuan",
+      "given": "Joy",
       "family": "Jia"
     },
     {
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1111/joes.70015`, OpenAlex `W4414291787`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `11` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b645d9f90e412a327174e4b54830b305d99106031e248b9da8a4a37227830711`) are staged outside version control under gitignored `literature/downloads/metadata/fantini-2025-informational-efficiency-2015.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1111/joes.70015`, OpenAlex `W4414291787`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `11` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b645d9f90e412a327174e4b54830b305d99106031e248b9da8a4a37227830711`) are staged outside version control under gitignored `literature/downloads/metadata/fantini-2025-informational-efficiency-2015.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "The Viability of Blockchain Markets under Discrete Clearing and Paid Priority"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Drissi"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2605.17425`, arXiv `2605.17425`, OpenAlex `W7161718588`). Inspected abstract and bibliographic scope (941 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2098911` bytes, SHA-256 `8ee2a1fe8dfc099ed03eee1fbe21d494cca6096880a61fcf0f2f2840e24aca5a`) and full registry metadata snapshot (SHA-256 `9d78acd226bb0bc7c39e26cfd19c358bbc6186fd53dfc895ec5e2e4d3e830f19`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2605.17425`, arXiv `2605.17425`, OpenAlex `W7161718588`). Inspected abstract and bibliographic scope (941 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2098911` bytes, SHA-256 `8ee2a1fe8dfc099ed03eee1fbe21d494cca6096880a61fcf0f2f2840e24aca5a`) and full registry metadata snapshot (SHA-256 `9d78acd226bb0bc7c39e26cfd19c358bbc6186fd53dfc895ec5e2e4d3e830f19`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

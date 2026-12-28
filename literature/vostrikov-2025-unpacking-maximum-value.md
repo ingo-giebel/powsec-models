@@ -2,11 +2,11 @@
 title: "Unpacking Maximum Extractable Value on Polygon: A Study on Atomic Arbitrage"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Unpacking Maximum Extractable Value on Poly
 
 ## 1. Citation
 
-Vostrikov, D., Madhwal, Y., Seoev, A., Smirnova, A., & Yanovich, Y. (2025). *Unpacking Maximum Extractable Value on Polygon: A Study on Atomic Arbitrage*. IEEE International Conference on Blockchain and Cryptocurrency (ICBC). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/icbc64466.2025.11185092).
+Vostrikov, D., Madhwal, Y., Seoev, A., Smirnova, A., Yanovich, Y., Smirnov, A., & Gorgadze, V. (2025). *Unpacking Maximum Extractable Value on Polygon: A Study on Atomic Arbitrage*. IEEE International Conference on Blockchain and Cryptocurrency (ICBC). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/icbc64466.2025.11185092).
 
 ## 2. Canonical CSL-JSON
 
@@ -49,6 +49,14 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     {
       "given": "Yury",
       "family": "Yanovich"
+    },
+    {
+      "given": "Alexey",
+      "family": "Smirnov"
+    },
+    {
+      "given": "Vladimir",
+      "family": "Gorgadze"
     }
   ],
   "container-title": "IEEE International Conference on Blockchain and Cryptocurrency (ICBC)",
@@ -77,7 +85,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/icbc64466.2025.11185092`, arXiv `2508.21473`, OpenAlex `W4414909451`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `6` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `472990` bytes, SHA-256 `0abdb3ff978f36a3cb4add3d5fe44f8754ccc1c633861f1735efca16bc8e57c5`) and full registry metadata snapshot (SHA-256 `9ebe0199cabd74def5619cddb39e7743ae241a075b1ba20dd5a720d23720324d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/icbc64466.2025.11185092`, arXiv `2508.21473`, OpenAlex `W4414909451`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `6` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `472990` bytes, SHA-256 `0abdb3ff978f36a3cb4add3d5fe44f8754ccc1c633861f1735efca16bc8e57c5`) and full registry metadata snapshot (SHA-256 `9ebe0199cabd74def5619cddb39e7743ae241a075b1ba20dd5a720d23720324d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

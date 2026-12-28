@@ -2,11 +2,11 @@
 title: "Backtesting Value-at-Risk and Expected Shortfall in the Presence of Estimation Error"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Backtesting Value-at-Risk and Expected Shor
 
 ## 1. Citation
 
-Barendse, S., Kole, E., & Dijk, D. J. v. (2021). *Backtesting Value-at-Risk and Expected Shortfall in the Presence of Estimation Error*. Journal of Financial Econometrics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1093/jjfinec/nbab008).
+Barendse, S., Kole, E., & van Dijk, D. J. C. (2021). *Backtesting Value-at-Risk and Expected Shortfall in the Presence of Estimation Error*. Journal of Financial Econometrics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1093/jjfinec/nbab008).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,8 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Kole"
     },
     {
-      "given": "Dick J.C. van",
-      "family": "Dijk"
+      "given": "Dick J. C.",
+      "family": "van Dijk"
     }
   ],
   "container-title": "Journal of Financial Econometrics",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/jjfinec/nbab008`, OpenAlex `W3121180509`). Inspected abstract and bibliographic scope (1190 characters of registry abstract text; `39` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `fe9968cd925c2350a74e191358c8b43aa20638e9502237f9960aa8a1c9e067cd`) are staged outside version control under gitignored `literature/downloads/metadata/barendse-2021-backtesting-value-risk.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/jjfinec/nbab008`, OpenAlex `W3121180509`). Inspected abstract and bibliographic scope (1190 characters of registry abstract text; `39` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `fe9968cd925c2350a74e191358c8b43aa20638e9502237f9960aa8a1c9e067cd`) are staged outside version control under gitignored `literature/downloads/metadata/barendse-2021-backtesting-value-risk.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

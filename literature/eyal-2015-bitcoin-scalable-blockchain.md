@@ -2,11 +2,11 @@
 title: "Bitcoin-NG: A Scalable Blockchain Protocol"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Bitcoin-NG: A Scalable Blockchain Protocol*
 
 ## 1. Citation
 
-Eyal, I., Gencer, A. E., Sirer, E. G., & Renesse, R. v. (2015). *Bitcoin-NG: A Scalable Blockchain Protocol*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.1510.02037).
+Eyal, I., Gencer, A. E., Sirer, E. G., & van Renesse, R. (2015). *Bitcoin-NG: A Scalable Blockchain Protocol*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.1510.02037).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,11 +43,11 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Sirer"
     },
     {
-      "given": "Robbert van",
-      "family": "Renesse"
+      "given": "Robbert",
+      "family": "van Renesse"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1510.02037`, arXiv `1510.02037`, OpenAlex `W2181397138`). Inspected abstract and bibliographic scope (1134 characters of registry abstract text; `951` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1745116` bytes, SHA-256 `2784750834813f2e8081aaebd536dc19a6d307255631196bcac875563c761ee4`) and full registry metadata snapshot (SHA-256 `7a63a3a2e3b6c88a69c6af731dd6f549a491cf806427833e052fe8cad164b1fe`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1510.02037`, arXiv `1510.02037`, OpenAlex `W2181397138`). Inspected abstract and bibliographic scope (1134 characters of registry abstract text; `951` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1745116` bytes, SHA-256 `2784750834813f2e8081aaebd536dc19a6d307255631196bcac875563c761ee4`) and full registry metadata snapshot (SHA-256 `7a63a3a2e3b6c88a69c6af731dd6f549a491cf806427833e052fe8cad164b1fe`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

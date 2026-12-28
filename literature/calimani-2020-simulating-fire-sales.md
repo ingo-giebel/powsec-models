@@ -2,11 +2,11 @@
 title: "Simulating Fire Sales in a System of Banks and Asset Managers"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Simulating Fire Sales in a System of Banks 
 
 ## 1. Citation
 
-Calimani, S., Hałaj, G., & Żochowski, D. (2020). *Simulating Fire Sales in a System of Banks and Asset Managers*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2866/191320).
+Calimani, S., Hałaj, G., & Żochowski, D. (2020). *Simulating Fire Sales in a System of Banks and Asset Managers* (ECB Working Paper Series No. 2373). European Central Bank. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2866/191320).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,9 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Żochowski"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "collection-title": "ECB Working Paper Series",
+  "number": "2373",
+  "publisher": "European Central Bank",
   "genre": "Working paper",
   "issued": {
     "date-parts": [
@@ -70,7 +72,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2866/191320`, OpenAlex `W3176433401`). Inspected abstract and bibliographic scope (985 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1258898` bytes, SHA-256 `c7cb40426f74a07ddd5683e36f5cbb2bc97a2668d291c2251cf4b2213485367e`) and full registry metadata snapshot (SHA-256 `c3e643f090a8dd16664eba1bfab2323d0a3832a8ffc61317eb67cd797e88462c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2866/191320`, OpenAlex `W3176433401`). Inspected abstract and bibliographic scope (985 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1258898` bytes, SHA-256 `c7cb40426f74a07ddd5683e36f5cbb2bc97a2668d291c2251cf4b2213485367e`) and full registry metadata snapshot (SHA-256 `c3e643f090a8dd16664eba1bfab2323d0a3832a8ffc61317eb67cd797e88462c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

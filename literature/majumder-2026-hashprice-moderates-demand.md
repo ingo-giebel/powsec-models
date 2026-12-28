@@ -2,11 +2,11 @@
 title: "Hashprice moderates the electricity demand response of Bitcoin miners"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Majumder"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.00587`, arXiv `2606.00587`, OpenAlex `W7163189843`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1519352` bytes, SHA-256 `aecdb079b18f102f2658a31a0e1aa43246f7b6f7b0f7154e08ff36698d7c42d9`) and full registry metadata snapshot (SHA-256 `811f5239b3d482f690aaaa395fa94a5c3cfbc5aa7f077d5a664707ba826198ed`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.00587`, arXiv `2606.00587`, OpenAlex `W7163189843`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1519352` bytes, SHA-256 `aecdb079b18f102f2658a31a0e1aa43246f7b6f7b0f7154e08ff36698d7c42d9`) and full registry metadata snapshot (SHA-256 `811f5239b3d482f690aaaa395fa94a5c3cfbc5aa7f077d5a664707ba826198ed`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

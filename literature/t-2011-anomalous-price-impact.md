@@ -2,11 +2,11 @@
 title: "Anomalous Price Impact and the Critical Nature of Liquidity in Financial Markets"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Anomalous Price Impact and the Critical Nat
 
 ## 1. Citation
 
-Tóth, B., Lempérière, Y., Deremble, C., Lataillade, J. d., Kockelkoren, J., & Bouchaud, J. P. (2011). *Anomalous Price Impact and the Critical Nature of Liquidity in Financial Markets*. Physical Review X. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1103/physrevx.1.021006).
+Tóth, B., Lempérière, Y., Deremble, C., de Lataillade, J., Kockelkoren, J., & Bouchaud, J. P. (2011). *Anomalous Price Impact and the Critical Nature of Liquidity in Financial Markets*. Physical Review X. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1103/physrevx.1.021006).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,8 +43,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Deremble"
     },
     {
-      "given": "Joachim de",
-      "family": "Lataillade"
+      "given": "Joachim",
+      "family": "de Lataillade"
     },
     {
       "given": "Julien",
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1103/physrevx.1.021006`, arXiv `1105.1694`, OpenAlex `W1899504783`). Inspected abstract and bibliographic scope (220 characters of registry abstract text; `319` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `04d2e2cb2ffc7b0bf3ed73681c15a0ab575747e25e117256ac3352d281ab48e2`) are staged outside version control under gitignored `literature/downloads/metadata/t-2011-anomalous-price-impact.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1103/physrevx.1.021006`, arXiv `1105.1694`, OpenAlex `W1899504783`). Inspected abstract and bibliographic scope (220 characters of registry abstract text; `319` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `04d2e2cb2ffc7b0bf3ed73681c15a0ab575747e25e117256ac3352d281ab48e2`) are staged outside version control under gitignored `literature/downloads/metadata/t-2011-anomalous-price-impact.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

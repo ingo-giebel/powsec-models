@@ -2,11 +2,11 @@
 title: "Study of the impact of non-determinism on numerical reproducibility and debugging at the exascale"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Study of the impact of non-determinism on n
 
 ## 1. Citation
 
-Chapp, D. (2017). *Study of the impact of non-determinism on numerical reproducibility and debugging at the exascale*. Library, Museums and Press - UDSpace (University of Delaware). Retrieved December 7, 2026, from [primary source](https://doi.org/10.58088/1svd-2v91).
+Chapp, D. (2017). *Study of the impact of non-determinism on numerical reproducibility and debugging at the exascale* [Master's thesis, University of Delaware]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.58088/1svd-2v91).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "chapp-2017-study-impact-non",
-  "type": "article-journal",
+  "type": "thesis",
   "title": "Study of the impact of non-determinism on numerical reproducibility and debugging at the exascale",
   "author": [
     {
@@ -35,7 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Chapp"
     }
   ],
-  "container-title": "Library, Museums and Press - UDSpace (University of Delaware)",
+  "publisher": "University of Delaware",
+  "genre": "Master's thesis",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.58088/1svd-2v91`, OpenAlex `W3000697708`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `95db76620d75e5c0bb0176086467c6dbbb8d467700decff510770bbf8cc170f1`) are staged outside version control under gitignored `literature/downloads/metadata/chapp-2017-study-impact-non.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.58088/1svd-2v91`, OpenAlex `W3000697708`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `95db76620d75e5c0bb0176086467c6dbbb8d467700decff510770bbf8cc170f1`) are staged outside version control under gitignored `literature/downloads/metadata/chapp-2017-study-impact-non.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

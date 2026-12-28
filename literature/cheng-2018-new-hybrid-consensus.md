@@ -2,11 +2,11 @@
 title: "A New Hybrid Consensus Protocol: Deterministic Proof Of Work"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -55,7 +55,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Cai"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1808.04142`, arXiv `1808.04142`, OpenAlex `W2886833521`). Inspected abstract and bibliographic scope (1020 characters of registry abstract text; `12` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1284721` bytes, SHA-256 `930d82660ee5e8e251d176c7936f6030c965ecb525b6c72ee47eb1d89328bb59`) and full registry metadata snapshot (SHA-256 `4f5b583fd29d6b42f4738bbe7e12a1d49c791ec70c82fa2eb41f961ff17e1287`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1808.04142`, arXiv `1808.04142`, OpenAlex `W2886833521`). Inspected abstract and bibliographic scope (1020 characters of registry abstract text; `12` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1284721` bytes, SHA-256 `930d82660ee5e8e251d176c7936f6030c965ecb525b6c72ee47eb1d89328bb59`) and full registry metadata snapshot (SHA-256 `4f5b583fd29d6b42f4738bbe7e12a1d49c791ec70c82fa2eb41f961ff17e1287`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

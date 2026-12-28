@@ -2,11 +2,11 @@
 title: "Discrete & Bayesian Transaction Fee Mechanisms"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Discrete & Bayesian Transaction Fee Mechani
 
 ## 1. Citation
 
-Gafni, Y., & Yaish, A. (2022). *Discrete & Bayesian Transaction Fee Mechanisms*. RePEc: Research Papers in Economics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2210.07793).
+Gafni, Y., & Yaish, A. (2022). *Discrete & Bayesian Transaction Fee Mechanisms*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2210.07793).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Yaish"
     }
   ],
-  "container-title": "RePEc: Research Papers in Economics",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2210.07793`, arXiv `2210.07793`, OpenAlex `W4306706462`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `29` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `707546` bytes, SHA-256 `306364bf6674ac1cc0b3c713c112a6006026f369322bc737ca5aacc2c7a2c282`) and full registry metadata snapshot (SHA-256 `966c75f93bd60de2ed71f386eb2cda71071c9e58223760a2f877afcc1613b3be`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2210.07793`, arXiv `2210.07793`, OpenAlex `W4306706462`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `29` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `707546` bytes, SHA-256 `306364bf6674ac1cc0b3c713c112a6006026f369322bc737ca5aacc2c7a2c282`) and full registry metadata snapshot (SHA-256 `966c75f93bd60de2ed71f386eb2cda71071c9e58223760a2f877afcc1613b3be`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "On the sensitivity of machine-learned probabilistic weather forecast models to scale-aware scoring rules"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Hatfield"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2607.19161`, arXiv `2607.19161`, OpenAlex `W7170033841`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `5369177` bytes, SHA-256 `4de252a87afbf9423494b4b54e124683cbc9bda0f44f8e703606dabd0bec0b0e`) and full registry metadata snapshot (SHA-256 `b94e40422fec3b8fcd6af24216ab56fbcb0cd8fb7bd979a90f98b35363e266f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2607.19161`, arXiv `2607.19161`, OpenAlex `W7170033841`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `5369177` bytes, SHA-256 `4de252a87afbf9423494b4b54e124683cbc9bda0f44f8e703606dabd0bec0b0e`) and full registry metadata snapshot (SHA-256 `b94e40422fec3b8fcd6af24216ab56fbcb0cd8fb7bd979a90f98b35363e266f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

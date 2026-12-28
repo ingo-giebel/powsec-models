@@ -2,11 +2,11 @@
 title: "The Structure and Resilience of the European Interbank Market"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The Structure and Resilience of the Europea
 
 ## 1. Citation
 
-Alves, I. B., Ferrari, S., Franchini, P., Héam, J., Jurča, P., Laviola, S., ... Langfield, S. (2013). *The Structure and Resilience of the European Interbank Market*. SSRN Electronic Journal. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3723333).
+Alves, I. B., Ferrari, S., Franchini, P., Héam, J.-C., Jurča, P., Laviola, S., Langfield, S., Liedorp, F. R., Sánchez, A., Tavolaro, S., & Vuillemey, G. (2013). *The Structure and Resilience of the European Interbank Market*. SSRN. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3723333).
 
 ## 2. Canonical CSL-JSON
 
@@ -69,9 +69,13 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     {
       "given": "Santiago",
       "family": "Tavolaro"
+    },
+    {
+      "given": "Guillaume",
+      "family": "Vuillemey"
     }
   ],
-  "container-title": "SSRN Electronic Journal",
+  "publisher": "SSRN",
   "issued": {
     "date-parts": [
       [
@@ -97,7 +101,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3723333`, OpenAlex `W2612129585`). Inspected registry bibliographic record, venue classification, and citation metadata (`77` recorded citations at verification). A verified local artifact (`application/pdf`, `2320447` bytes, SHA-256 `b24d09ff95126d5afdfe9041e0b05c16c5006c5639c1993693260341e2e8a44f`) and full registry metadata snapshot (SHA-256 `9327b40a004d67ea40805cfe7cbed01144945c037bc22985817a68e862457429`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3723333`, OpenAlex `W2612129585`). Inspected registry bibliographic record, venue classification, and citation metadata (`77` recorded citations at verification). A verified local artifact (`application/pdf`, `2320447` bytes, SHA-256 `b24d09ff95126d5afdfe9041e0b05c16c5006c5639c1993693260341e2e8a44f`) and full registry metadata snapshot (SHA-256 `9327b40a004d67ea40805cfe7cbed01144945c037bc22985817a68e862457429`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

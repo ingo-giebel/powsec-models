@@ -2,11 +2,11 @@
 title: "Proportional Marginal Effects for Global Sensitivity Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Proportional Marginal Effects for Global Se
 
 ## 1. Citation
 
-Hérin, M., Idrissi, M. I., Chabridon, V., & Iooss, B. (2024). *Proportional Marginal Effects for Global Sensitivity Analysis*. SIAM/ASA Journal on Uncertainty Quantification. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/22m153032x).
+Hérin, M., Il Idrissi, M., Chabridon, V., & Iooss, B. (2024). *Proportional Marginal Effects for Global Sensitivity Analysis*. SIAM/ASA Journal on Uncertainty Quantification. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/22m153032x).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "H\u00e9rin"
     },
     {
-      "given": "Marouane Il",
-      "family": "Idrissi"
+      "given": "Marouane",
+      "family": "Il Idrissi"
     },
     {
       "given": "Vincent",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/22m153032x`, OpenAlex `W4400003132`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `22` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `9c907fbdf20020b781bab02cdcd19f7db2b3fb50e42e2dd98fe9aeb78d1a22c7`) are staged outside version control under gitignored `literature/downloads/metadata/h-2024-proportional-marginal-effects.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/22m153032x`, OpenAlex `W4400003132`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `22` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `9c907fbdf20020b781bab02cdcd19f7db2b3fb50e42e2dd98fe9aeb78d1a22c7`) are staged outside version control under gitignored `literature/downloads/metadata/h-2024-proportional-marginal-effects.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

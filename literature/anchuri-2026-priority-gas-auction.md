@@ -2,11 +2,11 @@
 title: "Priority Gas Auction Cadence and Searcher Competition: Evidence from Flashblocks on Base"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Mamageishvili"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2610.03922`, arXiv `2610.03922`, OpenAlex `W7220668117`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `498251` bytes, SHA-256 `f050eaf6e9e7e8719d5a9c52a8c29b68f00da005a7fc636235f06cec90a9a2c5`) and full registry metadata snapshot (SHA-256 `fa691d48540470f807392ce85873421f783a6e8b968346bb7126fba5e56abfcf`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2610.03922`, arXiv `2610.03922`, OpenAlex `W7220668117`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `498251` bytes, SHA-256 `f050eaf6e9e7e8719d5a9c52a8c29b68f00da005a7fc636235f06cec90a9a2c5`) and full registry metadata snapshot (SHA-256 `fa691d48540470f807392ce85873421f783a6e8b968346bb7126fba5e56abfcf`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

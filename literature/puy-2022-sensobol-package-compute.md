@@ -2,11 +2,11 @@
 title: "sensobol: An R Package to Compute Variance-Based Sensitivity Indices"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *sensobol: An R Package to Compute Variance-
 
 ## 1. Citation
 
-Puy, A., Piano, S. L., Saltelli, A., & Levin, S. A. (2022). *sensobol: An R Package to Compute Variance-Based Sensitivity Indices*. Journal of Statistical Software. Retrieved December 7, 2026, from [primary source](https://doi.org/10.18637/jss.v102.i05).
+Puy, A., Lo Piano, S., Saltelli, A., & Levin, S. A. (2022). *sensobol: An R Package to Compute Variance-Based Sensitivity Indices*. Journal of Statistical Software. Retrieved December 7, 2026, from [primary source](https://doi.org/10.18637/jss.v102.i05).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Puy"
     },
     {
-      "given": "Samuele Lo",
-      "family": "Piano"
+      "given": "Samuele",
+      "family": "Lo Piano"
     },
     {
       "given": "Andrea",
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.18637/jss.v102.i05`, arXiv `2101.10103`, OpenAlex `W3124553308`). Inspected abstract and bibliographic scope (778 characters of registry abstract text; `141` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `aad028c0aee872243cdbc717ed9062353577b1a79f556236e2e829eefe3e77a2`) are staged outside version control under gitignored `literature/downloads/metadata/puy-2022-sensobol-package-compute.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.18637/jss.v102.i05`, arXiv `2101.10103`, OpenAlex `W3124553308`). Inspected abstract and bibliographic scope (778 characters of registry abstract text; `141` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `aad028c0aee872243cdbc717ed9062353577b1a79f556236e2e829eefe3e77a2`) are staged outside version control under gitignored `literature/downloads/metadata/puy-2022-sensobol-package-compute.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

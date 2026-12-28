@@ -2,11 +2,11 @@
 title: "Quasi-Monte Carlo Beyond Hardy-Krause"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Quasi-Monte Carlo Beyond Hardy-Krause* with
 
 ## 1. Citation
 
-Bansal, N., & Jiang, H. (2025). *Quasi-Monte Carlo Beyond Hardy-Krause*. Society for Industrial and Applied Mathematics eBooks. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/1.9781611978322.65).
+Bansal, N., & Jiang, H. (2025). *Quasi-Monte Carlo Beyond Hardy-Krause*. Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA). Retrieved December 7, 2026, from [primary source](https://doi.org/10.1137/1.9781611978322.65).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "bansal-2025-quasi-monte-carlo",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Quasi-Monte Carlo Beyond Hardy-Krause",
   "author": [
     {
@@ -39,7 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Jiang"
     }
   ],
-  "container-title": "Society for Industrial and Applied Mathematics eBooks",
+  "container-title": "Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)",
+  "publisher": "Society for Industrial and Applied Mathematics",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +66,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/1.9781611978322.65`, arXiv `2408.06475`, OpenAlex `W4406141907`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `10` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `864621` bytes, SHA-256 `11f11df2ba95a5e2badaaf6a66dd276474afa5393b2c10555bf6ad08003954e3`) and full registry metadata snapshot (SHA-256 `dc01898e75c76db1c8f9da120fc2046483b68de7f8ca690a9af67029664093e9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/1.9781611978322.65`, arXiv `2408.06475`, OpenAlex `W4406141907`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `10` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `864621` bytes, SHA-256 `11f11df2ba95a5e2badaaf6a66dd276474afa5393b2c10555bf6ad08003954e3`) and full registry metadata snapshot (SHA-256 `dc01898e75c76db1c8f9da120fc2046483b68de7f8ca690a9af67029664093e9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

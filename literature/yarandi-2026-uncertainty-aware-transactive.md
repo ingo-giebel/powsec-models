@@ -2,11 +2,11 @@
 title: "Uncertainty-aware transactive energy management of renewable interconnected microgrids with flexible cryptocurrency mining loads"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Uncertainty-aware transactive energy manage
 
 ## 1. Citation
 
-Yarandi, H. K., Ghobadzadeh, M., & Hajiaghapour‐Moghimi, M. (2026). *Uncertainty-aware transactive energy management of renewable interconnected microgrids with flexible cryptocurrency mining loads*. Scientific Reports. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1038/s41598-026-81046-3).
+Kashi Yarandi, H., Ghobadzadeh, M., & Hajiaghapour‐Moghimi, M. (2026). *Uncertainty-aware transactive energy management of renewable interconnected microgrids with flexible cryptocurrency mining loads*. Scientific Reports. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1038/s41598-026-81046-3).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Uncertainty-aware transactive energy management of renewable interconnected microgrids with flexible cryptocurrency mining loads",
   "author": [
     {
-      "given": "Hamzeh Kashi",
-      "family": "Yarandi"
+      "given": "Hamzeh",
+      "family": "Kashi Yarandi"
     },
     {
       "given": "Mohammadreza",
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1038/s41598-026-81046-3`, OpenAlex `W7204935340`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3819363` bytes, SHA-256 `1e3c0393c0f68249acfc5e59830478d195d2f72c72778fd8fce9d1fe79de9d4b`) and full registry metadata snapshot (SHA-256 `bee103d55884cab8e693d9273482d9c15a0d64eec7fd70c2c5faa1fc2eb0f718`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1038/s41598-026-81046-3`, OpenAlex `W7204935340`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3819363` bytes, SHA-256 `1e3c0393c0f68249acfc5e59830478d195d2f72c72778fd8fce9d1fe79de9d4b`) and full registry metadata snapshot (SHA-256 `bee103d55884cab8e693d9273482d9c15a0d64eec7fd70c2c5faa1fc2eb0f718`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

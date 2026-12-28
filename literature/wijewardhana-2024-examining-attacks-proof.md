@@ -2,11 +2,11 @@
 title: "Examining Attacks on Consensus and Incentive Systems in Proof-of-Work Blockchains: A Systematic Literature Review"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "wijewardhana-2024-examining-attacks-proof",
-  "type": "article-journal",
+  "type": "report",
   "title": "Examining Attacks on Consensus and Incentive Systems in Proof-of-Work Blockchains: A Systematic Literature Review",
   "author": [
     {
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Arachchilage"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2411.00349`, arXiv `2411.00349`, OpenAlex `W4404399443`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `795159` bytes, SHA-256 `b5e9ce06ff4abaef0fa78a0efe6a5d809f058322c5fe6385867ab767c6cac16f`) and full registry metadata snapshot (SHA-256 `bec7cab22ac33285e1a1c0b9db32715ae616bbaf78360cf701e768277b8c4b45`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2411.00349`, arXiv `2411.00349`, OpenAlex `W4404399443`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `795159` bytes, SHA-256 `b5e9ce06ff4abaef0fa78a0efe6a5d809f058322c5fe6385867ab767c6cac16f`) and full registry metadata snapshot (SHA-256 `bec7cab22ac33285e1a1c0b9db32715ae616bbaf78360cf701e768277b8c4b45`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Timing Games: Probabilistic backrunning and spam"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Mamageishvili"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2602.22032`, arXiv `2602.22032`, OpenAlex `W7131637900`). Inspected abstract and bibliographic scope (738 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `727532` bytes, SHA-256 `1440f7f2bea002630120405ebb0b3e63f5b8b9c69e15e77e94c86f8ba1bd0200`) and full registry metadata snapshot (SHA-256 `33a05bca77a7fc6d0e7614a81310613bcde2801f28438d9dfdba3fe1788385cb`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2602.22032`, arXiv `2602.22032`, OpenAlex `W7131637900`). Inspected abstract and bibliographic scope (738 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `727532` bytes, SHA-256 `1440f7f2bea002630120405ebb0b3e63f5b8b9c69e15e77e94c86f8ba1bd0200`) and full registry metadata snapshot (SHA-256 `33a05bca77a7fc6d0e7614a81310613bcde2801f28438d9dfdba3fe1788385cb`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

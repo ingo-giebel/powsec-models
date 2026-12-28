@@ -2,11 +2,11 @@
 title: "Technical Analysis Meets Machine Learning: Bitcoin Evidence"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -18,7 +18,7 @@ This record registers and evaluates *Technical Analysis Meets Machine Learning: 
 
 ## 1. Citation
 
-Anguiano, J. Á. I., & García-Medina, A. (2025). *Technical Analysis Meets Machine Learning: Bitcoin Evidence*. arXiv Preprint (2511.00665). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2511.00665), DOI [10.48550/arxiv.2511.00665](https://doi.org/10.48550/arxiv.2511.00665).
+Anguiano, J. Á. I., & García-Medina, A. (2025). *Technical Analysis Meets Machine Learning: Bitcoin Evidence*. arXiv. Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2511.00665), DOI [10.48550/arxiv.2511.00665](https://doi.org/10.48550/arxiv.2511.00665).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Garc\u00eda-Medina"
     }
   ],
-  "container-title": "arXiv Preprint (2511.00665)",
+  "publisher": "arXiv",
+  "number": "arXiv:2511.00665",
   "issued": {
     "date-parts": [
       [
@@ -65,7 +66,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2511.00665`, arXiv `2511.00665`). Inspected abstract and bibliographic scope (993 characters of registry abstract text; `1` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `709443` bytes, SHA-256 `6400cf3e62a30317a369b2b553556853b584c0f8f1182ce89ed51e81726da84d`) and full registry metadata snapshot (SHA-256 `022dd90fe12c4f66d9385f0ecbf4de95d1bf500f4adbee37f51b015b7d49d03f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2511.00665`, arXiv `2511.00665`). Inspected abstract and bibliographic scope (993 characters of registry abstract text; `1` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `709443` bytes, SHA-256 `6400cf3e62a30317a369b2b553556853b584c0f8f1182ce89ed51e81726da84d`) and full registry metadata snapshot (SHA-256 `022dd90fe12c4f66d9385f0ecbf4de95d1bf500f4adbee37f51b015b7d49d03f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

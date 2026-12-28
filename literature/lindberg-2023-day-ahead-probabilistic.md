@@ -2,11 +2,11 @@
 title: "Day-ahead probabilistic forecasting at a co-located wind and solar power park in Sweden: Trading and forecast verification"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Day-ahead probabilistic forecasting at a co
 
 ## 1. Citation
 
-Lindberg, O., Lingfors, D., Arnqvist, J., Meer, D. v. d., & Munkhammar, J. (2023). *Day-ahead probabilistic forecasting at a co-located wind and solar power park in Sweden: Trading and forecast verification*. Advances in Applied Energy. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.adapen.2022.100120).
+Lindberg, O., Lingfors, D., Arnqvist, J., van der Meer, D., & Munkhammar, J. (2023). *Day-ahead probabilistic forecasting at a co-located wind and solar power park in Sweden: Trading and forecast verification*. Advances in Applied Energy. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.adapen.2022.100120).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,8 +43,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Arnqvist"
     },
     {
-      "given": "D. van der",
-      "family": "Meer"
+      "given": "D.",
+      "family": "van der Meer"
     },
     {
       "given": "Joakim",
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.adapen.2022.100120`, OpenAlex `W4313531838`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `71` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `c9ca91fd1ec09aeecb96bd736c0d00cb29eed15aa84ae9c4e684e9de10243595`) are staged outside version control under gitignored `literature/downloads/metadata/lindberg-2023-day-ahead-probabilistic.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.adapen.2022.100120`, OpenAlex `W4313531838`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `71` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `c9ca91fd1ec09aeecb96bd736c0d00cb29eed15aa84ae9c4e684e9de10243595`) are staged outside version control under gitignored `literature/downloads/metadata/lindberg-2023-day-ahead-probabilistic.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 

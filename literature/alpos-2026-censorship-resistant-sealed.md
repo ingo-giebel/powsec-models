@@ -2,11 +2,11 @@
 title: "Censorship-Resistant Sealed-Bid Auctions on Blockchains"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wadhwa"
     }
   ],
-  "container-title": "arXiv",
+  "publisher": "arXiv",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.14939`, arXiv `2606.14939`, OpenAlex `W7164886091`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `870392` bytes, SHA-256 `09369d68549b8be8b9902e9209857eec15893e5e7d40dc898e4631cab0fd9797`) and full registry metadata snapshot (SHA-256 `52b4d774f418f7bad091f187f527ac2a6372eeeeb98c92c2a4efc2827deefd9b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.14939`, arXiv `2606.14939`, OpenAlex `W7164886091`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `870392` bytes, SHA-256 `09369d68549b8be8b9902e9209857eec15893e5e7d40dc898e4631cab0fd9797`) and full registry metadata snapshot (SHA-256 `52b4d774f418f7bad091f187f527ac2a6372eeeeb98c92c2a4efc2827deefd9b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
 
 ## 4. Project use and limits
 
