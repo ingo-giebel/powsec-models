@@ -2,7 +2,7 @@
 title: "Action plan for review 2026-12-28-01"
 document_type: "operations-guide"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Claude Opus 5.6"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ design_authority: "Ingo Giebel"
 assessed_commit: "4770f569bea2147973f49ca3c6c527e6e33a2b78"
 planning_baseline: "4770f569bea2147973f49ca3c6c527e6e33a2b78"
 target_release: "v2.2.0"
-plan_status: "open"
+plan_status: "in-progress"
 ~~~
 
 **Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
@@ -55,11 +55,11 @@ title: "Check of the expected trading day in the live program"
 related_findings:
   - "F-01"
 options_summary: "A: add the check to live.py as a dated amendment; one place, needs a list of market holidays. B: leave the program unchanged and add a separate check that reports a missing line on each trading evening; no change to the program under test, but a second program to maintain."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-28"
+rationale_and_constraints: "Add expected completed US session verification with a NYSE holiday calendar through 2028-04-19 directly to research/strategy-live/live.py as dated Operational Amendment 4, keeping frozen models, parameters, and stored log/receipt lines unchanged."
 ~~~
 
 ### 2.2 D-02 — Use of the hosted check
@@ -78,11 +78,11 @@ title: "Use of the hosted check"
 related_findings:
   - "F-03"
 options_summary: "A: enable the workflow and correct it until one run is complete; independent evidence, possible corrections for Linux. B: remove the workflow and state that all checks run locally; simple, but the purpose of the earlier decision D-04 is given up."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-28"
+rationale_and_constraints: "Keep .github/workflows/check.yml with pinned, SHA-256-verified Linux tools under VCS-018, VCS-032, and ENG-007 so hosted fast-lane checks run on every push and pull request once enabled by the repository owner."
 ~~~
 
 ### 2.3 D-03 — Order of the release tag and the full lane
@@ -101,11 +101,11 @@ title: "Order of the release tag and the full lane"
 related_findings:
   - "F-04"
 options_summary: "A: the gate checks the cited paths against the current revision while the tag is missing, and against the tag afterwards; no change to the standard. B: change the standard so that a local tag may exist before the lane; the gate stays, but a rule for all releases becomes weaker."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-28"
+rationale_and_constraints: "Keep docs/VERSIONING-AND-GIT-STANDARD.md unchanged: check cited release paths against HEAD while refs/tags/v<version> is absent so check-full.sh passes before tagging, and enforce exact tag tree checks once the tag exists."
 ~~~
 
 ### 2.4 D-04 — Replay of the sealed Round 14 runs
@@ -124,11 +124,11 @@ title: "Replay of the sealed Round 14 runs"
 related_findings:
   - "F-06"
 options_summary: "A: document the replay with the published commit and its digests; no code, two builds for a reader. B: add a setting that restores the old law; one build, but a permanent option for a retired behavior."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-28"
+rationale_and_constraints: "Keep all sealed Round 14 artifacts unchanged and powsec-core free of retired legacy flags; document the clean-clone replay recipe at published ancestor commit b6bd961 with expected SHA-256 digests."
 ~~~
 
 ### 2.5 D-05 — Statements on the present industrial use of network types
@@ -147,11 +147,11 @@ title: "Statements on the present industrial use of network types"
 related_findings:
   - "F-13"
 options_summary: "A: remove the statements and rename the column; short and safe. B: find a source for each statement; richer, but more work and a source that ages quickly."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-28"
+rationale_and_constraints: "Remove unsourced assertions of current industrial production deployment across the neural-architecture passages and rename the Table @tbl-nn-lineage column to Typical Field of Application while retaining origin citations."
 ~~~
 
 ## 3. Ordered action packages
