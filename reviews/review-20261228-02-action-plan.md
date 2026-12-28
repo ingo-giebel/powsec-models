@@ -2,17 +2,17 @@
 title: "Action plan for review 2026-12-28-02"
 document_type: "operations-guide"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Claude"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # Action plan for review 2026-12-28-02
 
-This plan orders the corrections for the 19 findings of [review-20261228-02](review-20261228-02.md). It contains five open decisions of the design authority (`D-01`–`D-05`) and eight execution packages (`AP-01`–`AP-08`).
+This plan orders the corrections for the 19 findings of [review-20261228-02](review-20261228-02.md). It contains five decided choices of the design authority (`D-01`–`D-05`) and eight execution packages (`AP-01`–`AP-08`).
 
 ## 1. Plan header
 
@@ -26,18 +26,18 @@ design_authority: "Ingo Giebel"
 assessed_commit: "54026498d51ef05a7e14ee6c9aa47e5ab1a66334"
 planning_baseline: "54026498d51ef05a7e14ee6c9aa47e5ab1a66334"
 target_release: "v2.2.0"
-plan_status: "open"
+plan_status: "in-progress"
 ~~~
 
 **Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
 
-**Permitted scope.** Implementation is not authorized. After the design authority has decided the verdicts and decisions, the packages may change only the paths that they list, together with the change logs, the provenance table, and the status page that describe these changes. Sealed research files, frozen data, all existing tags, the frozen showcase pages, stored forecasts, and the stored lines of the live record stay unchanged.
+**Permitted scope.** Following design-authority approval of all 19 verdicts and five decisions (`D-01`–`D-05`, all Option A), each package changes only its declared paths, regenerated companion outputs and manifests, provenance hashes for amended non-sealed text, directory change logs, and documents or tests that quote their numbers. Sealed research files, frozen data, all existing tags, the frozen showcase pages, stored forecasts, and the stored lines of the live record stay unchanged.
 
 **Shared files.** Several packages change `paper/paper.qmd`, `programs/python/test_manuscript_claims.py`, `supplementary/README.md`, or a record in `literature/`. Within a wave, they change a shared file one after the other in the order of their numbers. Only `AP-08` builds `paper/paper.pdf` and `paper/paper.tex` for the final edition.
 
 ## 2. Design-authority decisions
 
-Five choices are open. The decisions of the two earlier plans stay in force and are not reopened.
+All five choices are decided. The decisions of the two earlier plans stay in force and are not reopened.
 
 ### 2.1 D-01 — Hashes for a live record that grows
 
@@ -55,11 +55,11 @@ title: "Hashes for a live record that grows"
 related_findings:
   - "F-01"
 options_summary: "A: compare the hash of the frozen first part and check chain and receipts after it; one change in run.py, the tests, and one digest of the paper. B: keep new lines uncommitted until the tag v2.2.0 exists and run the lanes in a separate clean clone; no change now, but the lanes fail in the working copy of the live record, the public evidence for the time of each decision is missing, and the same change is needed after the release."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-29"
+rationale_and_constraints: "Compare the SHA-256 of the frozen byte prefix (through 2026-12-24) for research/strategy-live/log.jsonl, receipts.jsonl, and AMENDMENTS.txt in research/run.py and research/provenance.csv while verifying full hash-chain and receipt continuity for all appended lines, isolate test_live.py calendar fixtures to the frozen prefix, and update the printed provenance.csv digest once."
 ~~~
 
 ### 2.2 D-02 — Evidence for the plans of Rounds 18 and 20
@@ -78,11 +78,11 @@ title: "Evidence for the plans of Rounds 18 and 20"
 related_findings:
   - "F-04"
 options_summary: "A: name four plans with 64 of 338 main tests for which no hash is recorded before the run; needs no further evidence. B: publish an existing dated local record for Rounds 18 and 20 and keep two exceptions; stronger, but possible only if such a record exists."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-29"
+rationale_and_constraints: "State truthfully across all five plan-hash passages that four plans with main tests lack a recorded pre-run hash timestamp (first comparison 37, Round 1 development 12, Round 18 6, Round 20 9; 64 of 338 main tests), and record commit 591e2da for Round 15 and runtime-enforced/stored plan_sha256 for Round 19 in research/PLANS.md."
 ~~~
 
 ### 2.3 D-03 — Use of the recalculation of Round 20 after changes to the sources
@@ -101,11 +101,11 @@ title: "Use of the recalculation of Round 20 after changes to the sources"
 related_findings:
   - "F-06"
 options_summary: "A: document the commit 6258ac0 at which the check runs, with the commands for a separate clone; no change to sealed files, a reader needs a second clone. B: review the two sources again and store new hashes; the check runs on the current revision, but each later change of the engine needs another review."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-29"
+rationale_and_constraints: "Keep all sealed files and HASHES.txt in research/checks/round-20-second-program unchanged and document the clean-clone replay recipe at reviewed commit 6258ac0 in research/checks/round-20-second-program/README.md, verified against Git history."
 ~~~
 
 ### 2.4 D-04 — Application of the scope rule to the literature corpus
@@ -124,11 +124,11 @@ title: "Application of the scope rule to the literature corpus"
 related_findings:
   - "F-09"
 options_summary: "A: describe the rule as the intended criterion that was not applied record by record, and mark the named works as kept although they do not meet it; short and true. B: apply the rule to all 1,112 records and remove those that fail; cleaner, but a review of the whole corpus and new counts in many places."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-29"
+rationale_and_constraints: "Keep the 1,112-work corpus and its counts unchanged; describe the written scope rule in concept/PRIOR-ART-EVALUATION.md and paper/paper.qmd as the intended criterion formulated afterward without record-by-record re-screening, and mark retained energy-system exceptions explicitly in test_literature_register.py."
 ~~~
 
 ### 2.5 D-05 — Further checks in the running live program
@@ -147,11 +147,11 @@ title: "Further checks in the running live program"
 related_findings:
   - "F-10"
 options_summary: "A: amendment 5 with a check that the prices of the last trading day are present for world shares, Treasury bills, and Bitcoin, and a check of the line break at the end of both files; two small stops, no effect on a normal run. B: leave the program unchanged and describe the two gaps; no change to the program under test, but a decision from old prices of world shares or Treasury bills would be stored without a sign."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-29"
+rationale_and_constraints: "Add dated Operational Amendment 5 (explicitly noted as the first operational amendment after the December 28, 2026 US close while keeping all frozen models, parameters, and stored lines unchanged) requiring trailing newlines and valid JSON lines in log.jsonl and receipts.jsonl plus current-session URTH, BIL, and 16:00 New York hourly BTC prices."
 ~~~
 
 ## 3. Ordered action packages
