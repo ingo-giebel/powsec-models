@@ -2,7 +2,7 @@
 title: "Action plan for review 2026-12-28-01"
 document_type: "operations-guide"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Claude Opus 5.6"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "README.md"
 ---
 # Action plan for review 2026-12-28-01
 
-This plan orders the corrections for the 32 findings of [review-20261228-01](review-20261228-01.md). It records five open decisions and nine packages. It authorizes no change and closes no finding.
+This plan orders the corrections for the 32 findings of [review-20261228-01](review-20261228-01.md) across five decided design-authority decisions (`D-01`–`D-05`) and nine execution packages (`AP-01`–`AP-09`).
 
 ## 1. Plan header
 
@@ -31,13 +31,13 @@ plan_status: "in-progress"
 
 **Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
 
-**Permitted scope.** Implementation is not authorized. After the design authority has decided the verdicts and decisions, the packages may change only the paths that they list. Sealed research files, frozen data, the tag `v2.1.0`, the frozen showcase pages, stored forecasts, and the lines of the live record stay unchanged.
+**Permitted scope.** Following design-authority approval of all 32 verdicts and five decisions (`bf10914`), each package changes only its declared paths, regenerated companion outputs and manifests, provenance hashes for amended non-sealed text, directory change logs, and documents or tests that quote their numbers. Sealed research files, frozen data, the tag `v2.1.0`, the frozen showcase pages, stored forecasts, and the lines of the live record stay unchanged.
 
 **Shared file.** Several packages change `paper/paper.qmd`. They change it one after the other in the order of their waves. Only `AP-09` builds `paper/paper.pdf` and `paper/paper.tex` for the final edition.
 
 ## 2. Design-authority decisions
 
-Five choices are open. The decisions of the earlier plan stay in force and are not reopened. "The earlier" decision refers to `review-20261227-01-action-plan`.
+All five choices are decided. The decisions of the earlier plan stay in force and are not reopened. "The earlier" decision refers to `review-20261227-01-action-plan`.
 
 ### 2.1 D-01 — Check of the expected trading day in the live program
 
@@ -201,9 +201,9 @@ acceptance_criteria:
   - "Negative case: the program of the assessed commit fails the first criterion."
   - "All stored lines and receipts still verify, and the amendment is dated."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 78d14d35efed2705ad936b99900d2052a1eea1a2: added expected US trading-session verification with a NYSE holiday calendar through 2028-04-19 to research/strategy-live/live.py as dated Operational Amendment 4 in research/strategy-live/AMENDMENTS.txt (D-01 Option A), documented interrupted-write recovery and the 2028-04-19 halving horizon in research/strategy-live/README.md and pre-archive 2026-12-22.json in forecasts/README.md, updated research/provenance.csv and changelogs, and expanded research/strategy-live/test_live.py to 13 offline tests."
+verification_log: "passed: python3 -B research/strategy-live/test_live.py (13/13 passed, including stale-session nonzero exit, weekend/holiday NOTHING NEW exit 0, interrupted-write recovery, chain/receipt integrity, and negative failure on 4770f56 live.py), python3 -B research/run.py verify (852 files, 32 plan seals), and project-scaffolder check at 78d14d35efed2705ad936b99900d2052a1eea1a2 (2,776 files: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.2 AP-02 — Simulation texts, contract, and replay agree with the program
@@ -241,9 +241,9 @@ acceptance_criteria:
   - "The schema rejects a period of 52,561 blocks."
   - "Negative case: the text of the assessed commit with 59 paths fails the test."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed fa2c86dca85ea41da9b5e6b79b9867e6463a2503: aligned concept/SCENARIO-CONTRACT.md with configured temporary_impact_exponent (D-04 Option A), documented clean-clone Round 14 replay at ancestor commit b6bd961 across research/round-14-simrepair/{README.md,AMENDMENTS.txt}, research/KNOWN-ISSUES.md, and paper/paper.qmd, unified switched-off collapse prose at 61/64 paths (95.3%) vs. v2.1.0 59/64 (92.2%), capped bip110_signaling_period_blocks at 52,560 in configuration/backtest-policy.schema.json and consensus.rs, and exported engine-ablation-coalitions.csv atomically from powsec-cli backtest."
+verification_log: "passed: cargo test --locked --workspace (839/839 passed, including 52,561-block schema/consensus rejection and byte-identical engine-ablation-coalitions.csv export), clean-clone b6bd961 Round 14 cell replay (byte-identical), uv run --locked pytest test_figures.py (including negative failure on 4770f56 59-path text), python3 -B research/run.py verify, and project-scaffolder check at fa2c86dca85ea41da9b5e6b79b9867e6463a2503 (2,776 files: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.3 AP-03 — The training of Round 20 is pinned and its statements have evidence
@@ -276,9 +276,9 @@ acceptance_criteria:
   - "The hashes of all sealed Round 20 files are unchanged."
   - "Negative case: a catalog text that names the normalization as the cause of settling fails."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 9c70e6a29e423439edb73edbafacd3f5ecd012b1: pinned deterministic OOF and joint post-training state hashes, static-reservoir invariants, and training-error reduction across all seven F-02 mutations in programs/rust/powsec-core/tests/coupled_nn_learning.rs, preserved output-reaching synapses for protected inputs during reachability pruning in coupled_nn_graph.rs (F-23), qualified Round 20 empirical-panel and over-parameterization prose in paper/paper.qmd, and corrected the S23 settling diagnosis in supplementary/build_supplementary.py with rebuilt catalog artifacts (F-24)."
+verification_log: "passed: cargo test --locked --workspace (847/847 passed; all 7 F-02 loop mutations fail coupled_nn_learning and the 1-input 5-hidden-unit graph retains a protected-input synapse), supplementary/build_supplementary.py --verify (5/5 outputs byte-identical, normalization-cause negative test fails as required, sealed Round 20 hashes unchanged), and project-scaffolder check at 9c70e6a29e423439edb73edbafacd3f5ecd012b1 (2,776 files: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.4 AP-04 — Statements on other work are correct and have a source
@@ -315,9 +315,9 @@ acceptance_criteria:
   - "The register test compares all names with a reviewed list."
   - "Negative case: the sentence of the assessed commit on both ratios fails the test."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 794cd6cb09b857f169a31ed7f2c1de8e44afc896: corrected opposite price-earnings and dividend-price valuation-ratio directions in paper/paper.qmd and literature/campbell-1998-valuation-ratios.md (F-11), aligned related-work simple-benchmark prose with round-specific catalog rules (F-12), removed unsourced industrial-use claims under D-05 Option A (F-13), added Saltelli et al. (2010) to paper/references.bib (158 entries), documented the topical scope rule in concept/PRIOR-ART-EVALUATION.md, repaired 282 literature/*.md records, and expanded programs/python/test_literature_register.py (F-28)."
+verification_log: "passed: uv run --locked pytest test_literature_register.py at 794cd6cb09b857f169a31ed7f2c1de8e44afc896 (24/24 passed across 1,186 active records and 1,112 screened M1 records, and 10/10 negative checks against 4770f56 including the valuation-ratio sentence fail) and project-scaffolder check (2,776 files: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.5 AP-05 — The figures show the results of what they draw
@@ -364,9 +364,9 @@ acceptance_criteria:
   - "The documented command runs in an environment with only the documented packages."
   - "Negative case: the plates 63, 65, and 118 of the assessed commit fail."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed f7aa62273fdeb111a5d577acf673418313665d60: derived 1,112 included M1 studies dynamically in study-02-literature (F-14), matched Round 5/12/19 field-guide card numbers to exact per-network result entries and planned Holm p = 0.0555 on study-118-atlas (F-15, F-16), resolved label/line collisions and >= 6.00 pt typography across 34 regenerated SVG/PDF figure pairs plus 28-page atlas-r16.pdf (F-29), and archived paper/figures/inputs/atlas-starts.npz with SW-20 docs/SOFTWARE.md documentation for torch-free deterministic replay (F-30)."
+verification_log: "passed: clean locked-venv build_atlas.py replay without torch (113/113 outputs byte-identical), uv run --locked pytest test_figures.py test_figures_coupled_nn.py test_literature_register.py at f7aa62273fdeb111a5d577acf673418313665d60 (all positive checks pass and 4770f56 plates 63, 65, 118 plus dummy-9999 count fail), and project-scaffolder check (2,777 files: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.6 AP-06 — Public pages, metadata, and catalog give supported numbers and words
@@ -412,9 +412,9 @@ acceptance_criteria:
   - "The catalog builds byte for byte in a clean environment."
   - "Negative case: a search for the retracted phrases in the active pages finds the text of the assessed commit."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed b95595319262bbad748efff3eefee049700deac7: added all three coin-study steps ($18M, $1,786, $49) and share-matched null context to VISION.html and research/README.md (F-07), derived Round 18 linear control $600,168.11 / $600,168 from test18.json in build_supplementary.py and prose (F-09), named the two unlogged early plans (49/338 tests) in paper.qmd, .zenodo.json, and supplementary/README.md (F-10), removed retracted pre-registered/out-of-sample phrasing across active pages and backtest_svg.rs (F-26), and reported 10 split coin histories in paper.qmd (F-27)."
+verification_log: "passed: supplementary/build_supplementary.py --verify in a clean locked venv (5/5 files byte-identical), uv run --locked pytest test_manuscript_claims.py (all positive checks pass and negative search against 4770f56 retracted phrases fails), cargo test --locked -p powsec-cli, and project-scaffolder check at b95595319262bbad748efff3eefee049700deac7 (2,777 files: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.7 AP-07 — The release can be carried out and checked as written
@@ -447,9 +447,9 @@ acceptance_criteria:
   - "Each command of the reproduction table is accepted by the real program and gives the listed digests of its version."
   - "Negative case: the row for the backtest of the assessed commit fails."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed a451c38cf6fa9ed068461f6b465382f917027175: updated programs/rust/powsec-cli/tests/release_seal_gate.rs under D-03 Option A to validate cited paths against HEAD and the checkout before refs/tags/v2.2.0 exists and against the tag afterward (F-04), enforced fresh reference-platform backtest seal comparison per workspace version (F-05), documented the sequence in docs/MILESTONES.md and paper/figures/README.md, and added --output-dir plus version-separated digests to @tbl-repro-rounds in paper/paper.qmd with real-CLI validation in test_reproduction_table.py (F-17)."
+verification_log: "passed: cargo test --locked -p powsec-cli --test release_seal_gate (9/9 passed, including untagged 2.2.0 pass, missing-path failure, and false-seal failures across gate/figure/docs), uv run --locked pytest test_reproduction_table.py (all CLI commands pass and 4770f56 backtest row fails), and project-scaffolder check at a451c38cf6fa9ed068461f6b465382f917027175 (2,777 files: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.8 AP-08 — The lanes run all tests, and the tests can fail
@@ -494,9 +494,9 @@ acceptance_criteria:
   - "Each change listed in F-21 makes at least one test fail."
   - "Negative case: the live program from before the first remediation makes the fast lane fail."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 2ee30f249818b1e98c2833ddad358fdb0e81afbb: added research/strategy-live/test_live.py and research/checks/share-matched-null.py --test to programs/shell/check-fast.sh (F-20), hardened all nine remediation regression checks across programs/python/test_*.py, figures_coupled_nn.py, and supplementary/build_supplementary.py so each fails when its defect returns (F-21), and retained the pinned Linux fast-lane workflow .github/workflows/check.yml with pending-enablement disclosure in docs/PROJECT-STATUS.md (F-03, D-02 Option A)."
+verification_log: "pending: local programs/shell/check-fast.sh passed at 2ee30f249818b1e98c2833ddad358fdb0e81afbb (13/13 test_live.py with pre-remediation negative failure, share-matched-null.py --test, 232/232 Python tests with all nine F-21 defect-reintroduction checks failing as required, 847/847 Rust tests, project-scaffolder check 2,777 files: 0 errors, 0 warnings); acceptance criterion 1 (F-03 hosted GitHub Actions run) awaits repository-owner enablement of .github/workflows/check.yml."
+status: "in-progress"
 ~~~
 
 ### 3.9 AP-09 — Records and edition describe the final state
@@ -545,9 +545,9 @@ acceptance_criteria:
   - "The full lane passes on the final commit, and the log names this commit."
   - "Negative case: the float check fails for the assessed commit."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed a702767f91af22c0ff1c0b46fa8d606c09732360: moved tag-dependent clean-clone criteria into Milestone M6 in docs/MILESTONES.md and documented open external checks in docs/PROJECT-STATUS.md section 1.3 (F-18), synchronized Round 14 ratios/shares, KNOWN-ISSUES 1-167, and 183-page 2.2.0-alpha.1 edition counts across PROJECT-STATUS.md, README.md, VISION.html, paper/README.md, and round-14-simrepair/README.md (F-22), cited @tbl-storm in body prose, defined all 159 index terms in Appendix B, fixed vertical-mode index marks in paper/index.lua, rebuilt paper/paper.{tex,pdf} (183 pages), and updated all changed directory CHANGELOG.md files (F-31, F-32)."
+verification_log: "passed: programs/shell/check-full.sh on clean committed revision a702767f91af22c0ff1c0b46fa8d606c09732360 (check-fast passed, 13/13 test_live.py, share-matched-null.py --test, 245/245 Python tests at 97.82% coverage including negative float failure on 4770f56 and 159/159 glossary-to-bold-index page matches, osv-scanner 0 vulnerabilities, build_supplementary.py --verify 5/5, cargo deny ok, 847/847 Rust tests at 97.12% line coverage across 75,451 lines, research/run.py verify 852 files, gitleaks 0, typos 0, project-scaffolder check 2,777 files against 174 rules: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ## 4. Completion rules
