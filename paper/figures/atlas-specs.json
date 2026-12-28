@@ -80,31 +80,31 @@
         "bars": [
           {
             "label": "1 day",
-            "val": -0.7,
+            "val": -0.67322,
             "max_abs": 3.0
           },
           {
             "label": "7 days",
-            "val": -0.9,
+            "val": -0.90918,
             "max_abs": 3.0
           }
         ],
         "kpi1": {
           "label": "1 DAY",
-          "val": "−0.7%",
+          "val": "−0.67%",
           "sub": "error reduction",
           "good": false
         },
         "kpi2": {
           "label": "7 DAYS",
-          "val": "−0.9%",
+          "val": "−0.91%",
           "sub": "error reduction",
           "good": false
         },
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Each day updates a memory. A gate can keep a shock in view long after it drops out of a short moving average. Here a linear summary did about as well.",
-      "verdict_note": "Verdict: −0.7% (1d) and −0.9% (7d) vs. published formula. With rhythm $2.54m; rhythm alone $2.72m.",
+      "verdict_note": "Verdict: −0.67% (1d) and −0.91% (7d) vs. published formula. With rhythm $2.54m; rhythm alone $2.72m.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "schematic"
     },
@@ -159,31 +159,31 @@
         "bars": [
           {
             "label": "1 day",
-            "val": 0.4,
+            "val": 0.37352,
             "max_abs": 3.0
           },
           {
             "label": "7 days",
-            "val": 0.5,
+            "val": -1.76625,
             "max_abs": 3.0
           }
         ],
         "kpi1": {
           "label": "1 DAY",
-          "val": "+0.4%",
+          "val": "+0.37%",
           "sub": "error reduction",
           "good": true
         },
         "kpi2": {
           "label": "7 DAYS",
-          "val": "+0.5%",
+          "val": "−1.77%",
           "sub": "error reduction",
-          "good": true
+          "good": false
         },
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "A query scores earlier observations. A high score gives that observation more influence, regardless of its distance. A linear layer matched the result.",
-      "verdict_note": "Verdict: +0.4% (1d) and +0.5% (7d) vs. published formula. With rhythm $2.65m; rhythm alone $2.72m.",
+      "verdict_note": "Verdict: +0.37% (1d) and −1.77% (7d) vs. published formula. With rhythm $2.65m; rhythm alone $2.72m.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "schematic"
     },
@@ -268,31 +268,31 @@
         "bars": [
           {
             "label": "1 day",
-            "val": -0.5,
+            "val": -0.54329,
             "max_abs": 3.0
           },
           {
             "label": "7 days",
-            "val": 0.4,
+            "val": 0.37973,
             "max_abs": 3.0
           }
         ],
         "kpi1": {
           "label": "1 DAY",
-          "val": "−0.5%",
+          "val": "−0.54%",
           "sub": "error reduction",
           "good": false
         },
         "kpi2": {
           "label": "7 DAYS",
-          "val": "+0.4%",
+          "val": "+0.38%",
           "sub": "error reduction",
           "good": true
         },
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "A shortcut carries the linear forecast past the network. The network only has to learn a correction. In 45% of cases it stayed at the linear starting point.",
-      "verdict_note": "Verdict: −0.5% (1d) and +0.4% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
+      "verdict_note": "Verdict: −0.54% (1d) and +0.38% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "schematic"
     },
@@ -347,31 +347,31 @@
         "bars": [
           {
             "label": "1 day",
-            "val": -0.4,
+            "val": -0.74807,
             "max_abs": 3.0
           },
           {
             "label": "7 days",
-            "val": -0.5,
+            "val": -0.53907,
             "max_abs": 3.0
           }
         ],
         "kpi1": {
           "label": "1 DAY",
-          "val": "−0.4%",
+          "val": "−0.75%",
           "sub": "error reduction",
           "good": false
         },
         "kpi2": {
           "label": "7 DAYS",
-          "val": "−0.5%",
+          "val": "−0.54%",
           "sub": "error reduction",
           "good": false
         },
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Each row is a day of ten-minute prices. A filter sees nearby times on nearby days. A linear layer on the same image did better at seven days.",
-      "verdict_note": "Verdict: −0.4% (1d) and −0.5% (7d) vs. published formula. With rhythm $2.54m; rhythm alone $2.72m.",
+      "verdict_note": "Verdict: −0.75% (1d) and −0.54% (7d) vs. published formula. With rhythm $2.54m; rhythm alone $2.72m.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "schematic"
     },
@@ -456,31 +456,31 @@
         "bars": [
           {
             "label": "1 day",
-            "val": -0.8,
-            "max_abs": 10.005
+            "val": -0.84501,
+            "max_abs": 9.96496
           },
           {
             "label": "7 days",
-            "val": -8.7,
-            "max_abs": 10.005
+            "val": -8.66518,
+            "max_abs": 9.96496
           }
         ],
         "kpi1": {
           "label": "1 DAY",
-          "val": "−0.8%",
+          "val": "−0.85%",
           "sub": "error reduction",
           "good": false
         },
         "kpi2": {
           "label": "7 DAYS",
-          "val": "−8.7%",
+          "val": "−8.67%",
           "sub": "error reduction",
           "good": false
         },
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "The correction follows the last 60 days. After a wild week it raises the next forecast, even when volatility is already falling. This hurt most at seven days.",
-      "verdict_note": "Verdict: −0.8% (1d) and −8.7% (7d) vs. published formula. With rhythm $2.61m; rhythm alone $2.72m.",
+      "verdict_note": "Verdict: −0.85% (1d) and −8.67% (7d) vs. published formula. With rhythm $2.61m; rhythm alone $2.72m.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "schematic"
     },
@@ -582,31 +582,31 @@
         "bars": [
           {
             "label": "1 day",
-            "val": 3.9,
-            "max_abs": 8.855
+            "val": 3.89465,
+            "max_abs": 8.90566
           },
           {
             "label": "7 days",
-            "val": 7.7,
-            "max_abs": 8.855
+            "val": 7.74405,
+            "max_abs": 8.90566
           }
         ],
         "kpi1": {
           "label": "1 DAY",
-          "val": "+3.9%",
+          "val": "+3.89%",
           "sub": "error reduction",
           "good": true
         },
         "kpi2": {
           "label": "7 DAYS",
-          "val": "+7.7%",
+          "val": "+7.74%",
           "sub": "error reduction",
           "good": true
         },
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Instead of forecasting from scratch the network decides how much to trust each statistical model. The apparent gains did not survive correction for multiple tests.",
-      "verdict_note": "Verdict: +3.9% (1d) and +7.7% (7d) vs. published formula. With rhythm $2.51m; rhythm alone $2.72m.",
+      "verdict_note": "Verdict: +3.89% (1d) and +7.74% (7d) vs. published formula. With rhythm $2.51m; rhythm alone $2.72m.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "measured"
     },
@@ -677,31 +677,31 @@
         "bars": [
           {
             "label": "1 day",
-            "val": -1.9,
+            "val": -1.88614,
             "max_abs": 3.0
           },
           {
             "label": "7 days",
-            "val": 2.5,
+            "val": 2.51819,
             "max_abs": 3.0
           }
         ],
         "kpi1": {
           "label": "1 DAY",
-          "val": "−1.9%",
+          "val": "−1.89%",
           "sub": "error reduction",
           "good": false
         },
         "kpi2": {
           "label": "7 DAYS",
-          "val": "+2.5%",
+          "val": "+2.52%",
           "sub": "error reduction",
           "good": true
         },
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "More histories give a large network more ways to see a volatile week. Pooling repaired much of the loss from scaling up, but a small regression matched it.",
-      "verdict_note": "Verdict: −1.9% (1d) and +2.5% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
+      "verdict_note": "Verdict: −1.89% (1d) and +2.52% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "schematic"
     },
@@ -755,31 +755,31 @@
         "bars": [
           {
             "label": "1 day",
-            "val": 1.1,
+            "val": 1.05506,
             "max_abs": 3.0
           },
           {
             "label": "7 days",
-            "val": 1.6,
+            "val": 1.6093,
             "max_abs": 3.0
           }
         ],
         "kpi1": {
           "label": "1 DAY",
-          "val": "+1.1%",
+          "val": "+1.06%",
           "sub": "error reduction",
           "good": true
         },
         "kpi2": {
           "label": "7 DAYS",
-          "val": "+1.6%",
+          "val": "+1.61%",
           "sub": "error reduction",
           "good": true
         },
         "foot": "Right of the line: better than the formula"
       },
       "mechanism_note": "Averaging cancels errors only when the mistakes differ. Two networks had one-day errors correlated at 0.98. Their mistakes rarely canceled.",
-      "verdict_note": "Verdict: +1.1% (1d) and +1.6% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
+      "verdict_note": "Verdict: +1.06% (1d) and +1.61% (7d) vs. published formula. With rhythm $2.62m; rhythm alone $2.72m.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "measured"
     },
@@ -1699,12 +1699,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.015,
+            "val": 0.01482,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.3,
+            "val": -0.32991,
             "scale": 0.65
           }
         ],
@@ -1791,12 +1791,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.023,
+            "val": 0.02278,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.2,
+            "val": -0.19311,
             "scale": 0.65
           }
         ],
@@ -1871,12 +1871,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.01,
+            "val": 0.01033,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.3,
+            "val": -0.33939,
             "scale": 0.65
           }
         ],
@@ -1950,12 +1950,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.016,
+            "val": 0.01634,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.4,
+            "val": -0.41288,
             "scale": 0.65
           }
         ],
@@ -2054,12 +2054,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.01,
+            "val": 0.00997,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.5,
+            "val": -0.5082,
             "scale": 0.65
           }
         ],
@@ -2198,12 +2198,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.025,
+            "val": 0.02508,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.2,
+            "val": -0.18436,
             "scale": 0.65
           }
         ],
@@ -2430,12 +2430,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": -0.014,
+            "val": -0.01413,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.2,
+            "val": -0.19054,
             "scale": 0.65
           }
         ],
@@ -2508,12 +2508,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.01,
+            "val": 0.00967,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.2,
+            "val": -0.24673,
             "scale": 0.65
           }
         ],
@@ -2610,12 +2610,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.022,
+            "val": 0.02162,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.4,
+            "val": -0.38524,
             "scale": 0.65
           }
         ],
@@ -2712,12 +2712,12 @@
         "bars": [
           {
             "label": "ranking",
-            "val": 0.019,
+            "val": 0.0186,
             "scale": 0.035
           },
           {
             "label": "growth",
-            "val": -0.3,
+            "val": -0.28582,
             "scale": 0.65
           }
         ],
@@ -10050,7 +10050,7 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Each of the 36 units stands for a typical market day, and neighbors learn together until the sheet covers the data. A linear readout turns the closest units into weights. Chosen before 2020, it ended below Bitcoin.",
-      "verdict_note": "Verdict: $0.63m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.068; stayed below Bitcoin.",
+      "verdict_note": "Verdict: $0.63m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0683; stayed below Bitcoin.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10138,7 +10138,7 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "The graph starts with four units. Every 60 steps a new one appears where the error is largest, and links that go unused for too long vanish. In every run it grew to its limit of 24 units.",
-      "verdict_note": "Verdict: $0.58m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.068; stayed below Bitcoin.",
+      "verdict_note": "Verdict: $0.58m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0683; stayed below Bitcoin.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10226,7 +10226,7 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Slow weights are refitted once a year. A second, fast matrix strengthens recent patterns every day and fades by 8% a day. The static twin without the fast matrix was not measurably worse.",
-      "verdict_note": "Verdict: $1.11m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.004; failed coin panels.",
+      "verdict_note": "Verdict: $1.11m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0041; failed coin panels.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10384,7 +10384,7 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Units with unstable gradients split in two, and weak links are cut. The network grows from 12 to about 18 units at every refit. The static twin, which never changes, was not measurably worse.",
-      "verdict_note": "Verdict: $1.03m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.047; failed coin panels.",
+      "verdict_note": "Verdict: $1.03m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0555; failed coin panels.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10496,7 +10496,7 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Each unit learns its own mix of five activation shapes. The planned rewiring of links never started in the registered run because of a defect in the program. An asterisk marks the repaired run.",
-      "verdict_note": "Verdict: $1.04m; Bitcoin $0.68m (lag 0), ridge $1.02m. *Repaired $1.06m, Holm p=0.015; failed coin panels.",
+      "verdict_note": "Verdict: $1.04m; Bitcoin $0.68m (lag 0), ridge $1.02m. *Repaired $1.06m, Holm p=0.0146; failed coin panels.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10596,7 +10596,7 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "A router sends each day to its two best specialists. Busy specialists split and idle ones are removed. The static twin with three fixed specialists was not measurably worse.",
-      "verdict_note": "Verdict: $0.86m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.014; failed coin panels.",
+      "verdict_note": "Verdict: $0.86m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0140; failed coin panels.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10690,7 +10690,7 @@
         "foot": "Linear: ridge regression, 28 indicators"
       },
       "mechanism_note": "Evolution starts from 18 random links and may add units and loops. The signals settle for four ticks before each decision. On average less than one link per network ran backward.",
-      "verdict_note": "Verdict: $0.20m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.858; stayed below Bitcoin.",
+      "verdict_note": "Verdict: $0.20m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.8576; stayed below Bitcoin.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },

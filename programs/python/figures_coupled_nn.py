@@ -635,7 +635,7 @@ def plot_104_mechanism(data: CoupledData) -> plt.Figure:
     ax.text(
         16.8,
         17.3,
-        r"$u_i^{(k)} = \max(0,\, z_i^{(k)})$",
+        "u(i, k) = max(0, z(i, k))",
         color=INK,
         fontsize=7.3,
         ha="center",
@@ -645,9 +645,9 @@ def plot_104_mechanism(data: CoupledData) -> plt.Figure:
     ax.text(
         16.8,
         11.5,
-        r"$h_i^{(k+1)} = \frac{u_i^{(k)}}{1 + \frac{1}{A}\sum_j u_j^{(k)}}$",
+        "h(i, k+1) = u(i, k) / (1 + S / A)\nS = sum of all u(j, k)",
         color=TEAL,
-        fontsize=8.3,
+        fontsize=7.3,
         ha="center",
         va="center",
         zorder=4,
@@ -672,7 +672,7 @@ def plot_104_mechanism(data: CoupledData) -> plt.Figure:
         17.5,
         r"$(I - J^\top)\lambda = W_{\mathrm{out}}^\top e$",
         color=RED,
-        fontsize=7.9,
+        fontsize=8.8,
         ha="center",
         va="center",
         zorder=4,
@@ -782,8 +782,8 @@ def plot_105_settling(data: CoupledData) -> plt.Figure:
     )
     ax_gain.set_xlim(-2, 120)
     ax_gain.set_ylim(-1.0, 36.0)
-    ax_gain.set_xlabel(r"Total raw drive $S = \sum_j u_j$", fontsize=7.6)
-    ax_gain.set_ylabel(r"Pool sum $\sum_i h_i$", fontsize=7.6)
+    ax_gain.set_xlabel("Total raw drive S (sum of u)", fontsize=7.6)
+    ax_gain.set_ylabel("Pool sum (sum of h)", fontsize=7.6)
     ax_gain.set_title(
         "a. Population gain control (NN1, A = 24)",
         fontsize=8.0,

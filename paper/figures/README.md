@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.25.0"
+version: "0.26.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -169,6 +169,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-108-coupled-nn2-architecture.svg](study-108-coupled-nn2-architecture.svg) | Study plate 108: Round 20 concrete `Cycle 0` vs. `Cycle 4` architecture, decision-margin bottleneck, and readout weights of policy attractor `NN2` (SVG) |
 | [study-123-scorecard.pdf](study-123-scorecard.pdf) | Study plate 123: paper-sized replay scorecard (PDF) |
 | [study-123-scorecard.svg](study-123-scorecard.svg) | Study plate 123: paper-sized replay scorecard (SVG) |
+| [atlas-starts.npz](inputs/atlas-starts.npz) | Untrained starting arrays and parameter counts for the field guide (Section 6) |
 | [atlas-specs.json](atlas-specs.json) | Machine-readable five-column Architecture Passport, initial/trained panel evidence, and out-of-sample test metrics for all 56 Field Guide plates (`study-62-atlas`–`study-103-atlas`, `study-109-atlas`–`study-122-atlas`) |
 | [coupled-nn-snapshots.json](coupled-nn-snapshots.json) | Safe-Rust `Cycle 0`, `Cycle 4`, and post-2026 architecture snapshot receipt for `NN1` and `NN2` emitted by `powsec-cli coupled-nn --snapshots-out` |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
@@ -202,7 +203,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.2 Literature
 
-**Four research strands leave one shared question open.** The review screened 2,628 distinct works and included 1,161. The schematic groups recurring questions rather than assigning each study to exactly one category.
+**Four research strands leave one shared question open.** The review screened 2,628 distinct works and included 1,112 after excluding 73 out-of-scope and 1,443 lower-priority works. The schematic groups recurring questions rather than assigning each study to exactly one category.
 
 ### 3.3 Model
 
@@ -454,7 +455,11 @@ Table 3 records the proposed editorial use of the original report figures. The m
 
 ## 6. Neural network field guide
 
-Run `python3.14 paper/figures/build_atlas.py scratch/atlas-replay` from the repository root with Matplotlib 3.11.2. The renderer reads [the method descriptions](atlas-cards.txt) and locked results for Rounds 15–17. Earlier values transcribe the Round 5 network tables and manuscript tables for hybrid strategies and equity models. The separate two-up reading copy is not part of the figure inventory.
+From `programs/python`, run `uv run --locked python ../../paper/figures/build_atlas.py ../../scratch/atlas-replay` to verify [atlas-specs.json](atlas-specs.json) and rebuild the plates and two-up reading copy in a separate directory. Omit the output directory to refresh the tracked specifications and figures. The renderer uses Matplotlib 3.11.2 and NumPy 2.5.5 from the lock file. No training or PyTorch installation is required.
+
+[The cards](atlas-cards.txt) identify the network, not the winning size for each horizon. Round 5 reads `gain_vs_present` for `A+B` from [the first run](../../research/round-5-networks/results-first-run.json), with `C2` for the six-family average. Round 12 reads the [test results](../../research/round-12-strategy/test12-test.json): AUC gain over Swing and the log-growth difference versus constant exposure, annualized using the elapsed test days divided by 365.25. Round 19 uses [planned results](../../research/round-19-selforg/test19.json); only the explicitly marked “Repaired” comparison uses [the correction](../../research/round-19-selforg/correction19.json). The companion TDNN is outside the Holm family.
+
+[The starting arrays](inputs/atlas-starts.npz) store the Round 9 bubble weights, Round 12 rewiring masks, and Round 15 base weights, counts, gates and mixtures used for the seed checks. For an optional refresh, use Python 3.14.11, NumPy 2.5.5, Matplotlib 3.11.2 and CPU PyTorch 2.16.0 (see [SOFTWARE](../../docs/SOFTWARE.md)) and run `python ../../paper/figures/build_atlas.py --export-starts` from `programs/python`. The export replays recorded seeds without fitting. The regular build checks the arrays against the archived masks, network dimensions, and trained weights, including all 12 members of each Round 15 design.
 
 ## 7. Experimental coupled cyclic neural system
 

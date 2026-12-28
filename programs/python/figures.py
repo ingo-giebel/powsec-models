@@ -289,19 +289,58 @@ def overview(s):
     return fig
 
 
+def literature_flow():
+    """Reconcile the active register with the screening ledger, not the original admissions."""
+    directory = ROOT / "literature"
+    register = (directory / "README.md").read_text(encoding="utf-8")
+
+    def count(label):
+        match = re.search(r"`([0-9,]+)` " + re.escape(label), register)
+        if not match:
+            raise ValueError(f"Missing literature register count: {label}")
+        return int(match[1].replace(",", ""))
+
+    active = sum(
+        path.name not in {"README.md", "CHANGELOG.md"}
+        for path in directory.glob("*.md")
+    )
+    included = active - count("unscreened curated post-") - count("seeded engineering")
+    unique = count("unique deduplicated candidates")
+    scope = count("initial scope exclusions")
+    collisions = count("post-review off-domain keyword-collision exclusions")
+    tail = count("lower-priority tail exclusions")
+    if (
+        active != count("active reference records")
+        or included != count("screened Milestone")
+        or unique != included + scope + collisions + tail
+    ):
+        raise ValueError("Literature register and M1 screening totals disagree")
+    return unique, scope, collisions, tail, included
+
+
 def literature(s):
+    unique, scope, collisions, tail, included = literature_flow()
     fig, a = panel(2.9, "Literature review  /  schematic")
     for i, (number, title) in enumerate(
         [
             ("2,635", "Records found"),
-            ("2,628", "Unique works"),
-            ("1,161", "Studies included"),
+            (f"{unique:,}", "Unique works"),
+            (f"{included:,}", "Studies included"),
         ]
     ):
         x = 1 + i * 34
         box(a, x, 65, 29, 21, number, title)
         if i < 2:
             arrow(a, x + 30, 75, x + 33, 75)
+    a.text(
+        50,
+        60,
+        f"Excluded: {scope + collisions:,} out of scope ({scope} initial + {collisions} keyword collisions) and {tail:,} lower-priority works",
+        size=8,
+        ha="center",
+        va="center",
+        color=GRAY,
+    )
     for i, (t, b) in enumerate(
         [
             ("Consensus", "Blocks and pools"),
@@ -1516,7 +1555,7 @@ def headline(s):
         va="center",
     )
     a.set_yscale("log")
-    a.set_ylim(4.5e4, 1.0e7)
+    a.set_ylim(3.8e4, 1.0e7)
     a.set_yticks([1e5, 1e6, 5e6], ["$100k", "$1M", "$5M"])
     a.set_yticks([], minor=True)
     a.grid(axis="y", color=GRID, lw=0.6)
@@ -2535,13 +2574,14 @@ def skill(s):
     a.axhline(0, color=INK, lw=1, ls="--")
     a.text(0.69, -0.24, "holding bitcoin", size=8, ha="right", va="center")
     a.text(
-        0.69,
-        -1.18,
+        0.5,
+        -0.22,
         f"Evaluation ends {doc['window'][1]}",
+        transform=a.transAxes,
         size=7.4,
         color=GRAY,
-        ha="right",
-        va="bottom",
+        ha="center",
+        va="top",
     )
     words = {
         "Boosted trees, all data and halving": ("Boosted trees", 0.44, 4.45),
@@ -2639,7 +2679,7 @@ def storm(s):
     a.axvline(0.5, color=INK, lw=1, ls="--", zorder=0)
     a.text(0.505, 0.62, "chance", size=8, va="center")
     a.text(0.385, 0.62, "483 coins", size=8, color=GRAY, weight="bold", va="center")
-    a.text(0.385, -3.1, "98 markets", size=8, color=GRAY, weight="bold", va="center")
+    a.text(0.51, -3.1, "98 markets", size=8, color=GRAY, weight="bold", va="center")
     a.set_yticks(spots, [r[0] for r in rows])
     a.set_ylim(-5.3, 1.1)
     a.set_xlim(0.38, 0.72)
@@ -4146,9 +4186,9 @@ def macro(s):
         zorder=3,
     )
     pts = [
-        ("EVOLUTION JOINT", "s", RED, RED, 6.8, (-0.35, 0.015), "right", "bottom"),
+        ("EVOLUTION JOINT", "s", RED, RED, 6.8, (-2.0, 0.012), "right", "bottom"),
         ("EVOLUTION PRICE", "o", TEAL, TEAL, 5.8, (-0.35, -0.012), "right", "top"),
-        ("EVOLUTION MACRO", "^", GRAY, GRAY, 5.4, (-0.4, -0.003), "right", "top"),
+        ("EVOLUTION MACRO", "^", GRAY, GRAY, 5.4, (0.55, -0.005), "left", "top"),
         ("SWING", "o", BLUE, BLUE, 5.2, (0.45, -0.002), "left", "center"),
         (
             "COMMITTEE JOINT",
@@ -4156,7 +4196,7 @@ def macro(s):
             PURPLE,
             PURPLE,
             5.0,
-            (-0.45, 0.014),
+            (-2.5, 0.014),
             "right",
             "bottom",
         ),
@@ -4297,7 +4337,7 @@ def regimes(s):
     ]
     yp = np.arange(len(events))[::-1]
     b.axvspan(0.15, 1.0, color=PALE, lw=0, zorder=0)
-    b.axvline(1.0, color=INK, lw=1.0, ls="--", zorder=1)
+    b.axvline(1.0, ymin=0.075, color=INK, lw=1.0, ls="--", zorder=1)
     b.text(
         0.985, 7.52, "US baseline (~23%)", size=7.1, color=INK, ha="right", va="bottom"
     )

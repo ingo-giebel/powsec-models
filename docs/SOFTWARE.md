@@ -2,7 +2,7 @@
 title: "PoW Security Models software"
 document_type: "operations-guide"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -396,5 +396,25 @@ source: Install Poppler utilities (`poppler` or `poppler-utils`) from a platform
 version_check:
 - pdftotext
 - -v
+resources: []
+```
+
+### 2.20 SW-20 torch
+
+```yaml software
+id: SW-20
+tool: torch
+role: development-tool
+purpose: Optional PyTorch CPU replay of the untrained arrays in `paper/figures/inputs/atlas-starts.npz`; not needed for rendering or testing the field guide
+pin: 2.16.0
+constraint: null
+observed: 2.16.0
+platforms:
+- macos-aarch64
+source: Install the PyTorch wheel in a separate Python 3.14.11 environment only for the optional `build_atlas.py --export-starts` step.
+version_check:
+- python3.14
+- -c
+- import torch; print(torch.__version__)
 resources: []
 ```

@@ -1,17 +1,23 @@
-"""Vector, determinism, layout-collision, and numerical alignment checks for plates 104-108."""
+"""Vector, determinism, layout-collision, and numerical alignment checks for study and field-guide plates."""
 
 from __future__ import annotations
 
 import ast
+import itertools
+import json
 import re
+import runpy
+from datetime import date
 from xml.etree import ElementTree as ET
 
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import Circle, FancyBboxPatch
 from matplotlib.text import Text
 
+import figures as study
 import figures_coupled_nn as f
 
 
@@ -632,3 +638,256 @@ def test_round20_readme_alignment_and_ledger_policy_state_parity_f36():
     w_prev_fractional = gross / np.maximum(gross.sum(), 1e-6)
     with pytest.raises(AssertionError, match="discrete ledger holding"):
         _assert_policy_ledger_state_parity(w_prev_fractional, held_discrete)
+
+
+def _svg_labels(stem):
+    svg = (study.PAPER / f"{stem}.svg").read_text(encoding="utf-8")
+    return re.findall(r"<!-- (.*?) -->", svg)
+
+
+def test_active_register_and_literature_flow():
+    register = (study.ROOT / "literature/README.md").read_text(encoding="utf-8")
+    included = int(re.search(r"`(\d+)` screened Milestone `M1`", register)[1])
+    assert included == 1112
+    assert study.literature_flow() == (2628, 24, 49, 1443, included)
+    fig = study.literature(None)
+    try:
+        live = [t.get_text() for t in fig.axes[0].texts]
+    finally:
+        plt.close(fig)
+    for labels in (live, _svg_labels("study-02-literature")):
+        for title, count in (
+            ("Records found", 2635),
+            ("Unique works", 2628),
+            ("Studies included", included),
+        ):
+            assert labels[labels.index(title) - 1] == f"{count:,}"
+        assert any(
+            "73 out of scope (24 initial + 49 keyword collisions) and 1,443" in t
+            for t in labels
+        )
+
+
+@pytest.fixture(scope="module")
+def atlas():
+    with mpl.rc_context():
+        builder = runpy.run_path(str(study.PAPER / "build_atlas.py"))
+        sources = builder["load_empirical_sources"]()
+        specs = builder["build_specs"](sources, builder["starting_states"](sources))
+    return builder, {s["study_id"]: s for s in specs}
+
+
+def _result(name):
+    return json.loads((study.ROOT / "research" / name).read_bytes())
+
+
+def _signed(x, digits):
+    return f"{x:+.{digits}f}".replace("-", "−")
+
+
+def _usd(x):
+    return f"${x / 1e6:.2f}m"
+
+
+@pytest.mark.parametrize("sid", [*range(62, 70), *range(79, 89), *range(115, 123)])
+def test_plate_results_by_architecture(atlas, sid):
+    """Check both the plotted KPI and the verdict, independently of the card input values."""
+    _, specs = atlas
+    spec = specs[sid]
+    labels = _svg_labels(spec["file_stem"])
+    key, metrics = spec["key"], spec["metrics"]
+    if sid < 70:
+        model = "C2" if key == "arch-ens" else key
+        models = _result("round-5-networks/results-first-run.json")["all_models"]
+        gains = [models[h][model]["gain_vs_present"]["A+B"] for h in ("gk1", "gk7")]
+        one, seven = [f"{_signed(v, 2)}%" for v in gains]
+        rhythm = _result("round-8-strategy/comb8.json")["models"]["RHYTHM"]["final"]
+        end = _result("round-8-strategy/swing8.json")[model]["rhythm"]
+        assert one in labels and seven in labels
+        assert [b["val"] for b in metrics["bars"]] == gains
+        assert (
+            f"Verdict: {one} (1d) and {seven} (7d) vs. published formula. With rhythm {_usd(end)}; rhythm alone {_usd(rhythm)}."
+            in labels
+        )
+    elif sid < 89:
+        results = _result("round-12-strategy/test12-test.json")
+        detection = results["detection"]
+        auc = detection[key]["auc"] - detection["SWING"]["auc"]
+        row = results["protection"][key]
+        start, stop = map(date.fromisoformat, results["days"])
+        growth = (row["growth"] - row["growth_constant"]) * 36525 / (stop - start).days
+        assert [b["val"] for b in metrics["bars"]] == pytest.approx([auc, growth])
+        assert _signed(auc, 3) in labels and f"{_signed(growth, 1)} pp" in labels
+        assert (
+            f"Verdict: AUC {_signed(auc, 3)} against the swing alone, but {_signed(growth, 1)} percentage points of growth per year against a constant share."
+            in labels
+        )
+    else:
+        planned = _result("round-19-selforg/test19.json")["strategies"]
+        row = planned[key]
+        bitcoin = planned["Always Bitcoin"]
+        ridge = planned["Static Ridge Policy Baseline"]["mean_later"]
+        verdict = next(label for label in labels if label.startswith("Verdict:"))
+        assert verdict.startswith(
+            f"Verdict: {_usd(row['mean_later'])}; Bitcoin {_usd(bitcoin['final'])} (lag 0), ridge {_usd(ridge)}."
+        )
+        assert _usd(row["mean_later"]) in labels
+        assert f"no delay: {_usd(row['final'])}" in labels
+        assert f"{row['max_dd']:.0%}".replace("-", "−") in labels
+        assert f"Bitcoin {bitcoin['max_dd']:.0%}".replace("-", "−") in labels
+        assert ("Repaired" in verdict) == (key == "MORPHACT_BASIS_POLICY")
+        if "Repaired" in verdict:
+            repair = _result("round-19-selforg/correction19.json")["verdict"][
+                "primary_family"
+            ][key]
+            assert (
+                f"*Repaired {_usd(repair['mean_later_usd'])}, Holm p={repair['p_itself_holm']:.4f};"
+                in verdict
+            )
+        elif key == "PLASTIC_REWIRING_TDNN":
+            assert (
+                "Holm" not in verdict
+                and f"Trades {row['ann_turnover']:.1f}×/yr." in verdict
+            )
+        else:
+            assert (
+                f"Holm p={row['holm_primary_family']['p_itself_holm']:.4f};" in verdict
+            )
+    assert spec["verdict_note"] in labels
+
+
+def test_atlas_nodes_clear_of_text(atlas):
+    builder, specs = atlas
+    with mpl.rc_context({"text.parse_math": False, "font.family": "DejaVu Sans"}):
+        for spec in specs.values():
+            fig = plt.figure(
+                figsize=(builder["WIDTH_PT"] / 72, builder["HEIGHT_PT"] / 72), dpi=72
+            )
+            try:
+                ax = fig.add_axes([0, 0, 1, 1])
+                canvas = builder["draw_plate"](ax, spec)
+                builder["verify_canvas_geometry"](fig, canvas, spec)
+                fig.set_dpi(builder["MEASURE_DPI"])
+                nodes = [
+                    p.get_path().transformed(p.get_transform())
+                    for p in ax.patches
+                    if isinstance(p, Circle) and p.get_zorder() > 1
+                ]
+                for artist, _, label in canvas.text_records:
+                    box = artist.get_window_extent()
+                    for node in nodes:
+                        if node.intersects_bbox(box):
+                            # Output counts are white text centered inside a solid output node.
+                            assert artist.get_color() == builder[
+                                "WHITE"
+                            ] and np.allclose(
+                                node.get_extents().get_points().mean(axis=0),
+                                box.get_points().mean(axis=0),
+                                atol=0.5,
+                            ), (spec["file_stem"], label)
+            finally:
+                plt.close(fig)
+
+
+@pytest.mark.parametrize("plot", [study.skill, study.storm, study.macro, study.regimes])
+def test_study_label_clearance(plot):
+    with mpl.rc_context():
+        mpl.rcdefaults()
+        mpl.rcParams.update({"font.size": 9, "font.family": "DejaVu Sans"})
+        fig = plot(None)
+        try:
+            fig.set_dpi(240)
+            fig.canvas.draw()
+            for ax in fig.axes:
+                boxes = []
+                for artist in ax.texts:
+                    if not artist.get_text():
+                        continue
+                    background = artist.get_bbox_patch()
+                    box = (
+                        background.get_window_extent()
+                        if background
+                        else Text.get_window_extent(artist)
+                    )
+                    boxes.append((box, artist.get_text()))
+                    if artist.get_text().startswith("Evaluation ends"):
+                        assert not ax.bbox.overlaps(box)
+                    for line in ax.lines:
+                        # axhline and axvline blend data and axes coordinates.
+                        if line.get_transform() == ax.transData:
+                            continue
+                        path = line.get_path().transformed(line.get_transform())
+                        assert not path.intersects_bbox(box, filled=False), (
+                            artist.get_text()
+                        )
+                for (a, label), (b, other) in itertools.combinations(boxes, 2):
+                    assert not a.overlaps(b), (label, other)
+        finally:
+            plt.close(fig)
+
+
+def test_headline_contains_complete_band_and_series():
+    fig = study.headline(None)
+    try:
+        ax = fig.axes[0]
+        lo, hi = ax.get_ylim()
+        curves = _result("round-10-strategy/curves10.json")["chimpanzees"]
+        for series in (
+            curves["5"],
+            curves["95"],
+            *(line.get_ydata() for line in ax.lines),
+        ):
+            assert len(series) == 352
+            assert lo < min(series) <= max(series) < hi
+        for path in ax.collections[0].get_paths():
+            assert np.all((lo < path.vertices[:, 1]) & (path.vertices[:, 1] < hi))
+    finally:
+        plt.close(fig)
+
+
+def _glyph_sizes(node, scale=1.0, size=None):
+    """Compose every ancestor scale, including mathtext's nested script glyphs."""
+    tag = node.tag.split("}")[-1]
+    if tag in ("defs", "clipPath"):
+        return
+    for args in re.findall(r"scale\(([^)]+)\)", node.get("transform", "")):
+        scale *= min(abs(float(x)) for x in re.split(r"[,\s]+", args.strip()))
+    style = re.search(r"font-size:\s*([.\d]+)", node.get("style", ""))
+    if style:
+        size = float(style[1])
+    elif "font-size" in node.attrib:
+        size = float(node.get("font-size").removesuffix("pt").removesuffix("px"))
+    if tag in ("text", "tspan") and (node.text or "").strip():
+        assert size is not None
+        yield size * scale
+    if tag == "use":
+        href = node.get("{http://www.w3.org/1999/xlink}href", node.get("href", ""))
+        if href.startswith("#DejaVu"):
+            yield 100 * scale
+    for child in node:
+        yield from _glyph_sizes(child, scale, size)
+
+
+def test_printed_type_including_math_scripts():
+    tiny = ET.fromstring(
+        '<g transform="scale(0.083 -0.083)"><use href="#DejaVuSans-6a" transform="scale(0.7)"/></g>'
+    )
+    assert min(_glyph_sizes(tiny)) == pytest.approx(5.81)
+    checked = 0
+    for line in (
+        (study.ROOT / "paper/paper.qmd").read_text(encoding="utf-8").splitlines()
+    ):
+        match = re.search(r"figures/(study-[\w-]+)\.pdf", line)
+        if not match:
+            continue
+        root = ET.parse(study.PAPER / f"{match[1]}.svg").getroot()
+        width, height = map(float, root.get("viewBox").split()[2:])
+        if h := re.search(r"height=([\d.]+)in", line):
+            factor = 72 * float(h[1]) / height
+        else:
+            w = re.search(r"width=([\d.]+)%", line)
+            factor = 6.5 * 72 * (float(w[1]) / 100 if w else 1) / width
+        minimum = min(_glyph_sizes(root)) * factor
+        assert minimum >= 6 - 1e-6, (match[1], minimum)
+        checked += 1
+    assert checked == 123
