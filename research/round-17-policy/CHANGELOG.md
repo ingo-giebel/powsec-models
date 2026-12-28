@@ -2,17 +2,31 @@
 title: "PoW Security Models Round 17 Buy/Sell/Hold decision rules and neural policy representations changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Round 17 Buy/Sell/Hold decision rules and neural policy representations changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/round-17-policy/README.md"
+breaking: false
+```
+
+Describes the decision rules and thresholds as planned before the run and the historical tests as replay, without changing the sealed plan or ledger.
 
 ## CHG-20261226-002
 

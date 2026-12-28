@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.126.0"
+version: "0.127.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261228-003
+
+```yaml
+id: "CHG-20261228-003"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "BINDING-REQUIREMENTS.md"
+  - ".github/workflows/check.yml"
+  - "reviews"
+breaking: false
+```
+
+Records the December 28 re-audit and action plan, clarifies the miner evidence requirement and the hosted Linux workflow, and aligns the public pages and root inventory with the `183`-page `2.2.0-alpha.1` working paper.
 
 ## CHG-20261228-002
 

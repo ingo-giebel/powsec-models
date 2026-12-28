@@ -872,7 +872,10 @@ def test_printed_font_sizes_at_least_6pt_and_scorecard_clean_f30():
 
     assert checked == 123
     assert "study-28-headline.pdf" in qmd_lines[20]
-    assert "study-123-scorecard.pdf" in qmd_lines[2869]
+    # Glossary additions move the appendix without changing the plate.
+    start = qmd_lines.index("## Full Scorecard {#sec-app-scorecard}")
+    end = qmd_lines.index("## All Shapley Values {#sec-app-shapley}")
+    assert sum("study-123-scorecard.pdf" in line for line in qmd_lines[start:end]) == 1
     sc_svg = (f.PAPER / "study-123-scorecard.svg").read_text(encoding="utf-8")
     assert "Figure 2" not in sc_svg
 

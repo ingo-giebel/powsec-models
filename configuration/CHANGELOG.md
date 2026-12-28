@@ -2,17 +2,31 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration/backtest-policy.schema.json"
+breaking: false
+```
+
+Aligns the backtest schema’s upper bound on BIP-110 signaling with the runtime validation rule.
 
 ## CHG-20261227-002
 

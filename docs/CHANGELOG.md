@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.108.0"
+version: "0.109.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261228-003
+
+```yaml
+id: "CHG-20261228-003"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/SOFTWARE.md"
+breaking: false
+```
+
+Separates pre-tag validation from the three clean-clone checks in `M6`. Reports the re-audit, pending hosted run, corrected Round 14 and Round 20 results and current edition counts. Documents the optional PyTorch replay dependency.
 
 ## CHG-20261228-002
 

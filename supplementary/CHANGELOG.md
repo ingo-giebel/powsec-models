@@ -2,17 +2,31 @@
 title: "PoW Security Models supplementary material changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models supplementary material changelog
 
 This changelog records intentional changes in `supplementary/` and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "supplementary"
+breaking: false
+```
+
+Synchronizes the catalog, workbook, CSV tables and manifest with the corrected coin, Round 18 and Round 20 controls. Updates the generator and regression checks for plan scope and result descriptions.
 
 ## CHG-20261227-002
 

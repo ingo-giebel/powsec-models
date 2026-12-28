@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261228-002
+
+```yaml
+id: "CHG-20261228-002"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/src/backtest_svg.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+breaking: false
+```
+
+Exports the coalition comparison, corrects the scorecard rendering and tests the pre-tag and tagged release checks against the appropriate checkout, paths and versioned seals.
 
 ## CHG-20261228-001
 

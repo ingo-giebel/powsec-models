@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -42,7 +42,7 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(released 2026-12-25)* | Score frozen `v1.2.0` predictions against Feb–Dec 2026 `r2` data, simple rules, and `v2.0.0` coupled hindcasts; validate operational early-warning indicators | `v2.1.0` |
 | M4 Follow-up decision-model study, textbook synthesis, and live-record freeze *(released 2026-12-25)* | Deliver the reviewed [paper](../paper/README.md) and textbook, publish twelve [research](../research/README.md) rounds, and freeze eleven [forecasts](../forecasts/README.md) plus thirteen [strategy-live](../research/strategy-live/README.md) models | `v2.1.0` |
 | M5 Exogenous macro-credit structural networks and prospective live evaluation *(current since 2026-12-25)* | Provisional `v2.2.0` cycle: feed yield-curve, credit-spread, valuation, and liquidity signals into self-modifying networks on fresh splits, test simulation repairs, and audit live runs | `v2.2.0` |
-| M6 Standalone preprint archival deposit and submission *(planned)* | Provisional publication gate: verify final LaTeX bundle and metadata of the accepted monograph, deposit a new Zenodo record (own DOI), and submit separately to arXiv | Post-`v2.2.0` |
+| M6 Standalone preprint archival deposit and submission *(planned)* | In a clean clone of `v2.2.0`, verify cited folders and exact deposit PDF, run all reproduction commands, `check-full.sh` and `release_seal_gate.rs`; check the LaTeX bundle and metadata before Zenodo and arXiv submission | Post-`v2.2.0` |
 | M7 Technical community report series I: simulation post-mortem and forecast limits *(planned)* | Provisional report series I: explain why the coupled collapse forecast lost `10/11` simple-rule checks, short-horizon risk/fee skill, and crypto survivorship/calendar bias | Post-`M6` |
 | M8 Technical community report series II: structural neural networks and live scorecard *(planned)* | Provisional report series II: present self-rebuilding networks across a century of shares and macro signals, textbook takeaways, and interim live scorecards | Post-`M7` |
 
@@ -234,13 +234,13 @@ requires_implementation: false
 
 Scope and milestone decomposition from `M5` onward remain provisional; the design authority may split or insert additional research milestones before `v2.2.0` or before preprint deposit as findings warrant. During pre-release `2.2.0-alpha.1` development, `programs/rust/powsec-cli/tests/release_seal_gate.rs` enforces version and keyword parity between `paper/paper.qmd` and `paper/.zenodo.json` while verifying all cited repository paths against the active checkout without minting `v2.2.0` prematurely; tagging `v2.2.0` remains gated on `M5` acceptance once the `-alpha` pre-release suffix is removed.
 
-For `M5` acceptance, run `check-full.sh` on the clean `2.2.0` release commit **before** tagging. The gate checks cited paths in both `HEAD` and the checkout while `refs/tags/v2.2.0` is absent. Only after the full lane passes and the design authority approves the release, create the annotated `v2.2.0` tag on that same commit and rerun `cargo test -p powsec-cli --test release_seal_gate` from `programs/rust` to verify the tag and checkout.
+For `M5` acceptance, run `check-full.sh` on the clean `2.2.0` release commit **before** tagging. The gate checks cited paths in both `HEAD` and the checkout while `refs/tags/v2.2.0` is absent. Only after the full lane passes and the design authority approves the release, create the annotated `v2.2.0` tag on that same commit and rerun `cargo test -p powsec-cli --test release_seal_gate` from `programs/rust` to verify the tag and checkout. This release check does not replace the clean-clone tests in `M6`. Under `D-08` of `review-20261227-01-action-plan`, the three tag-dependent criteria of `AP-10` belong to `M6`, not to pre-tag acceptance.
 
 ```yaml milestone
 id: "M5"
 title: "Exogenous macro-credit structural networks and prospective live evaluation"
 objective: "Test whether long-horizon exogenous macro, yield-curve, credit-spread, and valuation signals give self-rebuilding plastic and evolutionary neural networks statistically established warning skill beyond price swings, evaluate coupled simulation inflow/cost repairs, extend the textbook, and audit prospective live forecast and paper-trading runs for release v2.2.0."
-exit_criterion: "All planned exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, release_seal_gate.rs tag/path parity, independent peer review, and design-authority acceptance for v2.2.0."
+exit_criterion: "All planned exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, pre-tag release_seal_gate.rs checkout and HEAD path checks, independent peer review, and design-authority acceptance for v2.2.0."
 state: "in-progress"
 planned_start: "2026-12-25"
 planned_completion: "2027-02-15"
@@ -252,13 +252,19 @@ requires_implementation: true
 
 ### 2.8 Milestone M6
 
-`M6` governs external archival preprint publication (provisional timing following `M5` / `v2.2.0`, or earlier if redirected by the design authority). The pre-tag `check-full.sh` result on the clean `2.2.0` commit is not deposit clearance. Before deposit, rerun `programs/rust/powsec-cli/tests/release_seal_gate.rs` with the approved annotated `v2.2.0` tag present. It checks version and keyword parity and requires every path cited in `paper/paper.qmd` to exist in both the checkout and the `isSupplementedBy` tag named in `paper/.zenodo.json`. Record confirmed external identifiers only after minting.
+`M6` governs external archival preprint publication (provisional timing following `M5` / `v2.2.0`, or earlier if redirected by the design authority). The pre-tag `check-full.sh` result on the clean `2.2.0` commit is not deposit clearance. Before deposit, verify the following three deferred `AP-10` criteria (`D-08`) in a clean clone of the approved annotated tag `v2.2.0`:
+
+1. Confirm that the `isSupplementedBy` tag named in `paper/.zenodo.json` is `v2.2.0`, contains every folder and file cited in `paper/paper.qmd`, and contains the exact `paper/paper.pdf` to be deposited. Compare the PDF byte for byte with the deposit copy.
+2. Run every listed reproduction command from the clean clone, using the documented inputs and environments. Check that each succeeds and yields its stated result.
+3. Run `programs/shell/check-full.sh` from the repository root and `cargo test -p powsec-cli --test release_seal_gate` from `programs/rust` on the tagged commit. Both must pass. The latter runs `release_seal_gate.rs` to check version and keyword parity and all cited paths against both checkout and tag.
+
+Record the tagged commit and results before requesting publication approval. Record confirmed external identifiers only after minting.
 
 ```yaml milestone
 id: "M6"
 title: "Standalone preprint archival deposit and submission"
 objective: "Prepare the sterile archival LaTeX/PDF package and deposit metadata of the accepted follow-up monograph (incorporating approved v2.1.0 and v2.2.0 findings), mint a new standalone Zenodo preprint record and DOI continuing 10.5281/zenodo.18675186, and submit separately to arXiv."
-exit_criterion: "Sterile source archive compiles cleanly under standalone XeLaTeX with zero discrepancies against reviewed artifacts, release_seal_gate.rs passes with non-prerelease version parity against an existing v2.2.0 Git tag containing every cited repository path, design authority grants explicit deposit and submission approval, and confirmed Zenodo DOI and arXiv identifiers are recorded."
+exit_criterion: "Sterile source archive compiles cleanly under standalone XeLaTeX with zero discrepancies against reviewed artifacts, a clean clone of the v2.2.0 tag named in paper/.zenodo.json contains every cited folder and file and the exact deposited paper/paper.pdf, all listed reproduction commands succeed in that clone, check-full.sh and release_seal_gate.rs pass on the tagged commit with non-prerelease version and keyword parity, design authority grants explicit deposit and submission approval, and confirmed Zenodo DOI and arXiv identifiers are recorded."
 state: "planned"
 planned_start: "2027-02-16"
 planned_completion: "2027-02-28"

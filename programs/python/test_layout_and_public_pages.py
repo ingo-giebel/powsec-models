@@ -6,6 +6,8 @@ import os
 import re
 import shutil
 import subprocess
+import unicodedata
+import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,6 +19,8 @@ PAPER = ROOT / "paper"
 QMD = (PAPER / "paper.qmd").read_text(encoding="utf-8")
 TEX = (PAPER / "paper.tex").read_text(encoding="utf-8")
 PDF = PAPER / "paper.pdf"
+INITIAL = "023583ce464d182b62b11c8773a2ea210cae4320"
+ASSESSED = "4770f569bea2147973f49ca3c6c527e6e33a2b78"
 PUBLIC_PAGES = ("README.md", "VISION.html")
 RAW_COMMANDS = (r"\to", r"\times", r"\text{", r"\le", r"\ge", r"\pm", r"\frac{")
 CODE_SPAN = re.compile(r"(?<!`)(`+)([^`\n]+)\1(?!`)")
@@ -88,6 +92,14 @@ def assert_float_references(source):
     prose = CODE_SPAN.sub("", source)
     label = r"((?:tbl|fig)-[\w-]+)"
     defined = set(re.findall(r"(?:\{#|\\label\{)" + label, prose))
+    # Keep definitions from captions, but count references only in body text.
+    prose = re.sub(r"!\[.*?\]\([^)]*\)(?:\{[^}]*\})?", "", prose, flags=re.DOTALL)
+    prose = re.sub(r"^: .*", "", prose, flags=re.MULTILINE)
+    prose = re.sub(
+        r"\\caption(?:of\{(?:figure|table)\})?(?:\[[^]]*\])?\{(?:[^{}]|\{[^{}]*\})*\}",
+        "",
+        prose,
+    )
     cited = set(re.findall(r"(?:@|\\ref\{)" + label, prose))
     for first, last in re.findall(r"@fig-atlas-(\d+)–@fig-atlas-(\d+)", prose):
         cited.update(f"fig-atlas-{i}" for i in range(int(first), int(last) + 1))
@@ -107,13 +119,104 @@ def test_uncited_float_is_rejected(label):
         assert_float_references(source)
 
 
+def test_assessed_caption_only_storm_reference_is_rejected():
+    old = subprocess.check_output(
+        ["git", "show", f"{ASSESSED}:paper/paper.qmd"], cwd=ROOT, encoding="utf-8"
+    )
+    with pytest.raises(AssertionError, match=r"Uncited floats: \['tbl-storm'\]"):
+        assert_float_references(old)
+
+
+def test_captions_cannot_cite_one_another():
+    source = r"""![See @tbl-a](a.pdf){#fig-a}
+: See @fig-b {#tbl-a}
+\caption{See \ref{fig-a}}\label{fig-b}"""
+    with pytest.raises(AssertionError, match="'fig-a', 'fig-b', 'tbl-a'"):
+        assert_float_references(source)
+
+
+def assert_glossary_index(xml, terms):
+    # The CSV sort key, where supplied, is the heading in Appendix B.
+    headings = {heading + ".": entry for entry, heading in terms.items()}
+    glossary, index = {}, {}
+    section = current = None
+    pending = ""
+    for page in ET.fromstring(xml).findall("page"):
+        number = int(page.get("number"))
+        # Poppler emits the columns in reading order. An entry can wrap to the
+        # next line and its bold page can even be in the next column.
+        for node in page.findall("text"):
+            text = unicodedata.normalize("NFKC", "".join(node.itertext())).strip()
+            if node.find("b") is not None:  # Skip linked TOC headings.
+                if text == "Terms from A to Z":
+                    section = "glossary"
+                elif section == "glossary" and text == "C":
+                    section = None
+                elif text == "Index":
+                    section = "index"
+                elif section == "glossary" and text in headings:
+                    entry = headings[text]
+                    assert entry not in glossary, entry
+                    glossary[entry] = number
+            if section != "index":
+                continue
+            if text.isdecimal() and node.find(".//b") is not None:
+                assert current, f"Unassigned bold page {text}"
+                index[current].append(int(text))
+            elif text and text[0] not in ",0123456789":
+                label = (pending + " " + text).strip()
+                if label.endswith(",") and label[:-1] in terms:
+                    current = label[:-1]
+                    assert current not in index, current
+                    index[current] = []
+                    pending = ""
+                else:
+                    pending = label if any(t.startswith(label) for t in terms) else ""
+    assert terms and glossary.keys() == terms.keys(), terms.keys() - glossary.keys()
+    assert index.keys() == terms.keys(), terms.keys() - index.keys()
+    for entry, number in glossary.items():
+        assert index[entry] == [number], f"{entry}: {index[entry]} instead of {number}"
+
+
+def test_bold_index_pages_match_glossary():
+    if shutil.which("pdftohtml") is None:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            pytest.skip("poppler pdftohtml unavailable on hosted runner")
+        pytest.fail("pdftohtml (poppler) is required locally for index checks")
+    with (PAPER / "index-terms.csv").open(newline="", encoding="utf-8") as file:
+        terms = {
+            row["entry"]: row["sortkey"] or row["entry"]
+            for row in csv.DictReader(file, delimiter=";")
+        }
+    xml = subprocess.check_output(["pdftohtml", "-xml", "-i", "-stdout", PDF])
+    assert_glossary_index(xml, terms)
+
+
+def test_off_by_one_bold_index_page_is_rejected():
+    xml = """<pdf2xml><page number="65"><text><b>Terms from A to Z</b></text>
+    <text><b>Monte Carlo simulation.</b></text></page><page number="180">
+    <text><b>Index</b></text><text>Monte Carlo simulation,</text>
+    <text><a>65</a></text><text><a><b>64</b></a></text></page></pdf2xml>"""
+    term = "Monte Carlo simulation"
+    with pytest.raises(
+        AssertionError, match=r"Monte Carlo simulation: \[64\] instead of 65"
+    ):
+        assert_glossary_index(xml, {term: term})
+
+
 def test_plate_breaks_and_table_columns(pdf_text):
     if pdf_text is None:
         pytest.skip(
             "poppler pdftotext unavailable on hosted runner; QMD/TEX checks ran"
         )
     pages = pdf_text.rstrip("\f").split("\f")
-    assert "Keywords" in pages[0], "Keywords spilled off Page 1"
+    metadata = json.loads((PAPER / ".zenodo.json").read_text(encoding="utf-8"))
+    first = unicodedata.normalize("NFKC", pages[0]).replace("-\n", "-")
+    title, separator, keywords = " ".join(first.split()).partition("Keywords")
+    assert metadata["title"] in title and "Abstract" in title and "Figure 1:" in title
+    assert separator and len(metadata["keywords"]) == 16
+    assert [word.strip() for word in keywords.split("•")] == metadata["keywords"]
+    assert "??" not in pdf_text, "Unresolved PDF reference"
     assert "Contents" in pages[1], "Table of Contents must begin on Page 2"
     for idx, page in enumerate(pages, start=1):
         non_empty = [line for line in page.splitlines() if line.strip()]
@@ -258,3 +361,150 @@ def test_off_by_one_is_rejected(page, delta, edition_counts):
         changed = text.replace(f"{count:,}{unit}", f"{count + delta:,}{unit}", 1)
         with pytest.raises(AssertionError, match=re.escape(unit)):
             assert_public_counts(changed, edition_counts)
+
+
+def assert_root_inventory(readme):
+    table = readme.split("**Table 1.**", 1)[1].split("\n## ", 1)[0]
+    rows = re.findall(r"^\| \[([^]]+)\]\(([^)]+)\) \| (.+) \|$", table, re.MULTILINE)
+    expected = sorted(
+        path.name
+        for path in ROOT.iterdir()
+        if not path.name.startswith(".") and path.name != "secrets-config.json"
+    )
+    assert sorted(target.split("/")[0] for _, target, _ in rows) == expected
+    for label, target, description in rows:
+        name = target.split("/")[0]
+        assert label in (name, name.removesuffix(".md")) and (ROOT / target).is_file()
+        if name == "paper":
+            assert target == "paper/README.md" and "v2.1.0" not in description, (
+                "paper edition"
+            )
+            assert "2.2.0-alpha.1" in description and "v2.2.0" in description
+
+
+def test_readme_root_inventory():
+    assert_root_inventory((ROOT / "README.md").read_text(encoding="utf-8"))
+
+
+def test_stale_paper_row_is_rejected():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    with pytest.raises(AssertionError, match="paper edition"):
+        assert_root_inventory(readme.replace("2.2.0-alpha.1", "v2.1.0"))
+
+
+@pytest.fixture(scope="module")
+def status_counts(edition_counts):
+    bib = (PAPER / "references.bib").read_text(encoding="utf-8")
+    entries = set(re.findall(r"^@\w+\{([^,]+),", bib, re.MULTILINE))
+    cited = set(re.findall(r"\\bibitem\[\\citeproctext\]\{ref-([^}]+)\}", TEX))
+    assert entries and entries == cited
+    return {
+        unit: edition_counts[unit]
+        for unit in (
+            "-page working paper",
+            " governed vector figure pairs",
+            " provenance files",
+            " model evaluations",
+        )
+    } | {
+        " BibTeX entries": len(entries),
+        " cited": len(cited),
+        " accepted index marks": TEX.count(r"\index{"),
+    }
+
+
+def assert_current_milestone(status, counts, round14):
+    status = status.replace("`", "")
+    current = status.split("### 1.2 Current milestone")[1].split("### 1.3")[0]
+    row = next(line for line in status.splitlines() if line.startswith("| M5 "))
+    assert_public_counts(current, counts)
+    assert_public_counts(row, counts)
+    assert (
+        f"{counts['-page working paper']}-page working paper"
+        in status.split("## 2. Next steps")[1]
+    )
+    version = re.search(
+        r'^version: "([^"]+)"', (PAPER / "README.md").read_text(), re.MULTILINE
+    )[1]
+    assert f"paper/README.md) {version}" in current and version in row
+    for metric in ("Rust tests", "Python tests", "live tests"):
+        result = re.search(r"(\d+)/\1 " + metric, current)
+        assert result and result[0] in row, metric
+    issues = (ROOT / "research/KNOWN-ISSUES.md").read_text(encoding="utf-8")
+    last = max(map(int, re.findall(r"^\| (\d+) \|", issues, re.MULTILINE)))
+    assert re.findall(r"KNOWN-ISSUES.md entries 1–(\d+)", current) == [str(last)]
+    track = current.split("Track M5.2")[1].split("\n-")[0]
+    for result in (
+        "95.3% in baseline-1024 and miner-only-1024",
+        "25.0% in etf-only-1024",
+        "21.9% in both-1024 and both-10000",
+        "May 30, 2026",
+        "16–17 days earlier",
+        "May 13–14",
+        "20 days earlier on May 10",
+        "6 days later on June 5",
+        "3/15 benchmark rows",
+        "4/15 for miner-only-1024",
+    ):
+        assert result in track, result
+    for text in (track, round14.replace("`", "")):
+        assert "etf_cumulative_btc (1.399x" in text
+        assert not any(
+            stale in text
+            for stale in ("92.2%", "15.6%", "1.400x", "16–20 days earlier")
+        )
+
+
+STATUS = (ROOT / "docs/PROJECT-STATUS.md").read_text(encoding="utf-8")
+ROUND14 = (ROOT / "research/round-14-simrepair/README.md").read_text(encoding="utf-8")
+
+
+def test_current_milestone(status_counts):
+    assert_current_milestone(STATUS, status_counts, ROUND14)
+
+
+@pytest.mark.parametrize("delta", [-1, 1])
+def test_status_off_by_one_is_rejected(status_counts, delta):
+    for unit, count in status_counts.items():
+        for section in ("### 1.2 Current milestone", "| M5 "):
+            prefix, rest = STATUS.replace("`", "").split(section, 1)
+            changed = rest.replace(f"{count:,}{unit}", f"{count + delta:,}{unit}", 1)
+            with pytest.raises(AssertionError, match=re.escape(unit)):
+                assert_current_milestone(
+                    prefix + section + changed, status_counts, ROUND14
+                )
+
+
+@pytest.mark.parametrize(
+    "right,wrong",
+    [("95.3%", "92.2%"), ("21.9%", "15.6%"), ("1.399x", "1.400x"), ("1–167", "1–166")],
+)
+def test_superseded_status_is_rejected(status_counts, right, wrong):
+    changed = STATUS.replace("`", "").replace(right, wrong)
+    with pytest.raises(AssertionError):
+        assert_current_milestone(changed, status_counts, ROUND14)
+
+
+def test_superseded_round14_ratio_is_rejected(status_counts):
+    with pytest.raises(AssertionError):
+        assert_current_milestone(
+            STATUS, status_counts, ROUND14.replace("1.399x", "1.400x")
+        )
+
+
+@pytest.mark.parametrize("base", [INITIAL, ASSESSED])
+def test_changed_directories_have_changelog_entries(base):
+    # Include tracked edits when running the lane before the package commit.
+    paths = subprocess.check_output(
+        ["git", "diff", "--name-only", "-z", base], cwd=ROOT, encoding="utf-8"
+    )
+    changed = {ROOT / path for path in paths.split("\0") if path}
+    for path in changed:
+        if path.name == "CHANGELOG.md" or path.is_relative_to(ROOT / "reviews"):
+            continue
+        owner = path.parent
+        while owner != ROOT and not (owner / "CHANGELOG.md").is_file():
+            owner = owner.parent
+        assert owner / "CHANGELOG.md" in changed, (
+            f"No changelog for {path.relative_to(ROOT)} since {base}"
+        )

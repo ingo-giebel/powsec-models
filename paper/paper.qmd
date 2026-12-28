@@ -488,7 +488,7 @@ We applied the models without any change to five other coins: the rhythm of Bitc
 
 **Main test 1: does the storm network recognize danger? No.** Its area under the ROC curve is 0.48 on the coins, where 0.50 is chance (@fig-storm). The three-swing logistic regression ("Swing only") reaches 0.52 (while raw current swing alone scores 0.40 on this market-scaled target). The days on which the network saw the least danger were followed by slightly more great falls (12.5%) than those with the most (10.4%). On the 98 other markets, the network reaches 0.58—above chance, but still not above the three-swing regression (0.59).
 
-**Main test 2: does it limit losses? No.** Converted from the mean log drawdown across coins (one minus the geometric mean of retained peak value), the typical worst fall moves from 96% to 93% with the storm network, effectively the same as the 93% with a constant share (93.4% versus 93.2%). The network did no better than its positions shifted in time ($p = 0.12$). An independent second program with a network of its own design reached the same verdict in both tests.
+**Main test 2: does it limit losses? No.** Converted from the mean log drawdown across coins (one minus the geometric mean of retained peak value), the typical worst fall moves from 96% to 93% with the storm network, effectively the same as the 93% with a constant share (93.4% versus 93.2%). On the 98 other markets, the fall was 45% versus 44% with a constant share (@tbl-storm). The network did no better than its positions shifted in time ($p = 0.12$ for coins, $p = 0.27$ for the other markets). An independent second program with a network of its own design reached the same verdict in both tests.
 
 ![Left: how well each alarm separates days before a great fall from other days, with 95% range ("Swing only" is the three-swing regression). Right: largest fall converted from mean log drawdown across 98 markets (dot), compared with always holding the same average share (black line); $p$-values in @tbl-storm test against shifted positions.](figures/study-42-storm.pdf){#fig-storm width=100%}
 
@@ -1110,6 +1110,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Call.** Our word for the daily decision of a strategy: bitcoin, world shares or Treasury bills.
 
+**CAPE, cyclically adjusted earnings yield.** CAPE divides a share price by ten years of average earnings, adjusted for inflation. Its reciprocal is the earnings yield: how much the companies earned per dollar invested at today’s price.
+
 **Chimpanzee.** A strategy that picks its asset at random and changes it at random times. A model that cannot beat 10,000 of them is useless.
 
 **Collapse.** In the tests with shares: a close at least 10% below today’s within the next three months. For coins, the limit is 30%.
@@ -1142,6 +1144,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Discipline, loss aversion.** A loss hurts more than an equal gain pleases. This makes people sell winners too early and keep losers too long.
 
+**Divisive normalization.** A way to keep a group of units from all shouting at once. Each response is divided by a number that grows with the activity of the group.
+
 **Drawdown, largest fall.** The loss from the highest value so far. The largest one says how bad it became for somebody who bought at the worst time and sold at the worst time.
 
 **Drift, usual growth.** The growth that a market shows on average over a long time, without any forecast.
@@ -1154,13 +1158,21 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Epoch.** In Bitcoin: a period of 2,016 blocks with the same difficulty. In machine learning: one pass through all training data.
 
+**Equilibrium network.** A network that updates its units repeatedly until their values hardly change. The settled values give its answer.
+
 **ETF, fund.** A fund that is traded like a share. Since January 2024, US funds hold bitcoin directly (*spot funds*).
 
 **Exposure, share held.** The part of the money that is invested in the risky asset. 0% means out, 100% fully invested.
 
 **False alarm.** A warning that is not followed by a great fall. False alarms cost money: one misses gains and pays for two trades.
 
+**Fast weights, Hebbian trace.** Temporary connections that strengthen when two units fire together and fade with time. They let a network remember recent patterns without retraining it.
+
+**Feedback alignment.** A way of training a network that sends errors back along fixed, often random connections instead of retracing the exact path of the forecast.
+
 **Fees.** What users pay miners to have their transaction included in a block. Not to be confused with trading costs.
+
+**Financial conditions index (NFCI).** The Chicago Fed’s weekly summary of how easy it is to get money in the US. Positive values mean tighter conditions than usual.
 
 **Forced sale (liquidation).** Traders with borrowed money must sell when their loss becomes too large. Their sales push the price down and force the next ones to sell: a *cascade*.
 
@@ -1200,6 +1212,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Horizon.** How far ahead a forecast looks.
 
+**Hypernetwork.** A network that produces weights for another network. The same model can then use different connections in calm and turbulent markets.
+
 **Implied volatility.** The swing that option traders expect, calculated from option prices. For US shares, the index VIX shows it, for Bitcoin the DVOL, for US bonds the MOVE.
 
 **Independent cases.** Forecasts for overlapping periods share most of their outcome. A thousand such days may be worth only fifty separate cases.
@@ -1211,6 +1225,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 **Joint model.** Our leading model and an alarm for market stress. It holds bitcoin only if neither warns.
 
 **Kelly’s formula.** Tells how large a bet should be so that money grows fastest in the long run. Betting more brings less growth and deeper falls.
+
+**Kolmogorov-Arnold network (KAN).** A network that learns a curve on each connection instead of simply multiplying the input by a weight.
 
 **Layer.** A row of units in a neural network. Information flows from layer to layer.
 
@@ -1237,6 +1253,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 **Median.** The middle value: half of the cases lie above, half below. Extreme cases do not move it.
 
 **Miner, mining pool.** A miner is somebody whose computers compete to add the next block. The winner receives new coins and fees. In a pool, miners share work and income.
+
+**Mixture of experts (MoE).** Several specialized models and a gate that decides how much each model contributes to a given forecast.
 
 **Model.** A calculation that turns known data into a statement about the future.
 
@@ -1282,11 +1300,15 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Random walk.** A path whose next step is pure chance. For most prices, “no change” is therefore hard to beat.
 
+**Real interest rate.** An interest rate after allowing for inflation. It measures the change in purchasing power rather than the number of dollars.
+
 **Recurrent network (GRU).** A network that reads a series day by day and keeps a memory of what it has seen.
 
 **Regime.** A phase with its own rules, such as a calm or a wild market.
 
 **Regression.** A weighted sum of inputs that fits past data best.
+
+**Reinforcement learning, Q-learning.** Learning from the rewards that follow decisions. Q-learning estimates the total discounted reward of taking an action now and choosing well thereafter.
 
 **Reservoir computing.** A large random network that never learns. Only the last step, which reads its state, is trained.
 
@@ -1299,6 +1321,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 **Risk appetite.** How large a loss somebody can bear, in money and in nerves. No model can answer this question.
 
 **Selfish mining.** A trick in which a miner hides blocks to gain more than a fair share.
+
+**Self-organizing map (Kohonen).** A grid that learns to place similar cases near each other. Nearby cells might represent weeks with similar market conditions.
 
 **Shapley value.** A fair division of a result among those who produced it together. We use it for the parts of the simulation.
 
@@ -1331,6 +1355,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 **Tail risk.** The danger of rare, extreme losses. We measure it with the average of the worst 5% of all months (*expected shortfall*).
 
 **Tanh, sigmoid.** The curves that bend the sums in a neural network. Tanh squeezes every number between $-1$ and 1, the sigmoid between 0 and 1. Without such a bend, many layers would be worth no more than one.
+
+**Time-delay network (TDNN, TCN).** A network that looks for patterns at several fixed lags. A temporal convolutional network (TCN) applies the same filters at successive dates.
 
 **Time series.** Values in the order of time, such as daily prices. The order matters, so cases must not be mixed at random between training and test.
 

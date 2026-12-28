@@ -74,12 +74,14 @@ local function place(inlines, position, raw)
   for i, x in ipairs(inlines) do
     local s = inline_text(x)
     if #s > 0 and length + #s >= position then
-      table.insert(inlines, i, raw)
+      -- In vertical mode a mark before the first word can stay on the
+      -- previous page. Attach it to the first inline instead.
+      table.insert(inlines, i == 1 and 2 or i, raw)
       return
     end
     length = length + #s
   end
-  table.insert(inlines, 1, raw)
+  table.insert(inlines, raw)
 end
 
 function Pandoc(doc)
@@ -109,7 +111,7 @@ function Pandoc(doc)
         local name = pandoc.utils.stringify(head):gsub("[.:]$", "")
         for _, t in ipairs(terms) do
           if (t.key ~= "" and t.key or t.entry) == name then
-            table.insert(b.content, 1, command(t, true))
+            table.insert(b.content, 2, command(t, true))
           end
         end
       end

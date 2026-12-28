@@ -2,17 +2,33 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: false
+```
+
+Updates the screening totals and research terminology, distinguishes evidence for named companies from deployment claims, and aligns the ETF flow contract with the configured depth and impact rules.
 
 ## CHG-20261227-002
 

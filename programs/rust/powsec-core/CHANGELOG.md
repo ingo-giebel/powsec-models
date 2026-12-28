@@ -2,17 +2,33 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.0"
+version: "0.43.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/consensus.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+breaking: false
+```
+
+Aligns the signaling bound, preserves the last connection of a protected input during pruning and exercises the coupled training loops with deterministic regression cases.
 
 ## CHG-20261227-001
 

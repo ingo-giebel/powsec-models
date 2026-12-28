@@ -2,17 +2,32 @@
 title: "PoW Security Models Shell root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Shell root changelog
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/shell/check-fast.sh"
+  - "programs/shell/check-full.sh"
+breaking: false
+```
+
+Records the December 27 lane changes: verify the research register, distinguish the hosted workflow from local checker failures, measure four Python modules and verify the supplementary catalog from locked dependencies. The December 28 fast lane also runs `test_live.py`, `share-matched-null.py --test` and `build_supplementary.py --test`.
 
 ## CHG-20261223-003
 

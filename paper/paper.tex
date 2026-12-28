@@ -455,7 +455,7 @@ This leads to three steps:
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \index{Decision matrix}\textbf{A decision matrix.} Two forecasts and
+  \textbf{A decision matrix.}\index{Decision matrix} Two forecasts and
   the present holding give one action (Section~\ref{sec-decision}).
 \item
   \textbf{A fair price for each call.} A correct warning before a fall
@@ -558,16 +558,16 @@ same as control over their contents (Cong et al. 2021; Gencer et al.
 \textbf{Mining economics.} Equilibrium models explain how price and
 competition determine mining power (Prat and Walter 2021; Capponi et al.
 2023). Others value mining hardware or flexible power use (Yaish and
-Zohar 2023; Helou et al. 2023). Credit limits, falling share prices and
-income from hosting artificial intelligence (AI) computing are typically
-left out.
+Zohar 2023; El Helou et al. 2023). Credit limits, falling share prices
+and income from hosting artificial intelligence (AI) computing are
+typically left out.
 
 \textbf{Transaction fees.} Queueing models explain fees through
 competition for limited block space (Huberman et al. 2021; Easley et al.
 2019). They commonly assume that blocks arrive at a steady average pace.
 That assumption fails precisely when miners leave.
 
-\index{Liquidity}\textbf{Markets and liquidity.} This research covers
+\textbf{Markets and liquidity.}\index{Liquidity} This research covers
 price jumps (Merton 1976; Duffie et al. 2000), the price impact of large
 orders (Kyle 1985; Almgren and Chriss 2001; Obizhaeva and Wang 2013;
 Gatheral 2010; Donier and Bonart 2015) and the gap between futures and
@@ -585,12 +585,15 @@ regression for swings over seven days; for one day, all thirteen were at
 least 7\% worse (Huang et al. 2024). Our models are therefore not new in
 kind, and large-scale evaluations of simple technical trading rules over
 long equity and cryptocurrency histories already exist (Sullivan et al.
-1999; Hudson and Urquhart 2021). What differs here is applying one fixed
-simple-rule battery across 20 iterative forecast, policy, and
-simulation-repair rounds on daily three-asset decisions while publishing
-every failed round. A forecast should be judged by whether it beats a
-simple alternative on data it \index{Out of sample}has not seen (Diebold
-and Mariano 1995; Clark and West 2007).
+1999; Hudson and Urquhart 2021). What differs here is the record: each
+of the 20 research rounds judged its models against simple benchmarks
+fixed before that round (forecasting fees, difficulty, blocks, price
+swings, returns or crashes in the earlier rounds, and making daily
+three-asset allocation decisions across bitcoin, world shares and US
+Treasury bills in the later strategy rounds), and the failed rounds are
+published alongside the rest. A forecast should be judged by whether it
+beats a simple alternative on data it \index{Out of sample}has not seen
+(Diebold and Mariano 1995; Clark and West 2007).
 
 \textbf{The value of a forecast.} How should one score a call when some
 events are rare and expensive? Four lines of work answer this, and we
@@ -776,7 +779,7 @@ probably return over the next 30 days. The rule compares them:
   shares (initially shares), even if the previous call was for bills.
 \end{itemize}
 
-\index{Decision matrix}\textbf{The decision matrix}
+\textbf{The decision matrix}\index{Decision matrix}
 (Figure~\ref{fig-matrix}) combines this with what one holds today.
 Whoever holds bitcoin and reads ``bitcoin'' or ``no clear lead'' does
 nothing: \emph{hold}. Whoever holds bitcoin and reads ``world shares''
@@ -919,7 +922,7 @@ of training.}
 have had such rises: share indices, raw materials, currencies. A network
 can first learn on them how rises end, and then adapt to Bitcoin.
 
-\index{Architecture}\textbf{Architecture} (Figure~\ref{fig-bubble}). 14
+\textbf{Architecture}\index{Architecture} (Figure~\ref{fig-bubble}). 14
 inputs, a \index{Layer}layer of 24 units, a layer of 12 units, both with
 the function \index{Tanh, sigmoid}tanh, and 7 outputs, which
 \index{Softmax}softmax turns into chances. In total:
@@ -990,14 +993,14 @@ worse (\$2.2 instead of 2.7 million).
 \begin{itemize}
 \tightlist
 \item
-  \index{Boosted trees}\index{Halving}\textbf{Boosted trees on all data
-  and the halving} (Figure~\ref{fig-classic}). 150 small
-  \index{Decision tree}decision trees with at most 7 leaves each; every
-  tree corrects the errors of those before it. The 42 inputs cover
-  central bank money, interest rates, \index{Market stress}market
-  stress, growth, the Bitcoin network,
-  \index{Transformer, attention}attention, the price, and the time since
-  the last halving. New every 63 trading days; average of
+  \textbf{Boosted trees on all data and the
+  halving}\index{Halving}\index{Boosted trees}
+  (Figure~\ref{fig-classic}). 150 small \index{Decision tree}decision
+  trees with at most 7 leaves each; every tree corrects the errors of
+  those before it. The 42 inputs cover central bank money, interest
+  rates, \index{Market stress}market stress, growth, the Bitcoin
+  network, \index{Transformer, attention}attention, the price, and the
+  time since the last halving. New every 63 trading days; average of
   \index{Bagging, average of several runs}nine training runs. This model
   has the highest end value (\$3.8 million), but it is fragile
   (Section~\ref{sec-settings}).
@@ -1203,7 +1206,7 @@ Worst decade & The decade with the largest errors counts most & (Sagawa
 et al. 2020) \\
 \end{longtable}
 
-\index{Principal opponents}\textbf{Two simple opponents.} A
+\textbf{Two simple opponents.}\index{Principal opponents} A
 \index{Logistic regression}logistic regression that sees only the latest
 swings, and one that sees all 27 numbers.
 
@@ -1327,7 +1330,7 @@ matters. A day before a fall of 30\% counts as much as a day on which
 nothing happens. We therefore weigh each call by its value, in three
 ways.
 
-\index{Bit, doubling}\textbf{1. Doublings.} One bit of information can
+\textbf{1. Doublings.}\index{Bit, doubling} One bit of information can
 at most double the money (Barron and Cover 1988). So we count how often
 a strategy doubled its money compared with an opponent. Each day
 automatically has the weight of its price move: a fall of 30\% counts as
@@ -1337,13 +1340,13 @@ much as 51 days with a fall of 0.7\%. Three
 \begin{itemize}
 \tightlist
 \item
-  \index{Buy and hold}\emph{Holding bitcoin.}
+  \emph{Holding bitcoin.}\index{Buy and hold}
 \item
   \emph{Itself at other times:} the same calls, moved in time by every
   possible number of days from 21 on. This keeps how often and how long
   each asset is held and destroys only the timing.
 \item
-  \index{Chimpanzee}\emph{Chimpanzees:} 10,000 random strategies for
+  \emph{Chimpanzees:}\index{Chimpanzee} 10,000 random strategies for
   each model. In the baseline comparator, they pick among bitcoin, world
   shares, and Treasury bills with equal probability (\(1/3\) each) and
   change their asset at random, on average as often as the model does;
@@ -1360,7 +1363,7 @@ bits it counts, from 2.2 bits for a small gain to 4.8 bits for a loss of
 more than 30\% against shares. Always holding bitcoin scores 0, a
 chimpanzee 0 on average, perfect timing 1.
 
-\index{Perfect foresight}\textbf{3. Share of perfect foresight.} How
+\textbf{3. Share of perfect foresight.}\index{Perfect foresight} How
 much of the gain over holding bitcoin did the strategy catch, compared
 with somebody who knows the next 30 days?
 
@@ -1481,25 +1484,25 @@ Figure~\ref{fig-worth}):
 \begin{itemize}
 \tightlist
 \item
-  \index{Boosted trees}\textbf{Only the joint model and the boosted
-  trees beat both uniform and asset-share-matched chimpanzees after
-  correction.} Under the uniform (\(1/3, 1/3, 1/3\)) comparator
-  (Table~\ref{tbl-value}), the typical chimpanzee ends with a third of
-  what holding bitcoin gives; the joint model beats 99.97\% of its
-  chimpanzees (\(p_{\text{Holm}} = 0.008\) over 21) and boosted trees
-  beat 99.97\% (\(0.007\) over 17), and the leading model (99.79\%,
-  \(0.032\)), \index{Market stress}market stress (99.80\%, \(0.032\)),
-  and the network trained once (99.81\%, \(0.032\)) also pass 5\%.
-  Because those strategies hold bitcoin on 54\% to 75\% of days (0\% to
-  8\% in bills) in a period when bitcoin rose, matching each strategy's
-  empirical \texttt{BTC\ /\ MSCI\ /\ T-bill} holding shares as well as
-  its switch frequency (\texttt{research/checks/share-matched-null.py})
-  keeps only the joint model (99.92\% beaten,
-  \(p_{\text{Holm}} = 0.019\) over 21) and boosted trees (99.83\%,
-  \(p_{\text{Holm}} = 0.031\) over 17) below 5\%, whereas the leading
-  model (99.61\%, \(p_{\text{Holm}} = 0.064\)), market stress (99.58\%,
-  \(0.065\)), and the network trained once (99.56\%, \(0.065\)) move
-  above 5\%.
+  \textbf{Only the joint model and the boosted trees beat both uniform
+  and asset-share-matched chimpanzees after
+  correction.}\index{Boosted trees} Under the uniform
+  (\(1/3, 1/3, 1/3\)) comparator (Table~\ref{tbl-value}), the typical
+  chimpanzee ends with a third of what holding bitcoin gives; the joint
+  model beats 99.97\% of its chimpanzees (\(p_{\text{Holm}} = 0.008\)
+  over 21) and boosted trees beat 99.97\% (\(0.007\) over 17), and the
+  leading model (99.79\%, \(0.032\)), \index{Market stress}market stress
+  (99.80\%, \(0.032\)), and the network trained once (99.81\%,
+  \(0.032\)) also pass 5\%. Because those strategies hold bitcoin on
+  54\% to 75\% of days (0\% to 8\% in bills) in a period when bitcoin
+  rose, matching each strategy's empirical
+  \texttt{BTC\ /\ MSCI\ /\ T-bill} holding shares as well as its switch
+  frequency (\texttt{research/checks/share-matched-null.py}) keeps only
+  the joint model (99.92\% beaten, \(p_{\text{Holm}} = 0.019\) over 21)
+  and boosted trees (99.83\%, \(p_{\text{Holm}} = 0.031\) over 17) below
+  5\%, whereas the leading model (99.61\%, \(p_{\text{Holm}} = 0.064\)),
+  market stress (99.58\%, \(0.065\)), and the network trained once
+  (99.56\%, \(0.065\)) move above 5\%.
 \item
   \textbf{The leading model made 2.3 doublings more than holding
   bitcoin} and 2.9 more than its own calls at other times
@@ -1544,7 +1547,7 @@ bitcoin on many of these days and on few others.
   >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1300}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}@{}}
-\caption{\index{Great fall}Great falls since 2020. Each cell shows the
+\caption{Great\index{Great fall} falls since 2020. Each cell shows the
 share of days out of bitcoin: before such a fall / on all other days.
 Equal numbers mean no foresight.}\label{tbl-falls}\tabularnewline
 \toprule\noalign{}
@@ -1604,9 +1607,10 @@ Halving clock
 \begin{itemize}
 \tightlist
 \item
-  \index{Leading model}\textbf{Slow, deep falls: the leading model
-  helps.} Before falls of 20\% within a month, it was out on 63\% of
-  days, against 28\% otherwise. For 30\%, it was 51\% against 31\%.
+  \textbf{Slow, deep falls: the leading model
+  helps.}\index{Leading model} Before falls of 20\% within a month, it
+  was out on 63\% of days, against 28\% otherwise. For 30\%, it was 51\%
+  against 31\%.
 \item
   \textbf{Sudden crashes: the leading model fails.} Bitcoin fell by 30\%
   within a week twice, in March 2020 and in June 2022. The leading model
@@ -1629,9 +1633,9 @@ it to use.
 \subsection{Is it better to leave when either part
 warns?}\label{sec-joint-result}
 
-\index{Joint model}\index{Leading model}\textbf{The joint model made
-\$4.5 million, 40\% more than the leading model.} It passed the
-criterion that we had set before: in all
+\textbf{The joint model made \$4.5 million, 40\% more than the leading
+model.}\index{Leading model}\index{Joint model} It passed the criterion
+that we had set before: in all
 \index{Bagging, average of several runs}nine training runs, it ended
 higher, on average over trades up to five days late. It was out of
 bitcoin before every fall of 30\% within a week and on 96\% of the days
@@ -1699,11 +1703,11 @@ Gain from 2022 to 2026 & +303\% & +392\% & -- & +3\% \\
 \begin{itemize}
 \tightlist
 \item
-  \index{Drawdown, largest fall}\textbf{The largest fall was smaller in
-  every variant.} We compared both models in nine training runs, with
-  trades 0 to 5 days late, and across 15 settings of the rule. The
-  largest fall of the joint model lay between 34\% and 49\%, that of the
-  leading model between 53\% and 56\%.
+  \textbf{The largest fall was smaller in every
+  variant.}\index{Drawdown, largest fall} We compared both models in
+  nine training runs, with trades 0 to 5 days late, and across 15
+  settings of the rule. The largest fall of the joint model lay between
+  34\% and 49\%, that of the leading model between 53\% and 56\%.
 \item
   \textbf{It is more than being out of the market.} Whoever is out on
   47\% of days falls less by itself. Across all 1,712 circular shifts of
@@ -1962,11 +1966,13 @@ the highest expected \index{Surprise}surprise. This gave \$18 million.
 in January 2020 and are \index{Survivorship bias}still traded today.
 From the 803 Binance \index{Stable coin}Tether pairs (after excluding
 stablecoins, wrapped and \index{Leverage, borrowed money}leveraged
-tokens, Bitcoin and the five earlier coins, and splitting two token-swap
-histories), 551 histories reached one year of prices and became eligible
-for the basket over time, and 483 also had at least 126 test days from
-2019 on (including 171 histories that ended before the end of 2026: 169
-delistings and two pre-swap segments; Figure~\ref{fig-survivors}):
+tokens, Bitcoin and the five earlier coins, and splitting ten coin
+histories where trading resumed after a pause of at least three days at
+a price more than three times higher or lower), 551 histories reached
+one year of prices and became eligible for the basket over time, and 483
+also had at least 126 test days from 2019 on (including 171 histories
+that ended before the end of 2026: 169 delistings and two pre-swap
+segments; Figure~\ref{fig-survivors}):
 
 \begin{itemize}
 \tightlist
@@ -2084,8 +2090,8 @@ Largest fall, typical market & −43\% & −40\% & −41\% & −40\% \\
 \(p\) against the calls at other times & 0.58 & 0.23 & 0.32 & -- \\
 \end{longtable}
 
-\index{Alarm}\textbf{Bitcoin, 2016 to 2019: a small advantage for the
-leading model, none for the alarm.} The leading model made \$1.9 million
+\textbf{Bitcoin, 2016 to 2019: a small advantage for the leading model,
+none for the alarm.}\index{Alarm} The leading model made \$1.9 million
 out of \$100,000, holding 1.6 million, with a largest fall of 65\%
 instead of 83\%. The joint model ended slightly below holding. In the
 long fall of 2018, market stress left bitcoin only in December, when
@@ -2111,8 +2117,8 @@ fixed the plan, the two primary tests and the decision criterion before
 loading the coin histories. Across the 483 scored series, they provide
 391,615 overlapping 30-day evaluation windows.
 
-\index{Storm network}\textbf{Main test 1: does the storm network
-recognize danger? No.} Its area under the
+\textbf{Main test 1: does the storm network recognize danger?
+No.}\index{Storm network} Its area under the
 \index{Area under the ROC curve (AUC)}ROC curve is 0.48 on the coins,
 where 0.50 is chance (Figure~\ref{fig-storm}). The
 \index{Swing, volatility}three-swing \index{Logistic regression}logistic
@@ -2127,10 +2133,12 @@ chance, but still not above the three-swing regression (0.59).
 log \index{Drawdown, largest fall}drawdown across coins (one minus the
 geometric mean of retained peak value), the typical worst fall moves
 from 96\% to 93\% with the storm network, effectively the same as the
-93\% with a constant share (93.4\% versus 93.2\%). The network did no
-better than its positions shifted in time (\(p = 0.12\)). An independent
-second program with a network of its own design reached the same verdict
-in both tests.
+93\% with a constant share (93.4\% versus 93.2\%). On the 98 other
+markets, the fall was 45\% versus 44\% with a constant share
+(Table~\ref{tbl-storm}). The network did no better than its positions
+shifted in time (\(p = 0.12\) for coins, \(p = 0.27\) for the other
+markets). An independent second program with a network of its own design
+reached the same verdict in both tests.
 
 \begin{figure}[H]
 
@@ -2225,19 +2233,19 @@ Stop-loss & −85\% & −75\% & 0.014 & −42\% & −37\% & 0.083 \\
   against 0.70 constant) and a slightly deeper time-averaged drawdown
   (−15.8\% against −14.4\%).
 \item
-  \index{Stop-loss}\textbf{Stop-loss and the 200-day average suffered
-  deeper mean log drawdowns than holding their average exposure
-  constantly.} Against circularly shifted copies of its own positions,
-  the stop-loss was better timed on the 483 coins (\(p = 0.014\)), with
-  weaker evidence on the 98 markets (\(p = 0.083\)). For the 200-day
-  average, the corresponding values were \(p = 0.925\) on coins and
-  \(p = 0.246\) on the 98 markets.
+  \textbf{Stop-loss and the 200-day average suffered deeper mean log
+  drawdowns than holding their average exposure
+  constantly.}\index{Stop-loss} Against circularly shifted copies of its
+  own positions, the stop-loss was better timed on the 483 coins
+  (\(p = 0.014\)), with weaker evidence on the 98 markets
+  (\(p = 0.083\)). For the 200-day average, the corresponding values
+  were \(p = 0.925\) on coins and \(p = 0.246\) on the 98 markets.
 \end{itemize}
 
-\index{Leverage, borrowed money}\textbf{What about bitcoin itself, with
-borrowed positions added?} From January 2020 to December 2026 (known
-years, not a blind test), we added the \emph{leverage alarm} (borrowed
-positions at Bitfinex, futures
+\textbf{What about bitcoin itself, with borrowed positions
+added?}\index{Leverage, borrowed money} From January 2020 to December
+2026 (known years, not a blind test), we added the \emph{leverage alarm}
+(borrowed positions at Bitfinex, futures
 \index{Open positions (open interest)}open interest,
 \index{Funding rate}funding and option volatility) and combined the
 centered log-odds of all three alarms into the \emph{storm index}.
@@ -2395,8 +2403,8 @@ and became our candidate. The years 1990 to 2026 were excluded from
 selection and \index{Hidden test years}scored once: the World, four
 regions and 49 \index{Industry}industries, 98,867 weekly cases.
 
-\index{Swing, volatility}\textbf{Main test 1: does the candidate
-recognize danger better than the latest swings? No.} Its area under the
+\textbf{Main test 1: does the candidate recognize danger better than the
+latest swings? No.}\index{Swing, volatility} Its area under the
 \index{Area under the ROC curve (AUC)}ROC curve is 0.65, that of the
 swing alone 0.67 (\(p = 0.69\)). \textbf{Main test 2: does it limit
 losses without costing growth? No.} Its
@@ -2585,9 +2593,9 @@ move \emph{before} equity prices break: an inverted Treasury
 1998), increases in the excess bond premium component of corporate
 \index{Credit spread}credit spreads reflect a contraction in
 financial-sector risk-bearing capacity and credit supply (Gilchrist and
-Zakrajšek 2012), and elevated valuation price ratios---specifically
-price-earnings (\texttt{P/E}) and dividend-price (\texttt{D/P})
-ratios---precede weak long-run stock returns (Campbell and Shiller
+Zakrajšek 2012), and high equity valuations---elevated price-earnings
+(\texttt{P/E}) ratios and low (depressed) dividend-price (\texttt{D/P})
+ratios---precede weak long-run real stock returns (Campbell and Shiller
 1998). In our ninth strategy test (\texttt{research/round-13-strategy}),
 we added 14 causal US exogenous
 \index{Input, feature}inputs---short-rate level, tightening and
@@ -2753,7 +2761,7 @@ MSCI World & 1,843 & 0.656 & 0.693 & 0.648 & 0.611 & −0.045 (0.077) \\
 
 }
 
-\caption{\label{fig-regimes}\index{Regime}Regime shift and retrospective
+\caption{\label{fig-regimes}Regime\index{Regime} shift and retrospective
 peak diagnostics. Top left: 1960s, 1970s and 1980s US validation
 log-score gain over Swing shows macro features won only during the
 1970--1989 inflation and rate-shock decades. Bottom left: post-1989 AUC
@@ -2944,14 +2952,14 @@ Eight forecasts passed (Figure~\ref{fig-forecasts},
 Table~\ref{tbl-forecast}). None of them says whether the price will rise
 or fall.
 
-\index{Percentage points}\textbf{In percentage points, the swing
-forecasts gain little.} The error measure of the test rewards a model
-that reacts well when markets turn wild. The average miss tells another
-story (Table~\ref{tbl-forecast}). For one day, it fell from 1.60 to 1.55
-points from 2016 to 2022. Since 2023, it is no smaller than that of the
-best simple rule: 0.90 against 0.88 points on Coinbase, 0.87 for both on
-Bitstamp. For seven days, the forecast has been clearly worse since 2023
-than a plain 30-day average: 0.84 against 0.68 points. The
+\textbf{In percentage points, the swing forecasts gain
+little.}\index{Percentage points} The error measure of the test rewards
+a model that reacts well when markets turn wild. The average miss tells
+another story (Table~\ref{tbl-forecast}). For one day, it fell from 1.60
+to 1.55 points from 2016 to 2022. Since 2023, it is no smaller than that
+of the best simple rule: 0.90 against 0.88 points on Coinbase, 0.87 for
+both on Bitstamp. For seven days, the forecast has been clearly worse
+since 2023 than a plain 30-day average: 0.84 against 0.68 points. The
 \emph{typical} miss of both forecasts is larger than that of the best
 rule in both periods.
 
@@ -3410,7 +3418,7 @@ longer than intended. The epoch with the lowest price was still open
 when our data end. The difficulty adjustment responded as designed. Our
 data cannot show what would have happened without it.
 
-\index{Death spiral}\textbf{A death spiral remains possible in theory.}
+\textbf{A death spiral remains possible in theory.}\index{Death spiral}
 In our simulation, withdrawals from funds and
 \index{Forced sale (liquidation)}forced sales by leveraged traders drive
 the price down together, and the fleets then switch off. Without both
@@ -3643,7 +3651,7 @@ High correlation across coins \\
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \index{Leverage, borrowed money}\textbf{Borrowed money.} None of our
+  \textbf{Borrowed money.}\index{Leverage, borrowed money} None of our
   economic signals reliably warned of the fall since October 2025. In a
   study of ten coins, changes in
   \index{Open positions (open interest)}open positions in Bitcoin
@@ -3706,14 +3714,14 @@ High correlation across coins \\
   \index{Market stress}market stress and borrowed positions as inputs,
   not only prices.
 \item
-  \index{Time series}\textbf{Large ready-made networks for time series.}
+  \textbf{Large ready-made networks for time series.}\index{Time series}
   They ranked first in most comparisons on five US shares, but beat the
   rule \index{Random walk}``no change'' reliably in only two cases
   (Noguer I Alonso and Pereira Franklin 2026). They are worth a test,
   with one warning: their training data may already contain the years on
   which they are tested.
 \item
-  \index{Position size}\textbf{Position size instead of all or nothing.}
+  \textbf{Position size instead of all or nothing.}\index{Position size}
   Danger can be forecast better than direction (Section~\ref{sec-risk}).
   It suggests holding less when risk is high. For shares, this raised
   returns for the risk taken (Moreira and Muir 2017), but in real time,
@@ -3978,7 +3986,7 @@ the 20 worst days, 85\% each fell into times in which prices were below
 their \index{Moving average}200-day average. Whoever flees after a bad
 day often misses the best one.
 
-\index{Regime}\textbf{Calm and wild times.} After the calmest days, a
+\textbf{Calm and wild times.}\index{Regime} After the calmest days, a
 fall of 10\% followed within three months in 5\% of cases, after the
 wildest ones in 32\%. The average return hardly differs. \textbf{In wild
 times, one is paid no more for six times the danger.} This is why rules
@@ -4006,24 +4014,24 @@ million with a largest fall of 77\%.}
 
 \end{figure}%
 
-\index{Buy and hold}\textbf{Buy and hold} asks for nothing but patience
+\textbf{Buy and hold}\index{Buy and hold} asks for nothing but patience
 and strong nerves. Other rules try to soften deep falls
 (Figure~\ref{fig-rules}):
 
 \begin{itemize}
 \tightlist
 \item
-  \index{Momentum, trend}\textbf{Trend:} hold a market only while it is
+  \textbf{Trend:}\index{Momentum, trend} hold a market only while it is
   above its \index{Moving average}200-day average. This can exit
   prolonged declines, though it reacts with a lag and loses money in
   choppy sideways markets.
 \item
-  \index{Stop-loss}\textbf{Stop-loss:} exit after a drop from the peak
+  \textbf{Stop-loss:}\index{Stop-loss} exit after a drop from the peak
   (in our tests, 1.5 usual swings) and re-enter at a new high. It cannot
   cap overnight or gap losses beyond the trigger, and often exits near
   local troughs.
 \item
-  \index{Volatility targeting}\textbf{Volatility targeting:} hold less
+  \textbf{Volatility targeting:}\index{Volatility targeting} hold less
   when the market swings more. It needs no opinion on the direction. The
   version in the figure aims at three quarters of the usual swing of the
   last two years. The simpler version of our tests
@@ -4166,7 +4174,7 @@ such a model can learn accidents by heart.
 
 }
 
-\caption{\label{fig-textnets}\index{Neural network}Neural networks. Top
+\caption{\label{fig-textnets}Neural\index{Neural network} networks. Top
 left: one unit multiplies each input by a weight, adds up and bends the
 sum. Top right: training changes each weight so that the error gets
 smaller. Bottom: four designs that read the same series of prices in
@@ -4324,11 +4332,11 @@ shift its calls circularly across all offsets at least 21 trading
 sessions from the actual dates (bottom right). The joint model had a
 largest fall of 36\%; the shifted \index{Median}median was 65\%.
 
-\index{Delisted coin}\index{Out of sample}\textbf{Test out of sample,
-including delisted assets.} A rule tuned or selected on bitcoin must
-also be checked on assets and markets outside its selection set,
-including coins that were later delisted (Section~\ref{sec-general},
-Section~\ref{sec-storm}).
+\textbf{Test out of sample, including delisted
+assets.}\index{Out of sample}\index{Delisted coin} A rule tuned or
+selected on bitcoin must also be checked on assets and markets outside
+its selection set, including coins that were later delisted
+(Section~\ref{sec-general}, Section~\ref{sec-storm}).
 
 \subsection{Ten questions for every strategy}\label{sec-book-questions}
 
@@ -4345,12 +4353,12 @@ questions separate most of the good ones from the bad:
   \textbf{How many rules were tried?} The best of 100 random ones looks
   brilliant (Figure~\ref{fig-honesty}).
 \item
-  \index{Delisted coin}\textbf{Were failed coins and companies
-  included?} Including failed coins lowered the final value of the
-  \emph{best coin} strategy from \$1,786 across all coins
-  \index{Survivorship bias}still traded at the end to \$49 across all
-  551 eligible pairs. The \$18 million result came from choosing five
-  large survivors in \index{Hindsight, look-ahead}hindsight.
+  \textbf{Were failed coins and companies
+  included?}\index{Delisted coin} Including failed coins lowered the
+  final value of the \emph{best coin} strategy from \$1,786 across all
+  coins \index{Survivorship bias}still traded at the end to \$49 across
+  all 551 eligible pairs. The \$18 million result came from choosing
+  five large survivors in \index{Hindsight, look-ahead}hindsight.
 \item
   \textbf{What is it compared with?} At least with buying and holding,
   and with the same \index{Exposure, share held}share held all the time.
@@ -4386,23 +4394,23 @@ mistakes are so common that research has given them names:
 \begin{itemize}
 \tightlist
 \item
-  \index{Discipline, loss aversion}\textbf{Loss aversion.} A loss hurts
+  \textbf{Loss aversion.}\index{Discipline, loss aversion} A loss hurts
   more than an equal gain pleases (Kahneman and Tversky 1979). Many
   people therefore keep losers too long, hoping to get out without a
   loss, and sell winners too early. \emph{Remedy:} ask whether you would
   buy the investment today. The price that you once paid does not
   matter.
 \item
-  \index{Overtrading}\textbf{Overtrading.} Of 66,465 households at a US
+  \textbf{Overtrading.}\index{Overtrading} Of 66,465 households at a US
   broker, those that traded most earned 11.4\% a year, while the market
   returned 17.9\% (Barber and Odean 2000). \emph{Remedy:} fix in advance
   how often you look and what makes you act.
 \item
-  \index{Herding}\textbf{Herding.} After a long rise, everybody knows
+  \textbf{Herding.}\index{Herding} After a long rise, everybody knows
   somebody who became rich. This is when it is hardest to stay away.
   \emph{Remedy:} decide on your share in calm times.
 \item
-  \index{Hindsight, look-ahead}\textbf{Hindsight.} Afterward, every
+  \textbf{Hindsight.}\index{Hindsight, look-ahead} Afterward, every
   collapse looks as if it had been obvious. At the time, it was not:
   even our models saw little danger at the top (Figure~\ref{fig-tops}).
   \emph{Remedy:} write down today what you expect, and read it in a
@@ -4412,7 +4420,7 @@ mistakes are so common that research has given them names:
   ``it always comes back'' are both stories. \emph{Remedy:} ask how
   often it was true and how often not.
 \item
-  \index{Leverage, borrowed money}\textbf{Borrowed money.} With two
+  \textbf{Borrowed money.}\index{Leverage, borrowed money} With two
   dollars borrowed for each own dollar, a fall of 33\% takes everything,
   even if the price recovers the next day.
 \end{itemize}
@@ -4434,7 +4442,7 @@ The models of this paper know none of these risks:
   promise. The exchange Mt. Gox failed in 2014, FTX in 2022. Many
   customers waited for years.
 \item
-  \index{Stable coin}\textbf{Stable coins that are not stable.} TerraUSD
+  \textbf{Stable coins that are not stable.}\index{Stable coin} TerraUSD
   was meant to be worth one dollar. In May 2022, it lost almost all its
   value within days.
 \item
@@ -4535,572 +4543,637 @@ which a term matters.
 
 \begingroup\small
 
-\index{Ablation|textbf}\textbf{Ablation.} Switching off one part of a
+\textbf{Ablation.}\index{Ablation|textbf} Switching off one part of a
 model after the other to see what each part contributes.
 
-\index{Absorption ratio|textbf}\textbf{Absorption ratio.} The share of
+\textbf{Absorption ratio.}\index{Absorption ratio|textbf} The share of
 all movements in a market that a few common directions explain. If it is
 high, everything hangs together, and a shock spreads easily.
 
-\index{Adam|textbf}\textbf{Adam.} A widely used method for training
+\textbf{Adam.}\index{Adam|textbf} A widely used method for training
 neural networks. It adapts the step size for every weight.
 
-\index{Alarm|textbf}\textbf{Alarm.} A signal to leave a market. A good
+\textbf{Alarm.}\index{Alarm|textbf} A signal to leave a market. A good
 alarm rings before great falls and is silent otherwise.
 
-\index{Architecture|textbf}\textbf{Architecture.} The building plan of a
+\textbf{Architecture.}\index{Architecture|textbf} The building plan of a
 neural network: how many layers it has, how many units, and what is
 connected with what.
 
-\index{Area under the ROC curve (AUC)|textbf}\textbf{Area under the ROC
-curve (AUC).} A number for how well an alarm separates dangerous from
-harmless days. 0.5 is chance, 1 is perfect. Read it like this: take one
-day before a great fall and one other day at random; the AUC is the
-probability that the model gives the first one the higher danger.
+\textbf{Area under the ROC curve
+(AUC).}\index{Area under the ROC curve (AUC)|textbf} A number for how
+well an alarm separates dangerous from harmless days. 0.5 is chance, 1
+is perfect. Read it like this: take one day before a great fall and one
+other day at random; the AUC is the probability that the model gives the
+first one the higher danger.
 
-\index{Autocorrelation|textbf}\textbf{Autocorrelation.} The connection
+\textbf{Autocorrelation.}\index{Autocorrelation|textbf} The connection
 of a series with its own past. Swings have it: wild days follow wild
 days. Price changes hardly have it.
 
-\index{Backtest|textbf}\textbf{Backtest.} A test on past data: what
+\textbf{Backtest.}\index{Backtest|textbf} A test on past data: what
 would the strategy have earned? It is always at risk of hindsight.
 
-\index{Bagging, average of several runs|textbf}\textbf{Bagging, average
-of several runs.} Training the same model several times with small
-differences and averaging the forecasts. This reduces the role of luck
-in training.
+\textbf{Bagging, average of several
+runs.}\index{Bagging, average of several runs|textbf} Training the same
+model several times with small differences and averaging the forecasts.
+This reduces the role of luck in training.
 
-\index{Benchmark, simple rule|textbf}\textbf{Benchmark, simple rule.} A
+\textbf{Benchmark, simple rule.}\index{Benchmark, simple rule|textbf} A
 forecast without a model, such as ``tomorrow will be like today''. A
 model must beat it to be useful.
 
-\index{Bit, doubling|textbf}\textbf{Bit, doubling.} A bit is the unit of
+\textbf{Bit, doubling.}\index{Bit, doubling|textbf} A bit is the unit of
 information, the answer to one yes-or-no question. In betting, one bit
 can at most double the money. We therefore count how often a strategy
 doubled its money.
 
-\index{Bitcoin, bitcoin, BTC|textbf}\textbf{Bitcoin, bitcoin, BTC.}
+\textbf{Bitcoin, bitcoin, BTC.}\index{Bitcoin, bitcoin, BTC|textbf}
 Bitcoin is the network, a bitcoin (BTC) its unit of money.
 
-\index{Block|textbf}\textbf{Block.} A package of transactions. A new one
+\textbf{Block.}\index{Block|textbf} A package of transactions. A new one
 is added about every ten minutes; together, they form the
 \emph{blockchain}, a public account book that nobody can change
 afterward.
 
-\index{Boosted trees|textbf}\textbf{Boosted trees.} Hundreds of small
+\textbf{Boosted trees.}\index{Boosted trees|textbf} Hundreds of small
 decision trees in a row. Each one corrects the errors that the trees
 before it left over.
 
-\index{Bootstrap, resampling|textbf}\textbf{Bootstrap, resampling.}
+\textbf{Bootstrap, resampling.}\index{Bootstrap, resampling|textbf}
 Drawing new samples from the old data again and again, to see how much a
 result depends on chance. For prices, whole blocks of time are drawn,
 because neighboring days belong together.
 
-\index{Breadth|textbf}\textbf{Breadth.} The share of industries or
+\textbf{Breadth.}\index{Breadth|textbf} The share of industries or
 shares that take part in a rise. Our measure: how many industries stand
 above their 200-day average.
 
-\index{Bred network, evolution|textbf}\textbf{Bred network, evolution.}
+\textbf{Bred network, evolution.}\index{Bred network, evolution|textbf}
 A network that nobody designs. Many random ones compete, the best have
 children with small changes, and after many generations a building plan
 remains.
 
-\index{Brier score|textbf}\textbf{Brier score.} The squared error of a
+\textbf{Brier score.}\index{Brier score|textbf} The squared error of a
 probability. Whoever says 80\% and the event happens gets
 \((1-0.8)^2 = 0.04\). Lower is better.
 
-\index{Bubble|textbf}\textbf{Bubble.} A rise that feeds on itself:
+\textbf{Bubble.}\index{Bubble|textbf} A rise that feeds on itself:
 people buy because the price rises. It ends when no new buyers come.
 
-\index{Bubble network|textbf}\textbf{Bubble network.} Our network with
+\textbf{Bubble network.}\index{Bubble network|textbf} Our network with
 751 weights that studied 98 markets and judges how exhausted a rise is.
 
-\index{Buy and hold|textbf}\textbf{Buy and hold.} Buying once and never
+\textbf{Buy and hold.}\index{Buy and hold|textbf} Buying once and never
 selling. The first opponent that every strategy must beat.
 
-\index{Calibration|textbf}\textbf{Calibration.} Whether stated chances
+\textbf{Calibration.}\index{Calibration|textbf} Whether stated chances
 come true. If a model says ``20\%'' on a hundred days, the event should
 happen on about twenty of them.
 
-\index{Call|textbf}\textbf{Call.} Our word for the daily decision of a
+\textbf{Call.}\index{Call|textbf} Our word for the daily decision of a
 strategy: bitcoin, world shares or Treasury bills.
 
-\index{Chimpanzee|textbf}\textbf{Chimpanzee.} A strategy that picks its
+\textbf{CAPE, cyclically adjusted earnings
+yield.}\index{CAPE, cyclically adjusted earnings yield|textbf} CAPE
+divides a share price by ten years of average earnings, adjusted for
+inflation. Its reciprocal is the earnings yield: how much the companies
+earned per dollar invested at today's price.
+
+\textbf{Chimpanzee.}\index{Chimpanzee|textbf} A strategy that picks its
 asset at random and changes it at random times. A model that cannot beat
 10,000 of them is useless.
 
-\index{Collapse|textbf}\textbf{Collapse.} In the tests with shares: a
+\textbf{Collapse.}\index{Collapse|textbf} In the tests with shares: a
 close at least 10\% below today's within the next three months. For
 coins, the limit is 30\%.
 
-\index{Compounding|textbf}\textbf{Compounding.} Gains earn gains. Growth
+\textbf{Compounding.}\index{Compounding|textbf} Gains earn gains. Growth
 multiplies and does not add up: +50\% and then −50\% leaves 75\%, not
 100\%.
 
-\index{Connection|textbf}\textbf{Connection.} A link between two units
+\textbf{Connection.}\index{Connection|textbf} A link between two units
 of a neural network. It carries one weight.
 
-\index{Convolution|textbf}\textbf{Convolution.} The same small filter
+\textbf{Convolution.}\index{Convolution|textbf} The same small filter
 slides over the days of a series or over a picture and looks for one
 pattern everywhere.
 
-\index{Correction for many tests (Holm)|textbf}\textbf{Correction for
-many tests (Holm).} Whoever tests 20 useless models finds on average one
-with a \(p\)-value below 5\%. The method of Holm raises the \(p\)-values
-so that this does not happen.
+\textbf{Correction for many tests
+(Holm).}\index{Correction for many tests (Holm)|textbf} Whoever tests 20
+useless models finds on average one with a \(p\)-value below 5\%. The
+method of Holm raises the \(p\)-values so that this does not happen.
 
-\index{Correlation|textbf}\textbf{Correlation.} A number between −1 and
+\textbf{Correlation.}\index{Correlation|textbf} A number between −1 and
 1 that says how closely two series move together. 0 means no connection,
 1 perfect agreement.
 
-\index{Coverage|textbf}\textbf{Coverage.} The share of days on which the
+\textbf{Coverage.}\index{Coverage|textbf} The share of days on which the
 outcome fell inside the stated range. A 90\% range should have a
 coverage of 90\%.
 
-\index{Credit spread|textbf}\textbf{Credit spread.} The extra interest
+\textbf{Credit spread.}\index{Credit spread|textbf} The extra interest
 that risky borrowers pay. It rises when lenders become afraid, and is
 therefore an early sign of stress.
 
-\index{Cross entropy, logarithmic score|textbf}\textbf{Cross entropy,
-logarithmic score.} The measure with which we train networks that state
-chances. It is the surprise of the outcome in bits, seen from the
-forecast. Whoever calls the outcome certain and is wrong gets an
-infinite penalty.
+\textbf{Cross entropy, logarithmic
+score.}\index{Cross entropy, logarithmic score|textbf} The measure with
+which we train networks that state chances. It is the surprise of the
+outcome in bits, seen from the forecast. Whoever calls the outcome
+certain and is wrong gets an infinite penalty.
 
-\index{Death spiral|textbf}\textbf{Death spiral.} The feared chain of
+\textbf{Death spiral.}\index{Death spiral|textbf} The feared chain of
 falling price, fewer miners, slower blocks and further sales.
 
-\index{Decision matrix|textbf}\textbf{Decision matrix.} A table that
+\textbf{Decision matrix.}\index{Decision matrix|textbf} A table that
 turns the call and the present holding into an action: buy, sell or
 hold.
 
-\index{Decision tree|textbf}\textbf{Decision tree.} A chain of yes-or-no
+\textbf{Decision tree.}\index{Decision tree|textbf} A chain of yes-or-no
 questions, such as ``Is stress above average?'', that ends in a
 forecast. A \emph{random forest} averages hundreds of deep trees.
 
-\index{Delisted coin|textbf}\textbf{Delisted coin.} A coin that an
+\textbf{Delisted coin.}\index{Delisted coin|textbf} A coin that an
 exchange no longer trades, often after a collapse. Tests that leave such
 coins out look too good.
 
-\index{Difficulty|textbf}\textbf{Difficulty.} How hard it is to find a
+\textbf{Difficulty.}\index{Difficulty|textbf} How hard it is to find a
 block. The network adjusts it every 2,016 blocks, about every two weeks,
 so that blocks keep their pace.
 
-\index{Discipline, loss aversion|textbf}\textbf{Discipline, loss
-aversion.} A loss hurts more than an equal gain pleases. This makes
-people sell winners too early and keep losers too long.
+\textbf{Discipline, loss
+aversion.}\index{Discipline, loss aversion|textbf} A loss hurts more
+than an equal gain pleases. This makes people sell winners too early and
+keep losers too long.
 
-\index{Drawdown, largest fall|textbf}\textbf{Drawdown, largest fall.}
+\textbf{Divisive normalization.}\index{Divisive normalization|textbf} A
+way to keep a group of units from all shouting at once. Each response is
+divided by a number that grows with the activity of the group.
+
+\textbf{Drawdown, largest fall.}\index{Drawdown, largest fall|textbf}
 The loss from the highest value so far. The largest one says how bad it
 became for somebody who bought at the worst time and sold at the worst
 time.
 
-\index{Drift, usual growth|textbf}\textbf{Drift, usual growth.} The
+\textbf{Drift, usual growth.}\index{Drift, usual growth|textbf} The
 growth that a market shows on average over a long time, without any
 forecast.
 
-\index{Dropout|textbf}\textbf{Dropout.} Switching off some inputs or
+\textbf{Dropout.}\index{Dropout|textbf} Switching off some inputs or
 units at random during training, so that the network does not rely on
 single ones.
 
-\index{Early stopping|textbf}\textbf{Early stopping.} Ending the
+\textbf{Early stopping.}\index{Early stopping|textbf} Ending the
 training of a network as soon as it no longer gets better on data that
 it does not train on.
 
-\index{Ensemble|textbf}\textbf{Ensemble.} Several models whose forecasts
+\textbf{Ensemble.}\index{Ensemble|textbf} Several models whose forecasts
 are averaged. Their errors partly cancel out.
 
-\index{Epoch|textbf}\textbf{Epoch.} In Bitcoin: a period of 2,016 blocks
+\textbf{Epoch.}\index{Epoch|textbf} In Bitcoin: a period of 2,016 blocks
 with the same difficulty. In machine learning: one pass through all
 training data.
 
-\index{ETF, fund|textbf}\textbf{ETF, fund.} A fund that is traded like a
+\textbf{Equilibrium network.}\index{Equilibrium network|textbf} A
+network that updates its units repeatedly until their values hardly
+change. The settled values give its answer.
+
+\textbf{ETF, fund.}\index{ETF, fund|textbf} A fund that is traded like a
 share. Since January 2024, US funds hold bitcoin directly (\emph{spot
 funds}).
 
-\index{Exposure, share held|textbf}\textbf{Exposure, share held.} The
+\textbf{Exposure, share held.}\index{Exposure, share held|textbf} The
 part of the money that is invested in the risky asset. 0\% means out,
 100\% fully invested.
 
-\index{False alarm|textbf}\textbf{False alarm.} A warning that is not
+\textbf{False alarm.}\index{False alarm|textbf} A warning that is not
 followed by a great fall. False alarms cost money: one misses gains and
 pays for two trades.
 
-\index{Fees|textbf}\textbf{Fees.} What users pay miners to have their
+\textbf{Fast weights, Hebbian
+trace.}\index{Fast weights, Hebbian trace|textbf} Temporary connections
+that strengthen when two units fire together and fade with time. They
+let a network remember recent patterns without retraining it.
+
+\textbf{Feedback alignment.}\index{Feedback alignment|textbf} A way of
+training a network that sends errors back along fixed, often random
+connections instead of retracing the exact path of the forecast.
+
+\textbf{Fees.}\index{Fees|textbf} What users pay miners to have their
 transaction included in a block. Not to be confused with trading costs.
 
-\index{Forced sale (liquidation)|textbf}\textbf{Forced sale
-(liquidation).} Traders with borrowed money must sell when their loss
-becomes too large. Their sales push the price down and force the next
-ones to sell: a \emph{cascade}.
+\textbf{Financial conditions index
+(NFCI).}\index{Financial conditions index (NFCI)|textbf} The Chicago
+Fed's weekly summary of how easy it is to get money in the US. Positive
+values mean tighter conditions than usual.
 
-\index{Funding rate|textbf}\textbf{Funding rate.} What one side of a
+\textbf{Forced sale
+(liquidation).}\index{Forced sale (liquidation)|textbf} Traders with
+borrowed money must sell when their loss becomes too large. Their sales
+push the price down and force the next ones to sell: a \emph{cascade}.
+
+\textbf{Funding rate.}\index{Funding rate|textbf} What one side of a
 perpetual future pays the other for keeping the bet open. If it is high,
 many have borrowed to bet on rising prices.
 
-\index{Future|textbf}\textbf{Future.} A contract to buy or sell later at
+\textbf{Future.}\index{Future|textbf} A contract to buy or sell later at
 a price fixed today. A \emph{perpetual future} has no end date. Futures
 allow bets with borrowed money.
 
-\index{GARCH|textbf}\textbf{GARCH.} A classical formula for swings:
+\textbf{GARCH.}\index{GARCH|textbf} A classical formula for swings:
 tomorrow's swing follows from yesterday's swing and yesterday's
 surprise.
 
-\index{Gate|textbf}\textbf{Gate.} A part of a network with memory that
+\textbf{Gate.}\index{Gate|textbf} A part of a network with memory that
 decides what to keep, what to forget and what to pass on.
 
-\index{Gradient descent, training|textbf}\textbf{Gradient descent,
-training.} How a model learns: it calculates in which direction each
-weight must change to make the error smaller, takes a small step, and
-repeats this thousands of times.
+\textbf{Gradient descent,
+training.}\index{Gradient descent, training|textbf} How a model learns:
+it calculates in which direction each weight must change to make the
+error smaller, takes a small step, and repeats this thousands of times.
 
-\index{Graph network|textbf}\textbf{Graph network.} A network in which
+\textbf{Graph network.}\index{Graph network|textbf} A network in which
 things are nodes and their relations are links. Each node learns from
 its neighbors, such as an industry from the industries that move with
 it.
 
-\index{Great fall|textbf}\textbf{Great fall.} Our word for a deep loss
+\textbf{Great fall.}\index{Great fall|textbf} Our word for a deep loss
 in a short time: at least 20\% or 30\% within a week or a month; in the
 storm network at least 1.5 usual swings within 30 days.
 
-\index{Growing network|textbf}\textbf{Growing network.} A network that
+\textbf{Growing network.}\index{Growing network|textbf} A network that
 starts very small and adds units as long as they help.
 
-\index{Halving|textbf}\textbf{Halving.} About every four years, the
+\textbf{Halving.}\index{Halving|textbf} About every four years, the
 number of new coins per block is cut in half. The last halving took
 place on April 20, 2024.
 
-\index{Halving clock|textbf}\textbf{Halving clock.} A crude rule: out of
+\textbf{Halving clock.}\index{Halving clock|textbf} A crude rule: out of
 bitcoin from 18 to 30 months after each halving. It needs no model and
 earned as much as many models.
 
-\index{HAR|textbf}\textbf{HAR.} A regression that forecasts swings from
+\textbf{HAR.}\index{HAR|textbf} A regression that forecasts swings from
 those of the last day, week and month.
 
-\index{Hash rate, mining power|textbf}\textbf{Hash rate, mining power.}
+\textbf{Hash rate, mining power.}\index{Hash rate, mining power|textbf}
 How many attempts per second all miners make together. One exahash per
 second (EH/s) is a billion billion attempts.
 
-\index{Hashprice|textbf}\textbf{Hashprice.} What a miner earns per day
+\textbf{Hashprice.}\index{Hashprice|textbf} What a miner earns per day
 with one unit of mining power.
 
-\index{Hedging|textbf}\textbf{Hedging.} A second position that gains
+\textbf{Hedging.}\index{Hedging|textbf} A second position that gains
 when the first one loses, such as an option on falling prices. It works
 like insurance and costs a premium.
 
-\index{Herding|textbf}\textbf{Herding.} Buying because others buy and
+\textbf{Herding.}\index{Herding|textbf} Buying because others buy and
 selling because others sell.
 
-\index{Hidden test years|textbf}\textbf{Hidden test years.} Years
+\textbf{Hidden test years.}\index{Hidden test years|textbf} Years
 excluded from model selection and scored only once at the end. Whoever
 tunes on them begins to fit the model to them.
 
-\index{Hindsight, look-ahead|textbf}\textbf{Hindsight, look-ahead.}
+\textbf{Hindsight, look-ahead.}\index{Hindsight, look-ahead|textbf}
 Knowledge that nobody had at the time. In a test, it makes results look
 too good. The program error is called look-ahead, the human one
 hindsight.
 
-\index{Horizon|textbf}\textbf{Horizon.} How far ahead a forecast looks.
+\textbf{Horizon.}\index{Horizon|textbf} How far ahead a forecast looks.
 
-\index{Implied volatility|textbf}\textbf{Implied volatility.} The swing
+\textbf{Hypernetwork.}\index{Hypernetwork|textbf} A network that
+produces weights for another network. The same model can then use
+different connections in calm and turbulent markets.
+
+\textbf{Implied volatility.}\index{Implied volatility|textbf} The swing
 that option traders expect, calculated from option prices. For US
 shares, the index VIX shows it, for Bitcoin the DVOL, for US bonds the
 MOVE.
 
-\index{Independent cases|textbf}\textbf{Independent cases.} Forecasts
+\textbf{Independent cases.}\index{Independent cases|textbf} Forecasts
 for overlapping periods share most of their outcome. A thousand such
 days may be worth only fifty separate cases.
 
-\index{Industry|textbf}\textbf{Industry.} A group of companies with
+\textbf{Industry.}\index{Industry|textbf} A group of companies with
 similar business, such as banks or steel. We use 49 US industries.
 
-\index{Input, feature|textbf}\textbf{Input, feature.} A number that a
+\textbf{Input, feature.}\index{Input, feature|textbf} A number that a
 model gets to see, such as ``return over the last month''.
 
-\index{Joint model|textbf}\textbf{Joint model.} Our leading model and an
+\textbf{Joint model.}\index{Joint model|textbf} Our leading model and an
 alarm for market stress. It holds bitcoin only if neither warns.
 
-\index{Kelly’s formula|textbf}\textbf{Kelly's formula.} Tells how large
+\textbf{Kelly's formula.}\index{Kelly’s formula|textbf} Tells how large
 a bet should be so that money grows fastest in the long run. Betting
 more brings less growth and deeper falls.
 
-\index{Layer|textbf}\textbf{Layer.} A row of units in a neural network.
+\textbf{Kolmogorov-Arnold network
+(KAN).}\index{Kolmogorov-Arnold network (KAN)|textbf} A network that
+learns a curve on each connection instead of simply multiplying the
+input by a weight.
+
+\textbf{Layer.}\index{Layer|textbf} A row of units in a neural network.
 Information flows from layer to layer.
 
-\index{Leading model|textbf}\textbf{Leading model.} Learned rhythm and
+\textbf{Leading model.}\index{Leading model|textbf} Learned rhythm and
 bubble network together, before the alarm for stress is added.
 
-\index{Learned rhythm|textbf}\textbf{Learned rhythm.} Our model of
+\textbf{Learned rhythm.}\index{Learned rhythm|textbf} Our model of
 Bitcoin's wave of about four years. It learns length and height from
 past prices, without a calendar.
 
-\index{Leverage, borrowed money|textbf}\textbf{Leverage, borrowed
-money.} Investing more than one owns. With tenfold leverage, a fall of
-10\% wipes out the whole stake.
+\textbf{Leverage, borrowed
+money.}\index{Leverage, borrowed money|textbf} Investing more than one
+owns. With tenfold leverage, a fall of 10\% wipes out the whole stake.
 
-\index{Liquidity|textbf}\textbf{Liquidity.} How much one can sell
+\textbf{Liquidity.}\index{Liquidity|textbf} How much one can sell
 without pushing the price down. In a crash, liquidity disappears.
 
-\index{Logarithm, logarithmic scale|textbf}\textbf{Logarithm,
-logarithmic scale.} Turns multiplication into addition. On a logarithmic
-scale, equal distances mean equal factors: a doubling always looks the
-same.
+\textbf{Logarithm, logarithmic
+scale.}\index{Logarithm, logarithmic scale|textbf} Turns multiplication
+into addition. On a logarithmic scale, equal distances mean equal
+factors: a doubling always looks the same.
 
-\index{Logistic regression|textbf}\textbf{Logistic regression.} A
+\textbf{Logistic regression.}\index{Logistic regression|textbf} A
 weighted sum of inputs, bent by an S-shaped curve into a probability
 between 0\% and 100\%.
 
-\index{Loss function|textbf}\textbf{Loss function.} The number that
+\textbf{Loss function.}\index{Loss function|textbf} The number that
 training makes as small as possible. It defines what the model considers
 a mistake.
 
-\index{Loss of plasticity|textbf}\textbf{Loss of plasticity.} Networks
+\textbf{Loss of plasticity.}\index{Loss of plasticity|textbf} Networks
 that learn for a very long time gradually lose the ability to learn new
 things. Replacing useless units helps.
 
-\index{Market stress|textbf}\textbf{Market stress.} Tension in banks,
+\textbf{Market stress.}\index{Market stress|textbf} Tension in banks,
 bonds and share markets. Our stress model reads it from six series.
 
-\index{Market value to realized value (MVRV)|textbf}\textbf{Market value
-to realized value (MVRV).} The value of all bitcoins at today's price,
-divided by their value at the price at which each one last moved. High
-values mean that most owners have large gains.
+\textbf{Market value to realized value
+(MVRV).}\index{Market value to realized value (MVRV)|textbf} The value
+of all bitcoins at today's price, divided by their value at the price at
+which each one last moved. High values mean that most owners have large
+gains.
 
-\index{Median|textbf}\textbf{Median.} The middle value: half of the
+\textbf{Median.}\index{Median|textbf} The middle value: half of the
 cases lie above, half below. Extreme cases do not move it.
 
-\index{Miner, mining pool|textbf}\textbf{Miner, mining pool.} A miner is
+\textbf{Miner, mining pool.}\index{Miner, mining pool|textbf} A miner is
 somebody whose computers compete to add the next block. The winner
 receives new coins and fees. In a pool, miners share work and income.
 
-\index{Model|textbf}\textbf{Model.} A calculation that turns known data
+\textbf{Mixture of experts
+(MoE).}\index{Mixture of experts (MoE)|textbf} Several specialized
+models and a gate that decides how much each model contributes to a
+given forecast.
+
+\textbf{Model.}\index{Model|textbf} A calculation that turns known data
 into a statement about the future.
 
-\index{Momentum, trend|textbf}\textbf{Momentum, trend.} The tendency of
+\textbf{Momentum, trend.}\index{Momentum, trend|textbf} The tendency of
 what has risen to rise further for a while.
 
-\index{Monte Carlo simulation|textbf}\textbf{Monte Carlo simulation.}
+\textbf{Monte Carlo simulation.}\index{Monte Carlo simulation|textbf}
 Playing a model through many times with random numbers, to see the range
 of what can happen.
 
-\index{Moving average|textbf}\textbf{Moving average.} The average of the
+\textbf{Moving average.}\index{Moving average|textbf} The average of the
 last days, here mostly 200. Many investors hold a market only while its
 price is above this line.
 
-\index{MSCI World|textbf}\textbf{MSCI World.} An index of large and
+\textbf{MSCI World.}\index{MSCI World|textbf} An index of large and
 medium-sized companies in about 23 developed countries. We use a fund
 that follows it, with dividends (URTH).
 
-\index{Neural network|textbf}\textbf{Neural network.} Layers of simple
+\textbf{Neural network.}\index{Neural network|textbf} Layers of simple
 units. Each unit adds up weighted inputs and bends the sum with a fixed
 curve. Many units together can learn almost any connection, also a false
 one.
 
-\index{Open positions (open interest)|textbf}\textbf{Open positions
-(open interest).} The value of all futures contracts that are not yet
-closed. Many open positions mean that much borrowed money can be forced
-to sell.
+\textbf{Open positions (open
+interest).}\index{Open positions (open interest)|textbf} The value of
+all futures contracts that are not yet closed. Many open positions mean
+that much borrowed money can be forced to sell.
 
-\index{Option|textbf}\textbf{Option.} The right to buy or sell at a
+\textbf{Option.}\index{Option|textbf} The right to buy or sell at a
 fixed price. Its price shows how much movement traders expect.
 
-\index{Out of sample|textbf}\textbf{Out of sample.} Tested on data that
+\textbf{Out of sample.}\index{Out of sample|textbf} Tested on data that
 played no part in building the model.
 
-\index{Overfitting|textbf}\textbf{Overfitting.} A model learns the past
+\textbf{Overfitting.}\index{Overfitting|textbf} A model learns the past
 by heart, with all its accidents, and fails on new data. The more
 weights and the fewer cases, the greater the danger.
 
-\index{Overtrading|textbf}\textbf{Overtrading.} Trading more often than
+\textbf{Overtrading.}\index{Overtrading|textbf} Trading more often than
 one's knowledge justifies. Costs and errors add up.
 
-\index{Percentage points|textbf}\textbf{Percentage points.} The
+\textbf{Percentage points.}\index{Percentage points|textbf} The
 difference between two percentages. From 40\% to 44\% is 4 points.
 
-\index{Perfect foresight|textbf}\textbf{Perfect foresight.} An imaginary
+\textbf{Perfect foresight.}\index{Perfect foresight|textbf} An imaginary
 investor who knows the next 30 days. It shows how much there would be to
 gain.
 
-\index{Pinball loss, quantile|textbf}\textbf{Pinball loss, quantile.} A
+\textbf{Pinball loss, quantile.}\index{Pinball loss, quantile|textbf} A
 quantile is a value below which a given share of cases lies. The pinball
 loss scores forecasts of such values.
 
-\index{Position size|textbf}\textbf{Position size.} How much money is
+\textbf{Position size.}\index{Position size|textbf} How much money is
 put into one asset. Next to the choice of the asset, it is the second
 decision of every investor.
 
-\index{Pretraining, transfer learning|textbf}\textbf{Pretraining,
-transfer learning.} A network first learns on other data, here 98
-markets, and then adapts to its real task.
+\textbf{Pretraining, transfer
+learning.}\index{Pretraining, transfer learning|textbf} A network first
+learns on other data, here 98 markets, and then adapts to its real task.
 
-\index{Principal opponents|textbf}\textbf{Principal opponents.} In this
+\textbf{Principal opponents.}\index{Principal opponents|textbf} In this
 paper: buy and hold, chimpanzees, a rule without a model, and the same
 calls at other times.
 
-\index{Private key, wallet|textbf}\textbf{Private key, wallet.} The
+\textbf{Private key, wallet.}\index{Private key, wallet|textbf} The
 secret number that allows spending a coin, and the program or device
 that keeps it. Whoever loses the key loses the coins; whoever learns it
 owns them.
 
-\index{Proof-of-work|textbf}\textbf{Proof-of-work.} The method that
+\textbf{Proof-of-work.}\index{Proof-of-work|textbf} The method that
 secures Bitcoin: whoever wants to add a block must show that computers
 have worked for it.
 
-\index{p-value|textbf}\textbf{p-value.} The probability that pure chance
+\textbf{p-value.}\index{p-value|textbf} The probability that pure chance
 gives a result at least as good. A small value, usually below 5\%,
 speaks against chance. It does not state the probability that the model
 is right.
 
-\index{QLIKE|textbf}\textbf{QLIKE.} A measure for forecasts of swings.
+\textbf{QLIKE.}\index{QLIKE|textbf} A measure for forecasts of swings.
 It compares observed and forecast swing as a ratio and punishes
 forecasts that are too low most.
 
-\index{Random walk|textbf}\textbf{Random walk.} A path whose next step
+\textbf{Random walk.}\index{Random walk|textbf} A path whose next step
 is pure chance. For most prices, ``no change'' is therefore hard to
 beat.
 
-\index{Recurrent network (GRU)@Recurrent network (GRU, LSTM)|textbf}\textbf{Recurrent
-network (GRU).} A network that reads a series day by day and keeps a
-memory of what it has seen.
+\textbf{Real interest rate.}\index{Real interest rate|textbf} An
+interest rate after allowing for inflation. It measures the change in
+purchasing power rather than the number of dollars.
 
-\index{Regime|textbf}\textbf{Regime.} A phase with its own rules, such
+\textbf{Recurrent network
+(GRU).}\index{Recurrent network (GRU)@Recurrent network (GRU, LSTM)|textbf}
+A network that reads a series day by day and keeps a memory of what it
+has seen.
+
+\textbf{Regime.}\index{Regime|textbf} A phase with its own rules, such
 as a calm or a wild market.
 
-\index{Regression|textbf}\textbf{Regression.} A weighted sum of inputs
+\textbf{Regression.}\index{Regression|textbf} A weighted sum of inputs
 that fits past data best.
 
-\index{Reservoir computing|textbf}\textbf{Reservoir computing.} A large
+\textbf{Reinforcement learning,
+Q-learning.}\index{Reinforcement learning, Q-learning|textbf} Learning
+from the rewards that follow decisions. Q-learning estimates the total
+discounted reward of taking an action now and choosing well thereafter.
+
+\textbf{Reservoir computing.}\index{Reservoir computing|textbf} A large
 random network that never learns. Only the last step, which reads its
 state, is trained.
 
-\index{Return|textbf}\textbf{Return.} The change in value in percent.
+\textbf{Return.}\index{Return|textbf} The change in value in percent.
 The \emph{log return} is its logarithm; log returns can be added.
 
-\index{Rewiring (dynamic sparse training)|textbf}\textbf{Rewiring
-(dynamic sparse training).} During training, a network cuts its weakest
-connections and grows new ones elsewhere. The number of connections
-stays the same.
+\textbf{Rewiring (dynamic sparse
+training).}\index{Rewiring (dynamic sparse training)|textbf} During
+training, a network cuts its weakest connections and grows new ones
+elsewhere. The number of connections stays the same.
 
-\index{Ridge regression|textbf}\textbf{Ridge regression.} A regression
+\textbf{Ridge regression.}\index{Ridge regression|textbf} A regression
 that keeps its weights small. It learns more slowly, but does not run
 after every accident of the past.
 
-\index{Risk appetite|textbf}\textbf{Risk appetite.} How large a loss
+\textbf{Risk appetite.}\index{Risk appetite|textbf} How large a loss
 somebody can bear, in money and in nerves. No model can answer this
 question.
 
-\index{Selfish mining|textbf}\textbf{Selfish mining.} A trick in which a
+\textbf{Selfish mining.}\index{Selfish mining|textbf} A trick in which a
 miner hides blocks to gain more than a fair share.
 
-\index{Shapley value|textbf}\textbf{Shapley value.} A fair division of a
+\textbf{Self-organizing map
+(Kohonen).}\index{Self-organizing map (Kohonen)|textbf} A grid that
+learns to place similar cases near each other. Nearby cells might
+represent weeks with similar market conditions.
+
+\textbf{Shapley value.}\index{Shapley value|textbf} A fair division of a
 result among those who produced it together. We use it for the parts of
 the simulation.
 
-\index{Sharpe ratio|textbf}\textbf{Sharpe ratio.} Return beyond Treasury
+\textbf{Sharpe ratio.}\index{Sharpe ratio|textbf} Return beyond Treasury
 bills, divided by the swing. It treats rises and falls alike, which is
 why we look at falls directly.
 
-\index{Significant|textbf}\textbf{Significant.} The corrected
+\textbf{Significant.}\index{Significant|textbf} The corrected
 \(p\)-value is below 5\%.
 
-\index{Simulation, coupled model|textbf}\textbf{Simulation, coupled
-model.} Our earlier computer model of miners, pools, fees, funds and
-traders in one program.
+\textbf{Simulation, coupled
+model.}\index{Simulation, coupled model|textbf} Our earlier computer
+model of miners, pools, fees, funds and traders in one program.
 
-\index{Slippage, trading costs|textbf}\textbf{Slippage, trading costs.}
+\textbf{Slippage, trading costs.}\index{Slippage, trading costs|textbf}
 What is lost when buying and selling: fees of the exchange, and a worse
 price for large orders.
 
-\index{Sobol analysis|textbf}\textbf{Sobol analysis.} Changes all
+\textbf{Sobol analysis.}\index{Sobol analysis|textbf} Changes all
 settings of a simulation at the same time and calculates which of them
 causes how much of the range of results.
 
-\index{Softmax|textbf}\textbf{Softmax.} Turns numbers into shares that
+\textbf{Softmax.}\index{Softmax|textbf} Turns numbers into shares that
 add up to 100\%.
 
-\index{Stable coin|textbf}\textbf{Stable coin.} A coin that is meant to
+\textbf{Stable coin.}\index{Stable coin|textbf} A coin that is meant to
 be worth exactly one dollar, such as Tether. Most trades between coins
 run through them.
 
-\index{Standard deviation, variance|textbf}\textbf{Standard deviation,
-variance.} The usual distance from the average. Its square is the
-variance.
+\textbf{Standard deviation,
+variance.}\index{Standard deviation, variance|textbf} The usual distance
+from the average. Its square is the variance.
 
-\index{Stop-loss|textbf}\textbf{Stop-loss.} A rule that sells after a
+\textbf{Stop-loss.}\index{Stop-loss|textbf} A rule that sells after a
 fixed loss. It limits losses, but often sells shortly before the price
 recovers.
 
-\index{Storm network|textbf}\textbf{Storm network.} Our network that
+\textbf{Storm network.}\index{Storm network|textbf} Our network that
 states the chance of a great fall from the shape of the price alone,
 trained on hundreds of coins and 98 markets.
 
-\index{Surprise|textbf}\textbf{Surprise.} Of a return: the return minus
+\textbf{Surprise.}\index{Surprise|textbf} Of a return: the return minus
 the usual growth, divided by the usual swing. Of an event, in bits: the
 rarer it is, the more information lies in it. An event that happens once
 in 8 cases carries 3 bits.
 
-\index{Survivorship bias|textbf}\textbf{Survivorship bias.} Only markets
+\textbf{Survivorship bias.}\index{Survivorship bias|textbf} Only markets
 that still exist are tested, and the failed ones are forgotten. This
 makes every strategy look better.
 
-\index{Swing, volatility|textbf}\textbf{Swing, volatility.} How strongly
+\textbf{Swing, volatility.}\index{Swing, volatility|textbf} How strongly
 a price moves up and down, without saying in which direction.
 
-\index{Tail risk|textbf}\textbf{Tail risk.} The danger of rare, extreme
+\textbf{Tail risk.}\index{Tail risk|textbf} The danger of rare, extreme
 losses. We measure it with the average of the worst 5\% of all months
 (\emph{expected shortfall}).
 
-\index{Tanh, sigmoid|textbf}\textbf{Tanh, sigmoid.} The curves that bend
+\textbf{Tanh, sigmoid.}\index{Tanh, sigmoid|textbf} The curves that bend
 the sums in a neural network. Tanh squeezes every number between \(-1\)
 and 1, the sigmoid between 0 and 1. Without such a bend, many layers
 would be worth no more than one.
 
-\index{Time series|textbf}\textbf{Time series.} Values in the order of
+\textbf{Time-delay network (TDNN,
+TCN).}\index{Time-delay network (TDNN, TCN)|textbf} A network that looks
+for patterns at several fixed lags. A temporal convolutional network
+(TCN) applies the same filters at successive dates.
+
+\textbf{Time series.}\index{Time series|textbf} Values in the order of
 time, such as daily prices. The order matters, so cases must not be
 mixed at random between training and test.
 
-\index{Transformer, attention|textbf}\textbf{Transformer, attention.} A
+\textbf{Transformer, attention.}\index{Transformer, attention|textbf} A
 network that compares all parts of a series with each other and learns
 which ones matter. Language models are built this way.
 
-\index{Treasury bills|textbf}\textbf{Treasury bills.} Loans to the US
+\textbf{Treasury bills.}\index{Treasury bills|textbf} Loans to the US
 government for up to one year, close to cash. We use a fund of bills
 with one to three months (BIL).
 
-\index{Trust in a result|textbf}\textbf{Trust in a result.} In this
+\textbf{Trust in a result.}\index{Trust in a result|textbf} In this
 paper, a result counts only if a plan came first, a second program
 agrees and chance is an unlikely explanation. New prices are still the
 only real proof.
 
-\index{Turbulence|textbf}\textbf{Turbulence.} A measure of how unusual
+\textbf{Turbulence.}\index{Turbulence|textbf} A measure of how unusual
 the moves of many markets are together, given their usual swings and
 correlations.
 
-\index{Units and weights|textbf}\textbf{Units and weights.} A unit is
+\textbf{Units and weights.}\index{Units and weights|textbf} A unit is
 the smallest part of a network. A weight is a number on one connection;
 training changes only the weights.
 
-\index{Validation years|textbf}\textbf{Validation years.} Years on which
+\textbf{Validation years.}\index{Validation years|textbf} Years on which
 one compares models and corrects programs, before the final test on
 other years.
 
-\index{Vintage data|textbf}\textbf{Vintage data.} Economic data in the
+\textbf{Vintage data.}\index{Vintage data|textbf} Economic data in the
 version that was known on a given day. Many series are revised later,
 and a test with revised data knows too much.
 
-\index{Volatility targeting|textbf}\textbf{Volatility targeting.}
+\textbf{Volatility targeting.}\index{Volatility targeting|textbf}
 Holding less when the market swings more, so that the risk stays about
 the same.
 
-\index{Walking forward|textbf}\textbf{Walking forward.} The model is
+\textbf{Walking forward.}\index{Walking forward|textbf} The model is
 trained only on data up to a day, then forecasts the following days,
 then is trained again. This imitates real use.
 
-\index{Worst-case training|textbf}\textbf{Worst-case training.} Training
+\textbf{Worst-case training.}\index{Worst-case training|textbf} Training
 in which the period with the largest errors counts most, so that a
 network does not rely on the easy times.
 
-\index{Yield curve|textbf}\textbf{Yield curve.} The interest rates of
+\textbf{Yield curve.}\index{Yield curve|textbf} The interest rates of
 short and long loans side by side. If short loans cost more than long
 ones, a recession often follows.
 
@@ -5631,7 +5704,7 @@ Figure~\ref{fig-atlas-114}). On the 2020--2026 historical holdout, it
 led all nine neural architectures (\$819,563 at lag zero and \$779,590
 mean across 0--5 extra delay sessions in the Round 18 step-local close
 ledger, versus \$679,308 for holding Bitcoin at close fills and
-\$600,247 0--5-delay mean for matched linear
+\$600,168 0--5-delay mean for matched linear
 \index{Ridge regression}Ridge), with raw shift \(p = 0.0256\) and
 random-trader \(p = 0.0072\). None of its six primary tests planned
 before the run passed joint Holm adjustment (minimum Holm
@@ -5714,13 +5787,17 @@ deterministic supplementary catalog
 (\texttt{supplementary/model-outcomes-overview.xlsx}) records 2,487
 documented rows across 23 empirical stages (\texttt{S01}--\texttt{S23}),
 of which 25 of 338 main tests planned before the run (7.40\%) met the
-catalog rule (plans were written and hashed locally before each run
-rather than deposited in an external public registry; excluding the 12
-post-hoc simple-rule benchmarks of \texttt{S01} gives 24 of 326
-{[}7.36\%{]}, requiring dual-null passage against both random strategies
-and shifted calls in \texttt{S12} gives 22 of 338 {[}6.51\%{]}, and
-restoring the original within-family \texttt{S07} Forecast Round 5 pass
-before the round-wide 30-test filter gives 26 of 338 {[}7.69\%{]}).
+catalog rule. Plans were written before each run, and all but two early
+ones were also hashed locally before it; none was deposited in an
+external public registry. The two exceptions are the first comparison
+(37 main tests) and the development part of Round 1 (12 main tests),
+together 49 of 338 (\texttt{research/PLANS.md}). Under other counting
+rules, excluding the 12 post-hoc simple-rule benchmarks of \texttt{S01}
+gives 24 of 326 (7.36\%), requiring dual-null passage against both
+random strategies and shifted calls in \texttt{S12} gives 22 of 338
+(6.51\%), and restoring the original within-family \texttt{S07} Forecast
+Round 5 pass before the round-wide 30-test filter gives 26 of 338
+(7.69\%).
 
 \needspace{18\baselineskip}
 
@@ -5796,27 +5873,27 @@ receipts) \\
 
 \endgroup
 
-\subsection{Foundational architectures, prior art and current
-deployment}\label{sec-nn-foundations}
+\subsection{Foundational architectures, prior art and typical
+applications}\label{sec-nn-foundations}
 
 Across 20 experimental rounds, we did not test arbitrary variations of a
 single black box; we systematically evaluated \textbf{seven foundational
 families of neural computation} spanning four decades of
 machine-learning prior art (1982--2026), together with equilibrium
 \index{Equilibrium network}fixed-point attractors in Appendix
-\ref{sec-app-coupled-nn}. Every one of these seven families has been
-studied for---and several are deployed in---major scientific and
-industrial systems today, yet none achieved multiple-testing-corrected
-superiority under rules planned before the run over parsimonious linear
-regressions, \index{Swing, volatility}realized-swing rules, or---in
-Round 19's seven static-twin pairs and Round 20's fixed-graph
-ablations---matched static-topology controls on daily Bitcoin and
-century-scale macro-equity timing (Table~\ref{tbl-nn-lineage}; column
+\ref{sec-app-coupled-nn}. Each of the seven families stems from an
+established line of research, yet none achieved
+multiple-testing-corrected superiority under rules planned before the
+run over parsimonious linear regressions,
+\index{Swing, volatility}realized-swing rules, or---in Round 19's seven
+static-twin pairs and Round 20's fixed-graph ablations---matched
+static-topology controls on daily Bitcoin and century-scale macro-equity
+timing (Table~\ref{tbl-nn-lineage}; column
 \texttt{matched\_mechanism\_control} in
 \texttt{supplementary/all-models-master.csv}). Understanding \emph{why}
-requires contrasting each family's structural mechanism and modern
-production niche against the statistical preconditions violated by
-financial return series.
+requires contrasting each family's structural mechanism and originating
+field of application with the statistical preconditions that financial
+return series violate.
 
 \needspace{28\baselineskip}
 
@@ -5832,8 +5909,8 @@ financial return series.
 families evaluated across Rounds 5--20
 (\protect\texttt{study-62-atlas.pdf}--\protect\texttt{study-122-atlas.pdf}
 and Appendix \ref{sec-app-coupled-nn}): canonical lineage, mechanism,
-contemporary production deployment, and empirical precondition breakdown
-on daily financial series.}\label{tbl-nn-lineage}\tabularnewline
+typical field of application, and empirical precondition breakdown on
+daily financial series.}\label{tbl-nn-lineage}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Neural Family \& Plates
@@ -5842,7 +5919,7 @@ Canonical Prior Art
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Core Mechanism
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Current Production Deployment
+Typical Field of Application
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Likely reason (not tested)
 \end{minipage} \\
@@ -5856,7 +5933,7 @@ Canonical Prior Art
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Core Mechanism
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Current Production Deployment
+Typical Field of Application
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Likely reason (not tested)
 \end{minipage} \\
@@ -5867,30 +5944,30 @@ Likely reason (not tested)
 \textbf{1. Dense MLPs \& residual skips} (\texttt{64},
 \texttt{70}--\texttt{79}, \texttt{109}--\texttt{112}) & (Rumelhart et
 al. 1986; He et al. 2016; Gu et al. 2020) & Affine layers + chain-rule
-backprop; identity skip \(y = x + \mathcal{F}(x)\) & Tabular risk/ad
-scoring, physics surrogates, 30k-stock monthly factor panels &
-Single-asset daily time series lack cross-sectional pooling; memorizes
-2012--19 regimes \\
+backprop; identity skip \(y = x + \mathcal{F}(x)\) & Image recognition,
+cross-sectional asset pricing & Single-asset daily time series lack
+cross-sectional pooling; memorizes 2012--19 regimes \\
 \textbf{2. Gated recurrence \& reservoirs} (\texttt{62},
 \texttt{80}--\texttt{81}) & (Hochreiter and Schmidhuber 1997; Cho et al.
 2014; Jaeger and Haas 2004; Tölö 2020) & Multiplicative memory gates
 (\texttt{LSTM}/\texttt{GRU}) or fixed \(\rho(W)<1\) reservoir
-(\texttt{ESN}) & Embedded streaming telemetry, speech front-ends,
-photonic/edge reservoirs & Daily volatility persistence is
-low-dimensional; 3-term linear HAR matches gated state \\
+(\texttt{ESN}) & Long-lag sequence tasks, machine translation,
+chaotic-series prediction, banking-crisis early warning & Daily
+volatility persistence is low-dimensional; 3-term linear HAR matches
+gated state \\
 \textbf{3. CNNs, TDNNs/TCNs \& Transformers} (\texttt{63}, \texttt{65},
 \texttt{94}--\texttt{98}, \texttt{113}--\texttt{114}) & (Waibel et al.
 1989; LeCun et al. 1998; Vaswani et al. 2017; Bai et al. 2018; Nie et
 al. 2023; Zeng et al. 2023) & Shared temporal/2D kernels, dilated causal
-filters, multi-head \& patched self-attention & Frontier LLMs/vision,
-acoustics, periodic grid-load \& weather forecasting & Daily returns
-lack quasi-periodic waveform stationarity; \texttt{DLinear}/Ridge beats
-attention \\
+filters, multi-head \& patched self-attention & Phoneme and document
+recognition, machine translation, sequence-modeling and long-horizon
+forecasting benchmarks & Daily returns lack repeating waveforms; our
+linear comparator was Ridge, not Zeng et al.'s \texttt{DLinear} \\
 \textbf{4. Graph message passing} (\texttt{86}) & (Kipf and Welling
 2017; Neela 2025) & Normalized adjacency aggregation
-\(\tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2} H W\) & Molecular/protein
-discovery, chip layout, payment-ring fraud detection & Panic
-correlations jump to 1 simultaneously across sectors rather than
+\(\tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2} H W\) & Node classification
+in citation and knowledge graphs, systemic-risk monitoring prototypes &
+Panic correlations jump to 1 simultaneously across sectors rather than
 diffusing along edges \\
 \textbf{5. Self-organizing, constructive \& sparse-rewiring nets}
 (\texttt{82}--\texttt{85}, \texttt{91}, \texttt{115}--\texttt{116},
@@ -5899,8 +5976,8 @@ Lebiere 1989; Fritzke 1994; Stanley and Miikkulainen 2002; Mocanu et al.
 2018; Evci et al. 2020; Hoefler et al. 2021; Dohare et al. 2024;
 Radhakrishnan et al. 2025) & Competitive lattices
 (\texttt{KSOM}/\texttt{GNG}), node birth, \texttt{NEAT} evolution,
-\texttt{SET}/\texttt{RigL} rewiring, dead-unit reset & Exploratory
-manifold mapping, sparse accelerator training, continual robotics &
+\texttt{SET}/\texttt{RigL} rewiring, dead-unit reset & Topology
+learning, control benchmarks, sparse training, continual learning &
 Structural mutations chase non-stationary tail noise; Round 19
 static-twin 95\% CIs span zero \\
 \textbf{6. Fast weights, hypernets, KANs \& Mixtures of Experts}
@@ -5909,15 +5986,16 @@ static-twin 95\% CIs span zero \\
 (Oja 1982; Jacobs et al. 1991; Ba et al. 2016; Ha et al. 2017; Shazeer
 et al. 2017; Liu et al. 2025) & Hebbian PCA/outer traces,
 context-generated weights, spline edges (\texttt{KAN}), sparse top-\(k\)
-routing (\texttt{MoE}) & Frontier sparse-MoE LLMs, symbolic PDE
-discovery, rapid multi-task conditioning & Extra per-step functional
-flexibility fragments scarce crisis samples; fails coin transfer \\
+routing (\texttt{MoE}) & Component analysis, vowel discrimination,
+associative recall, language modeling, function and PDE fitting & Extra
+per-step functional flexibility fragments scarce crisis samples; fails
+coin transfer \\
 \textbf{7. Direct portfolio policies \& value RL}
 (\texttt{99}--\texttt{103}, App. \ref{sec-app-coupled-nn}) & (Watkins
 and Dayan 1992; Moody and Saffell 2001; Mnih et al. 2015; Zhang et al.
 2020) & End-to-end net-wealth/Sharpe ascent with position state or
-Bellman \(Q(s,a)\) iteration & Intraday order-execution slicing,
-market-making inventory, discrete control & Stateful gates cut turnover
+Bellman \(Q(s,a)\) iteration & Sequential control, game playing, trading
+and portfolio backtests & Stateful gates cut turnover
 (\(12.4\times \to 4.7\times\)) but cannot create macro timing alpha \\
 \end{longtable}
 
@@ -5931,11 +6009,9 @@ multivariate interactions. Deep Residual Networks (He et al. 2016)
 reformulate each block as an additive perturbation
 \(y = x + \mathcal{F}(x)\) around an identity skip pathway, ensuring
 unimpeded gradient flow and enabling zero-initialized residual
-corrections around a trusted baseline. In production industry today,
-regularized dense and residual trunks serve as high-throughput scoring
-backbones in credit underwriting, click-through ranking, and surrogate
-physics emulation; in empirical asset pricing, Gu et al. (2020) showed
-across 30,000 US stocks over 60 years that shallow one- to
+corrections around a trusted baseline. Residual blocks were introduced
+for image recognition; in empirical asset pricing, Gu et al. (2020)
+showed across 30,000 US stocks over 60 years that shallow one- to
 \index{Layer}three-layer dense networks extract modest monthly
 cross-sectional risk premia from 94 firm characteristics. That success
 depends critically on \emph{cross-sectional pooling} across millions of
@@ -5958,8 +6034,8 @@ in Figure~\ref{fig-atlas-64} and Figure~\ref{fig-atlas-111}) or
 (Figure~\ref{fig-atlas-109}) avoid severe
 \index{Overfitting}overfitting.
 
-\index{Reservoir computing}\textbf{2. Gated recurrent memory and
-fixed-reservoir echo-state networks.} Standard recurrent networks suffer
+\textbf{2. Gated recurrent memory and fixed-reservoir echo-state
+networks.}\index{Reservoir computing} Standard recurrent networks suffer
 exponentially vanishing or exploding gradients across long horizons.
 \index{Recurrent network (GRU)@Recurrent network (GRU, LSTM)}Long
 Short-Term Memory (\texttt{LSTM}, Hochreiter and Schmidhuber (1997))
@@ -5973,41 +6049,41 @@ state. Conversely, Echo-State Networks (\texttt{ESN}, Jaeger and Haas
 (2004)) sidestep recurrent backpropagation entirely by projecting inputs
 into a large, sparse, fixed random recurrent reservoir scaled below the
 edge of chaos (\(\rho(W) < 1\)) and fitting only a
-\index{Ridge regression}ridge-regularized linear readout. Today,
-\texttt{LSTM} and \texttt{GRU} encoders remain widely used in
-low-latency embedded telemetry, on-device speech front-ends, and battery
-management and have been studied for multi-country
-systemic-banking-crisis early-warning panels (Tölö 2020), while physical
-and silicon reservoirs have been studied for ultra-low-energy edge and
-photonic time-series sensing. On daily financial markets, however,
-conditional volatility persistence decays smoothly across daily, weekly,
-and monthly horizons already spanned by three linear HAR averages (Corsi
-2009), so gated recurrence (Figure~\ref{fig-atlas-62},
-Figure~\ref{fig-atlas-80}) and 300-unit reservoirs
-(Figure~\ref{fig-atlas-81}) match recent-swing benchmarks without
-delivering statistically significant crash-timing or volatility gains.
+\index{Ridge regression}ridge-regularized linear readout. The cited
+originals address long-time-lag sequence tasks (\texttt{LSTM}),
+statistical machine translation (\texttt{GRU}) and chaotic-series
+prediction with wireless-channel equalization (\texttt{ESN}); gated
+recurrence has also been studied for multi-country
+systemic-banking-crisis early warning (Tölö 2020). On daily financial
+markets, however, conditional volatility persistence decays smoothly
+across daily, weekly, and monthly horizons already spanned by three
+linear HAR averages (Corsi 2009), so gated recurrence
+(Figure~\ref{fig-atlas-62}, Figure~\ref{fig-atlas-80}) and 300-unit
+reservoirs (Figure~\ref{fig-atlas-81}) match recent-swing benchmarks
+without delivering statistically significant crash-timing or volatility
+gains.
 
-\index{Time-delay network (TDNN, TCN)}\index{Transformer, attention}\textbf{3.
-Convolutions, classic and dilated time-delay networks, and
-self-attention / patch Transformers.} Following early hierarchical
-weight sharing in the Neocognitron (Fukushima 1980), gradient-trained
-weight-shared local kernels were developed in one-dimensional Time-Delay
-Neural Networks for shift-invariant phoneme recognition (\texttt{TDNN},
-Waibel et al. (1989)) and two-dimensional spatial
-\index{Convolution}Convolutional Neural Networks (\texttt{CNN}, LeCun et
-al. (1998)). Temporal Convolutional Networks (\texttt{TCN}, Bai et al.
-(2018)) stack causal convolutions with exponentially growing dilation
-factors (\(d = 1, 2, 4, \dots\)) and residual skips to cover long
-lookback windows in \(O(\log W)\) depth. Transformers (Vaswani et al.
-2017) eliminate fixed locality altogether via multi-head scaled
-dot-product self-attention, while \texttt{PatchTST} (Nie et al. 2023)
-groups contiguous time steps into channel-independent subseries patches
-to preserve local temporal shape. In contemporary deployment,
-Transformers and convolutional backbones dominate natural language,
-computer vision, protein folding, speech, and high-SNR physical
-forecasting (electricity grid load, road traffic, meteorology) where
-quasi-periodic diurnal and seasonal waveforms repeat reliably. Yet
-evidence on general time-series and financial benchmarks is mixed rather
+\textbf{3. Convolutions, classic and dilated time-delay networks, and
+self-attention / patch
+Transformers.}\index{Transformer, attention}\index{Time-delay network (TDNN, TCN)}
+Following early hierarchical weight sharing in the Neocognitron
+(Fukushima 1980), gradient-trained weight-shared local kernels were
+developed in one-dimensional Time-Delay Neural Networks for
+shift-invariant phoneme recognition (\texttt{TDNN}, Waibel et al.
+(1989)) and two-dimensional spatial \index{Convolution}Convolutional
+Neural Networks (\texttt{CNN}, LeCun et al. (1998)). Temporal
+Convolutional Networks (\texttt{TCN}, Bai et al. (2018)) stack causal
+convolutions with exponentially growing dilation factors
+(\(d = 1, 2, 4, \dots\)) and residual skips to cover long lookback
+windows in \(O(\log W)\) depth. Transformers (Vaswani et al. 2017)
+eliminate fixed locality altogether via multi-head scaled dot-product
+self-attention, while \texttt{PatchTST} (Nie et al. 2023) groups
+contiguous time steps into channel-independent subseries patches to
+preserve local temporal shape. The originating tasks are phoneme
+recognition (\texttt{TDNN}), document recognition (\texttt{CNN}),
+machine translation (Transformer) and generic sequence-modeling and
+long-horizon forecasting benchmarks (\texttt{TCN}, \texttt{PatchTST}).
+Evidence on general time-series and financial benchmarks is mixed rather
 than uniformly favorable to attention: Zeng et al. (2023) showed on
 standard multivariate benchmarks that simple one-layer linear models
 (\texttt{LTSF-Linear} / \texttt{DLinear}) often outperform vanilla
@@ -6021,54 +6097,55 @@ models against train-from-scratch neural baselines and random walks
 (without testing \texttt{DLinear} or Ridge regression), finding that
 large pretrained models ranked first in most settings while reliably
 beating random-walk forecasts in only two cases (consistent with
-Section~\ref{sec-better-models}). Our Rounds 5, 16, and 18 reproduce
-this exact boundary across 2D price-image CNNs
-(Figure~\ref{fig-atlas-65}), volatility Transformers
-(Figure~\ref{fig-atlas-63}), five 63-day TDNN/TCN/patch variants
-(Figure~\ref{fig-atlas-94}--Figure~\ref{fig-atlas-98}), and
+Section~\ref{sec-better-models}). Our rounds do not replicate those
+benchmark results, because none ran \texttt{DLinear}, the published
+\texttt{PatchTST} or a pretrained foundation model. Rounds 5, 16, and 18
+tested 2D price-image CNNs (Figure~\ref{fig-atlas-65}), volatility
+Transformers (Figure~\ref{fig-atlas-63}), five 63-day TDNN/TCN/patch
+variants (Figure~\ref{fig-atlas-94}--Figure~\ref{fig-atlas-98}), and
 \(W \times H\) multi-horizon grid encoders
-(Figure~\ref{fig-atlas-113}--Figure~\ref{fig-atlas-114}), where matched
-linear Ridge beat neural crossing and endpoint AUCs (\texttt{0.605}
-versus \texttt{0.499} in Round 16; \texttt{0.679} versus \texttt{0.597}
-in Round 18).
+(Figure~\ref{fig-atlas-113}--Figure~\ref{fig-atlas-114}); where a
+matched linear Ridge was scored on crossing and endpoint
+\index{Area under the ROC curve (AUC)}AUC, it beat the neural model
+(\texttt{0.605} versus \texttt{0.499} in Round 16; \texttt{0.679} versus
+\texttt{0.597} in Round 18).
 
 \textbf{4. Graph message-passing networks.} Graph Convolutional Networks
 (\texttt{GCN}, Kipf and Welling (2017)) propagate node embeddings across
 normalized adjacency neighborhoods
-\(H^{(\ell+1)} = \sigma(\tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2} H^{(\ell)} W^{(\ell)})\),
-which are applied in small-molecule drug screening, materials discovery,
-integrated-circuit placement, and payment-network anti-money-laundering,
-and have been studied in prototype form for multi-layer systemic risk
-monitoring (Neela 2025). Those deployments rely on stable relational
-topologies along which perturbations diffuse step by step. In aggregate
-equity panics, by contrast, \index{Funding rate}funding and
+\(H^{(\ell+1)} = \sigma(\tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2} H^{(\ell)} W^{(\ell)})\).
+The original study evaluates them on semi-supervised node classification
+in citation networks and a knowledge graph, and graph layers have been
+studied in prototype form for multi-layer systemic risk monitoring
+(Neela 2025). Message passing presumes a stable relational topology
+along which perturbations diffuse step by step. In aggregate equity
+panics, by contrast, \index{Funding rate}funding and
 \index{Forced sale (liquidation)}index-liquidation shocks drive
 cross-industry correlations toward unity almost instantaneously;
 consequently, message passing across US industry portfolios
 (Figure~\ref{fig-atlas-86}) yielded no statistically reliable lead time
 over market-wide realized volatility and \index{Breadth}breadth.
 
-\index{Loss of plasticity}\index{Rewiring (dynamic sparse training)}\textbf{5.
-Self-organizing maps, constructive growth, neuroevolution, dynamic
-sparse rewiring, and continual plasticity.} A rich tradition relaxes the
-assumption of a fixed pre-specified graph. Competitive topological
-learners map continuous manifolds onto neighborhood-coupled prototypes
-(\texttt{Kohonen\ KSOM}, Kohonen (1982)) or incrementally insert nodes
-where local quantization error accumulates and age incident
-edges---removing isolated nodes only after their connecting edges expire
-(\texttt{Growing\ Neural\ Gas}, Fritzke (1994)). Constructive and
-evolutionary methods add hidden units one by one
+\textbf{5. Self-organizing maps, constructive growth, neuroevolution,
+dynamic sparse rewiring, and continual
+plasticity.}\index{Rewiring (dynamic sparse training)}\index{Loss of plasticity}
+A rich tradition relaxes the assumption of a fixed pre-specified graph.
+Competitive topological learners map continuous manifolds onto
+neighborhood-coupled prototypes (\texttt{Kohonen\ KSOM}, Kohonen (1982))
+or incrementally insert nodes where local quantization error accumulates
+and age incident edges---removing isolated nodes only after their
+connecting edges expire (\texttt{Growing\ Neural\ Gas}, Fritzke (1994)).
+Constructive and evolutionary methods add hidden units one by one
 (\texttt{Cascade-Correlation}, Fahlman and Lebiere (1989); modern
 \index{Growing network}growing networks, Radhakrishnan et al. (2025)) or
 evolve recurrent weights and topologies simultaneously across speciated
-populations (\texttt{NEAT}, Stanley and Miikkulainen (2002)). In modern
-large-scale deep learning, dynamic sparse training (\texttt{SET}, Mocanu
-et al. (2018); \texttt{RigL}, Evci et al. (2020); synthesized by Hoefler
-et al. (2021)) prunes low-utility synapses and regrows active
-\index{Connection}connections at constant memory budgets for
-hardware-accelerated sparse training, while continual backpropagation
-(Dohare et al. 2024) reinitializes dormant units to prevent plasticity
-loss under non-stationary streams. Across Rounds 12, 15, 17, 19, and 20
+populations (\texttt{NEAT}, Stanley and Miikkulainen (2002)). Dynamic
+sparse training (\texttt{SET}, Mocanu et al. (2018); \texttt{RigL}, Evci
+et al. (2020); synthesized by Hoefler et al. (2021)) prunes low-utility
+synapses and regrows active \index{Connection}connections at constant
+parameter budgets, while continual backpropagation (Dohare et al. 2024)
+reinitializes dormant units to prevent plasticity loss under
+non-stationary streams. Across Rounds 12, 15, 17, 19, and 20
 (Figure~\ref{fig-atlas-82}--Figure~\ref{fig-atlas-85},
 Figure~\ref{fig-atlas-91}, Figure~\ref{fig-atlas-103},
 Figure~\ref{fig-atlas-115}--Figure~\ref{fig-atlas-116},
@@ -6092,27 +6169,27 @@ rather than durable structure, and in Round 19 every paired static-twin
 fixed-random-graph intervals in Round 20,
 \(p_{\text{Holm}} \ge 0.790\)).
 
-\index{Hypernetwork}\index{Kolmogorov-Arnold network (KAN)}\textbf{6.
-Fast Hebbian weights, hypernetworks, learnable basis activations (KANs),
-and modular mixtures of experts.} Four mechanisms allow effective
-computation itself to adapt per observation. Stabilized local Hebbian
-plasticity (\texttt{Oja\textquotesingle{}s\ rule}, Oja (1982)) and
-decaying associative outer-product traces (\texttt{Fast\ Weights}, Ba et
-al. (2016)) create short-term synaptic memory alongside slow gradient
+\textbf{6. Fast Hebbian weights, hypernetworks, learnable basis
+activations (KANs), and modular mixtures of
+experts.}\index{Kolmogorov-Arnold network (KAN)}\index{Hypernetwork}
+Four mechanisms allow effective computation itself to adapt per
+observation. Stabilized local Hebbian plasticity
+(\texttt{Oja\textquotesingle{}s\ rule}, Oja (1982)) and decaying
+associative outer-product traces (\texttt{Fast\ Weights}, Ba et al.
+(2016)) create short-term synaptic memory alongside slow gradient
 weights. \texttt{HyperNetworks} (Ha et al. 2017) use a conditioning
 network to generate primary layer weights dynamically from context
 vectors. Kolmogorov--Arnold Networks (\texttt{KAN}, Liu et al. (2025))
 replace fixed node activations with learnable univariate spline or basis
-expansions on edges, achieving compact accuracy in noiseless symbolic
-physics and PDE discovery. Modular \texttt{Mixtures\ of\ Local\ Experts}
-(Jacobs et al. 1991) and modern noisy top-\(k\)
-\texttt{Sparsely-Gated\ MoE} layers (Shazeer et al. 2017) route inputs
-conditionally across specialized subnetworks---now the dominant scaling
-architecture of frontier multi-hundred-billion-parameter language
-models. In high-SNR or trillion-token domains, conditional capacity
-isolates distinct skills cleanly; on scarce daily crisis transitions,
-multiplying per-step functional degrees of freedom
-(Figure~\ref{fig-atlas-67}, Figure~\ref{fig-atlas-75},
+expansions on edges, with compact accuracy reported by the authors on
+function-fitting and PDE tasks. Modular
+\texttt{Mixtures\ of\ Local\ Experts} (Jacobs et al. 1991) and modern
+noisy top-\(k\) \texttt{Sparsely-Gated\ MoE} layers (Shazeer et al.
+2017) route inputs conditionally across specialized subnetworks,
+originally studied on vowel discrimination and on language modeling and
+translation. On scarce daily crisis transitions, multiplying per-step
+functional degrees of freedom (Figure~\ref{fig-atlas-67},
+Figure~\ref{fig-atlas-75},
 Figure~\ref{fig-atlas-89}--Figure~\ref{fig-atlas-90},
 Figure~\ref{fig-atlas-92}--Figure~\ref{fig-atlas-93},
 Figure~\ref{fig-atlas-117},
@@ -6133,9 +6210,9 @@ Value-based reinforcement learning estimates discounted Bellman
 action-value functions \(Q(s, a)\), with convergence proved in the
 tabular setting for \texttt{Q-learning} (Watkins and Dayan 1992) and
 extended via replay- and target-stabilized Deep Q-Networks
-(\texttt{DQN}, Mnih et al. (2015)). Execution desks use these policies
-to split orders, choose queue positions and manage inventory, with
-millions of repeated decisions and feedback in seconds. On
+(\texttt{DQN}, Mnih et al. (2015)). The cited studies evaluate such
+methods on game playing (Mnih et al. 2015) and on trading and portfolio
+backtests (Moody and Saffell 2001; Zhang et al. 2020). On
 daily-to-annual macro allocation across \texttt{BTC}, \texttt{MSCI}, and
 \texttt{BIL} (Figure~\ref{fig-atlas-99}--Figure~\ref{fig-atlas-103} and
 Round 20), feeding current holdings into
@@ -6159,7 +6236,7 @@ Round 17 0--5-delay mean; \$4.543 million at lag zero).
 
 }
 
-\caption{\label{fig-atlas-62}\index{Recurrent network (GRU)@Recurrent network (GRU, LSTM)}GRU
+\caption{\label{fig-atlas-62}GRU\index{Recurrent network (GRU)@Recurrent network (GRU, LSTM)}
 · sequence memory. Panel (b) is schematic
 \index{Gradient descent, training}(trained
 \index{Units and weights}weights not archived).}
@@ -6174,7 +6251,7 @@ Round 17 0--5-delay mean; \$4.543 million at lag zero).
 
 }
 
-\caption{\label{fig-atlas-63}\index{Transformer, attention}Transformer ·
+\caption{\label{fig-atlas-63}Transformer\index{Transformer, attention} ·
 attention. Panel (b) is schematic (trained weights not archived).}
 
 \end{figure}%
@@ -6462,7 +6539,7 @@ weights not archived).}
 
 }
 
-\caption{\label{fig-atlas-83}\index{Growing network}Growing network.}
+\caption{\label{fig-atlas-83}Growing\index{Growing network} network.}
 
 \end{figure}%
 
@@ -6476,7 +6553,7 @@ weights not archived).}
 
 }
 
-\caption{\label{fig-atlas-84}\index{Bred network, evolution}Evolution of
+\caption{\label{fig-atlas-84}Evolution\index{Bred network, evolution} of
 topology.}
 
 \end{figure}%
@@ -6565,7 +6642,7 @@ training}\label{changing-the-network-during-training}
 
 }
 
-\caption{\label{fig-atlas-90}\index{Fast weights, Hebbian trace}Fast
+\caption{\label{fig-atlas-90}Fast\index{Fast weights, Hebbian trace}
 weights · Oja trace.}
 
 \end{figure}%
@@ -6760,7 +6837,7 @@ networks}\label{benchmark-risk-and-macro-extended-networks}
 
 }
 
-\caption{\label{fig-atlas-109}\index{Bubble}\index{Bubble network}Bubble
+\caption{\label{fig-atlas-109}Bubble\index{Bubble network}\index{Bubble}
 network · 98-market crash
 \index{Pretraining, transfer learning}pretraining.}
 
@@ -6774,7 +6851,7 @@ network · 98-market crash
 
 }
 
-\caption{\label{fig-atlas-110}\index{Storm network}Storm network ·
+\caption{\label{fig-atlas-110}Storm\index{Storm network} network ·
 rhythm-free crash alarm. Panel (b) is schematic (trained weights not
 archived).}
 
@@ -6822,7 +6899,7 @@ networks}\label{multi-horizon-window-grid-networks}
 
 }
 
-\caption{\label{fig-atlas-113}\index{Horizon}Multi-horizon endpoint
+\caption{\label{fig-atlas-113}Multi-horizon\index{Horizon} endpoint
 network · W×H grid. Panel (b) is schematic (trained weights not
 archived).}
 
@@ -6855,7 +6932,7 @@ policies}\label{self-organizing-and-self-modifying-allocation-policies}
 
 }
 
-\caption{\label{fig-atlas-115}\index{Self-organizing map (Kohonen)}Kohonen
+\caption{\label{fig-atlas-115}Kohonen\index{Self-organizing map (Kohonen)}
 self-organizing regime map.}
 
 \end{figure}%
@@ -7155,13 +7232,13 @@ allocator slack or peak process RSS, and running the separate read-only
 adjoint solver allocates four temporary \texttt{f64} hidden arrays
 (\texttt{32H} bytes) plus the \texttt{8E}-byte sparse gradient vector.
 
-\index{Divisive normalization}\index{Equilibrium network}\textbf{Fixed-point
-relaxation under saturating divisive normalization.} Starting from zero
-hidden state \(h^{(0)} = 0\) with clamped inputs \(x_t\), each graph
-updates synchronously with double buffering for ticks
-\(k = 0, \dots, K_{\max}-1\) (\(K_{\min} = 2\), \(K_{\max} = 32\)). Each
-hidden neuron \(i \in \{1, \dots, H\}\) forms its leaky pre-activation
-and rectified excitatory drive
+\textbf{Fixed-point relaxation under saturating divisive
+normalization.}\index{Equilibrium network}\index{Divisive normalization}
+Starting from zero hidden state \(h^{(0)} = 0\) with clamped inputs
+\(x_t\), each graph updates synchronously with double buffering for
+ticks \(k = 0, \dots, K_{\max}-1\) (\(K_{\min} = 2\),
+\(K_{\max} = 32\)). Each hidden neuron \(i \in \{1, \dots, H\}\) forms
+its leaky pre-activation and rectified excitatory drive
 
 \[z_i^{(k)} = (1 - \alpha)\,h_i^{(k)} + \alpha\Bigl(b_0 + \sum_{j \in \mathcal{N}_{\text{in}}(i)} w_{ij}\,s_j^{(k)} - \theta_i\Bigr), \qquad u_i^{(k)} = \max\bigl(0,\, z_i^{(k)}\bigr),\]
 
@@ -7311,9 +7388,9 @@ are schematic.}
 
 \end{figure}%
 
-\index{Bred network, evolution}\textbf{\texttt{NN1} sensory attractor
-evolution (Figure~\ref{fig-coupled-nn1-arch}).} At \(t = 0\)
-(\texttt{Cycle\ 0}), \texttt{NN1} clamps \texttt{1,824} input
+\textbf{\texttt{NN1} sensory attractor evolution
+(Figure~\ref{fig-coupled-nn1-arch}).}\index{Bred network, evolution} At
+\(t = 0\) (\texttt{Cycle\ 0}), \texttt{NN1} clamps \texttt{1,824} input
 channels---\texttt{768} price/macro signal channels spanning \texttt{16}
 disjoint multi-scale buckets over \texttt{756} prior sessions across
 \texttt{BTC}, \texttt{MSCI}, and \texttt{TBILL} plus \texttt{1,056}
@@ -7471,35 +7548,30 @@ anticipating regime turns.
 \subsection{Prior art and theoretical
 lineage}\label{sec-coupled-nn-prior-art}
 
-Round 20 stands at the intersection of four research traditions---each
-with active contemporary deployments outside finance---that have rarely
-been combined inside a single empirical asset-allocation benchmark.
+Round 20 draws on four research traditions.
 
-\index{Equilibrium network}\index{Feedback alignment}\textbf{1.
-Fixed-point attractor networks, implicit equilibrium gradients, and
-feedback alignment.} Associative attractor models introduced by Hopfield
-(1982) and extended to continuous graded neurons in Hopfield (1984)
-treat computation as relaxation of a cyclic dynamical system to an
-equilibrium state rather than traversal of fixed feedforward
-\index{Layer}layers. Differentiating through such equilibria without
-storing intermediate ticks was solved independently by Pineda (1987) and
-by Almeida (introduced at the 1987 IEEE International Conference on
-\index{Neural network}Neural Networks and proved stable via the
-linearized transpose network in Almeida (1989)): both showed that
-backpropagating through an infinite-depth equilibrium reduces to solving
-the single linear adjoint fixed point
+\textbf{1. Fixed-point attractor networks, implicit equilibrium
+gradients, and feedback
+alignment.}\index{Feedback alignment}\index{Equilibrium network}
+Associative attractor models introduced by Hopfield (1982) and extended
+to continuous graded neurons in Hopfield (1984) treat computation as
+relaxation of a cyclic dynamical system to an equilibrium state rather
+than traversal of fixed feedforward \index{Layer}layers. Differentiating
+through such equilibria without storing intermediate ticks was solved
+independently by Pineda (1987) and by Almeida (introduced at the 1987
+IEEE International Conference on \index{Neural network}Neural Networks
+and proved stable via the linearized transpose network in Almeida
+(1989)): both showed that backpropagating through an infinite-depth
+equilibrium reduces to solving the single linear adjoint fixed point
 \((I - J^\top)\lambda = \nabla_{h^\star}\mathcal{L}\). Modern Deep
 Equilibrium Models (Bai et al. 2019) brought implicit equilibrium
 differentiation to large-scale sequence modeling (such as language
 modeling with weight-tied sequence layers; multiscale vision extensions
 followed in later work), while Winston and Kolter (2020) established
 convex monotone-operator parameterizations that mathematically guarantee
-existence, uniqueness, and rapid convergence of the fixed point. Today,
-implicit-depth DEQs and certified monotone-operator layers are deployed
-effectively in memory-constrained long-context sequence and optical-flow
-perception, inverse imaging reconstruction, differentiable convex
-control, and implicit neural PDE solvers---high-SNR regimes where exact
-implicit gradients align tightly with physical dynamics. In parallel,
+existence, uniqueness, and rapid convergence of the fixed point. The
+original monotone-operator evaluations concern image classification
+(Winston and Kolter 2020), not noisy financial series. In parallel,
 Lillicrap et al. (2016) demonstrated that fixed random feedback weights
 \(B\) can steer shallow feedforward hidden layers on stationary vision
 benchmarks, whereas \index{Reservoir computing}reservoir and echo-state
@@ -7510,17 +7582,14 @@ against a fixed-random-cyclic reservoir twin while auditing both with
 the exact Almeida--Pineda adjoint, proving empirically that \texttt{B}
 fails to align on sparse cyclic financial graphs.
 
-\index{Divisive normalization}\textbf{2. Cortical divisive normalization
-as competitive gain control.} In sensory neuroscience, Heeger (1992) and
-Carandini and Heeger (2012) established divisive
+\textbf{2. Cortical divisive normalization as competitive gain
+control.}\index{Divisive normalization} In sensory neuroscience, Heeger
+(1992) and Carandini and Heeger (2012) established divisive
 normalization---dividing a neuron's rectified drive by a constant plus
 pooled neighborhood activity---as a canonical neural computation that
-stabilizes gain across orders of magnitude of input contrast, a
-principle now deployed in perceptual image/audio compression codecs,
-local contrast normalization in computer vision, and neuromorphic
-silicon retinas. That additive constant in the denominator is
-mathematically decisive for discrete-time cyclic settling. Pure
-constant-sum normalization
+stabilizes gain across orders of magnitude of input contrast. That
+additive constant in the denominator is mathematically decisive for
+discrete-time cyclic settling. Pure constant-sum normalization
 \(h_i = A\,u_i / (\varepsilon_{\text{norm}} + S)\) removes the baseline
 constant; as pooled drive \(S \to 0^+\) near a balanced market
 \index{Regime}regime, its effective population gain
@@ -7535,11 +7604,11 @@ relaxation. Restoring the canonical saturating denominator
 near the origin while smoothly capping total population activity below
 \(A\) at large drive.
 
-\index{Rewiring (dynamic sparse training)}\textbf{3. Constructive,
-sparse-rewiring, and cache-resident neuromorphic topologies.} Rather
-than fixing network topology ahead of time, constructive architectures
-grow structure on demand: \index{Correlation}Cascade-Correlation
-(Fahlman and Lebiere 1989) adds frozen hidden units sequentially,
+\textbf{3. Constructive, sparse-rewiring, and cache-resident
+topologies.}\index{Rewiring (dynamic sparse training)} Rather than
+fixing network topology ahead of time, constructive architectures grow
+structure on demand: \index{Correlation}Cascade-Correlation (Fahlman and
+Lebiere 1989) adds frozen hidden units sequentially,
 \index{Self-organizing map (Kohonen)}Growing Neural Gas (Fritzke 1994)
 inserts nodes and connects and ages topological edges online (removing
 isolated nodes only once their incident edges expire), and NEAT (Stanley
@@ -7552,17 +7621,12 @@ parameter budgets, whereas gradient-driven dynamic
 neurons and connections during training and explicitly leave pruning to
 future work, and Dohare et al. (2024) showed that standard
 gradient-based continual learners steadily lose plasticity unless
-inactive units are refreshed. In modern production systems, compact
-\texttt{u16}/CSR sparse graph execution powers cache-resident CPU/SIMD
-edge inference, low-latency embedded control loops, and event-driven
-neuromorphic processors (such as Intel Loihi and SpiNNaker) where
-keeping synaptic arrays inside on-chip SRAM avoids off-chip DRAM
-bottlenecks. Round 20 brought this cache-resident
-\texttt{6.0}-byte/synapse CSR engineering (\texttt{0.258\ MB} primary,
-\texttt{7.09\ MB} million-synapse scale inside \texttt{16\ MiB} L2)
-together with grow-and-prune cycles and homeostatic thresholds to test
-whether hardware-efficient topology turnover helps under non-stationary
-financial regimes.
+inactive units are refreshed. Round 20 combined a cache-resident
+\texttt{6.0}-byte/synapse \texttt{u16}/CSR layout (\texttt{0.258\ MB}
+primary, \texttt{7.09\ MB} million-synapse scale inside \texttt{16\ MiB}
+L2) with grow-and-prune cycles and homeostatic thresholds to test
+whether cheap topology turnover helps under non-stationary financial
+regimes.
 
 \textbf{4. Complementary dual systems and friction-aware direct policy
 learning.} Cognitive theories of complementary learning systems
@@ -7787,17 +7851,18 @@ channels---feeding the network \textbf{only} observation-availability
 masks, ages, and explicit source IDs (\texttt{mask\_only\_2015})---ended
 at \textbf{\$145,121, \$123,054, and \$279,566}, beating the full
 price-fed network on all three seeds (and reaching \$85,070 to \$233,953
-on the longer \texttt{2012–2019} masked window). The cause is structural
-over-parameterization in a \(p > n\) \index{Regime}regime:
-\texttt{32,065} synapses (\texttt{27,073} sparse CSR) fitting
-\texttt{1,258} daily pre-2020 rows---fewer than two non-overlapping
-756-session windows, where only \texttt{496/1,258} windows have full
-volume \index{Coverage}coverage and early history splices MSCI/SPY into
-\texttt{URTH}---readily latch onto calendar-indexed availability masks
-and source-ID transitions rather than genuine return dynamics. That
-matched 756-day linear Ridge also collapsed to \$94,415 on the exact
-same \texttt{1,824}-channel input table (compared with \$1,233,567 on
-Round 19's compact 88-feature panel) confirms that the
+on the longer \texttt{2012–2019} masked window). A likely cause is
+structural over-parameterization in a \(p > n\) \index{Regime}regime (an
+untested hypothesis, as no \index{Ablation}ablation isolates individual
+metadata channels): \texttt{32,065} synapses (\texttt{27,073} sparse
+CSR) fitting \texttt{1,258} daily pre-2020 rows---fewer than two
+non-overlapping 756-session windows, where only \texttt{496/1,258}
+windows have full volume \index{Coverage}coverage and early history
+splices MSCI/SPY into \texttt{URTH}---may latch onto calendar-indexed
+availability masks and source-ID transitions rather than genuine return
+dynamics. That matched 756-day linear Ridge also collapsed to \$94,415
+on the exact same \texttt{1,824}-channel input table (compared with
+\$1,233,567 on Round 19's compact 88-feature panel) confirms that the
 \texttt{1,824}-channel daily representation itself is severely
 ill-conditioned on five years of history.
 
@@ -7833,8 +7898,8 @@ internal learning pathologies compounded the data bottleneck:
   \texttt{0.004} (\texttt{0.0081} to \texttt{0.0256}) to trigger
   switching.
 \item
-  \index{Feedback alignment}\emph{Failure of random feedback alignment
-  on sparse cyclic financial graphs.} The read-only Almeida--Pineda
+  \emph{Failure of random feedback alignment on sparse cyclic financial
+  graphs.}\index{Feedback alignment} The read-only Almeida--Pineda
   \index{Equilibrium network}fixed-point adjoint iteration converged
   \texttt{32/32} times without numerical blow-up in \texttt{2.7–3.1}
   mean ticks (\texttt{16/16} in \texttt{2.1–2.3} ticks at
@@ -7856,19 +7921,23 @@ internal learning pathologies compounded the data bottleneck:
 
 \textbf{Checks for leakage and accounting errors.} Truncation and
 post-cutoff corruption showed no dependence on observations after each
-tested cutoff. At the December 31, 2019 training boundary, removing all
-holdout observations or applying a \(100\times\) shock to the subsequent
-panel left the pre-test model SHA-256 unchanged for all three seeds on
-both the standard and proxy panels (\texttt{coupled\_nn\_learning.rs}).
-The truncated run used one constant placeholder to satisfy the
-test-partition requirement; the hash was measured before the first
-evaluation. At December 31, 2021 (\texttt{505} test sessions) and
-December 30, 2022 (\texttt{756} test sessions), the original raw-data
-truncation and corruption checks preserved features, training cycles,
-pre-test hashes, decisions, and daily wealth through each cutoff (\$0.00
-maximum prefix difference across all three seeds), while subsequent
-trajectories diverged (\texttt{controls20.json}). These checks do not
-exclude every source of leakage. The independent second program
+tested cutoff. At the December 31, 2019 training boundary, the committed
+multi-cutoff prefix test (\texttt{coupled\_nn\_learning.rs}) verifies
+\$0.00 prefix delta and unchanged pre-test model SHA-256 on the
+synthetic series when removing holdout observations or applying a
+\(100\times\) post-cutoff shock (using one constant placeholder to
+satisfy the test-partition requirement and measuring the hash before the
+first evaluation); the harness also accepts the empirical
+\texttt{standard.csv} and \texttt{proxy.csv} panels when supplied
+locally, while runs on the unpublished empirical panels across the three
+seeds are not archived as repository receipts. At December 31, 2021
+(\texttt{505} test sessions) and December 30, 2022 (\texttt{756} test
+sessions), the original raw-data truncation and corruption checks
+preserved features, training cycles, pre-test hashes, decisions, and
+daily wealth through each cutoff (\$0.00 maximum prefix difference
+across all three seeds), while subsequent trajectories diverged
+(\texttt{controls20.json}). These checks do not exclude every source of
+leakage. The independent second program
 (\texttt{research/checks/round-20-second-program/recalc20.py}) verified
 all \texttt{9} original seals, \texttt{18} raw input digests,
 \texttt{63} byte-exact Rust receipts, and all \texttt{103,761} daily
@@ -7903,17 +7972,17 @@ on \index{Equilibrium network}equilibrium neural decision systems:
   time are guaranteed by construction across arbitrary bidirectional
   coupling strengths.
 \item
-  \index{Pretraining, transfer learning}\textbf{Cross-market
-  century-scale pretraining with strict mask and source-ID invariance
-  (\texttt{R2}).} Escape the \texttt{1,258}-day \(p > n\) sample trap by
-  pretraining the sensory equilibrium representation across
-  century-scale equity, rate, commodity, and multi-coin panels
-  (extending the cross-market discipline of Rounds 12--13) on compact,
-  stationary return and volatility features. Strip all explicit
-  \texttt{src\_*} identifiers from predictive pathways and enforce
-  structural/adversarial mask invariance so that any metadata-only
-  control is provably forced to chance performance \emph{before} policy
-  coupling begins.
+  \textbf{Cross-market century-scale pretraining with strict mask and
+  source-ID invariance
+  (\texttt{R2}).}\index{Pretraining, transfer learning} Escape the
+  \texttt{1,258}-day \(p > n\) sample trap by pretraining the sensory
+  equilibrium representation across century-scale equity, rate,
+  commodity, and multi-coin panels (extending the cross-market
+  discipline of Rounds 12--13) on compact, stationary return and
+  volatility features. Strip all explicit \texttt{src\_*} identifiers
+  from predictive pathways and enforce structural/adversarial mask
+  invariance so that any metadata-only control is provably forced to
+  chance performance \emph{before} policy coupling begins.
 \item
   \textbf{End-to-end implicit equilibrium differentiation through
   friction- and drawdown-aware utility (\texttt{R3}).} Retire fixed
@@ -7927,20 +7996,20 @@ on \index{Equilibrium network}equilibrium neural decision systems:
   regularization so the adjoint solve remains fast and well-conditioned
   throughout training.
 \item
-  \index{Loss of plasticity}\index{Surprise}\textbf{Surprise-gated
-  two-timescale homeostatic plasticity and SIMD/NEON sparse equilibrium
-  kernels (\texttt{R4}).} Separate slow consolidated structural weights
-  from elastic fast context traces anchored against \texttt{BIL}-trap
-  \index{Drift, usual growth}drift (McClelland et al. 1995; Dohare et
-  al. 2024), gating online plasticity and structural neurogenesis
-  strictly on sequential out-of-sample predictive surprise rather than
-  unconditional daily noise. On the systems side, pair cache-blocked
-  \texttt{u16}/\texttt{f32} CSR forward settling and scatter-add adjoint
-  passes with audited Apple-Silicon NEON/SIMD vector kernels (isolated
-  from the zero-\texttt{unsafe} accounting and
-  \index{Validation years}clock-validation boundary) so century-scale
-  multi-market equilibrium training remains fast, reproducible, and
-  cache-resident on a single workstation.
+  \textbf{Surprise-gated two-timescale homeostatic plasticity and
+  SIMD/NEON sparse equilibrium kernels
+  (\texttt{R4}).}\index{Surprise}\index{Loss of plasticity} Separate
+  slow consolidated structural weights from elastic fast context traces
+  anchored against \texttt{BIL}-trap \index{Drift, usual growth}drift
+  (McClelland et al. 1995; Dohare et al. 2024), gating online plasticity
+  and structural neurogenesis strictly on sequential out-of-sample
+  predictive surprise rather than unconditional daily noise. On the
+  systems side, pair cache-blocked \texttt{u16}/\texttt{f32} CSR forward
+  settling and scatter-add adjoint passes with audited Apple-Silicon
+  NEON/SIMD vector kernels (isolated from the zero-\texttt{unsafe}
+  accounting and \index{Validation years}clock-validation boundary) so
+  century-scale multi-market equilibrium training remains fast,
+  reproducible, and cache-resident on a single workstation.
 \end{enumerate}
 
 \clearpage
@@ -7993,7 +8062,7 @@ the share of these moved series that do at least as well.
   >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0900}}@{}}
-\caption{\index{Call}Daily calls against chance, 1,734 days. ``At other
+\caption{Daily\index{Call} calls against chance, 1,734 days. ``At other
 times'' is the average of the same calls moved in time. The advantage is
 in percentage points per 30 days, before costs. The \(p\)-values are not
 corrected; with Holm's correction for eleven strategies, the smallest is
@@ -8609,10 +8678,9 @@ strictly through February 17; corporate purchases remain unmodeled.
 
 \textbf{Its miners switch off in large blocks.} Three of the four fleets
 supply all of the starting mining power; the fourth is switched off at
-the start. Each switches off as a whole at a fixed revenue. We also ran
-64 paths with all five links between the engines switched off. Even
-then, mining power fell below half of its starting level at some point
-in 59 of them.
+the start. Each switches off as a whole at a fixed revenue. Even with
+all five links between the engines switched off, mining power fell below
+half of its starting level at some point in 61 of 64 paths.
 
 \textbf{Its parts depend on one another.} A lower price can stop fleets,
 slower blocks lengthen the fee queue, and the fee formula then gives
@@ -8708,8 +8776,8 @@ original results.
 \subsection{Repairing fund flows and miner shutdowns, and a December
 holdout}\label{sec-simrepair}
 
-\index{Calibration}\textbf{Strict pre-cutoff calibration and missing
-miner disclosures.} After locking \texttt{v2.1.0}, Round 14
+\textbf{Strict pre-cutoff calibration and missing miner
+disclosures.}\index{Calibration} After locking \texttt{v2.1.0}, Round 14
 (\texttt{research/round-14-simrepair/}, plan SHA-256
 \texttt{b8f0357e9eb26b0a…}) added two optional extensions to
 \texttt{powsec-core} (\texttt{2.2.0-alpha.1}) that preserve bit-for-bit
@@ -8754,18 +8822,19 @@ to 2026-12-06). \emph{Panel A:} Bounded proportional creations and
 redemptions eliminate fund depletion, retaining 87.3\% (1.103 million
 BTC) of opening custody alongside observed estimated holdings.
 \emph{Panel B:} With all five coupling links switched off
-(\texttt{all\_disabled}), the fund-flow repair lowers network collapse
-from 95.3\% (\texttt{v2.1.0}) to 25.0\% (21.9\% with both repairs),
-whereas under full five-engine coupling (\texttt{all\_enabled})
-\index{Median}median active hashrate reaches 0 EH/s 16--17 days earlier
-than \texttt{v2.1.0} (May 30) with both repairs (May 13--14), 20 days
-earlier with the fund-flow repair alone (May 10), and 6 days later with
-the miner tariff-band repair alone (June 5).}
+(\texttt{all\_disabled}), baseline collapse is 95.3\% (61/64) under the
+corrected counterfactual, versus 92.2\% (59/64) in frozen
+\texttt{v2.1.0}. The fund-flow repair lowers the corrected rate to
+25.0\% (21.9\% with both repairs). Under full five-engine coupling
+(\texttt{all\_enabled}), \index{Median}median active hashrate reaches 0
+EH/s 16--17 days earlier than \texttt{v2.1.0} (May 30) with both repairs
+(May 13--14), 20 days earlier with the fund-flow repair alone (May 10),
+and 6 days later with the miner tariff-band repair alone (June 5).}
 
 \end{figure}%
 
-\index{Ablation}\textbf{Diagnostic \(2 \times 2\) + 10,000-path ablation
-on the 292-day window.} Because the February-to-December \texttt{r2}
+\textbf{Diagnostic \(2 \times 2\) + 10,000-path ablation on the 292-day
+window.}\index{Ablation} Because the February-to-December \texttt{r2}
 window motivated these two mechanisms, re-running it is a conditioned
 diagnostic check rather than a blind forecast
 (Figure~\ref{fig-simrepair}, Table~\ref{tbl-simrepair}). Proportional
@@ -9068,7 +9137,7 @@ dispatches over \([K - \delta, K + \delta]\) while billing flat
 \texttt{credit\ *\ curtailed} rather than
 \((K + \delta u)\cdot\text{curtailed}\) (omitting up to
 \texttt{\$88.2k/day} on Tier 1 and \texttt{\$118.7k/day} on Tier 2 at
-\(u = 0.5\)); (4) enabling ETF inflows bundles the
+\(u = 0.5\)); (4) in the sealed runs, enabling ETF inflows bundled the
 \(|v|^{0.65} \to |v|^{0.50}\) temporary impact switch and symmetric
 creation-side depth contraction (\texttt{0\%} OTC relief on creations
 vs.~\texttt{45\%} on redemptions); (5) fixed USD ADV against
@@ -9080,7 +9149,7 @@ and \texttt{R3} matched epoch counts vary
 (\texttt{19,\ 19,\ 20,\ 20,\ 21}) across cells; (7)
 \texttt{StepConservationAudit.raw\_flow\_btc\_scale} in
 \texttt{orchestrator.rs} used signed \texttt{.max()} at run commit
-\texttt{80f46f5} and is now hardened to absolute-magnitude maximum
+\texttt{b6bd961} and is now hardened to absolute-magnitude maximum
 across raw, eligible, and Spot ETF flows with zero trajectory change;
 (8) \texttt{holdout.py} set December holdout \texttt{etf\_max\_aum\_btc}
 to \texttt{2,322,313\ BTC} (\(2 \times\) December 4 custody) rather than
@@ -9195,10 +9264,10 @@ funds in the next session is an open case: the model was better in both
 later periods (by 21\% and 12\%), but after correction for the number of
 tests, neither gain was significant (\(p = 0.24\) and \(0.95\)).
 
-\index{Horizon}\textbf{Seven days was the longest horizon at which a
-forecast of price risk or fees passed.} At 30 days none did, although
-fee errors were lower in both halves. The next difficulty change can be
-up to two weeks away; there, the blocks already found count toward the
+\textbf{Seven days was the longest horizon at which a forecast of price
+risk or fees passed.}\index{Horizon} At 30 days none did, although fee
+errors were lower in both halves. The next difficulty change can be up
+to two weeks away; there, the blocks already found count toward the
 result.
 
 \begin{figure}[H]
@@ -9613,10 +9682,9 @@ Ethereum Classic (\(p = 0.22\) and \(0.12\)).
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3200}}@{}}
 \caption{The unchanged models on six other cryptocurrencies, from 2017
 to 2020 onward, depending on the coin, to December 22, 2026. \(p\) is
-\index{Correction for many tests (Holm)}corrected for eight tests and
-belongs to the first gain in each row; against the one-year rules, it is
-0.003 for the range and below 0.001 for the 4\%
-move.}\label{tbl-coins}\tabularnewline
+corrected for eight tests and belongs to the first gain in each row;
+against the one-year rules, it is 0.003 for the range and below 0.001
+for the 4\% move.}\label{tbl-coins}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Forecast
@@ -9667,17 +9735,18 @@ about 1,200 trades at less than half the usual price, worth \$2.4
 million. Our rule had replaced this day with the record of a second
 exchange. If it is put back, both swing forecasts fail again.
 
-\index{Independent cases}\textbf{The fee result rests on the most
-independent evidence.} The six coins rise and fall with Bitcoin. For
-price risk, they count like about two independent cases, for fees like
-five to six. The gains are uneven in plain units. For fees one day
-ahead, the typical miss fell from 16.7\% to 14.6\% for Ether and from
-7.0\% to 6.2\% for Litecoin. It hardly changed for XRP, Bitcoin Cash and
-Stellar and rose from 14.0\% to 22.5\% for Ethereum Classic. For seven
-days, it fell only for Ether and Stellar and rose for the other four.
-Here, each coin is compared with the simple rule that had the smallest
-typical miss. The models mainly avoid large misses. As for Bitcoin, the
-4\% move shows no gain over the one-year rules for Ether since 2023.
+\textbf{The fee result rests on the most independent
+evidence.}\index{Independent cases} The six coins rise and fall with
+Bitcoin. For price risk, they count like about two independent cases,
+for fees like five to six. The gains are uneven in plain units. For fees
+one day ahead, the typical miss fell from 16.7\% to 14.6\% for Ether and
+from 7.0\% to 6.2\% for Litecoin. It hardly changed for XRP, Bitcoin
+Cash and Stellar and rose from 14.0\% to 22.5\% for Ethereum Classic.
+For seven days, it fell only for Ether and Stellar and rose for the
+other four. Here, each coin is compared with the simple rule that had
+the smallest typical miss. The models mainly avoid large misses. As for
+Bitcoin, the 4\% move shows no gain over the one-year rules for Ether
+since 2023.
 
 \subsection{Further forecasts: trading volume and daily
 span}\label{sec-volume}
@@ -9884,7 +9953,7 @@ Blocks arrive at random. Their average pace depends on active mining
 power relative to difficulty. If miners leave, blocks slow down until
 2,016 of them have been found and the difficulty adjusts.
 
-\index{Equilibrium network}Equilibrium network hashrate at
+Equilibrium\index{Equilibrium network} network hashrate at
 \index{Epoch}epoch \(k\) derives authoritatively from consensus
 difficulty \(D_k \ge D_{\min}\) and target block interval
 \(\tau_0 > 0\):
@@ -10128,7 +10197,7 @@ Engine 5 adds up four sources of sales using opening states, current
 Stage 3 miner sale orders, Stage 5 narrative draws,
 \(P^{\text{exo}}_t\), and \(m^{\text{exo}}_t\).
 
-\index{Future}\textbf{Funds and futures.} Negative
+\textbf{Funds and futures.}\index{Future} Negative
 \(W_{\text{mom}}\)-day \index{Momentum, trend}log-momentum
 \(R^{(W_{\text{mom}})}_t\) depletes redeemable \index{ETF, fund}ETF
 stock \(A^{\text{ETF}}_t\) at hazard
@@ -10169,8 +10238,9 @@ strictly senior-secured first
 \index{Forced sale (liquidation)}forced sales enter here. Routine sales
 of newly mined coins do not move the price in the model.
 
-\index{Leverage, borrowed money}\textbf{News shocks and leveraged
-positions.} Poisson narrative arrivals \(N^{\text{narr}}_t\) generate
+\textbf{News shocks and leveraged
+positions.}\index{Leverage, borrowed money} Poisson narrative arrivals
+\(N^{\text{narr}}_t\) generate
 \(Q^{\text{narr}}_t = N^{\text{narr}}_t q_{\text{narr}}\). Whenever
 \(d^{\text{intra}}_t > \theta_{\text{dd}}\),
 \index{Open positions (open interest)}open interest
@@ -10256,10 +10326,10 @@ close within the set tolerance, the simulation stops.
   \textbf{Cohort BTC inventory:}
   \(B_{i,t+\Delta t} = B_{i,t} + (1 - \theta^{\text{sell,op}}_i)\Delta B^{\text{mine}}_{i,t} - \Delta B^{\text{sell}}_{i,t}\).
 \item
-  \index{ETF, fund}\textbf{Spot ETF redemption stock:}
+  \textbf{Spot ETF redemption stock:}\index{ETF, fund}
   \(A^{\text{ETF}}_{t+\Delta t} = A^{\text{ETF}}_t - Q^{\text{ETF,spot}}_t\).
 \item
-  \index{Future}\textbf{Futures basis hedge stock:}
+  \textbf{Futures basis hedge stock:}\index{Future}
   \(A^{\text{basis}}_{t+\Delta t} = A^{\text{basis}}_t - Q^{\text{basis}}_t\).
 \item
   \textbf{Corporate treasury BTC stock:}
@@ -10557,25 +10627,25 @@ changes a small group of rules, not a whole engine:
 \begin{itemize}
 \tightlist
 \item
-  \index{Block}\textbf{Block production:} difficulty adjusts in steps
+  \textbf{Block production:}\index{Block} difficulty adjusts in steps
   after 2,016 blocks. Switched off, it follows mining power smoothly as
   long as any fleet runs, relaxing at \texttt{0.25} per day toward
   \(D_0 H_t / H^{\text{eq}}(D_0)\) (anchored at the
   \texttt{900.97\ EH/s} equilibrium hashrate implied by \(D_0\)) above
   floor \(0.25 D_0\).
 \item
-  \index{Miner, mining pool}\textbf{Miners:} AI stocks move the miners'
+  \textbf{Miners:}\index{Miner, mining pool} AI stocks move the miners'
   share prices, and AI customers in distress pay less.
 \item
   \textbf{Pools:} mining power shifts between pools, and pools can
   filter data transactions.
 \item
-  \index{Fees}\textbf{Fees:} high fees reduce demand, and the queue
+  \textbf{Fees:}\index{Fees} high fees reduce demand, and the queue
   length raises the clearing fee. Switched off, arrivals stay at their
   base rates, the physical memory-pool cap remains active, and the
   clearing fee holds at its initial February 17 level.
 \item
-  \index{Liquidity}\textbf{Liquidity:} market depth shrinks under
+  \textbf{Liquidity:}\index{Liquidity} market depth shrinks under
   stress, and falling valuations can force companies to sell.
 \end{itemize}
 
@@ -10925,7 +10995,7 @@ day and 0.71 at seven days). A \index{GARCH}GARCH model gained less
 (Bollerslev 1986). This led us to add the weekday and recent losses, and
 to look for more years to test on.
 
-\index{Simulation, coupled model}\textbf{The coupled model's own task.}
+\textbf{The coupled model's own task.}\index{Simulation, coupled model}
 A simple alternative to the coupled model draws random sequences from
 past daily returns, starting on February 17. Its
 \index{Pinball loss, quantile}pinball loss for the price is 77\% lower
@@ -11087,7 +11157,7 @@ Day under 115 blocks, 7 days & Mining power of the last 14 days & 7.4\%
 \begin{itemize}
 \tightlist
 \item
-  \index{GARCH}\textbf{GARCH models.} Those we tried had 9\% to 33\%
+  \textbf{GARCH models.}\index{GARCH} Those we tried had 9\% to 33\%
   larger errors than our swing models since 2023.
 \item
   \textbf{Loss limits.} Our present swing forecast already gives a good
@@ -11204,7 +11274,7 @@ Average of the nine statistical models & \(-0.4\%\) & 7.6\% \\
   reported by Huang et al. (2024) did not appear in our data. Our image
   network is a design of our own, not a copy of theirs.
 \item
-  \index{Implied volatility}\textbf{Implied volatility} from
+  \textbf{Implied volatility}\index{Implied volatility} from
   \index{Option}option prices, added to the usual regression, lowered
   the error since 2023 by 0.4\% for one day and 4.2\% for seven. Both
   can be chance.
@@ -11368,7 +11438,7 @@ Implementation Working Group (2023); Ohm (2025); Gencer et al. (2018);
 Cong et al. (2021) \\
 \texttt{P03} Miner balance sheets \& energy/AI & 117 & Engine 2 \& SEC
 10-Q/10-K & Prat and Walter (2021); Yaish and Zohar (2023); Capponi et
-al. (2023); Helou et al. (2023) \\
+al. (2023); El Helou et al. (2023) \\
 \texttt{P04} Mempool queues \& fee auctions & 125 & Engine 4 (4-MWU
 queue) & Huberman et al. (2021); Easley et al. (2019); Capponi et al.
 (2022); Bitcoin Core Developers (2024b); Rodarmor (2024) \\
@@ -11428,11 +11498,11 @@ outward-rounded IEEE-754 interval branch-and-bound enclosures (reserving
 a \(2^{-36}\) share margin) and strict binary64 increment-chain checks.
 First-order and total-effect
 \index{Standard deviation, variance}variance-based sensitivity indices
-(Sobol 2001) use the pooled-mean-centered estimator of Saltelli and
-others (2010) and the total-effect estimator of Jansen (1999) under
-common \index{Monte Carlo simulation}random numbers, with mixed-null
-replicate aggregation reporting \texttt{constant\_estimand\ =\ true} if
-and only if zero replicates exceed \texttt{sobol\_zero\_variance\_tol}.
+(Sobol 2001) use the pooled-mean-centered estimator of Saltelli et al.
+(2010) and the total-effect estimator of Jansen (1999) under common
+\index{Monte Carlo simulation}random numbers, with mixed-null replicate
+aggregation reporting \texttt{constant\_estimand\ =\ true} if and only
+if zero replicates exceed \texttt{sobol\_zero\_variance\_tol}.
 
 \subsection{Conditioning on observed stock returns}\label{sec-regime2}
 
@@ -12033,7 +12103,7 @@ period does not count as an onset.
 \begin{itemize}
 \tightlist
 \item
-  \index{Hashprice}\textbf{P1 (hashprice):} The warning fires when the
+  \textbf{P1 (hashprice):}\index{Hashprice} The warning fires when the
   share of installed hashrate with a marginal cutoff above equilibrium
   hashprice is \(\ge 0.20\). This hashprice uses the day's closing
   difficulty and closing price, \texttt{144} blocks and the day's
@@ -12059,7 +12129,7 @@ period does not count as an onset.
   \texttt{19} matched completed epochs (\texttt{R3}), not the
   \texttt{278} daily \texttt{14}-day classifications.
 \item
-  \index{ETF, fund}\textbf{P3a (ETF):} The warning requires negative BTC
+  \textbf{P3a (ETF):}\index{ETF, fund} The warning requires negative BTC
   momentum \(\max(0,-\ln(P_t/P_{t-10})) \ge 0.05\) over \texttt{10}
   calendar days. The net-outflow test counts every session with a net
   outflow as an event. An acute event is a net ETF outflow of at least
@@ -12121,12 +12191,12 @@ and recalculates the errors of the eight forecasts in
 Section~\ref{sec-works} and of those for volume and daily span in
 Appendix \ref{sec-volume}, with \(p\)-values before correction. The
 directory \texttt{research} holds the plans, programs and results behind
-the corrected values, the failed candidates, the further checks, the
-tests on direction, \index{Horizon}horizon and other cryptocurrencies,
-and those of Appendix \ref{sec-more}. Its register lists every forecast
-test reported here, its overview \texttt{STRATEGIES.md} the trading
-strategies of the first three tests. The folders
-\texttt{research/round-8-strategy} through
+the \index{Correction for many tests (Holm)}corrected values, the failed
+candidates, the further checks, the tests on direction,
+\index{Horizon}horizon and other cryptocurrencies, and those of Appendix
+\ref{sec-more}. Its register lists every forecast test reported here,
+its overview \texttt{STRATEGIES.md} the trading strategies of the first
+three tests. The folders \texttt{research/round-8-strategy} through
 \texttt{research/round-12-strategy} hold strategy tests 4 through 8:
 \index{Call}daily calls (\texttt{calls.csv}, \texttt{calls9.csv}), crude
 rules, 375 settings, combined networks, the leading and joint models,
@@ -12173,24 +12243,30 @@ Code, settings, data and the source of this paper are available at
 \href{https://github.com/ingo-giebel/powsec-models}{github.com/ingo-giebel/powsec-models}
 under the MIT License. The plan and the program of the comparison in
 Section~\ref{sec-app-first} are in \texttt{research/first-comparison}.
-Source data and third-party components keep their own licenses. The
-frozen \texttt{v2.1.0} baseline \index{Backtest}backtest manifest
-(\texttt{d93d43a90491}) was produced from tag \texttt{v2.1.0} with
-\texttt{powsec-cli} \texttt{2.1.0} on the reference target
-\texttt{aarch64-apple-darwin}, with root seed
-\texttt{2026021700000000000000000000000000000000000000000000000000000001},
-whereas the remediated switched-off \index{Ablation}ablation
-counterfactuals, Round 14 simulation repairs, and Round 20 coupled
-\index{Neural network}neural network experiments require
-\texttt{powsec-cli} \texttt{2.2.0-alpha.1} (targeting release
-\texttt{v2.2.0}). The sealed reports are \texttt{a8cd8c00ce5d}
-(\texttt{table3-scorecard.json}), \texttt{a2d01af3656e}
-(\texttt{engine-ablation-shapley.json}) and \texttt{0e0e9e54b7d6}
-(\texttt{early-warning-indicators.json}). The seals depend on the
-platform; on other systems, compare the numbers in the CSV files
-instead. The directory \texttt{paper/figures/inputs} holds the scorecard
-and the CSV files; the program writes the other reports. The file
-\texttt{collapse-causes.json} in the same directory records the
+Source data and third-party components keep their own licenses.
+
+Both \index{Backtest}backtests used the reference target
+\texttt{aarch64-apple-darwin} and root seed
+\texttt{2026021700000000000000000000000000000000000000000000000000000001}.
+The platform and program version affect the seals. On other platforms,
+compare the numerical CSV results instead.
+
+At tag \texttt{v2.1.0}, \texttt{powsec-cli} \texttt{2.1.0} produced
+manifest \texttt{d93d43a90491} and report seals \texttt{a8cd8c00ce5d}
+(\texttt{table3-scorecard.json}), \texttt{3f1cbf4c1e49}
+(\texttt{engine-ablation-shapley.json}), and \texttt{0e0e9e54b7d6}
+(\texttt{early-warning-indicators.json}).
+
+With the corrected switched-off counterfactuals, \texttt{powsec-cli}
+\texttt{2.2.0-alpha.1} produced manifest \texttt{1779586dd68a} and
+report seals \texttt{d229702778bd} (\texttt{table3-scorecard.json}),
+\texttt{a2d01af3656e} (\texttt{engine-ablation-shapley.json}), and
+\texttt{8d8a08847cd4} (\texttt{early-warning-indicators.json}). The
+Round 14 simulation repairs and Round 20 coupled
+\index{Neural network}neural network experiments also require this
+version. The directory \texttt{paper/figures/inputs} holds the frozen
+scorecard and the CSV files; the program writes the other reports. The
+file \texttt{collapse-causes.json} in the same directory records the
 settings, random seeds and results of the additional runs in
 Section~\ref{sec-causes}.
 
@@ -12227,11 +12303,13 @@ second-program audits, research provenance
 coupled backtest. For Rounds 15 and 18--20,
 \protect\texttt{shasum\ -a\ 256\ -c\ HASHES.txt} runs inside the listed
 folder alongside
-\protect\texttt{python3.14\ -B\ research/run.py\ verify}; for the frozen
-\protect\texttt{v2.1.0} backtest manifest
-(\protect\texttt{d93d43a90491}), run
-\protect\texttt{git\ checkout\ v2.1.0} first
-(\protect\texttt{paper/README.md}).}\label{tbl-repro-rounds}\tabularnewline
+\protect\texttt{python3.14\ -B\ research/run.py\ verify}. Run each
+backtest from the repository root with a fresh output directory and the
+listed binary on the search path. Build \protect\texttt{2.1.0} at tag
+\protect\texttt{v2.1.0} (\protect\texttt{paper/README.md}) and
+\protect\texttt{2.2.0-alpha.1} from this workspace. The report seals are
+in scorecard, attribution, and early-warning
+order.}\label{tbl-repro-rounds}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Round / Artifact
@@ -12362,20 +12440,24 @@ Live record & \texttt{research/strategy-live} & Python 3.14 &
 (\texttt{HASHES.txt}, 19 files) \\
 Checks & \texttt{research/checks} & Python 3.14, \texttt{powsec-cli}
 \texttt{2.2.0-alpha.1} &
-\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{432b5ee2b38c}
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{2232ebeffbd4}
 (\texttt{provenance.csv}, 211 files) \\
 Provenance & \texttt{research/provenance.csv} & Python 3.14 &
-\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{432b5ee2b38c}
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{2232ebeffbd4}
 (852 files, 32 plans) \\
 Catalog & \texttt{supplementary} & Python 3.14, openpyxl 3.1.5 &
 \texttt{cd\ supplementary\ \&\&\ python3.14\ -B\ build\_supplementary.py\ -\/-verify}
-& \texttt{a200a7af8794} (\texttt{supplementary-manifest.json};
-\texttt{.xlsx} \texttt{47e88c311896}, 2,487 rows) \\
-Backtest & \texttt{programs/rust} & \texttt{powsec-cli} \texttt{2.1.0} /
+& \texttt{8eea90027e07} (\texttt{supplementary-manifest.json};
+\texttt{.xlsx} \texttt{edacd4f0e259}, 2,487 rows) \\
+Backtest & \texttt{programs/rust} & \texttt{powsec-cli} \texttt{2.1.0} &
+\texttt{powsec-cli\ backtest\ -\/-backtest-policy\ configuration/backtest-policy.json\ -\/-output-dir\ scratch/backtest-baseline}
+& \texttt{a8cd8c00ce5d}, \texttt{3f1cbf4c1e49}, \texttt{0e0e9e54b7d6}
+(manifest \texttt{d93d43a90491}) \\
+Backtest & \texttt{programs/rust} & \texttt{powsec-cli}
 \texttt{2.2.0-alpha.1} &
-\texttt{powsec-cli\ backtest\ -\/-backtest-policy\ configuration/backtest-policy.json}
-& \texttt{a8cd8c00ce5d}, \texttt{a2d01af3656e}, \texttt{0e0e9e54b7d6}
-(\texttt{v2.1.0} manifest \texttt{d93d43a90491}) \\
+\texttt{powsec-cli\ backtest\ -\/-backtest-policy\ configuration/backtest-policy.json\ -\/-output-dir\ scratch/backtest-replay}
+& \texttt{d229702778bd}, \texttt{a2d01af3656e}, \texttt{8d8a08847cd4}
+(manifest \texttt{1779586dd68a}) \\
 \end{longtable}
 
 \endgroup
@@ -12751,6 +12833,12 @@ to Markets: The Evolution of {Bitcoin} Transaction Fees.''}
 \emph{Journal of Financial Economics} 134 (1): 91--109.
 \url{https://doi.org/10.1016/j.jfineco.2019.03.004}.
 
+\bibitem[\citeproctext]{ref-helou-2023-physical-economic-viability}
+El Helou, Rayan, Ali Menati, and Le Xie. 2023. \emph{Physical and
+Economic Viability of Cryptocurrency Mining for Provision of Frequency
+Regulation: A Real-World Texas Case Study}. arXiv Preprint (2303.09081).
+\url{https://doi.org/10.48550/arxiv.2303.09081}.
+
 \bibitem[\citeproctext]{ref-estrella-1998-recessions}
 Estrella, Arturo, and Frederic S. Mishkin. 1998. {``{Predicting U.S.
 Recessions: Financial Variables as Leading Indicators}.''} \emph{Review
@@ -12946,12 +13034,6 @@ Hellum, Oliver, Lasse Heje Pedersen, and Anders Rønn-Nielsen. 2023.
 {``{How Global is Predictability? The Power of Financial Transfer
 Learning}.''} \emph{SSRN Electronic Journal}, ahead of print.
 \url{https://doi.org/10.2139/ssrn.4620157}.
-
-\bibitem[\citeproctext]{ref-helou-2023-physical-economic-viability}
-Helou, Rayan El, Ali Menati, and Le Xie. 2023. \emph{Physical and
-Economic Viability of Cryptocurrency Mining for Provision of Frequency
-Regulation: A Real-World Texas Case Study}. arXiv Preprint (2303.09081).
-\url{https://doi.org/10.48550/arxiv.2303.09081}.
 
 \bibitem[\citeproctext]{ref-henriksson-1981-market-timing-investment}
 Henriksson, Roy D., and Robert C. Merton. 1981. {``{On Market Timing and
@@ -13317,6 +13399,13 @@ Salmon, John K., Mark A. Moraes, Ron O. Dror, and David Elliot Shaw.
 \emph{Proceedings of 2011 International Conference for High Performance
 Computing, Networking, Storage and Analysis ({SC} '11)}, 1--12.
 \url{https://doi.org/10.1145/2063384.2063405}.
+
+\bibitem[\citeproctext]{ref-saltelli-2009-variance-sensitivity-model}
+Saltelli, Andrea, Paola Annoni, Ivano Azzini, Francesca Campolongo,
+Marco Ratto, and Stefano Tarantola. 2010. {``{Variance Based Sensitivity
+Analysis of Model Output. Design and Estimator for the Total Sensitivity
+Index}.''} \emph{Computer Physics Communications} 181 (2): 259--70.
+\url{https://doi.org/10.1016/j.cpc.2009.09.018}.
 
 \bibitem[\citeproctext]{ref-sapirshtein-2015-optimal-selfish-mining}
 Sapirshtein, Ayelet, Yonatan Sompolinsky, and Aviv Zohar. 2017.

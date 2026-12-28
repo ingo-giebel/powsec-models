@@ -2,17 +2,32 @@
 title: "PoW Security Models Round 14 coupled simulation realism repair and December holdout changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Round 14 coupled simulation realism repair and December holdout changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/round-14-simrepair/README.md"
+  - "research/round-14-simrepair/AMENDMENTS.txt"
+breaking: false
+```
+
+Distinguishes the remediated disabled-link replay from the original run and reports the December holdout ETF error ratio as `1.399x` (`15,765.59 / 11,265.52`).
 
 ## CHG-20261227-001
 

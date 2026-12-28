@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.34.0"
+version: "0.35.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261228-002
+
+```yaml
+id: "CHG-20261228-002"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Corrects screening totals, scenario and field-guide labels, scorecard geometry and the Round 20 diagrams. Documents the locked replay of the initial network arrays and updates the vector plates.
 
 ## CHG-20261228-001
 

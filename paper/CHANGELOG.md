@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.52.0"
+version: "0.53.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261228-003
+
+```yaml
+id: "CHG-20261228-003"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/paper.pdf"
+  - "paper/index.lua"
+  - "paper/README.md"
+  - "paper/references.bib"
+  - "paper/.zenodo.json"
+breaking: false
+```
+
+Integrates the December 28 corrections to evidence, terminology, figures, reproduction instructions and bibliography. Cites the storm results in the body, completes Appendix B for all `159` index terms and attaches index marks to the text they describe. The rebuilt `183`-page manuscript has `158` cited works and `835` accepted marks.
 
 ## CHG-20261228-002
 

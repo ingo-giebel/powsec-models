@@ -2,17 +2,31 @@
 title: "PoW Security Models Round 18 multi-horizon neural forecasting and asset allocation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Round 18 multi-horizon neural forecasting and asset allocation changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/round-18-horizons/README.md"
+breaking: false
+```
+
+Clarifies the six planned tests and the historical holdout for the multi-horizon experiment without changing the sealed evidence.
 
 ## CHG-20261227-001
 
