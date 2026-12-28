@@ -1,0 +1,536 @@
+---
+title: "Action plan for review 2026-12-28-02"
+document_type: "operations-guide"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Claude"
+owner: "PoW Security Models"
+last_updated: "2026-12-28"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+---
+# Action plan for review 2026-12-28-02
+
+This plan orders the corrections for the 19 findings of [review-20261228-02](review-20261228-02.md). It contains five open decisions of the design authority (`D-01`–`D-05`) and eight execution packages (`AP-01`–`AP-08`).
+
+## 1. Plan header
+
+Listing 1 identifies the plan, its parent review, and the revision on which it was written.
+
+~~~yaml
+action_plan_id: "review-20261228-02-action-plan"
+parent_review: "review-20261228-02.md"
+created_date: "2026-12-28"
+design_authority: "Ingo Giebel"
+assessed_commit: "54026498d51ef05a7e14ee6c9aa47e5ab1a66334"
+planning_baseline: "54026498d51ef05a7e14ee6c9aa47e5ab1a66334"
+target_release: "v2.2.0"
+plan_status: "open"
+~~~
+
+**Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
+
+**Permitted scope.** Implementation is not authorized. After the design authority has decided the verdicts and decisions, the packages may change only the paths that they list, together with the change logs, the provenance table, and the status page that describe these changes. Sealed research files, frozen data, all existing tags, the frozen showcase pages, stored forecasts, and the stored lines of the live record stay unchanged.
+
+**Shared files.** Several packages change `paper/paper.qmd`, `programs/python/test_manuscript_claims.py`, `supplementary/README.md`, or a record in `literature/`. Within a wave, they change a shared file one after the other in the order of their numbers. Only `AP-08` builds `paper/paper.pdf` and `paper/paper.tex` for the final edition.
+
+## 2. Design-authority decisions
+
+Five choices are open. The decisions of the two earlier plans stay in force and are not reopened.
+
+### 2.1 D-01 — Hashes for a live record that grows
+
+The provenance table holds the hash of the complete live record. The record gets a new line after each trading day, so this hash is out of date after the first one.
+
+**Recommendation.** Option A. The program already compares the first part of plans that grow at the end. The same method keeps the frozen part protected and lets the record grow. With option B, the public version history would show the decisions only after the release.
+
+**Compatibility.** With option A, the frozen lines keep their hashes, and the hash of the provenance table in the paper changes once. Models, settings, and stored lines do not change in either option.
+
+**Waiting packages.** `AP-01`.
+
+~~~yaml
+decision_id: "D-01"
+title: "Hashes for a live record that grows"
+related_findings:
+  - "F-01"
+options_summary: "A: compare the hash of the frozen first part and check chain and receipts after it; one change in run.py, the tests, and one digest of the paper. B: keep new lines uncommitted until the tag v2.2.0 exists and run the lanes in a separate clean clone; no change now, but the lanes fail in the working copy of the live record, the public evidence for the time of each decision is missing, and the same change is needed after the release."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.2 D-02 — Evidence for the plans of Rounds 18 and 20
+
+For these two rounds, the repository has a hash without a time. Only the author can know whether a dated local record exists.
+
+**Recommendation.** Option A, unless a dated record exists. Option A needs no further evidence.
+
+**Compatibility.** The results, the counts, and the catalog do not change in either option. With option B, the package `AP-02` also adds the dated record under `research/` and updates the provenance table and its printed hash.
+
+**Waiting packages.** `AP-02`.
+
+~~~yaml
+decision_id: "D-02"
+title: "Evidence for the plans of Rounds 18 and 20"
+related_findings:
+  - "F-04"
+options_summary: "A: name four plans with 64 of 338 main tests for which no hash is recorded before the run; needs no further evidence. B: publish an existing dated local record for Rounds 18 and 20 and keep two exceptions; stronger, but possible only if such a record exists."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.3 D-03 — Use of the recalculation of Round 20 after changes to the sources
+
+The recalculation accepts only the Rust sources that were reviewed. Both files have changed since then.
+
+**Recommendation.** Option A. It follows the decision on the replay of Round 14 and leaves the sealed recalculation untouched. In this audit, 29 test configurations gave identical results with both versions of the program.
+
+**Compatibility.** With option A, all sealed files keep their hashes. With option B, the program `recalc20.py`, its result, and its hash file change. These three files are sealed, so option B needs an explicit exception from the permitted scope.
+
+**Waiting packages.** `AP-03`.
+
+~~~yaml
+decision_id: "D-03"
+title: "Use of the recalculation of Round 20 after changes to the sources"
+related_findings:
+  - "F-06"
+options_summary: "A: document the commit 6258ac0 at which the check runs, with the commands for a separate clone; no change to sealed files, a reader needs a second clone. B: review the two sources again and store new hashes; the check runs on the current revision, but each later change of the engine needs another review."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.4 D-04 — Application of the scope rule to the literature corpus
+
+The rule was written after the selection. Some retained works do not meet it.
+
+**Recommendation.** Option A. The paper cites none of the five works that this audit found, and the corpus is described as a search result and not as a systematic review.
+
+**Compatibility.** With option B, the count of 1,112 works changes in the paper, the flow chart, the register, and the status pages.
+
+**Waiting packages.** `AP-04`.
+
+~~~yaml
+decision_id: "D-04"
+title: "Application of the scope rule to the literature corpus"
+related_findings:
+  - "F-09"
+options_summary: "A: describe the rule as the intended criterion that was not applied record by record, and mark the named works as kept although they do not meet it; short and true. B: apply the rule to all 1,112 records and remove those that fail; cleaner, but a review of the whole corpus and new counts in many places."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.5 D-05 — Further checks in the running live program
+
+The program belongs to a running prospective test. Each change needs a decision and a dated amendment.
+
+**Recommendation.** Option A. The two checks can only stop a run. They cannot change a model or a stored line, and they prevent only decisions from old or broken files. Amendments 3 and 4 are precedents, although both were made before the first trade.
+
+**Compatibility.** The format of the record stays the same, and all stored lines remain valid.
+
+**Waiting packages.** `AP-01`.
+
+~~~yaml
+decision_id: "D-05"
+title: "Further checks in the running live program"
+related_findings:
+  - "F-10"
+options_summary: "A: amendment 5 with a check that the prices of the last trading day are present for world shares, Treasury bills, and Bitcoin, and a check of the line break at the end of both files; two small stops, no effect on a normal run. B: leave the program unchanged and describe the two gaps; no change to the program under test, but a decision from old prices of world shares or Treasury bills would be stored without a sign."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+## 3. Ordered action packages
+
+Table 1 gives the order. The live record comes first, because the prospective test is running. Texts, evidence, literature, and figures follow in parallel, then the release path, then the hosted run, and last the final edition with its records.
+
+**Table 1.** Package order. `Package` names the identifier, priority, and wave, `Findings` lists the addressed findings, and `Prerequisites` lists the packages and decisions it waits for.
+
+| Package | Findings | Prerequisites |
+|---|---|---|
+| `AP-01` P2, wave 0 | `F-01`, `F-10` | `D-01`, `D-05` |
+| `AP-02` P2, wave 1 | `F-04`, `F-11` | `D-02` |
+| `AP-03` P2, wave 1 | `F-05`, `F-06`, `F-08`, `F-15` | `D-03` |
+| `AP-04` P3, wave 1 | `F-09`, `F-12`, `F-18` | `D-04` |
+| `AP-05` P3, wave 1 | `F-13` | None |
+| `AP-06` P2, wave 2 | `F-03`, `F-07`, `F-14`, `F-17` | `AP-02`, `AP-03` |
+| `AP-07` P2, wave 3 | `F-02`, `F-16` | `AP-01`, `AP-02`, `AP-03`, `AP-04`, `AP-05`, `AP-06` |
+| `AP-08` P2, wave 4 | `F-19` | `AP-01`, `AP-02`, `AP-03`, `AP-04`, `AP-05`, `AP-06`, `AP-07` |
+
+### 3.1 AP-01 — The live record can grow without breaking the lanes
+
+After each trading day, a new line can be committed, and both lanes still pass. The live program stops visibly in the remaining cases of old or broken files.
+
+~~~yaml
+package_id: "AP-01"
+priority: "P2"
+execution_wave: "0"
+owner_role: "Implementer of the live record"
+addresses_findings:
+  - "F-01"
+  - "F-10"
+depends_on_decisions:
+  - "D-01"
+  - "D-05"
+depends_on_packages: []
+affected_paths:
+  - "research/run.py"
+  - "research/provenance.csv"
+  - "research/strategy-live/test_live.py"
+  - "research/strategy-live/live.py"
+  - "research/strategy-live/AMENDMENTS.txt"
+  - "research/strategy-live/README.md"
+  - "paper/paper.qmd"
+proposed_paths: []
+acceptance_criteria:
+  - "If D-01 is decided as Option A, with valid lines for December 28, 29, and 30, 2026, the live tests, run.py verify, and the test of the reproduction table pass."
+  - "A changed byte in the frozen part, a broken chain, and a missing receipt each make a check fail."
+  - "If D-05 is decided as Option A, an old file for world shares, Treasury bills, or Bitcoin stops the run and is named, a normal run at 18:30 New York still stores its decision, and models, settings, and stored lines are unchanged."
+  - "A receipt written only in part and a missing final line break each stop the program with a named message before it writes, and after the described steps the next run stores its decision."
+  - "Negative case: the tests of the assessed commit fail with one new line, and a changed cutoff, a removed holiday, or an unfinished session that is no longer excluded makes a test fail."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.2 AP-02 — The paper and the metadata state only what the files show
+
+A reader who follows a number or a statement to its file finds the same number and the same statement.
+
+~~~yaml
+package_id: "AP-02"
+priority: "P2"
+execution_wave: "1"
+owner_role: "Editor of the manuscript"
+addresses_findings:
+  - "F-04"
+  - "F-11"
+depends_on_decisions:
+  - "D-02"
+depends_on_packages: []
+affected_paths:
+  - "paper/paper.qmd"
+  - "paper/.zenodo.json"
+  - "supplementary/README.md"
+  - "research/PLANS.md"
+  - "research/provenance.csv"
+  - "forecasts/README.md"
+  - "research/KNOWN-ISSUES.md"
+  - "research/round-19-selforg/README.md"
+  - "paper/figures/README.md"
+  - "programs/python/test_manuscript_claims.py"
+proposed_paths: []
+acceptance_criteria:
+  - "The statement on hashed plans is the same in all five places and agrees with the table in research/PLANS.md."
+  - "The seven sentences named in the review agree with their files."
+  - "Negative case: the present statement on hashed plans fails the test."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.3 AP-03 — The evidence for Round 20 can be checked and is described correctly
+
+The named test finds a look-ahead, the recalculation runs as described, and no text gives a cause that the comparison excludes.
+
+~~~yaml
+package_id: "AP-03"
+priority: "P2"
+execution_wave: "1"
+owner_role: "Implementer of the coupled networks"
+addresses_findings:
+  - "F-05"
+  - "F-06"
+  - "F-08"
+  - "F-15"
+depends_on_decisions:
+  - "D-03"
+depends_on_packages: []
+affected_paths:
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "research/checks/round-20-second-program/README.md"
+  - "research/checks/round-20-second-program/CHANGELOG.md"
+  - "programs/python/figures_coupled_nn.py"
+  - "programs/python/test_figures_coupled_nn.py"
+  - "programs/python/test_manuscript_claims.py"
+  - "paper/figures/study-105-coupled-settling.svg"
+  - "paper/figures/study-105-coupled-settling.pdf"
+  - "paper/figures/study-106-coupled-diagnostics.svg"
+  - "paper/figures/study-106-coupled-diagnostics.pdf"
+  - "paper/paper.qmd"
+  - "research/README.md"
+  - "research/round-20-coupled-rust/README.md"
+  - "literature/carandini-2012-normalization.md"
+  - "docs/PROJECT-STATUS.md"
+  - "supplementary/build_supplementary.py"
+  - "supplementary/all-models-master.csv"
+  - "supplementary/executive-summary.csv"
+  - "supplementary/model-outcomes-overview.xlsx"
+  - "supplementary/supplementary-manifest.json"
+  - "supplementary/README.md"
+proposed_paths: []
+acceptance_criteria:
+  - "If each test decision reads the inputs of the following day, the prefix test itself fails."
+  - "The documented commands of the recalculation end without an error in a clean clone."
+  - "No active text or figure names normalization or coupling as the cause of settling, or an untested cause as a fact."
+  - "In the example of the review, protection of one input leaves the pruning of the other synapses active."
+  - "The hashes of all files of research/round-20-coupled-rust that its HASHES.txt lists are unchanged. If D-03 is decided as Option A, those of the second program are unchanged too."
+  - "Negative case: the present texts on settling fail the check."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.4 AP-04 — The register says what was checked
+
+The scope rule and its justifications describe the corpus as it is, and retracted terms are gone from all active records.
+
+~~~yaml
+package_id: "AP-04"
+priority: "P3"
+execution_wave: "1"
+owner_role: "Editor of the literature register"
+addresses_findings:
+  - "F-09"
+  - "F-12"
+  - "F-18"
+depends_on_decisions:
+  - "D-04"
+depends_on_packages: []
+affected_paths:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "programs/python/test_literature_register.py"
+  - "programs/python/test_manuscript_claims.py"
+  - "literature/"
+  - "paper/paper.qmd"
+proposed_paths: []
+acceptance_criteria:
+  - "The fourteen records named in the review agree with the registries, and no record names an archive as the place of publication."
+  - "The text on the scope rule does not claim that every retained record meets it, or every record does."
+  - "None of the five named works has a justification that claims that it passes the rule."
+  - "The search for retracted phrases covers the complete paper and literature/, with named exceptions."
+  - "Negative case: the present table row on M3 and the eight present notes fail."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.5 AP-05 — Labels are free, and bars show what the heading says
+
+No line crosses a label, and each comparison uses one measure.
+
+~~~yaml
+package_id: "AP-05"
+priority: "P3"
+execution_wave: "1"
+owner_role: "Implementer of the figures"
+addresses_findings:
+  - "F-13"
+depends_on_decisions: []
+depends_on_packages: []
+affected_paths:
+  - "programs/python/figures.py"
+  - "paper/figures/build_atlas.py"
+  - "programs/python/test_figures.py"
+  - "programs/python/test_figures_coupled_nn.py"
+  - "paper/figures/atlas-cards.txt"
+  - "paper/figures/study-58-macro.svg"
+  - "paper/figures/study-58-macro.pdf"
+  - "paper/figures/study-43-survivors.svg"
+  - "paper/figures/study-43-survivors.pdf"
+  - "paper/figures/study-40-joint.svg"
+  - "paper/figures/study-40-joint.pdf"
+  - "paper/figures/study-100-atlas.svg"
+  - "paper/figures/study-100-atlas.pdf"
+  - "paper/figures/study-120-atlas.svg"
+  - "paper/figures/study-120-atlas.pdf"
+  - "paper/figures/study-114-atlas.svg"
+  - "paper/figures/study-115-atlas.svg"
+  - "paper/figures/study-116-atlas.svg"
+  - "paper/figures/study-117-atlas.svg"
+  - "paper/figures/study-118-atlas.svg"
+  - "paper/figures/study-119-atlas.svg"
+  - "paper/figures/study-121-atlas.svg"
+  - "paper/figures/study-122-atlas.svg"
+  - "paper/figures/study-114-atlas.pdf"
+  - "paper/figures/study-115-atlas.pdf"
+  - "paper/figures/study-116-atlas.pdf"
+  - "paper/figures/study-117-atlas.pdf"
+  - "paper/figures/study-118-atlas.pdf"
+  - "paper/figures/study-119-atlas.pdf"
+  - "paper/figures/study-121-atlas.pdf"
+  - "paper/figures/study-122-atlas.pdf"
+  - "paper/figures/atlas-r16.pdf"
+  - "paper/figures/atlas-specs.json"
+proposed_paths: []
+acceptance_criteria:
+  - "No label is crossed by an arrow, a reference line, or another box in any plate, checked in the rendered image."
+  - "Each bar and each reference line on the plates study-114-atlas to study-122-atlas equals the stored value that its heading or label names, and each axis label differs from the position of its line by less than $0.01 million."
+  - "Negative case: the four plates of the assessed commit fail the overlap check."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.6 AP-06 — The release commit passes with true texts only
+
+The version can be raised to 2.2.0 by a written list of steps, the full lane passes, and the gate notices a wrong tag or an old PDF.
+
+~~~yaml
+package_id: "AP-06"
+priority: "P2"
+execution_wave: "2"
+owner_role: "Implementer of the release gate"
+addresses_findings:
+  - "F-03"
+  - "F-07"
+  - "F-14"
+  - "F-17"
+depends_on_decisions: []
+depends_on_packages:
+  - "AP-02"
+  - "AP-03"
+affected_paths:
+  - "programs/python/test_reproduction_table.py"
+  - "programs/python/test_layout_and_public_pages.py"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+  - "paper/README.md"
+  - "paper/paper.qmd"
+  - "docs/MILESTONES.md"
+  - "configuration/backtest-policy.schema.json"
+  - "programs/rust/powsec-core/src/consensus.rs"
+proposed_paths: []
+acceptance_criteria:
+  - "In a rehearsal with version 2.2.0 and rebuilt figures and texts, the full lane passes, and the rows for stored results keep their true version."
+  - "Manifest digest and seals in paper/README.md equal those of a fresh run of the active version, and the caption of the reproduction table says where each version runs."
+  - "The gate fails for a tag without annotation, for a tag on a commit with another version, and for a PDF that does not show the seals of the release version."
+  - "The schema rejects a threshold of 52,561 blocks and an interval of 1 block."
+  - "Negative case: paper/README.md of the assessed commit fails."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.7 AP-07 — One hosted run passes, and the tests protect the corrections
+
+The hosted runner uses the same tools as the local lane, and a corrected statement cannot return without a failing test.
+
+~~~yaml
+package_id: "AP-07"
+priority: "P2"
+execution_wave: "3"
+owner_role: "Implementer of the lanes"
+addresses_findings:
+  - "F-02"
+  - "F-16"
+depends_on_decisions: []
+depends_on_packages:
+  - "AP-01"
+  - "AP-02"
+  - "AP-03"
+  - "AP-04"
+  - "AP-05"
+  - "AP-06"
+affected_paths:
+  - ".github/workflows/check.yml"
+  - "programs/shell/check-fast.sh"
+  - "programs/shell/check-full.sh"
+  - "docs/PROJECT-STATUS.md"
+  - "programs/python/test_manuscript_claims.py"
+  - "programs/python/test_figures.py"
+  - "programs/python/test_layout_and_public_pages.py"
+  - "supplementary/build_supplementary.py"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+proposed_paths: []
+acceptance_criteria:
+  - "One hosted run on an unchanged commit ends with success, and one run with a deliberate error ends with failure; both addresses are recorded."
+  - "Every tool that the fast lane calls is installed by the workflow in a pinned version with a checksum."
+  - "Each change listed in the finding on tests makes at least one test fail, and a new entry in the register of known issues with a correct status page passes."
+  - "The checks that the hosted lane leaves out are listed beside the workflow and printed in its log."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.8 AP-08 — The final edition and its records agree
+
+The manuscript is built once from all corrections, with its true date, and the records describe it.
+
+~~~yaml
+package_id: "AP-08"
+priority: "P2"
+execution_wave: "4"
+owner_role: "Editor of the records and the edition"
+addresses_findings:
+  - "F-19"
+depends_on_decisions: []
+depends_on_packages:
+  - "AP-01"
+  - "AP-02"
+  - "AP-03"
+  - "AP-04"
+  - "AP-05"
+  - "AP-06"
+  - "AP-07"
+affected_paths:
+  - "CHANGELOG.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/MILESTONES.md"
+  - "concept/CHANGELOG.md"
+  - "literature/CHANGELOG.md"
+  - "research/CHANGELOG.md"
+  - "research/checks/round-13-second-program/CHANGELOG.md"
+  - "research/round-17-policy/CHANGELOG.md"
+  - "supplementary/CHANGELOG.md"
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+  - "paper/paper.qmd"
+  - "paper/.zenodo.json"
+  - "paper/paper.pdf"
+  - "paper/paper.tex"
+proposed_paths: []
+acceptance_criteria:
+  - "Each entry of the change logs names only changes that were made, checked by a reviewer against the commit."
+  - "The date of the edition is the same in the paper, the metadata, and the status page, and it is the date of the final build."
+  - "A package is marked as done only if each criterion was checked on the committed state."
+  - "The full lane passes on the final commit, and the log names this commit."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+## 4. Completion rules
+
+An action plan is complete, and may be deleted with its parent review before the next release tag, when all of the following conditions hold:
+
+1. `plan_status` in the header record is `done`.
+2. Every decision record has `decision_status` `decided`, a nonempty `selected_option`, a decision date, and its binding constraints.
+3. Every package has `status` `done`, a nonempty `implementation_log`, and a `verification_log` that starts with `passed:`.
+4. Every finding of the parent review is covered by at least one package.
+5. Every referenced identifier resolves.
+6. The package dependencies are acyclic.
+7. Every finding of the parent review has a final verdict and `status` `done`.
