@@ -4,7 +4,9 @@
 //! exercise both archived panels and all three seeds in the boundary test.
 
 use powsec_core::cadence::parse_utc_civil_day;
-use powsec_core::coupled_nn::{first_market_targets, run, two_synapse_snapshots};
+use powsec_core::coupled_nn::{
+    first_market_targets, run, run_with_architecture_snapshot, two_synapse_snapshots,
+};
 use powsec_core::sha256::sha256_hex;
 use powsec_core::wire_json::parse_wire_json;
 use std::fmt::Write;
@@ -194,9 +196,33 @@ fn small_oof() -> String {
         .replace("\"oof_embargo_sessions\": 0", "\"oof_embargo_sessions\": 1")
 }
 
+fn multi_cutoff_zero_prefix_delta(cfg: &str, panel: &str) -> Result<()> {
+    let full_val = parse_wire_json(&run(cfg, panel)?, 32)?;
+    let full_daily = full_val.as_object()?["daily"].as_array()?;
+    for cut in ["2021-12-31", "2022-12-30"] {
+        let (prefix, corrupt) = variants(panel, cut)?;
+        let trunc_val = parse_wire_json(&run(&cfg.replace(END, cut), &prefix)?, 32)?;
+        let corrupt_val = parse_wire_json(&run(cfg, &corrupt)?, 32)?;
+        let trunc_daily = trunc_val.as_object()?["daily"].as_array()?;
+        let corrupt_daily = corrupt_val.as_object()?["daily"].as_array()?;
+        assert!(!trunc_daily.is_empty() && trunc_daily.len() < full_daily.len());
+        for i in 0..trunc_daily.len() {
+            let full_w = full_daily[i].as_object()?["wealth"].as_f64_finite()?;
+            let trunc_w = trunc_daily[i].as_object()?["wealth"].as_f64_finite()?;
+            let corrupt_w = corrupt_daily[i].as_object()?["wealth"].as_f64_finite()?;
+            assert_eq!((full_w - trunc_w).abs(), 0.0);
+            assert_eq!((full_w - corrupt_w).abs(), 0.0);
+        }
+    }
+    Ok(())
+}
+
 #[test]
 fn pre_test_state_is_independent_of_every_holdout_observation() -> Result<()> {
-    check_boundary(&small_oof(), &synthetic_panel()?)?;
+    let panel = synthetic_panel()?;
+    let cfg = small_oof();
+    check_boundary(&cfg, &panel)?;
+    multi_cutoff_zero_prefix_delta(&cfg, &panel)?;
     if let Some(dir) = std::env::var_os("POWSEC_ROUND20_PANELS") {
         let results = parse_wire_json(
             include_str!("../../../../research/round-20-coupled-rust/results20.json"),
@@ -231,5 +257,275 @@ fn training_on_two_holdout_days_is_detected_only_at_the_2019_cut() -> Result<()>
         assert_eq!(state, pre_test(&leaked.replace(END, cut), &prefix)?);
         assert_eq!(state, pre_test(&leaked, &corrupt)?);
     }
+    Ok(())
+}
+
+fn state_digests(cfg: &str, panel: &str) -> Result<[String; 4]> {
+    let receipt = parse_wire_json(&run(cfg, panel)?, 32)?;
+    let obj = receipt.as_object()?;
+    let cycles = obj["cycles"].as_array()?;
+    let last_cycle = cycles.last().ok_or("missing cycle")?.as_object()?;
+    let nn1_sha = last_cycle["nn1"].as_object()?["state_sha256"]
+        .as_str()?
+        .to_owned();
+    let nn2_sha = last_cycle["nn2"].as_object()?["state_sha256"]
+        .as_str()?
+        .to_owned();
+    let test = obj["test"].as_object()?;
+    let pre_sha = test["model_state_sha256_pre_test"].as_str()?.to_owned();
+    let post_sha = test["model_state_sha256_post_test"].as_str()?.to_owned();
+    for digest in [&nn1_sha, &nn2_sha, &pre_sha, &post_sha] {
+        assert_eq!(digest.len(), 64);
+    }
+    Ok([nn1_sha, nn2_sha, pre_sha, post_sha])
+}
+
+fn learnable_panel() -> Result<String> {
+    let mut panel = format!("{}\n", CSV.lines().next().ok_or("missing header")?);
+    let dates = [
+        // 4 warmup sessions
+        "2014-12-24",
+        "2014-12-26",
+        "2014-12-29",
+        "2014-12-31",
+        // 32 stationary training sessions across 2015..2019
+        "2015-01-02",
+        "2015-03-02",
+        "2015-05-04",
+        "2015-07-01",
+        "2015-09-01",
+        "2015-11-02",
+        "2015-12-31",
+        "2016-03-01",
+        "2016-05-02",
+        "2016-07-01",
+        "2016-09-01",
+        "2016-11-01",
+        "2016-12-30",
+        "2017-03-01",
+        "2017-05-01",
+        "2017-07-03",
+        "2017-09-01",
+        "2017-11-01",
+        "2017-12-29",
+        "2018-03-01",
+        "2018-05-01",
+        "2018-07-02",
+        "2018-09-04",
+        "2018-11-01",
+        "2018-12-31",
+        "2019-02-15",
+        "2019-04-15",
+        "2019-06-17",
+        "2019-08-15",
+        "2019-10-15",
+        "2019-11-29",
+        BOUNDARY,
+        // 8 stationary evaluation sessions
+        "2020-01-02",
+        "2020-01-03",
+        "2020-01-06",
+        "2020-01-07",
+        "2020-01-08",
+        "2020-01-09",
+        "2020-01-10",
+        END,
+    ];
+    for (i, date) in dates.iter().enumerate() {
+        let t = parse_utc_civil_day(date).ok_or("invalid date")? * 86400;
+        let btc_m = 100.0 * 1.01_f64.powi(i as i32);
+        let btc_e = btc_m * 1.08;
+        let btc_h = btc_m * 1.09;
+        let btc_l = btc_m * 0.99;
+        writeln!(
+            panel,
+            "{date},{t},{},{},{},{btc_m:.6},{btc_e:.6},{btc_m:.6},{btc_h:.6},{btc_l:.6},10,200,200,200,201,199,50,100,100,100,100,100,20,1",
+            t + 1,
+            t + 2,
+            t + 3
+        )?;
+    }
+    Ok(panel)
+}
+
+fn first_day_utility_targets() -> [f32; 4] {
+    // From initial uninvested state (weights = [0, 0, 0], default anchor hold_idx = 2 TBILL):
+    // costs = [20 bps, 5 bps, 2 bps], intraday = [1.08, 1.0, 1.0], utility_scale = 20.
+    let net_btc = 1.08_f64.ln() + (1.0 - 0.0020_f64).ln();
+    let net_msci = (1.0 - 0.0005_f64).ln();
+    let net_bil = (1.0 - 0.0002_f64).ln();
+    [
+        0.0,
+        ((net_btc - net_bil) * 20.0) as f32,
+        ((net_msci - net_bil) * 20.0) as f32,
+        0.0,
+    ]
+}
+
+fn mean_squared_error(
+    targets: &[f32],
+    preds: &[powsec_core::wire_json::WireJsonValue],
+) -> Result<f64> {
+    assert_eq!(targets.len(), preds.len());
+    let mut sum = 0.0_f64;
+    for (&t, pred) in targets.iter().zip(preds) {
+        let d = f64::from(t) - pred.as_f64_finite()?;
+        sum += d * d;
+    }
+    Ok(sum / targets.len() as f64)
+}
+
+fn eval_network_errors(cfg: &str, panel: &str) -> Result<(f64, f64)> {
+    let target_nn1 = first_market_targets(cfg, panel)?;
+    let target_nn2 = first_day_utility_targets();
+    let receipt = parse_wire_json(&run(cfg, panel)?, 32)?;
+    let first_day = receipt.as_object()?["daily"].as_array()?[0].as_object()?;
+    let pred_nn1 = first_day["forecast"].as_array()?;
+    let pred_nn2 = first_day["policy"].as_array()?;
+    Ok((
+        mean_squared_error(&target_nn1, pred_nn1)?,
+        mean_squared_error(&target_nn2, pred_nn2)?,
+    ))
+}
+
+#[test]
+fn end_to_end_training_pins_default_and_static_reservoir_states_for_both_networks() -> Result<()> {
+    let panel = synthetic_panel()?;
+    let oof_default = small_oof();
+    let oof_static =
+        oof_default.replace("\"static_reservoir\": false", "\"static_reservoir\": true");
+    let joint_static = SMALL.replace("\"static_reservoir\": false", "\"static_reservoir\": true");
+
+    assert_eq!(
+        state_digests(&oof_default, &panel)?,
+        [
+            "cd28cee96cae6006647152a90488600540c6183b39744d4f846d392bde9156e0",
+            "8235902271e3222fb47075498b0a3ab249f3617290e56882442937b1a0a5b942",
+            "e9e07cd79ae6200686c865269ee621467aee34a254dbd264b4228a5c7da7ce08",
+            "bd37f45dd845ba52548dc72e1fb5bfc84d86d25f5d689382a584eca6f4556984",
+        ]
+    );
+    assert_eq!(
+        state_digests(&oof_static, &panel)?,
+        [
+            "fdf5fed4e0007ab9e8671e29d62ee2235f33f0d18b37c204c65973c0dd4e160b",
+            "08643e5226170a4369a803cb91c7d3ec0b438d355081dea6c401c60687f13893",
+            "8602241a64e0f4e267c0186a235b1a62bda81b96c3e918748ce9cbcd2d3998a0",
+            "725ffe011d0a9d1ac19d1c0cf25e74c9956b91f58b558dd1574e71c6b5f169fc",
+        ]
+    );
+    assert_eq!(
+        state_digests(SMALL, CSV)?,
+        [
+            "a8bb031af84884b31eadc3e7f813f469249a5a18fcd5bb4f9df5cdd0d7e633a2",
+            "cafb5548ba70d5248d98b98fab18e6d2252843504438578ed173fe8c40762eb2",
+            "5ec9f23e4a0fe06e0ceee25d5d0ca9d7f8034ecb65f5b8803b6570fa426b7dde",
+            "7442bea4929ea4dceef4fe03148904a3ebce033180f07ca18667539e63073dcc",
+        ]
+    );
+    assert_eq!(
+        state_digests(&joint_static, CSV)?,
+        [
+            "5dfa051ba5b3f87714c0274843589072990cfbfdfbf8e298517834525acf184e",
+            "fada051a3c7a8d39dd7d8547bfc7a471fd3aaa8f4720fd972fca728dbf03f4a6",
+            "b848402ddb1a7543b4b86e18ecd3cb37b4f117707b4e38b9d7c4ec7b7e2ef892",
+            "b927111a37eb6ef4c7e3e007f6c36ed1e77c2a6b7f7be44329ec4a40c06096d1",
+        ]
+    );
+
+    // Under static_reservoir, sparse input/recurrent weights remain exact invariants
+    // across training and online test walks while linear readouts train on both networks.
+    let (_, snap_raw) = run_with_architecture_snapshot(&oof_static, &panel)?;
+    let snap = parse_wire_json(&snap_raw, 32)?;
+    let obj = snap.as_object()?;
+    for net in ["nn1", "nn2"] {
+        let init_syn = obj["initial"].as_object()?[net].as_object()?["synapses"].as_object()?;
+        let pre_syn =
+            obj["trained_pre_test"].as_object()?[net].as_object()?["synapses"].as_object()?;
+        let post_syn =
+            obj["post_test_online"].as_object()?[net].as_object()?["synapses"].as_object()?;
+        for sparse_group in ["input_to_hidden", "recurrent_hidden_to_hidden"] {
+            assert_eq!(init_syn[sparse_group], pre_syn[sparse_group]);
+            assert_eq!(init_syn[sparse_group], post_syn[sparse_group]);
+        }
+        assert_ne!(
+            init_syn["readout_hidden_to_output"],
+            pre_syn["readout_hidden_to_output"]
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn end_to_end_training_strictly_reduces_error_for_both_networks() -> Result<()> {
+    let oof_default = small_oof();
+    let oof_static =
+        oof_default.replace("\"static_reservoir\": false", "\"static_reservoir\": true");
+    let joint_default = oof_default
+        .replace("\"oof_folds\": 2", "\"oof_folds\": 0")
+        .replace("\"oof_embargo_sessions\": 1", "\"oof_embargo_sessions\": 0");
+    let joint_static =
+        joint_default.replace("\"static_reservoir\": false", "\"static_reservoir\": true");
+
+    let lpanel = learnable_panel()?;
+    for (label, base_cfg) in [
+        ("oof_default", oof_default.as_str()),
+        ("oof_static", oof_static.as_str()),
+        ("joint_default", joint_default.as_str()),
+        ("joint_static", joint_static.as_str()),
+    ] {
+        let frozen = base_cfg.replace(
+            "\"online_test_learning_scale\": 0.1",
+            "\"online_test_learning_scale\": 0.0",
+        );
+        let untrained = frozen
+            .replace(
+                "\"nn1_learning_rate\": 0.004",
+                "\"nn1_learning_rate\": 1e-12",
+            )
+            .replace(
+                "\"nn2_learning_rate\": 0.02",
+                "\"nn2_learning_rate\": 1e-12",
+            );
+        let c1 = frozen.replace("\"train_cycles\": 2", "\"train_cycles\": 1");
+        let c4 = frozen.replace("\"train_cycles\": 2", "\"train_cycles\": 4");
+        let e0 = eval_network_errors(&untrained, &lpanel)?;
+        let e1 = eval_network_errors(&c1, &lpanel)?;
+        let e2 = eval_network_errors(&frozen, &lpanel)?;
+        let e4 = eval_network_errors(&c4, &lpanel)?;
+        assert!(
+            e1.0 < e0.0 && e2.0 < e1.0 && e4.0 < e2.0,
+            "{label} net1 (NN1) error did not strictly decrease: {e0:?} -> {e1:?} -> {e2:?} -> {e4:?}"
+        );
+        assert!(
+            e1.1 < e0.1 && e2.1 < e1.1 && e4.1 < e2.1,
+            "{label} net2 (NN2) error did not strictly decrease: {e0:?} -> {e1:?} -> {e2:?} -> {e4:?}"
+        );
+    }
+
+    // Also verify online prequential updates in test_walk strictly reduce net1 forecast error.
+    let online_cfg = oof_default
+        .replace("\"train_cycles\": 2", "\"train_cycles\": 1")
+        .replace(
+            "\"online_feedback_mode\": \"relative_hold_regret\"",
+            "\"online_feedback_mode\": \"loss_only\"",
+        )
+        .replace(
+            "\"online_test_learning_scale\": 0.1",
+            "\"online_test_learning_scale\": 0.5",
+        );
+    let target_nn1 = first_market_targets(&online_cfg, &lpanel)?;
+    let online_rec = parse_wire_json(&run(&online_cfg, &lpanel)?, 32)?;
+    let daily = online_rec.as_object()?["daily"].as_array()?;
+    let day_nn1_mse = |idx: usize| -> Result<f64> {
+        let pred = daily[idx].as_object()?["forecast"].as_array()?;
+        mean_squared_error(&target_nn1, pred)
+    };
+    let start_mse = day_nn1_mse(0)?;
+    let end_mse = day_nn1_mse(daily.len() - 1)?;
+    assert!(
+        end_mse < start_mse,
+        "online test_walk net1 error did not strictly decrease: {start_mse} -> {end_mse}"
+    );
     Ok(())
 }

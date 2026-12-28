@@ -846,9 +846,20 @@ impl Graph {
     /// readout weight or directed path of kept hidden edges to one.
     fn output_reachable(&self, keep: &[bool]) -> Vec<bool> {
         let hidden = self.theta.len();
+        let all_live = vec![true; hidden];
+        self.output_reachable_on_live(keep, &all_live)
+    }
+
+    /// Hidden vertices in `live` that can reach at least one output channel via a
+    /// non-zero readout weight or a directed path of kept hidden edges through `live`.
+    fn output_reachable_on_live(&self, keep: &[bool], live: &[bool]) -> Vec<bool> {
+        let hidden = self.theta.len();
         let mut reach = vec![false; hidden];
         let mut queue = VecDeque::new();
         for (i, r) in reach.iter_mut().enumerate() {
+            if !live[i] {
+                continue;
+            }
             let row = &self.readout[i * self.outputs..(i + 1) * self.outputs];
             if row.iter().any(|w| *w != 0.0) {
                 *r = true;
@@ -863,7 +874,7 @@ impl Graph {
                 let src = usize::from(self.incoming.source[e]);
                 if src >= self.inputs {
                     let u = src - self.inputs;
-                    if !reach[u] {
+                    if live[u] && !reach[u] {
                         reach[u] = true;
                         queue.push_back(u);
                     }
@@ -920,9 +931,16 @@ impl Graph {
         reach
     }
 
-    fn input_has_live_outgoing(&self, keep: &[bool], live: &[bool], input_idx: usize) -> bool {
+    fn protected_input_satisfied(
+        &self,
+        keep: &[bool],
+        live: &[bool],
+        out_reach: &[bool],
+        input_idx: usize,
+        need_output_path: bool,
+    ) -> bool {
         for (post, &alive) in live.iter().enumerate() {
-            if !alive {
+            if !alive || (need_output_path && !out_reach[post]) {
                 continue;
             }
             for e in self.incoming.row(post) {
@@ -932,6 +950,184 @@ impl Graph {
             }
         }
         false
+    }
+
+    /// Constrained survival core on `allowed`: non-grace hidden vertices must have at
+    /// least one outgoing kept synapse to a surviving hidden vertex and at least one
+    /// incoming kept synapse from a surviving hidden vertex (or from an active/protected
+    /// input channel when constrained reachability or input protection is active).
+    fn constrained_core_on_allowed(
+        &self,
+        keep: &[bool],
+        allowed: &[bool],
+        grace: &[bool],
+        constraints: PruneConstraints<'_>,
+    ) -> Vec<bool> {
+        let hidden = self.theta.len();
+        let mut live = allowed.to_vec();
+        loop {
+            let mut has_in = vec![false; hidden];
+            let mut has_out = vec![false; hidden];
+            for post in 0..hidden {
+                if !live[post] {
+                    continue;
+                }
+                for e in self.incoming.row(post) {
+                    if !keep[e] {
+                        continue;
+                    }
+                    let src = usize::from(self.incoming.source[e]);
+                    if src >= self.inputs {
+                        let pre = src - self.inputs;
+                        if live[pre] {
+                            has_in[post] = true;
+                            has_out[pre] = true;
+                        }
+                    } else if constraints.enforce_input_reachability
+                        || constraints.protected_inputs.contains(&src)
+                    {
+                        has_in[post] = true;
+                    }
+                }
+            }
+            let mut changed = false;
+            for i in 0..hidden {
+                if live[i] && !grace[i] && !(has_in[i] && has_out[i]) {
+                    live[i] = false;
+                    changed = true;
+                }
+            }
+            if !changed {
+                return live;
+            }
+        }
+    }
+
+    /// Peel `allowed_init` to the joint fixed point of [`Self::constrained_core_on_allowed`]
+    /// and (when `enforce_input_reachability` is enabled) [`Self::input_reachable_on_live`].
+    fn peel_constrained_live(
+        &self,
+        keep: &[bool],
+        allowed_init: &[bool],
+        grace: &[bool],
+        constraints: PruneConstraints<'_>,
+    ) -> Vec<bool> {
+        let hidden = self.theta.len();
+        let mut live = self.constrained_core_on_allowed(keep, allowed_init, grace, constraints);
+        if constraints.enforce_input_reachability {
+            loop {
+                let reach = self.input_reachable_on_live(keep, &live);
+                let allowed: Vec<bool> = (0..hidden).map(|i| live[i] && reach[i]).collect();
+                let next_live =
+                    self.constrained_core_on_allowed(keep, &allowed, grace, constraints);
+                if next_live == live {
+                    break;
+                }
+                live = next_live;
+            }
+        }
+        live
+    }
+
+    /// Restore the highest-magnitude shortest output-reaching path (or direct outgoing
+    /// synapse when the input initially had no output-reaching path) for any protected
+    /// input whose sole paths lacked a downstream hidden cycle.
+    fn restore_protected_input_path(
+        &self,
+        keep: &mut [bool],
+        live: &mut [bool],
+        input_idx: usize,
+        need_output_path: bool,
+    ) {
+        let hidden = self.theta.len();
+        if !need_output_path {
+            let mut best: Option<(f32, usize, usize)> = None;
+            for post in 0..hidden {
+                for e in self.incoming.row(post) {
+                    if usize::from(self.incoming.source[e]) == input_idx {
+                        let w = self.incoming.weight[e].abs();
+                        let take = best
+                            .is_none_or(|(bw, be, _)| w.total_cmp(&bw).then(be.cmp(&e)).is_gt());
+                        if take {
+                            best = Some((w, e, post));
+                        }
+                    }
+                }
+            }
+            if let Some((_, e, post)) = best {
+                keep[e] = true;
+                live[post] = true;
+            }
+            return;
+        }
+
+        let out_live = self.output_reachable_on_live(keep, live);
+        let mut dist = vec![usize::MAX; hidden];
+        let mut bottleneck = vec![-1.0_f32; hidden];
+        let mut next_hop: Vec<Option<(usize, usize)>> = vec![None; hidden];
+        let mut queue = VecDeque::new();
+        for i in 0..hidden {
+            let has_direct_readout = self.readout[i * self.outputs..(i + 1) * self.outputs]
+                .iter()
+                .any(|&w| w != 0.0);
+            if (live[i] && out_live[i]) || has_direct_readout {
+                dist[i] = 0;
+                bottleneck[i] = f32::INFINITY;
+                queue.push_back(i);
+            }
+        }
+        while let Some(post) = queue.pop_front() {
+            let cand_dist = dist[post].saturating_add(1);
+            for e in self.incoming.row(post) {
+                let src = usize::from(self.incoming.source[e]);
+                if src >= self.inputs {
+                    let pre = src - self.inputs;
+                    let cand_bot = bottleneck[post].min(self.incoming.weight[e].abs());
+                    if cand_dist < dist[pre] {
+                        dist[pre] = cand_dist;
+                        bottleneck[pre] = cand_bot;
+                        next_hop[pre] = Some((e, post));
+                        queue.push_back(pre);
+                    } else if cand_dist == dist[pre] && cand_bot > bottleneck[pre] {
+                        bottleneck[pre] = cand_bot;
+                        next_hop[pre] = Some((e, post));
+                    }
+                }
+            }
+        }
+
+        let mut best: Option<(f32, usize, usize, usize)> = None;
+        for post in 0..hidden {
+            if dist[post] == usize::MAX {
+                continue;
+            }
+            for e in self.incoming.row(post) {
+                if usize::from(self.incoming.source[e]) == input_idx {
+                    let path_bot = bottleneck[post].min(self.incoming.weight[e].abs());
+                    let d = dist[post];
+                    let take = best.is_none_or(|(b_bot, b_dist, b_e, _)| {
+                        path_bot
+                            .total_cmp(&b_bot)
+                            .then(b_dist.cmp(&d))
+                            .then(b_e.cmp(&e))
+                            .is_gt()
+                    });
+                    if take {
+                        best = Some((path_bot, d, e, post));
+                    }
+                }
+            }
+        }
+        if let Some((_, _, e0, start_post)) = best {
+            keep[e0] = true;
+            live[start_post] = true;
+            let mut cur = start_post;
+            while let Some((edge_next, succ)) = next_hop[cur] {
+                keep[edge_next] = true;
+                live[succ] = true;
+                cur = succ;
+            }
+        }
     }
 
     /// Rank non-grace sparse edges by `|w| * mean_activity(pre)` and prune a quota of
@@ -976,7 +1172,7 @@ impl Graph {
         let constrained =
             !constraints.protected_inputs.is_empty() || constraints.enforce_input_reachability;
 
-        if !constrained {
+        let live: Vec<bool> = if !constrained {
             if quota > 0 || p.min_synapse_utility > 0.0 {
                 let samples = self.samples.max(1) as f32;
                 let mut rank = Vec::with_capacity(count);
@@ -1004,22 +1200,27 @@ impl Graph {
                     keep[e] = false;
                 }
             }
-        } else {
-            let core_init = self.recurrent_core(&keep);
-            let live_init: Vec<bool> = core_init
+            self.recurrent_core(&keep)
                 .into_iter()
                 .zip(&grace)
                 .map(|(in_core, &in_grace)| in_core || in_grace)
-                .collect();
-            let mut active_protected = Vec::new();
+                .collect()
+        } else {
+            let all_hidden = vec![true; hidden];
+            let out_pre = self.output_reachable_on_live(&keep, &all_hidden);
+            let mut active_protected: Vec<(usize, bool)> = Vec::new();
             for &inp in constraints.protected_inputs {
-                if inp < self.inputs
-                    && !active_protected.contains(&inp)
-                    && self.input_has_live_outgoing(&keep, &live_init, inp)
-                {
-                    active_protected.push(inp);
+                if inp < self.inputs && !active_protected.iter().any(|&(seen, _)| seen == inp) {
+                    let has_out_path =
+                        self.protected_input_satisfied(&keep, &all_hidden, &out_pre, inp, true);
+                    let has_any = has_out_path
+                        || self.protected_input_satisfied(&keep, &all_hidden, &out_pre, inp, false);
+                    if has_any {
+                        active_protected.push((inp, has_out_path));
+                    }
                 }
             }
+            let live_init = self.peel_constrained_live(&keep, &all_hidden, &grace, constraints);
             let reach_init = if constraints.enforce_input_reachability {
                 self.input_reachable_on_live(&keep, &live_init)
             } else {
@@ -1029,8 +1230,14 @@ impl Graph {
                 let samples = self.samples.max(1) as f32;
                 let mut rank = Vec::with_capacity(count);
                 for post in 0..hidden {
+                    if !live_init[post] {
+                        continue;
+                    }
                     for e in self.incoming.row(post) {
                         let src = usize::from(self.incoming.source[e]);
+                        if src >= self.inputs && !live_init[src - self.inputs] {
+                            continue;
+                        }
                         let edge_in_grace =
                             grace[post] || (src >= self.inputs && grace[src - self.inputs]);
                         if edge_in_grace {
@@ -1050,15 +1257,18 @@ impl Graph {
                         break;
                     }
                     keep[e] = false;
-                    let core_after = self.recurrent_core(&keep);
-                    let live_after: Vec<bool> = core_after
-                        .into_iter()
-                        .zip(&grace)
-                        .map(|(in_core, &in_grace)| in_core || in_grace)
-                        .collect();
-                    let protected_ok = active_protected
-                        .iter()
-                        .all(|&inp| self.input_has_live_outgoing(&keep, &live_after, inp));
+                    let live_after =
+                        self.constrained_core_on_allowed(&keep, &live_init, &grace, constraints);
+                    let out_after = self.output_reachable_on_live(&keep, &live_after);
+                    let protected_ok = active_protected.iter().all(|&(inp, need_out)| {
+                        self.protected_input_satisfied(
+                            &keep,
+                            &live_after,
+                            &out_after,
+                            inp,
+                            need_out,
+                        )
+                    });
                     let reach_ok = if constraints.enforce_input_reachability {
                         let reach_after = self.input_reachable_on_live(&keep, &live_after);
                         (0..hidden).all(|i| !(live_after[i] && reach_init[i]) || reach_after[i])
@@ -1072,43 +1282,17 @@ impl Graph {
                     }
                 }
             }
-        }
-        let mut live: Vec<bool> = self
-            .recurrent_core(&keep)
-            .into_iter()
-            .zip(&grace)
-            .map(|(in_core, &in_grace)| in_core || in_grace)
-            .collect();
-        if constraints.enforce_input_reachability {
-            loop {
-                let reach = self.input_reachable_on_live(&keep, &live);
-                let mut masked_keep = keep.clone();
-                for post in 0..hidden {
-                    if !live[post] || !reach[post] {
-                        for e in self.incoming.row(post) {
-                            masked_keep[e] = false;
-                        }
-                    } else {
-                        for e in self.incoming.row(post) {
-                            let src = usize::from(self.incoming.source[e]);
-                            if src >= self.inputs
-                                && (!live[src - self.inputs] || !reach[src - self.inputs])
-                            {
-                                masked_keep[e] = false;
-                            }
-                        }
-                    }
+            let mut live_final =
+                self.constrained_core_on_allowed(&keep, &live_init, &grace, constraints);
+            let mut out_final = self.output_reachable_on_live(&keep, &live_final);
+            for &(inp, need_out) in &active_protected {
+                if !self.protected_input_satisfied(&keep, &live_final, &out_final, inp, need_out) {
+                    self.restore_protected_input_path(&mut keep, &mut live_final, inp, need_out);
+                    out_final = self.output_reachable_on_live(&keep, &live_final);
                 }
-                let next_core = self.recurrent_core(&masked_keep);
-                let next_live: Vec<bool> = (0..hidden)
-                    .map(|i| (next_core[i] || grace[i]) && reach[i])
-                    .collect();
-                if next_live == live {
-                    break;
-                }
-                live = next_live;
             }
-        }
+            live_final
+        };
         let mut remap: Vec<_> = (0..self.inputs).collect();
         let mut rows = Incoming::with_capacity(count);
         let mut survivors = 0;
@@ -2373,6 +2557,146 @@ mod tests {
         let parity_pr = parity_graph.prune_with_constraints(&p, PruneConstraints::unconstrained());
         assert_eq!(parity_pr, default_pr);
         assert_eq!(parity_graph.state_sha256(), default_graph.state_sha256());
+        Ok(())
+    }
+
+    #[test]
+    fn protected_input_and_reachability_preserve_relay_and_peel_disconnected_island()
+    -> Result<(), String> {
+        let mut p = policy()?;
+        p.grace_cycles = 0;
+        p.synapse_prune_fraction = 0.0;
+        p.min_synapse_utility = 0.0;
+
+        // Exact 1-input, 5-hidden-unit graph:
+        //   h0(1) <- input0(0), h3(4)
+        //   h1(2) <- h0(1), h2(3)
+        //   h2(3) <- h1(2)
+        //   h3(4) <- h4(5)
+        //   h4(5) <- h3(4)
+        // Hidden units h3 <-> h4 receive no signal from input 0; h0 relays input 0 into h1 <-> h2.
+        let mut base = Graph::new(&p, 1, 5, 12, 1, 1, 0)?;
+        base.incoming = Incoming {
+            start: vec![0, 2, 4, 5, 6, 7],
+            source: vec![0, 4, 1, 3, 2, 5, 4],
+            weight: vec![1.0; 7],
+        };
+        base.readout = vec![0.4, 0.5, -0.3, 0.2, -0.1];
+        base.activity_sum = vec![0.0, 1.0, 1.0, 1.0, 1.0, 1.0];
+        base.samples = 1;
+
+        let count_input_outgoing = |g: &Graph, inp: usize| -> usize {
+            g.incoming
+                .source
+                .iter()
+                .filter(|&&src| usize::from(src) == inp)
+                .count()
+        };
+
+        let st_before = base.stats();
+        assert_eq!(
+            (
+                st_before.hidden,
+                st_before.edges,
+                st_before.input_reachable,
+                st_before.output_reachable
+            ),
+            (5, 12, 3, 5)
+        );
+        assert_eq!(count_input_outgoing(&base, 0), 1);
+
+        // Default unconstrained prune leaves all 5 hidden units (including the 2 unreachable ones).
+        let mut default_g = base.clone();
+        let default_pr = default_g.prune(&p);
+        assert_eq!(
+            (default_pr.pruned_edges, default_pr.isolated_deaths),
+            (0, 0)
+        );
+        assert_eq!(default_g.stats().input_reachable, 3);
+
+        // With protected_inputs=[0] and enforce_input_reachability=true, the 2 unreachable units
+        // (h3, h4) are peeled while input 0 retains its output-reaching synapse via h0 -> h1 <-> h2.
+        for (frac, min_util) in [(0.0, 0.0), (0.5, 0.5)] {
+            p.synapse_prune_fraction = frac;
+            p.min_synapse_utility = min_util;
+            let mut constrained_g = base.clone();
+            let pr = constrained_g.prune_with_constraints(
+                &p,
+                PruneConstraints {
+                    protected_inputs: &[0],
+                    enforce_input_reachability: true,
+                },
+            );
+            let st = constrained_g.stats();
+            assert!(
+                count_input_outgoing(&constrained_g, 0) >= 1,
+                "protected input 0 lost all synapses under frac={frac}, min_util={min_util}"
+            );
+            assert_eq!(
+                st.hidden, 3,
+                "expected 3 reachable hidden units after peeling 2 disconnected units"
+            );
+            assert_eq!(
+                st.input_reachable, st.hidden,
+                "all surviving hidden units must be reachable from inputs"
+            );
+            assert_eq!(
+                st.output_reachable, st.hidden,
+                "all surviving hidden units must reach outputs"
+            );
+            assert!(st.cyclic);
+            assert_eq!((pr.isolated_deaths, pr.pruned_edges), (2, 5));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn constrained_pruning_restores_best_output_path_and_shields_reachable_grace_unit()
+    -> Result<(), String> {
+        let mut p = policy()?;
+        p.grace_cycles = 1;
+        p.synapse_prune_fraction = 0.5;
+        p.min_synapse_utility = 0.5;
+
+        // 2 inputs (0 protected, 1 unprotected), 5 hidden units (nodes 2..7):
+        //   h0(2): non-cyclic weaker path from input 0 (w=0.2, direct readout 1.0)
+        //   h1(3): non-cyclic stronger 2-hop path from input 0 (0 -> h1 w=0.9, readout 0.0)
+        //   h2(4): second hop of stronger path (h1 -> h2 w=0.8, readout 1.0)
+        //   h3(5) <-> h4(6): recurrent 2-cycle driven by input 1 (h4 is age 0 in grace with zero activity)
+        let mut g = Graph::new(&p, 2, 5, 13, 1, 1, 0)?;
+        g.incoming = Incoming {
+            start: vec![0, 1, 2, 3, 5, 6],
+            source: vec![0, 0, 3, 1, 6, 5],
+            weight: vec![0.2, 0.9, 0.8, 1.0, 1.0, 1.0],
+        };
+        g.readout = vec![1.0, 0.0, 1.0, 1.0, 1.0];
+        g.age_cycles = vec![2, 2, 2, 2, 0];
+        g.activity_sum = vec![0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0];
+        g.samples = 1;
+
+        let pr = g.prune_with_constraints(
+            &p,
+            PruneConstraints {
+                protected_inputs: &[0],
+                enforce_input_reachability: true,
+            },
+        );
+        assert_eq!(pr.protected_grace_neurons, 1);
+        let st = g.stats();
+        assert_eq!(st.input_reachable, st.hidden);
+        assert_eq!(st.output_reachable, st.hidden);
+        // Stronger bottleneck path 0 -> h1 -> h2 (bottleneck 0.8 > 0.2) is restored for input 0,
+        // and grace unit h4 (original neuron_id 4) survives despite zero activity.
+        let kept_in0_weights: Vec<f32> = g
+            .incoming
+            .source
+            .iter()
+            .zip(&g.incoming.weight)
+            .filter(|(src, _)| usize::from(**src) == 0)
+            .map(|(_, w)| *w)
+            .collect();
+        assert_eq!(kept_in0_weights, vec![0.9]);
+        assert!(g.neuron_ids.contains(&4), "grace neuron must survive");
         Ok(())
     }
 }

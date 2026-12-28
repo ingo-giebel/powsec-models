@@ -7121,7 +7121,7 @@ def network_decisions():
         "Round 20: safe-Rust coupled cyclic dual-NN policies",
         "2020–2026; Bitcoin, world equities and bills",
         "round-20-coupled-rust",
-        "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). Wave-2 saturating divisive normalization raised settling to 100% and beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
+        "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). The Wave-2 32-tick iteration limit and purged out-of-fold coupling settled on 100% of test days across all four settling variants (including without normalization), while saturating divisive normalization settled faster; all seeds beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
         FT_DILUTION,
     )
     r20_res = load_json("research/round-20-coupled-rust/results20.json")
@@ -8072,7 +8072,91 @@ def run_unit_tests(
     # F-35: Round 7 run7.py need=3 missing-subperiod selection rule.
     verify_round7_reliable_need3_rule()
 
+    # F-24 (review-20261228-01): Round 20 settling diagnosis vs. four-variant ablation + negative cases.
+    s23_master_diagnoses = [
+        str(r["detailed_diagnosis"])
+        for r in master_rows
+        if r.get("stage_id") == "S23"
+    ]
+    verify_round20_settling_diagnosis(s23_master_diagnoses)
+    for bad_s23_diag in (
+        "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). Wave-2 saturating divisive normalization raised settling to 100% and beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
+        "The 32-tick iteration limit and coupling ran across all four variants (without normalization), and saturating divisive normalization caused 100% settling while settling faster.",
+        "100% settling was achieved via pre-activation LayerNorm across all four variants (without normalization), settling faster under the 32-tick iteration limit and coupling.",
+        "Constant-sum normalization enabled 100% settled test days across all four variants (including unnormalized) and settled faster.",
+        "The Wave-2 32-tick iteration limit and purged out-of-fold coupling settled on 100% of test days, while saturating divisive normalization settled faster.",
+    ):
+        try:
+            verify_round20_settling_diagnosis([bad_s23_diag])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                f"F-24 negative test failed: misattributed Round 20 settling diagnosis did not raise ValueError: {bad_s23_diag!r}"
+            )
+
     return rule_counts
+
+
+_R20_NORM_CAUSE_SUBJECT_RE = re.compile(
+    r"(?:normalization|layernorm|layer\s+norm|saturating\s+divisive|constant[-_\s]sum|row[-_\s]l1)"
+    r"[^.;]*?\b(?:raised|raises|brought|brings|lifted|lifts|restored|restores|drove|drives|"
+    r"pushed|pushes|increased|increases|caused|causes|enabled|enables|achieved|achieves|"
+    r"yielded|yields|produced|produces|(?:was|is|were|are)\s+(?:the\s+cause|necessary|required|needed))\b"
+    r"[^.;]*?\b(?:settling|settled|100%)",
+    re.IGNORECASE,
+)
+
+_R20_NORM_CAUSE_PASSIVE_RE = re.compile(
+    r"\b(?:100%\s*(?:settled|settling)?|settling(?:\s+to\s+100%)?)\b[^.;]*?"
+    r"\b(?:due\s+to|because\s+of|owing\s+to|thanks\s+to|caused\s+by|"
+    r"achieved\s+(?:by|via|with|through)|raised\s+(?:by|via|with|through)|"
+    r"enabled\s+(?:by|via|with|through))\b[^.;]*?"
+    r"(?:normalization|layernorm|layer\s+norm|saturating\s+divisive|constant[-_\s]sum|row[-_\s]l1)",
+    re.IGNORECASE,
+)
+
+
+def verify_round20_settling_diagnosis(
+    s23_diagnoses: list[str], *, ablation: dict[str, Any] | None = None
+) -> None:
+    """Reject any S23 diagnosis crediting normalization as the cause of 100% settling when all 4 variants settle 100%."""
+    if not s23_diagnoses:
+        raise ValueError("Expected at least one S23 Round 20 diagnosis string to validate")
+    r20_ab = (
+        ablation
+        if ablation is not None
+        else load_json("research/round-20-coupled-rust/ablation20.json")
+    )
+    variants = ("full", "constant_sum", "row_l1_contraction", "unnormalized")
+    seeds = ("01", "02", "03")
+    all_four_settle_100 = all(
+        r20_ab[seed][var]["settled_rate"] == [1.0, 1.0]
+        for seed in seeds
+        for var in variants
+    )
+    if not all_four_settle_100:
+        return
+    for raw_text in s23_diagnoses:
+        norm = " ".join(raw_text.split())
+        if _R20_NORM_CAUSE_SUBJECT_RE.search(norm) or _R20_NORM_CAUSE_PASSIVE_RE.search(
+            norm
+        ):
+            raise ValueError(
+                "Round 20 settling diagnosis falsely credits normalization as causing 100% settling "
+                f"although all four variants (including unnormalized) settle 100%: {norm!r}"
+            )
+        low = norm.lower()
+        if not ("all four" in low and ("without normalization" in low or "unnormalized" in low)):
+            raise ValueError(
+                "Round 20 settling diagnosis must disclose that all four variants (including without normalization) settled 100%: "
+                f"{norm!r}"
+            )
+        if not (("32-tick" in low or "iteration limit" in low) and "coupling" in low and "faster" in low):
+            raise ValueError(
+                "Round 20 settling diagnosis must credit the iteration limit and coupling for 100% settling and call normalization faster: "
+                f"{norm!r}"
+            )
 
 
 def generate_all_artifacts() -> dict[str, bytes]:
@@ -8112,6 +8196,9 @@ def generate_all_artifacts() -> dict[str, bytes]:
     rule_counts = run_unit_tests(sheet02, sheet04)
 
     sheet01 = build_executive_summary(sheet02, sheet04, stage17_summary)
+    verify_round20_settling_diagnosis(
+        [str(r["headline_outcome"]) for r in sheet01 if r.get("stage_id") == "S23"]
+    )
     sheet07 = build_failure_taxonomy(sheet02)
     sheet08 = build_column_dictionary()
 
