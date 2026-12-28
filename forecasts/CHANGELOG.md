@@ -2,17 +2,31 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.14.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Includes `forecasts/live/2026-12-22.json` in the list of early daily forecast files (`December 22–26, 2026`) that predate `input_tail` archival. No published forecast changed.
 
 ## CHG-20261227-001
 

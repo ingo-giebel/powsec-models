@@ -2,11 +2,11 @@
 title: "PoW Security Models live record of the strategies"
 document_type: "readme"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -22,9 +22,11 @@ This directory holds the setup of a live record: thirteen frozen strategies deci
 - **No second chance:** a decision counts only for that one day, and only if it was stored before the close. Otherwise it is void, and the strategy keeps what it holds.
 - **No changes:** models and settings stay as they are. [HASHES.txt](HASHES.txt) preserves the original hashes. [provenance.csv](../provenance.csv) records the original and published hashes, including the path replacement in `models.py` and the operational amendment to `live.py`.
 
-The [December 27 amendment](AMENDMENTS.txt) adds two checks before the first trade. A failed refresh of SPY, URTH, BIL, hourly Bitcoin prices or Bitstamp stops the run with a nonzero exit code and names the source before the program reads the saved SPY session. After a successful refresh, the program checks the previous-line hashes and requires exactly one receipt per log line, in order, matching both the day and the line's SHA-256 hash. A changed or deleted last decision stops the run. Only after these checks can an already logged session return `NOTHING NEW` with exit code 0.
+The [December 27 and December 28 amendments](AMENDMENTS.txt) add three operational checks before the first trade. A failed refresh of SPY, URTH, BIL, hourly Bitcoin prices or Bitstamp stops the run with a nonzero exit code and names the source before the program reads the saved SPY session. After a successful refresh, the program checks the previous-line hashes and requires exactly one receipt per log line, in order, matching both the day and the line's SHA-256 hash; a changed or deleted last decision stops the run. Next, the program compares the latest completed SPY session (`18:00` New York cutoff) with the expected completed US trading day under the NYSE Rule 7.2 holiday calendar: if the downloaded file lacks the latest completed session, the run exits nonzero and names both days, whereas weekends and full NYSE market holidays return `NOTHING NEW` with exit code 0.
 
-Run `python3.14 -B research/strategy-live/test_live.py` from the repository root to check both guards offline. The tests read the original record and change only temporary copies. They need no downloaded models or market data.
+If a run is interrupted after flushing a complete JSON decision line to [log.jsonl](log.jsonl) and before flushing its receipt to [receipts.jsonl](receipts.jsonl), every subsequent run stops with `different line counts`. To recover without breaking the append-only audit trail, keep both files intact (removing only an incomplete trailing byte fragment if a crash interrupted the write before the newline), append one receipt line `{"day": "<YYYY-MM-DD>", "sha256": "<sha256-of-log-line>", "on_disk": "<recovery-UTC-ISO-8601>"}` to [receipts.jsonl](receipts.jsonl), and record the event as a dated operational entry in [AMENDMENTS.txt](AMENDMENTS.txt) stating whether the decision counts: it counts only if the recovery `on_disk` timestamp precedes the next US market close (`16:00` or `13:00` New York), and otherwise remains in the hash chain as void so all strategies keep their prior holdings.
+
+Run `python3.14 -B research/strategy-live/test_live.py` from the repository root to check all guards and the interrupted-write recovery offline. The tests read the original record and change only temporary copies. They need no downloaded models or market data.
 
 We will judge the record after one year at the earliest. Most of the strategies trade only 0.5 to 9 times a year, so even a year says little.
 
@@ -81,7 +83,7 @@ Table 2 lists them. The log uses German names.
 
 The last two strategies were added on December 24, 2026, after their results since 2020 were known; [AMENDMENTS.txt](AMENDMENTS.txt) says how. The networks of the leading model keep their weights of January 2026. The file with these weights is not published, because it is binary; [weights10.py](../round-10-strategy/weights10.py) writes it, and [HASHES.txt](HASHES.txt) gives its hash.
 
-The models with the halving assume that the present cycle lasts 1,461 days, until April 20, 2028. For finished cycles they use the true dates, which are known today. The error of the past tests therefore does not exist here.
+The models with the halving assume that the present cycle lasts 1,461 days, until April 20, 2028. Because the frozen `HALVINGS` table in [models.py](models.py) ends on `2028-04-20`, **April 19, 2028** (`2028-04-19`) is the last operating day of the unmodified program; from April 20, 2028, onward it stops with an index error unless extended after the prospective evaluation period. For finished cycles the models use the true dates, which are known today. The error of the past tests therefore does not exist here.
 
 ## 4. What the record can prove, and what not
 

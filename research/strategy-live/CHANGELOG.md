@@ -2,17 +2,31 @@
 title: "PoW Security Models live record of the strategies changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live record of the strategies changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/strategy-live"
+breaking: false
+```
+
+Compares the latest completed SPY session against the expected completed US trading day under the NYSE Rule 7.2 holiday calendar and exits nonzero naming both days when a download succeeds with stale prices, while preserving `NOTHING NEW` on weekends and NYSE holidays. Documents append-only interrupted-write recovery and the April 19, 2028 operating horizon of the frozen halving table, and adds offline regression tests covering stale downloads, holidays, and recovery. The frozen hashes, models, decisions and receipts are unchanged.
 
 ## CHG-20261227-002
 

@@ -12,8 +12,31 @@ from concurrent.futures import ProcessPoolExecutor
 START = "2026-12-28"; LOG = HERE / "log.jsonl"; RECEIPTS = HERE / "receipts.jsonl"; A = "BMT"; NAME = {"B": "Bitcoin", "M": "MSCI World", "T": "US-Treasuries"}
 LEAD, STRESS, JOINT = "Rhythmus + Blasennetz", "Börsenstress", "Eine Warnung genügt"           # round 10: Bitcoin only if LEAD and STRESS both hold it, otherwise what the warning part holds
 BAGS = {"Alle Daten + Halving-Termine": "BOOSTING cal", "Börsenstress": "RISK", "Geplant ohne Kalender": "NO CALENDAR", "Geplant mit Kalender": "WITH CALENDAR"}
+def now_ny(): return pd.Timestamp.now(tz="America/New_York")
+def easter(y):
+    a, b, c = y % 19, y // 100, y % 100; d, e0 = divmod(b, 4); f = (b + 8) // 25; g = (b - f + 1) // 3; h = (19 * a + b - d - g + 15) % 30; i, k = divmod(c, 4); l = (32 + 2 * e0 + 2 * i - h - k) % 7; m = (a + 11 * h + 22 * l) // 451; n, p = divmod(h + l - 7 * m + 114, 31)
+    return pd.Timestamp(y, n, p + 1)
+def nyse_holiday(u):
+    """Full-day NYSE closures under NYSE Rule 7.2 (Saturday New Year's Day never closes December 31)."""
+    u = pd.Timestamp(u).normalize().tz_localize(None); y, m, d, w = u.year, u.month, u.day, u.weekday()
+    if w >= 5: return False
+    if (m, d) == (1, 1) or (m == 1 and d == 2 and w == 0): return True
+    if m in (1, 2) and w == 0 and 15 <= d <= 21: return True
+    if u == easter(y) - pd.Timedelta(days=2): return True
+    if m == 5 and w == 0 and d >= 25: return True
+    if y >= 2022 and ((m, d) == (6, 19) or (m == 6 and d == 18 and w == 4) or (m == 6 and d == 20 and w == 0)): return True
+    if (m, d) == (7, 4) or (m == 7 and d == 3 and w == 4) or (m == 7 and d == 5 and w == 0): return True
+    if m == 9 and w == 0 and d <= 7: return True
+    if m == 11 and w == 3 and 22 <= d <= 28: return True
+    return (m, d) == (12, 25) or (m == 12 and d == 24 and w == 4) or (m == 12 and d == 26 and w == 0)
+def expected_day(now=None):
+    now = now_ny() if now is None else pd.Timestamp(now).tz_convert("America/New_York"); u = now.normalize().tz_localize(None)
+    while u.weekday() >= 5 or nyse_holiday(u) or pd.Timestamp(u, tz="America/New_York") + pd.Timedelta(hours=18) > now: u -= pd.Timedelta(days=1)
+    return u
 def last_day():
-    t = json.load(open(m6.S5 / "data/y_SPY.json"))["chart"]["result"][0]["timestamp"]; d = pd.to_datetime(t, unit="s", utc=True).tz_convert("America/New_York").normalize(); return max(x for x in d if x + pd.Timedelta(hours=18) <= pd.Timestamp.now(tz="America/New_York")).tz_localize(None)
+    t = json.load(open(m6.S5 / "data/y_SPY.json"))["chart"]["result"][0]["timestamp"]; d = pd.to_datetime(t, unit="s", utc=True).tz_convert("America/New_York").normalize(); now = now_ny(); done = [x for x in d if x + pd.Timedelta(hours=18) <= now]
+    if not done: sys.exit("stale price source y_SPY.json: no completed US session")
+    return max(done).tz_localize(None)
 def bag(a): k, pk = a; p, F, sign, drift = pd.read_pickle(pk); return m6.direction(p, F, sign, drift, str((pd.Timestamp("2015-07-01") + pd.Timedelta(days=9 * k)).date()), m6.SEED + 100 * k, 1, True)[0]
 def base(pk): p, f5 = pd.read_pickle(pk + "5"); M5.JOBS = 4; return M5.forecasts(p, f5)["average"]
 NETS = {"frozen": "Netz ohne Nachtraining", "keeps": "Netz mit Nachtraining", "similar": None, "scratch": None}
@@ -102,11 +125,12 @@ def main():
     import fetch_live
     bad = fetch_live.refresh()
     if any(b.startswith(("y_SPY", "y_URTH", "y_BIL", "btc-1h", "bitstamp")) for b in bad): sys.exit("price source missing: " + "; ".join(bad))
-    day = str(last_day().date())
     try:
         L = lines()
     except AssertionError as error:
         sys.exit(str(error))
+    day = str(last_day().date()); exp = str(expected_day().date())
+    if day < exp: sys.exit(f"stale price source y_SPY.json: saved session {day}, expected {exp}")
     if L and L[-1]["day"] >= day: print("NOTHING NEW", day); return
     p, F, out, Ts = decide(day); dec = {}; ok = list(valid(L, p.index).values()); prev = ok[-1]["decision"] if ok else {}; void = [x["day"] for x in L if not any(x is q for q in ok)]
     for k, (f, path) in out.items():

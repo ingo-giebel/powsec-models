@@ -2,17 +2,32 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.1"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/strategy-live"
+  - "research/provenance.csv"
+breaking: false
+```
+
+Adds the December 28 operational amendment checking the latest completed SPY session against the expected US trading day under NYSE Rule 7.2, documents interrupted-write recovery and the April 19, 2028 halving-table horizon, and updates `provenance.csv` for the amended live runner, amendment ledger, and offline test suite.
 
 ## CHG-20261227-005
 
