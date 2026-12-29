@@ -2,17 +2,31 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.1"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Clarifies that all five December 22–26 forecast files contain `input_sha256`, but only the December 23–26 files contain `volume_sha256`. No forecast file changed.
 
 ## CHG-20261228-001
 

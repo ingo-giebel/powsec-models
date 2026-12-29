@@ -2,11 +2,11 @@
 title: "PoW Security Models supplementary model catalog"
 document_type: "evidence"
 status: "current"
-version: "0.3.1"
+version: "0.3.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -16,7 +16,7 @@ This content area lists the simulations, forecasts, trading strategies, and cras
 
 ## 1. Result
 
-**Of 338 main tests planned before the run across 23 stages, 25 met the catalog rule (7.40%).** Plans were written before each run, and all but two early ones were also hashed locally before it: the exceptions are the first comparison (`37` main tests) and the development part of Round 1 (`12` main tests), together `49` of `338` ([research/PLANS.md](../research/PLANS.md) lists the times and their limits). No plan was deposited in an external public registry, so we describe these tests throughout as *planned before the run*. Table 1 splits the 338 catalog main tests by domain, and Table 2 gives the exact count derived by `build_supplementary.py` under all four counting rules (`rule_origin` and `plan_reference` in `02_All_Models_Master`). A pass is no proof of skill: for the trading strategies all years were known, the single December 2026 holdout pass in Round 14 (`spot_usd` RMSE `0.988x`, `p = 0.4303`) is statistically indistinguishable from noise, and no correction covers all rounds together.
+**Of 338 main tests planned before the run across 23 stages, 25 met the catalog rule (7.40%).** Plans were written before each run. None was deposited in an external public registry, and only our own records show the order. For four plans with main tests we have no record that a hash existed before the run: the first comparison (37 main tests), the development part of Round 1 (12), Round 18 (6), and Round 20 (9), together 64 of 338. [Table 1 of the research plans](../research/PLANS.md) lists the times and their limits. The simple rules for the 12 comparisons in `S01` were fixed after the first forecast. Table 1 splits the 338 catalog main tests by domain, and Table 2 gives the exact count derived by `build_supplementary.py` under all four counting rules (`rule_origin` and `plan_reference` in `02_All_Models_Master`). A pass is no proof of skill: for the trading strategies all years were known, the single December 2026 holdout pass in Round 14 (`spot_usd` RMSE `0.988x`, `p = 0.4303`) is statistically indistinguishable from noise, and no correction covers all rounds together.
 
 **Table 1.** Main tests by domain. `Stages` gives the codes used in the workbook, `Rows` the rows of the master sheet, `Main tests` the tests counted in the catalog baseline, and `Passed` those that met the catalog rule.
 

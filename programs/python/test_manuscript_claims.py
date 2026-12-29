@@ -2,25 +2,34 @@
 
 import ast
 import csv
+import hashlib
 import json
 import math
 import os
 import re
+import runpy
 import subprocess
 import sys
+import warnings
+from collections import Counter
+from contextlib import nullcontext
+from decimal import ROUND_HALF_UP, Decimal
 from itertools import product
 from pathlib import Path
 from statistics import fmean
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 import pytest
 
+import figures
 import trade_signal
 
 ROOT = Path(__file__).resolve().parents[2]
 PAPER = (ROOT / "paper/paper.qmd").read_text(encoding="utf-8")
+PLANS = ROOT / "research/PLANS.md"
 R10 = ROOT / "research/round-10-strategy"
 R11 = ROOT / "research/round-11-strategy"
 R19 = ROOT / "research/round-19-selforg"
@@ -511,50 +520,337 @@ def test_random_strategy_count_is_qualified_by_held_shares():
     assert "(checks/share-matched-null.py)" in line
 
 
-def early_plan_test_counts():
-    """Main tests of the two plans with neither a logged nor a sealed hash, and all."""
-    plans = (ROOT / "research/PLANS.md").read_text(encoding="utf-8")
-    file_date_only = set(
-        re.findall(
-            r"^\|[^|]*\]\(([^)]+)\)[^|]*\| `[0-9a-f]{64}` \| Not logged; file date",
-            plans,
-            re.MULTILINE,
-        )
+def test_early_forecast_input_hashes():
+    forecasts = ROOT / "forecasts"
+    for day in range(22, 27):
+        record = load(forecasts / f"live/2026-12-{day}.json")
+        assert re.fullmatch("[0-9a-f]{64}", record["input_sha256"])
+        assert ("volume_sha256" in record) == (day >= 23)
+        if day >= 23:
+            assert re.fullmatch("[0-9a-f]{64}", record["volume_sha256"])
+    text = (forecasts / "README.md").read_text(encoding="utf-8")
+    assert (
+        "The five files named for December 22–26, 2026 (`forecasts/live/2026-12-22.json` "
+        "through `forecasts/live/2026-12-26.json`) contain `input_sha256` for the full price, "
+        "difficulty, block-height and fee histories. Those for December 23–26 also contain "
+        "`volume_sha256` for the full volume series. We did not archive those series."
+    ) in text
+
+
+def test_coin_history_eligibility():
+    evaluation = (R11 / "eval11.txt").read_text(encoding="utf-8")
+    fair = (R11 / "fair11.txt").read_text(encoding="utf-8")
+    without = int(re.search(r"with a year and more (\d+)", evaluation)[1])
+    including = int(re.search(r"ever since 2020: (\d+)", fair)[1])
+    assert without + 5 == including == 551
+    assert (
+        f"{without} histories reached one year of prices ({including} with the five earlier coins)."
+        in claim("**Both leads disappeared.**")
     )
-    master = read_csv(ROOT / "supplementary/all-models-master.csv")
-    with_main_tests = {
+
+
+def test_literature_selection_accounts_for_lower_ranks():
+    unique, scope, collisions, lower, included = figures.literature_flow()
+    assert unique == included + collisions + scope + lower == 2628
+    text = claim("The search returned")
+    for phrase in (
+        f"{unique:,} of them unique",
+        f"{included:,}",
+        f"{collisions} off-domain keyword collisions",
+        f"{scope} initial scope exclusions",
+        f"and {lower:,} candidates of lower rank were not selected",
+    ):
+        assert phrase in text
+
+
+def _swing_aucs(row):
+    result = load(ROOT / row["source_artifact_path"])
+    plan = (ROOT / row["plan_reference"]).read_text(encoding="utf-8")
+    test = result["hypothesis_tests"]["primary_tests"][0]
+    assert row["target_or_task"] == test["id"] == "P1_Q1_large_swing_H30_bits_vs_har"
+    assert row["model_name"] == result["locked_primary_architecture"]
+    assert (
+        row["benchmark_comparator"] == "HAR"
+        and "HAR_LINEAR" in row["primary_metric_name"]
+    )
+    assert re.search(
+        r"`HAR_LINEAR`: .*swing regression .*L2 logistic regression for Q1", plan
+    )
+    models = result["metrics"]["q1"]["H30"]["1p5_sigma"]["models"]
+    assert models["HAR_LINEAR"]["auc"] == test["har_auc"]
+    assert models[row["model_name"]]["auc"] == test["locked_auc"]
+    return test["har_auc"], test["locked_auc"]
+
+
+def _allocation_aucs(endpoint, excursion):
+    result = load(ROOT / endpoint["source_artifact_path"])
+    plan = (ROOT / endpoint["plan_reference"]).read_text(encoding="utf-8")
+    assert "RIDGE_RELATIVE (L2 linear multi-horizon model)" in plan
+    locked = result["locked_primary"]
+    w, h = locked["W"], locked["H"]
+    net = result["models_holdout"][locked["arch"]]["forecast"]
+    family = result["primary_hypothesis_family"]
+    tests = {test["id"]: test for test in family["tests"]}
+    assert tests["T2"]["p_holm"] >= tests["T2"]["p_raw"] > family["alpha"]
+    ridge = {}
+    for row, key, mode, metric in (
+        (endpoint, "T1", "endpoint", "mean_pairwise_auc"),
+        (excursion, "T2", "excursion", "mean_excursion_auc"),
+    ):
+        assert row["target_or_task"] == key
+        assert row["source_artifact_path"] == endpoint["source_artifact_path"]
+        assert row["plan_reference"] == endpoint["plan_reference"]
+        assert row["model_name"] == f"{locked['arch']}(W={w},H={h})"
+        assert row["benchmark_comparator"] == f"RIDGE_RELATIVE({w},{h})"
+        assert re.search(
+            rf"{key}: .*{mode}.*ROC-AUC .* > RIDGE_RELATIVE", plan, re.IGNORECASE
+        )
+        cell = result[f"grid_wx_h_holdout_ridge_{mode}"][f"W{w}_H{h}"]
+        assert cell["target_mode"] == mode
+        ridge[mode] = cell["forecast"]
+        obs = tests[key]["details"]
+        assert net[metric] == obs["obs_a"] == float(row["model_metric_value"])
+        assert (
+            ridge[mode][metric] == obs["obs_b"] == float(row["benchmark_metric_value"])
+        )
+    return (
+        ridge["endpoint"]["mean_pairwise_auc"],
+        net["mean_pairwise_auc"],
+        net["mean_excursion_auc"],
+        ridge["excursion"]["mean_excursion_auc"],
+        ridge["endpoint"]["mean_excursion_auc"],
+    )
+
+
+def test_network_comparators_and_auc_targets():
+    rows = {r["entry_id"]: r for r in read_csv(SUPP / "all-models-master.csv")}
+    logistic, tdnn = _swing_aucs(rows["S19-01"])
+    ridge, network, path, second, first = _allocation_aucs(
+        rows["S21-01"], rows["S21-02"]
+    )
+    assert logistic > tdnn and ridge > network and first > path > second
+    assert (
+        "In Round 16, a logistic regression on swing inputs ranked large swings better "
+        f"than the network ({logistic:.3f} versus {tdnn:.3f}). In Round 18, the matched "
+        f"linear Ridge for the endpoint led on the endpoint AUC ({ridge:.3f} versus {network:.3f}). "
+        "On the path-excursion AUC, the network was ahead of a second Ridge that was fitted "
+        f"to this target ({path:.3f} versus {second:.3f}, not significant), but behind the first one ({first:.3f})."
+    ) in claim("**3. Convolutions, classic and dilated time-delay networks")
+
+
+def test_sealed_and_corrected_collapse_shares():
+    cells = load(ROOT / "research/round-14-simrepair/remediated_ablation14.json")[
+        "cells"
+    ]
+
+    def shares(key):
+        cell = cells[key]
+        sealed = cell["pre_remediation_all_disabled_collapse"]
+        corrected = cell["estimands"]["hashrate_survival_exceedance"][
+            "all_disabled_mean"
+        ]
+        # Round 15.625% up, as in the original table.
+        return [
+            f"{(Decimal(v) * 100).quantize(Decimal('0.01'), ROUND_HALF_UP)}%"
+            for v in (sealed, corrected)
+        ]
+
+    base, corrected = shares("baseline-1024")
+    old, etf = shares("etf-only-1024")
+    same, both = shares("both-1024")
+    assert old == same and shares("both-10000") == [old, both]
+    text = (ROOT / "research/KNOWN-ISSUES.md").read_text(encoding="utf-8")
+    [issue] = [line for line in text.splitlines() if line.startswith("| 136 |")]
+    assert (
+        f"all_disabled network collapse drops from {base} to {old} "
+        f"(sealed runs; corrected: {corrected} to {etf} or {both})"
+    ) in issue.replace("`", "")
+
+
+def test_round19_second_program_record():
+    checker = ROOT / "research/checks/round-19-second-program/recalc19.py"
+    report = load(checker.with_suffix(".json"))
+    assert checker.is_file() and "partial" not in report
+    seals = (R19 / "HASHES.txt").read_text(encoding="utf-8").splitlines()
+    assert report["seals"] == len(seals) == 16
+    assert (
+        report["verdicts"]["registered"].keys()
+        == load(R19 / "test19.json")["verdicts"]["primary_family"].keys()
+    )
+    text = (R19 / "README.md").read_text(encoding="utf-8").replace("**", "")
+    assert "No second program has checked" not in text
+    assert (
+        "A second program later checked this round from the sealed files. "
+        "It does not show when choices were made."
+    ) in text
+
+
+def test_round15_atlas_member_checks():
+    with figures.mpl.rc_context():
+        atlas = runpy.run_path(str(ROOT / "paper/figures/build_atlas.py"))
+    source = atlas["load_empirical_sources"]()
+    check = atlas["starting_states"]
+    check(source)
+    groups = source["info15"]["last"]["test"]
+    assert set(groups) == {
+        "HYPERNET",
+        "FASTWEIGHT",
+        "MORPHACT",
+        "MODULAR_SPLIT",
+        "SELFSURGERY",
+    }
+    for design, members in groups.items():
+        assert len(members) == 12
+        checked = {0}
+        if design == "MODULAR_SPLIT":
+            checked = set(range(len(members)))
+        elif design == "SELFSURGERY":
+            checked = {
+                i
+                for i, member in enumerate(members)
+                if not any(event["reset"] for event in member["history"])
+            }
+            assert len(checked) == 1
+        for i, member in enumerate(members):
+            for key in ("allocated_parameters", "hidden"):
+                with (
+                    patch.dict(member, {key: member[key] + 1}),
+                    pytest.raises(AssertionError),
+                ):
+                    check(source)
+            # Reverse just this member's trained weights in memory, keeping shape and size.
+            flipped = [(a, b, -v) for a, b, v in member["hub_graph"]]
+            with (
+                patch.dict(member, hub_graph=flipped),
+                pytest.raises(AssertionError) if i in checked else nullcontext(),
+            ):
+                check(source)
+    text = (ROOT / "paper/figures/README.md").read_text(encoding="utf-8")
+    assert (
+        "Sizes and widths are compared for all 12 members. Trained weights are compared "
+        "for the first member of three designs, for all members of the modular design, "
+        "and only for the one member of the self-surgery design without a reset."
+    ) in text
+
+
+def _check_round15_commit(digest):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=ROOT)
+
+    folder = "research/round-15-selfmod"
+    seal = "591e2da"
+    assert (
+        hashlib.sha256(git("show", f"{seal}:{folder}/PLAN.txt")).hexdigest() == digest
+    )
+    assert git("show", f"{seal}:{folder}/HASHES.txt").decode().split() == [
+        digest,
+        "PLAN.txt",
+    ]
+    added = git(
+        "log", "--reverse", "--format=%H", "--diff-filter=A", "--", f"{folder}/*.json"
+    )
+    first = added.decode().splitlines()[0]
+    assert not first.startswith(seal)
+    git("merge-base", "--is-ancestor", seal, first)
+
+
+def _check_round19_seal(digest, changed):
+    # The published PLAN.txt has a role instead of a name. The original hash
+    # belongs to the two run reports, not the current first line of HASHES.txt.
+    published = hashlib.sha256((R19 / "PLAN.txt").read_bytes()).hexdigest()
+    assert published != digest and published[:8] in changed
+    assert (R19 / "HASHES.txt").read_text(encoding="utf-8").splitlines()[0].split() == [
+        published,
+        "PLAN.txt",
+    ]
+    for stem in ("val19", "test19"):
+        program = (R19 / f"{stem}.py").read_text(encoding="utf-8")
+        assert program.index("plan_sha = verify_plan_seal()") < program.index(
+            "load_multi_asset_bundle("
+        )
+        assert '"plan_sha256": plan_sha,' in program
+        assert load(R19 / f"{stem}.json")["plan_sha256"] == digest
+
+
+def test_round19_guard_rejects_changed_plan(tmp_path):
+    # Keep the loader's warning, environment and bytecode settings local.
+    with (
+        warnings.catch_warnings(),
+        patch.dict(os.environ),
+        patch.object(sys, "dont_write_bytecode", True),
+    ):
+        verify = runpy.run_path(str(R19 / "data19.py"))["verify_plan_seal"]
+    assert verify() == hashlib.sha256((R19 / "PLAN.txt").read_bytes()).hexdigest()
+    (tmp_path / "HASHES.txt").write_bytes((R19 / "HASHES.txt").read_bytes())
+    (tmp_path / "PLAN.txt").write_bytes((R19 / "PLAN.txt").read_bytes() + b"\n")
+    with pytest.raises(RuntimeError, match="PLAN.txt SHA-256 mismatch"):
+        verify(tmp_path)
+
+
+def plan_test_counts(plans):
+    """Join Table 1 to main tests, not to all runs or only to rows labeled 'test'."""
+    counts = Counter(
         row["plan_reference"].removeprefix("research/")
-        for row in master
-        if row["role_or_kind"] in ("test", "primary_test")
-    }
-    assert file_date_only & with_main_tests == {
-        "first-comparison/PLAN.txt",
-        "round-1/PLAN.txt",
-    }
-    stages = {
-        row["stage_id"]: int(row["primary_tests_count"])
-        for row in read_csv(ROOT / "supplementary/executive-summary.csv")
-    }
-    development = sum(
-        row["plan_reference"] == "research/round-1/PLAN.txt"
-        and row["role_or_kind"] == "test"
-        for row in master
+        for row in read_csv(SUPP / "all-models-master.csv")
+        if row["rule_origin"] in {"plan", "catalog"}
     )
-    return stages["S02"], development, stages["TOTAL"]
+    missing = {}
+    seen = set()
+    for line in plans.split("**Table 1.**", 1)[1].splitlines():
+        if not line.startswith("| "):
+            continue
+        label, digest, logged, _, changed = line.strip("| ").split(" | ")
+        link = re.search(r"\]\(([^)]+)\)", label)
+        if not link or link[1] not in counts:
+            continue
+        plan = link[1]
+        seen.add(plan)
+        if re.fullmatch(r"(?:\d{4}-\d{2}-\d{2} )?\d{2}:\d{2}(?::\d{2})?", logged):
+            continue
+        digest = digest.strip("`")
+        if (
+            plan == "round-15-selfmod/PLAN.txt"
+            and "committed with its hash in `591e2da` before the first result" in logged
+        ):
+            _check_round15_commit(digest)
+        elif (
+            plan == "round-19-selforg/PLAN.txt"
+            and "refuses to run unless the plan matches the stored hash" in logged
+            and "`plan_sha256`" in logged
+        ):
+            _check_round19_seal(digest, changed)
+        else:
+            # Neither a file date nor an undated seal proves pre-run hashing.
+            missing[plan] = counts[plan]
+    # S01 uses the backtest policy, not one of the plans in Table 1.
+    assert counts.keys() - seen == {"configuration/backtest-policy.json"}
+    assert counts["configuration/backtest-policy.json"] == 12
+    return missing, counts.total()
 
 
-def plan_hash_statement_is_qualified(text, counts):
-    first, development, total = counts
-    plain = text.replace("`", "")
-    return "written and hashed locally before" not in plain and all(
-        re.search(pattern, plain)
-        for pattern in (
-            r"two early (?:ones|exceptions|plans)",
-            rf"first comparison(?: \(| with ){first} main tests",
-            rf"Round 1(?: development)?(?: \(| with ){development}\b",
-            rf"together {first + development} of {total}\b",
-            r"research/PLANS\.md",
-        )
+def plan_hash_disclosure():
+    missing, total = plan_test_counts(PLANS.read_text(encoding="utf-8"))
+    assert missing == {
+        "first-comparison/PLAN.txt": 37,
+        "round-1/PLAN.txt": 12,
+        "round-18-horizons/PLAN.txt": 6,
+        "round-20-coupled-rust/PLAN.txt": 9,
+    }
+    assert (sum(missing.values()), total) == (64, 338)
+    return (
+        "Plans were written before each run. None was deposited in an external public registry, "
+        "and only our own records show the order. For four plans with main tests we have no "
+        "record that a hash existed before the run: the first comparison "
+        f"({missing['first-comparison/PLAN.txt']} main tests), the development part of Round 1 "
+        f"({missing['round-1/PLAN.txt']}), Round 18 ({missing['round-18-horizons/PLAN.txt']}), "
+        f"and Round 20 ({missing['round-20-coupled-rust/PLAN.txt']}), together {sum(missing.values())} of {total}."
+    )
+
+
+def plan_hash_statement_is_qualified(text, disclosure):
+    return disclosure in text and not re.search(
+        r"written and hashed locally before|two early (?:ones|exceptions)|together 49 of 338",
+        text,
     )
 
 
@@ -567,16 +863,36 @@ def plan_hash_statements():
     ]
     return {
         "paper": claim("@tbl-neural-rounds summarizes all six"),
+        "limitations": claim("**Nobody else can verify the order of our work.**"),
+        "plans": PLANS.read_text(encoding="utf-8")
+        .split("## 1. ")[1]
+        .split("## 2. ")[0],
         "zenodo": load(ROOT / "paper/.zenodo.json")["description"],
         "supplementary": catalog_line,
     }
 
 
-def test_plan_hash_statements_name_the_two_exceptions():
-    counts = early_plan_test_counts()
-    assert counts == (37, 12, 338)
-    for place, text in plan_hash_statements().items():
-        assert plan_hash_statement_is_qualified(text, counts), place
+@pytest.mark.parametrize(
+    "place", ["paper", "limitations", "plans", "zenodo", "supplementary"]
+)
+def test_plan_hash_statements_name_all_exceptions(place):
+    text = plan_hash_statements()[place]
+    assert plan_hash_statement_is_qualified(text, plan_hash_disclosure()), place
+    if place != "limitations":
+        assert (
+            "The simple rules for the 12 comparisons in S01 were fixed after the first forecast."
+            in text.replace("`", "")
+        )
+
+
+def test_undated_seals_alone_do_not_count_as_pre_run_evidence():
+    table = PLANS.read_text(encoding="utf-8")
+    unverified = re.sub(
+        r"Not logged; [^|]+ \|", "Not logged; sealed in `HASHES.txt` |", table
+    )
+    missing, _ = plan_test_counts(unverified)
+    assert missing["round-15-selfmod/PLAN.txt"] == 4
+    assert missing["round-19-selforg/PLAN.txt"] == 7
 
 
 def _check_round7_selection(source):
@@ -746,7 +1062,8 @@ def test_workbook_serializer_with_lxml_available(tmp_path):
     ],
 )
 def test_blanket_plan_hash_statement_is_rejected(old):
-    assert not plan_hash_statement_is_qualified(old, early_plan_test_counts())
+    disclosure = plan_hash_disclosure()
+    assert not plan_hash_statement_is_qualified(old + disclosure, disclosure)
 
 
 # Retracted words on active pages. Left out: review records, change logs, the issue

@@ -2,17 +2,31 @@
 title: "PoW Security Models supplementary material changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models supplementary material changelog
 
 This changelog records intentional changes in `supplementary/` and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "supplementary/README.md"
+breaking: false
+```
+
+Identifies the four plans without a recorded pre-run hash and their 64 main tests, separately from the 12 `S01` comparisons whose simple rules were fixed after the first forecast. The catalog and counts are unchanged.
 
 ## CHG-20261228-001
 

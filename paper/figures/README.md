@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.26.0"
+version: "0.26.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -459,7 +459,7 @@ From `programs/python`, run `uv run --locked python ../../paper/figures/build_at
 
 [The cards](atlas-cards.txt) identify the network, not the winning size for each horizon. Round 5 reads `gain_vs_present` for `A+B` from [the first run](../../research/round-5-networks/results-first-run.json), with `C2` for the six-family average. Round 12 reads the [test results](../../research/round-12-strategy/test12-test.json): AUC gain over Swing and the log-growth difference versus constant exposure, annualized using the elapsed test days divided by 365.25. Round 19 uses [planned results](../../research/round-19-selforg/test19.json); only the explicitly marked “Repaired” comparison uses [the correction](../../research/round-19-selforg/correction19.json). The companion TDNN is outside the Holm family.
 
-[The starting arrays](inputs/atlas-starts.npz) store the Round 9 bubble weights, Round 12 rewiring masks, and Round 15 base weights, counts, gates and mixtures used for the seed checks. For an optional refresh, use Python 3.14.11, NumPy 2.5.5, Matplotlib 3.11.2 and CPU PyTorch 2.16.0 (see [SOFTWARE](../../docs/SOFTWARE.md)) and run `python ../../paper/figures/build_atlas.py --export-starts` from `programs/python`. The export replays recorded seeds without fitting. The regular build checks the arrays against the archived masks, network dimensions, and trained weights, including all 12 members of each Round 15 design.
+[The starting arrays](inputs/atlas-starts.npz) store the Round 9 bubble weights, Round 12 rewiring masks, and Round 15 base weights, counts, gates and mixtures used for the seed checks. For an optional refresh, use Python 3.14.11, NumPy 2.5.5, Matplotlib 3.11.2 and CPU PyTorch 2.16.0 (see [SOFTWARE](../../docs/SOFTWARE.md)) and run `python ../../paper/figures/build_atlas.py --export-starts` from `programs/python`. The export replays recorded seeds without fitting. The regular build checks the archived masks and network dimensions. For Round 15, the checks depend on the design. Sizes and widths are compared for all 12 members. Trained weights are compared for the first member of three designs, for all members of the modular design, and only for the one member of the self-surgery design without a reset.
 
 ## 7. Experimental coupled cyclic neural system
 

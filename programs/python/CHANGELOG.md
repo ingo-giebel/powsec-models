@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.39.0"
+version: "0.40.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Checks five plan disclosures against Table 1, the catalog, the Round 15 commit and the Round 19 program and results. Adds regression checks for early forecast hashes, coin histories, literature selection, Round 16 and 18 AUC comparators, sealed and corrected Round 14 shares, the Round 19 second program and the scope of Round 15 atlas checks.
 
 ## CHG-20261229-001
 

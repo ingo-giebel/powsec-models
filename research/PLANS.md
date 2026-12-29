@@ -2,11 +2,11 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.13.0"
+version: "0.13.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -16,9 +16,11 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 ## 1. What the times prove
 
-**They prove nothing to an outsider.** The times come from our own log and, where the plan was not logged, from the date of the file. We did not publish the plans before the runs, and no third party holds a copy. You can check that the published text has the hash in our log. You cannot check that the log was written at that time. The daily forecasts are different: the public version history shows when each one appeared.
+Plans were written before each run. None was deposited in an external public registry, and only our own records show the order. For four plans with main tests we have no record that a hash existed before the run: the first comparison (37 main tests), the development part of Round 1 (12), Round 18 (6), and Round 20 (9), together 64 of 338. The simple rules for the 12 comparisons in `S01` were fixed after the first forecast.
 
-**For two plans even our own log is silent.** The plans of the first comparison and of the development of round 1 were not logged. In round 1, plan and program carry the same file date, ten seconds before the result. The file dates therefore do not show that the plan came before the program.
+**The times are not independently verified.** For the first comparison and the development part of Round 1, we have only file dates. The Round 1 plan and program carry the same file date, ten seconds before the result. For Rounds 18 and 20, `HASHES.txt` records the plan hash without a time. A file date or an undated hash does not establish when the hash was made. The daily forecasts are different: the public version history shows when each one appeared.
+
+**Two other plans have evidence outside the log.** Round 15 has a commit with the plan and its hash before the first result. In Round 19, the program checks the plan against the stored hash before running and writes that hash into its results. Table 1 gives the original hash; the published plan and its seal reflect a later wording change.
 
 **In round 2, the program was finished after the download.** The plan was logged at 20:00:46. The data arrived by 20:00:54, and the program was last saved at 20:00:58.
 
@@ -32,7 +34,7 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 Table 1 lists the plans. All times are Central European Time on December 23, 2026, on December 24 for rounds 4 and 5 and strategy tests 1 to 8, on December 25, 2026 for strategy test 9 and Round 14 simulation repair, on December 26, 2026 for Rounds 15, 16 and 17, and on December 27, 2026 for Rounds 18, 19 and 20. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
 
-**Table 1.** Plans and times. `Plan` links the text, `SHA-256` is the hash of the original, `Logged` the time in our log, `First results` the time of the first result file under this version, and `Changed` what differs in the published text.
+**Table 1.** Plans and times. `Plan` links the text, `SHA-256` is the hash of the original, `Logged` the time in our log or other available evidence, `First results` the time of the first result file under this version, and `Changed` what differs in the published text.
 
 | Plan | SHA-256 | Logged | First results | Changed |
 |---|---|---|---|---|
@@ -79,13 +81,13 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | Its [amendments](round-13-strategy/AMENDMENTS.txt), first 4,068 bytes: replacement run before scoring | `3dfba0b0cbf602964afeef62a2bdf20c7e6be54006c5890dd4a5c8f477878f9c` | 2026-12-25 15:39:58 | 2026-12-25 15:59:56 | Post-run recalculation findings appended; first 4,068 bytes unchanged |
 | [Round 14, coupled simulation repair and December holdout](round-14-simrepair/PLAN.txt) | `b8f0357e9eb26b0aa44b0b62f44f57ab8b284e53ed170fd4c093a9e95aadd646` | 2026-12-25 16:36:41 | 2026-12-25 16:43:35 (`calib14.json`) / 16:46:26 (`hindcast14.json`) / 16:47:04 (`holdout14.json`) | Nothing |
 | Its [pre-score deviation note](round-14-simrepair/DEVIATIONS.txt): missing miner power-tariff disclosures | `e0b7bf4bb7617e18a57e5e8da132b148ca9471a9e069c02acdea4964db2d74fd` | 2026-12-25 16:40:42 | 2026-12-25 16:43:35 | Nothing |
-| [Round 15, networks that change while learning](round-15-selfmod/PLAN.txt) | `3837f083b6629901b58811f8b1e98e46270d0e860d891b0d4fe397fc7ccaed15` | Not logged; sealed before validation (`HASHES.txt`) | 2026-12-26 (`val15.json`, `test15.json`, `crypto15.json`) | Nothing |
+| [Round 15, networks that change while learning](round-15-selfmod/PLAN.txt) | `3837f083b6629901b58811f8b1e98e46270d0e860d891b0d4fe397fc7ccaed15` | Not logged; committed with its hash in `591e2da` before the first result | 2026-12-26 (`val15.json`, `test15.json`, `crypto15.json`) | Nothing |
 | [Round 16, time-delay networks and future windows](round-16-tdnn/PLAN.txt) | `ed76e58582eef509e35da02e939179e57b9d81cc5f86f19ec951a2153d60abb7` | 2026-12-26 02:37:39 | 2026-12-26 03:21:33 (`val16.json`) / 04:22:13 (`test16.json`) | Nothing |
 | Its [pre-lock boundary correction](round-16-tdnn/AMENDMENTS.txt) | `690a6b1584cdab9356227bda22c52dd86fc3347b28f5ef74f540fa1a5f384812` | 2026-12-26 03:11:40 | 2026-12-26 03:21:33 (`val16.json`) | Nothing |
 | [Round 17, Buy/Sell/Hold rules and direct neural policies](round-17-policy/PLAN.txt) | `ef7fc9bf7984bd6117d40b870cd22b1db4782530a22f5ed286c214ff6928b03c` | 2026-12-26 02:34:06 | 2026-12-26 02:46:45 (`val17.json`) / 02:57:41 (`test17.json`) | Abbreviated hysteresis threshold key names spelled out as `exit_threshold`/`enter_threshold` (published `1f1401df…`) |
-| [Round 18, multi-horizon neural forecasting and allocation](round-18-horizons/PLAN.txt) | `382dcbce02937cdc4fe78783337eeb19b5342bd90b2c8433291da70287b81372` | Not logged; sealed before validation (`HASHES.txt`) | 2026-12-27 (`val18.json`, `test18.json`, `wave2_controls18.json`) | Nothing |
-| [Round 19, self-organizing and self-modifying networks](round-19-selforg/PLAN.txt) | `d16eae7949332d9fff6ad26732500e2eef568839b5e55969ea5b932dc52e73b1` | Not logged; sealed in `HASHES.txt` | 2026-12-27 (`val19.json`, `test19.json`) | Line 52: a name became a role (published `cfa75384…`) |
+| [Round 18, multi-horizon neural forecasting and allocation](round-18-horizons/PLAN.txt) | `382dcbce02937cdc4fe78783337eeb19b5342bd90b2c8433291da70287b81372` | Not logged; sealed in `HASHES.txt` without a time | 2026-12-27 (`val18.json`, `test18.json`, `wave2_controls18.json`) | Nothing |
+| [Round 19, self-organizing and self-modifying networks](round-19-selforg/PLAN.txt) | `d16eae7949332d9fff6ad26732500e2eef568839b5e55969ea5b932dc52e73b1` | Not logged; the program refuses to run unless the plan matches the stored hash in `HASHES.txt` and writes it into both results as `plan_sha256` | 2026-12-27 (`val19.json`, `test19.json`) | Line 52: a name became a role (published `cfa75384…`) |
 | Its [amendments and post-hoc correction plan](round-19-selforg/AMENDMENTS.txt) | `e2744a7e05dd172a21becc945d9d26caa30d0df1a9e821631669ca3067f98a7c` | Not logged; committed before `correction19.json` | 2026-12-27 (`correction19.json`) | Nothing |
-| [Round 20, safe-Rust coupled cyclic dual-NN policies (Wave 2)](round-20-coupled-rust/PLAN.txt) | `43a9f3ca568a65b007c6a45039faecbb7f477e178bfdb4ede5f4f048688adda0` | Not logged; sealed in `HASHES.txt` (supersedes Wave-1 `7c843135…`) | 2026-12-27 (`results20.json`, `ablation20.json`, `controls20.json`) | Nothing |
+| [Round 20, safe-Rust coupled cyclic dual-NN policies (Wave 2)](round-20-coupled-rust/PLAN.txt) | `43a9f3ca568a65b007c6a45039faecbb7f477e178bfdb4ede5f4f048688adda0` | Not logged; sealed in `HASHES.txt` without a time (supersedes Wave-1 `7c843135…`) | 2026-12-27 (`results20.json`, `ablation20.json`, `controls20.json`) | Nothing |
 
 The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3, 4 and 5 and of the strategy tests; the one of round 1 also covers round 2. The logs of the networks of round 4, of the value of a forecast and of the first strategy test use UTC, one hour behind the times above. They also list the hashes of programs, data and results.

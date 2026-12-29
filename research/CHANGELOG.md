@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.22.0"
+version: "0.23.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "research/PLANS.md"
+  - "research/KNOWN-ISSUES.md"
+breaking: false
+```
+
+Names the four plans covering 64 of 338 main tests without evidence of a pre-run hash. Records the Round 15 commit and the Round 19 program checks and result hashes, and distinguishes undated seals from logged times. Entry 136 separates the sealed Round 14 collapse shares from their corrected values.
 
 ## CHG-20261229-001
 

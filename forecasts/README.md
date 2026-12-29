@@ -2,11 +2,11 @@
 title: "PoW Security Models live forecasts"
 document_type: "readme"
 status: "current"
-version: "0.8.1"
+version: "0.8.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -116,7 +116,7 @@ The first file dates from December 23, 2026. It was made late in the day, so onl
 
 ### 3.1 Checking the inputs offline
 
-The five files named for December 22–26, 2026 (`forecasts/live/2026-12-22.json` through `forecasts/live/2026-12-26.json`), contain `input_sha256` for the full price, difficulty, block-height and fee histories and `volume_sha256` for the full volume series. We did not archive those series. Providers can revise recent observations, for example when Coin Metrics replaces a provisional fee total calculated from individual blocks. After a revision, downloading the same dates does not recover the original inputs, so the historical hash alone cannot be reproduced. We leave those files unchanged.
+The five files named for December 22–26, 2026 (`forecasts/live/2026-12-22.json` through `forecasts/live/2026-12-26.json`) contain `input_sha256` for the full price, difficulty, block-height and fee histories. Those for December 23–26 also contain `volume_sha256` for the full volume series. We did not archive those series. Providers can revise recent observations, for example when Coin Metrics replaces a provisional fee total calculated from individual blocks. After a revision, downloading the same dates does not recover the original inputs, so the historical hash alone cannot be reproduced. We leave those files unchanged.
 
 Forecasts issued from December 28, 2026, onward keep both hashes and add `input_tail` and `input_tail_sha256`. The first such file covers data through December 27. The archive includes the last 14 days of Coinbase and Bitstamp prices (open, high, low, close), closing block heights and times, daily fees and block counts, Coinbase volume (`null` if unavailable), and the last two difficulty epochs. The program rounds floating-point values to six significant digits before hashing and keeps timestamps in whole seconds.
 

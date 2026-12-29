@@ -2,11 +2,11 @@
 title: "PoW Security Models Round 19 self-organizing and self-modifying networks for asset-class allocation"
 document_type: "readme"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -154,8 +154,8 @@ These limits apply to every number here:
 
 - **The correction run is post-hoc.** The holdout had been seen before it was designed, so its p-values do not come from tests planned before the run.
 - **Bitcoin's 2020–2026 path was known** from earlier rounds. This is a historical test, not a live forecast.
-- **The order of plan and first run rests on file times**, because the plan was not committed to git beforehand. The code was also last edited after validation ran. The exact replay shows this did not affect validation, but whether the holdout was seen before that edit is unknown.
-- **No second program has checked this round yet**, unlike Rounds 15–17.
+- **The plan was not committed before the first run.** The program checks the plan hash before running and records it in the results, but this gives no independent time stamp. The code was also last edited after validation ran. The exact replay shows this did not affect validation, but whether the holdout was seen before that edit is unknown.
+- A second program later checked this round from the sealed files. It does not show when choices were made. See the [second program and its findings](../checks/round-19-second-program/README.md).
 
 ## 8. Run it again
 
