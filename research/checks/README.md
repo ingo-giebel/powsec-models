@@ -2,17 +2,19 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.13.1"
+version: "0.13.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models checks of the forecast research
 
 This directory holds programs that try to refute the results: second implementations, stress tests and audits. It covers the forecast research and also three questions about the large simulation of the paper: its warning signals, the cause of its collapse, and the size of one forced sale. All programs were written after the results they check. Start them through `run.py`, as [the research README](../README.md) shows: they expect their original folders and stop with an error elsewhere.
+
+Program for the stored independent checks: `powsec-cli` `2.2.0-alpha.1`.
 
 ## 1. What they found
 

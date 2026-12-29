@@ -2,11 +2,11 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -234,7 +234,17 @@ requires_implementation: false
 
 Scope and milestone decomposition from `M5` onward remain provisional; the design authority may split or insert additional research milestones before `v2.2.0` or before preprint deposit as findings warrant. During pre-release `2.2.0-alpha.1` development, `programs/rust/powsec-cli/tests/release_seal_gate.rs` enforces version and keyword parity between `paper/paper.qmd` and `paper/.zenodo.json` while verifying all cited repository paths against the active checkout without minting `v2.2.0` prematurely; tagging `v2.2.0` remains gated on `M5` acceptance once the `-alpha` pre-release suffix is removed.
 
-For `M5` acceptance, run `check-full.sh` on the clean `2.2.0` release commit **before** tagging. The gate checks cited paths in both `HEAD` and the checkout while `refs/tags/v2.2.0` is absent. Only after the full lane passes and the design authority approves the release, create the annotated `v2.2.0` tag on that same commit and rerun `cargo test -p powsec-cli --test release_seal_gate` from `programs/rust` to verify the tag and checkout. This release check does not replace the clean-clone tests in `M6`. Under `D-08` of `review-20261227-01-action-plan`, the three tag-dependent criteria of `AP-10` belong to `M6`, not to pre-tag acceptance.
+**Release checklist for `2.2.0`.** Rehearse in a disposable clone with full history, tags and the `main` branch. Use the pinned Rust toolchain on `aarch64-apple-darwin` for the release comparison. Follow these steps from the repository root unless noted:
+
+1. Set `workspace.package.version` in `programs/rust/Cargo.toml` to `2.2.0`. In `programs/rust`, run `cargo build --release -p powsec-cli` and check that both workspace packages in `Cargo.lock` changed to `2.2.0` without dependency changes. Check `configuration/mutation-policy.json`: `previous_release_tag` stays `v2.1.0` and `target_release_tag` is `v2.2.0`.
+2. Set `paper/.zenodo.json` version to `2.2.0`, keep `isSupplementedBy` at `v2.2.0`, and match the manuscript keywords. Set the final edition date in `paper/paper.qmd` and `publication_date` in the metadata. Update the active version in `paper/README.md`, the root `README.md` (including both `2.2.0` and `v2.2.0` in the paper row), `VISION.html`, and `docs/PROJECT-STATUS.md`. Distinguish the release candidate from an already published tag. Do not globally replace the prerelease string.
+3. Run `programs/rust/target/release/powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest-release` into a fresh directory. Compare the three JSON `report_sha256` values and `shasum -a 256 scratch/backtest-release/backtest-manifest.json` with the `2.2.0` reference in `programs/rust/powsec-cli/tests/release_seal_gate.rs`. Investigate any discrepancy before continuing.
+4. Copy `scratch/backtest-release/fig[234]-*.svg` to `paper/figures/`. There, run `for src in fig[234]-*.svg; do rsvg-convert -f pdf -o "${src%.svg}.pdf" "$src"; done` and `shasum -a 256 fig[234]-*.svg`. Record the SVG digests, producing version and new footer seals in `paper/figures/README.md`. Preserve the seal-free `fig1`, the frozen `inputs` receipt, and the historical origin of the CSV files.
+5. Update the active backtest version, scorecard, attribution and early-warning seals and manifest digest (first 12 hex digits) in `paper/README.md` and in both the prose and Backtest row of `paper/paper.qmd`. Check the figure captions. Preserve the `v2.1.0` baseline and keep the stored Round 14, Round 20 and `research/checks` rows at `2.2.0-alpha.1`.
+6. In `paper/`, run `PATH="/Library/TeX/texbin:$PATH" quarto render paper.qmd` to rebuild both `paper.pdf` and `paper.tex`. Check dates, seals, page and index counts, public descriptions and directory changelogs. Commit the sources and generated files together.
+7. On the clean `2.2.0` commit, run `programs/shell/check-full.sh` **before** tagging. The gate checks cited paths in both `HEAD` and the checkout while `refs/tags/v2.2.0` is absent. Only after the full lane passes and the design authority approves the release, create the annotated `v2.2.0` tag on that same commit and rerun `cargo test -p powsec-cli --test release_seal_gate` from `programs/rust` to verify the annotation, tagged workspace version and cited paths. Never tag a rehearsal.
+
+The hosted workflow is not a substitute for step 7. Off the reference target, the fresh seal, manifest and SVG comparisons and false-attribution probe are skipped. The hosted runner skips the local XeLaTeX check and, if Poppler tools are missing, the PDF text, page-count cross-checks, glossary index and release PDF seal checks. The release PDF seal check applies only to versions without a prerelease suffix. The clean-clone tests in `M6` remain separate: under `D-08` of `review-20261227-01-action-plan`, the three tag-dependent criteria of `AP-10` belong to `M6`, not to pre-tag acceptance.
 
 ```yaml milestone
 id: "M5"

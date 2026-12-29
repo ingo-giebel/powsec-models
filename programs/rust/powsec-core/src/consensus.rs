@@ -369,8 +369,12 @@ impl PowConsensusParams {
 
     fn validated_limit(&self) -> Result<Uint256, ConsensusError> {
         let limit = positive_target(self.pow_limit_nbits)?;
-        if self.retarget_interval_blocks < 2
-            || self.target_timespan_seconds < 1
+        if self.retarget_interval_blocks < 2 {
+            return Err(ConsensusError::InvalidPolicy(
+                "retarget_interval_blocks must be at least 2",
+            ));
+        }
+        if self.target_timespan_seconds < 1
             || self.min_timespan_divisor < 1
             || self.target_timespan_seconds / self.min_timespan_divisor < 1
             || self.max_timespan_multiplier < 1
@@ -379,9 +383,7 @@ impl PowConsensusParams {
                 .checked_mul(self.max_timespan_multiplier)
                 .is_none()
         {
-            return Err(ConsensusError::InvalidPolicy(
-                "retarget interval or timespan bounds",
-            ));
+            return Err(ConsensusError::InvalidPolicy("retarget timespan bounds"));
         }
         if let Some(policy) = self.bip54_timewarp {
             policy.validate()?;
@@ -587,8 +589,12 @@ impl Bip110DeploymentParams {
                 "BIP-110 signaling period (bip110_period_blocks) must be 1 to 52,560 blocks",
             ));
         }
+        if !(1..=period).contains(&self.lock_in_threshold_blocks) {
+            return Err(ConsensusError::InvalidPolicy(
+                "bip110_lock_in_threshold_blocks must be in 1..=bip110_period_blocks (at most 52,560 blocks)",
+            ));
+        }
         if !self.started_start_height.is_multiple_of(period)
-            || !(1..=period).contains(&self.lock_in_threshold_blocks)
             || !self.max_activation_height.is_multiple_of(period)
             || period
                 .checked_mul(2)
@@ -601,9 +607,7 @@ impl Bip110DeploymentParams {
                 .checked_add(self.active_duration_blocks)
                 .is_none()
         {
-            return Err(ConsensusError::InvalidPolicy(
-                "BIP-110 period, threshold or height",
-            ));
+            return Err(ConsensusError::InvalidPolicy("BIP-110 period or height"));
         }
         if self.version_top_bits_mask == 0
             || self.version_top_bits_expected & !self.version_top_bits_mask != 0
@@ -1528,10 +1532,6 @@ mod tests {
                 ..p
             },
             PowConsensusParams {
-                retarget_interval_blocks: 1,
-                ..p
-            },
-            PowConsensusParams {
                 min_timespan_divisor: 0,
                 ..p
             },
@@ -1681,6 +1681,29 @@ mod tests {
         Ok(())
     }
     #[test]
+    fn consensus_errors_name_interval_and_threshold_bounds() {
+        let error = PowConsensusParams {
+            retarget_interval_blocks: 1,
+            ..pow()
+        }
+        .validate()
+        .unwrap_err()
+        .to_string();
+        assert!(error.contains("retarget_interval_blocks") && error.contains("at least 2"));
+        let p = deployment();
+        for lock_in_threshold_blocks in [0, p.period_blocks + 1] {
+            let error = Bip110DeploymentParams {
+                lock_in_threshold_blocks,
+                ..p
+            }
+            .validate()
+            .unwrap_err()
+            .to_string();
+            assert!(error.contains("bip110_lock_in_threshold_blocks"));
+            assert!(error.contains("1..=bip110_period_blocks") && error.contains("52,560"));
+        }
+    }
+    #[test]
     fn bip110_signaling_period_names_the_inclusive_limit() -> TestResult {
         let aligned = |period| Bip110DeploymentParams {
             period_blocks: period,
@@ -1705,14 +1728,6 @@ mod tests {
             },
             Bip110DeploymentParams {
                 started_start_height: 1,
-                ..p
-            },
-            Bip110DeploymentParams {
-                lock_in_threshold_blocks: 0,
-                ..p
-            },
-            Bip110DeploymentParams {
-                lock_in_threshold_blocks: 5,
                 ..p
             },
             Bip110DeploymentParams {

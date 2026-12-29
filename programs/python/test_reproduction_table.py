@@ -13,6 +13,7 @@ import sys
 import tarfile
 import tempfile
 import tomllib
+import warnings
 from collections import Counter
 from dataclasses import dataclass, replace
 from functools import cache
@@ -36,6 +37,7 @@ EXPECTED_HEADERS = [
     "Expected Digest / Count",
 ]
 BASE_TAG = "refs/tags/v2.1.0"
+REFERENCE_TARGET = "aarch64-apple-darwin"
 PYTHON_VERSION = f"{sys.version_info.major}.{sys.version_info.minor}"
 VERIFY = (f"python{PYTHON_VERSION}", "-B", "research/run.py", "verify")
 CATALOG = (
@@ -173,6 +175,37 @@ def cli_versions(repo_root: Path) -> tuple[str, str]:
     return baseline, active
 
 
+def stored_cli_versions(repo_root: Path) -> dict[str, str]:
+    """Historical artifacts retain their producer even when the workspace changes."""
+    round14 = "research/round-14-simrepair"
+    round20 = "research/round-20-coupled-rust"
+    manifests = list((repo_root / round14).glob("runs/*/backtest-manifest.json"))
+    assert len(manifests) == 5, f"Expected five Round 14 manifests, got {manifests}"
+    receipts = json.loads((repo_root / round20 / "topology20.json").read_bytes())[
+        "receipts"
+    ]
+    assert receipts, "Missing Round 20 receipts"
+    checks = re.findall(
+        r"^Program for the stored independent checks: `powsec-cli` `([^`\n]+)`\.$",
+        (repo_root / "research/checks/README.md").read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    assert len(checks) == 1, "Expected one independent check version"
+    versions = {
+        round14: {
+            json.loads(path.read_bytes())["run_provenance"]["crate_version"]
+            for path in manifests
+        },
+        round20: {receipt["crate_version"] for receipt in receipts.values()},
+        "research/checks": set(checks),
+    }
+    for folder, found in versions.items():
+        assert len(found) == 1 and all(found), (
+            f"{folder}: inconsistent versions {found}"
+        )
+    return {folder: next(iter(found)) for folder, found in versions.items()}
+
+
 @cache
 def replay(
     repo_root: Path, tagged: bool, argv: tuple[str, ...]
@@ -273,7 +306,13 @@ def validate_backtest(
         errors.append(f"{row.command}: {result}")
     elif not valid or result != version:
         errors.append(f"expected powsec-cli {version}, got {result} for {row.command}")
-    elif target == "aarch64-apple-darwin" and fresh != runs.get(version):
+    elif target != REFERENCE_TARGET:
+        warnings.warn(
+            f"SKIPPED fresh backtest report seals and manifest for {version}: "
+            f"requires {REFERENCE_TARGET}, got {target}",
+            stacklevel=2,
+        )
+    elif fresh != runs.get(version):
         errors.append(f"{version}: fresh report seals or manifest differ: {fresh}")
     return errors
 
@@ -294,7 +333,7 @@ def validate_commands(rows: list[ReproRow], repo_root: Path) -> list[str]:
         if line.startswith("openpyxl==")
     )
     python = f"Python {PYTHON_VERSION}"
-    cli = f"`powsec-cli` `{versions[1]}`"
+    stored = stored_cli_versions(repo_root)
     for row in rows:
         try:
             argv = tuple(shlex.split(row.command))
@@ -311,13 +350,13 @@ def validate_commands(rows: list[ReproRow], repo_root: Path) -> list[str]:
             programs = {f"{python}, {openpyxl}"}
         elif row.folder in SHASUM_CHECK_DIRS:
             command = SHASUM
-        if row.folder in {
-            "research/round-14-simrepair",
-            "research/round-20-coupled-rust",
-        }:
-            programs = {f"{cli}, {python}"}
-        elif row.folder == "research/checks":
-            programs = {f"{python}, {cli}"}
+        if row.folder in stored:
+            cli = f"`powsec-cli` `{stored[row.folder]}`"
+            programs = {
+                f"{python}, {cli}"
+                if row.folder == "research/checks"
+                else f"{cli}, {python}"
+            }
         if row.program not in programs:
             errors.append(f"{row.artifact}: invalid program/version {row.program}")
         if argv != command:
@@ -436,6 +475,15 @@ def test_repro_table_is_referenced_and_valid():
 
     errors = validate_repro_rows(rows, ROOT)
     assert errors == [], "\n".join(errors)
+
+
+def test_stored_results_reject_release_version():
+    _, rows = parse_repro_table(PAPER_QMD.read_text(encoding="utf-8"))
+    for folder, version in stored_cli_versions(ROOT).items():
+        row = next(row for row in rows if row.folder == folder)
+        altered = replace(row, program=row.program.replace(f"`{version}`", "`2.2.0`"))
+        errors = validate_commands([altered if r == row else r for r in rows], ROOT)
+        assert any(f"{row.artifact}: invalid program/version" in e for e in errors)
 
 
 def test_repro_verification_commands_succeed():

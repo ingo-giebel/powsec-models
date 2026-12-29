@@ -202,7 +202,7 @@
       "properties": {
         "pow_limit_nbits_hex": { "$ref": "#/$defs/hex8" },
         "target_timespan_seconds": { "type": "integer", "minimum": 1, "maximum": 31536000 },
-        "retarget_interval_blocks": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "retarget_interval_blocks": { "type": "integer", "minimum": 2, "maximum": 100000 },
         "min_timespan_divisor": { "type": "integer", "minimum": 1, "maximum": 1000 },
         "max_timespan_multiplier": { "type": "integer", "minimum": 1, "maximum": 1000 },
         "no_retargeting": { "type": "boolean" },
@@ -211,7 +211,12 @@
         "bip94_boundary_grace_seconds": { "type": "integer", "minimum": 0, "maximum": 86400 },
         "bip110_period_blocks": { "type": "integer", "minimum": 1, "maximum": 52560 },
         "bip110_started_start_height": { "type": "integer", "minimum": 0, "maximum": 10000000 },
-        "bip110_lock_in_threshold_blocks": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "bip110_lock_in_threshold_blocks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 52560,
+          "description": "Must not exceed bip110_period_blocks. The program checks this relationship because the schema cannot compare two fields."
+        },
         "bip110_max_activation_height": { "type": "integer", "minimum": 0, "maximum": 10000000 },
         "bip110_active_duration_blocks": { "type": "integer", "minimum": 1, "maximum": 1000000 },
         "bip110_version_top_bits_mask_hex": { "$ref": "#/$defs/hex8" },

@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.44.0"
+version: "0.45.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/consensus.rs"
+breaking: false
+```
+
+Names the affected fields and bounds in retarget interval and BIP-110 threshold errors. Tests the minimum interval and both limits of the threshold relative to the configured period.
 
 ## CHG-20261229-001
 

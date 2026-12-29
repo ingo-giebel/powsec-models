@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.0"
+version: "0.43.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-005
+
+```yaml
+id: "CHG-20261229-005"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/test_reproduction_table.py"
+  - "programs/python/test_layout_and_public_pages.py"
+breaking: false
+```
+
+Checks stored producer versions against all five Round 14 manifests, all Round 20 receipts and the independent checks README. Checks the root paper row against the active workspace. Separates PDF checks from source checks and names skipped PDF and reference-target comparisons.
 
 ## CHG-20261229-004
 

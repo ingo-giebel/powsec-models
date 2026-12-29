@@ -6,9 +6,11 @@ import os
 import re
 import shutil
 import subprocess
+import tomllib
 import unicodedata
 import xml.etree.ElementTree as ET
 import zlib
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -53,13 +55,29 @@ def _pdf_page_count_pure_python(pdf_path: Path) -> int:
     return max(counts)
 
 
-@pytest.fixture(scope="module")
-def pdf_text():
-    if shutil.which("pdftotext") is None:
+def skip_hosted(request, capsys, reason):
+    message = f"SKIPPED {request.node.name}: {reason}"
+    with capsys.disabled():
+        print(message)
+    pytest.skip(message)
+
+
+def require_poppler(tool, request, capsys):
+    if shutil.which(tool) is None:
         if os.environ.get("GITHUB_ACTIONS") == "true":
-            return None
-        pytest.fail("pdftotext (poppler) is required locally for PDF layout checks")
+            skip_hosted(request, capsys, f"{tool} unavailable on hosted runner")
+        pytest.fail(f"{tool} (poppler) is required locally for PDF layout checks")
+
+
+@cache
+def extract_pdf_text():
     return subprocess.check_output(["pdftotext", "-layout", PDF, "-"], encoding="utf-8")
+
+
+@pytest.fixture
+def pdf_text(request, capsys):
+    require_poppler("pdftotext", request, capsys)
+    return extract_pdf_text()
 
 
 def assert_pdf_text(text):
@@ -68,9 +86,11 @@ def assert_pdf_text(text):
         assert command not in text, f"Literal LaTeX in PDF: {command}"
 
 
-def test_math_and_spelling(pdf_text):
-    if pdf_text is not None:
-        assert_pdf_text(pdf_text)
+def test_pdf_math_and_spelling(pdf_text):
+    assert_pdf_text(pdf_text)
+
+
+def test_math_and_spelling():
     for tt_body in re.findall(r"\\texttt\{([^{}]*)\}", TEX):
         for command in RAW_COMMANDS:
             assert command not in tt_body, (
@@ -178,11 +198,8 @@ def assert_glossary_index(xml, terms):
         assert index[entry] == [number], f"{entry}: {index[entry]} instead of {number}"
 
 
-def test_bold_index_pages_match_glossary():
-    if shutil.which("pdftohtml") is None:
-        if os.environ.get("GITHUB_ACTIONS") == "true":
-            pytest.skip("poppler pdftohtml unavailable on hosted runner")
-        pytest.fail("pdftohtml (poppler) is required locally for index checks")
+def test_bold_index_pages_match_glossary(request, capsys):
+    require_poppler("pdftohtml", request, capsys)
     with (PAPER / "index-terms.csv").open(newline="", encoding="utf-8") as file:
         terms = {
             row["entry"]: row["sortkey"] or row["entry"]
@@ -205,10 +222,6 @@ def test_off_by_one_bold_index_page_is_rejected():
 
 
 def test_plate_breaks_and_table_columns(pdf_text):
-    if pdf_text is None:
-        pytest.skip(
-            "poppler pdftotext unavailable on hosted runner; QMD/TEX checks ran"
-        )
     pages = pdf_text.rstrip("\f").split("\f")
     metadata = json.loads((PAPER / ".zenodo.json").read_text(encoding="utf-8"))
     first = unicodedata.normalize("NFKC", pages[0]).replace("-\n", "-")
@@ -251,10 +264,9 @@ def assert_overfull_log(log_text, max_pt=20.0):
     assert max(map(float, overflows), default=0.0) <= max_pt
 
 
-@pytest.mark.skipif(
-    os.environ.get("GITHUB_ACTIONS") == "true", reason="Local XeLaTeX check"
-)
-def test_paper_overfull_boxes():
+def test_paper_overfull_boxes(request, capsys):
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        skip_hosted(request, capsys, "local XeLaTeX check")
     assert shutil.which("xelatex") is not None, "XeLaTeX is required locally"
     with TemporaryDirectory() as output:
         subprocess.run(
@@ -288,14 +300,23 @@ def test_missing_or_overfull_log_is_rejected(log):
         assert_overfull_log(log)
 
 
+def test_pdfinfo_page_count(edition_counts, request, capsys):
+    require_poppler("pdfinfo", request, capsys)
+    info = subprocess.check_output(["pdfinfo", PDF], encoding="utf-8")
+    pages = int(re.search(r"^Pages:\s+(\d+)", info, re.MULTILINE)[1])
+    assert edition_counts["-page working paper"] == pages
+
+
+def test_pdf_text_page_and_figure_counts(edition_counts, pdf_text):
+    assert edition_counts["-page working paper"] == len(pdf_text.rstrip().split("\f"))
+    assert edition_counts[" embedded plates"] == len(
+        re.findall(r"^ *Figure \d+:", pdf_text, re.MULTILINE)
+    )
+
+
 @pytest.fixture(scope="module")
-def edition_counts(pdf_text):
+def edition_counts():
     pages = _pdf_page_count_pure_python(PDF)
-    if shutil.which("pdfinfo") is not None:
-        info = subprocess.check_output(["pdfinfo", PDF], encoding="utf-8")
-        assert pages == int(re.search(r"^Pages:\s+(\d+)", info, re.MULTILINE)[1])
-    if pdf_text is not None:
-        assert pages == len(pdf_text.rstrip().split("\f"))
     with (ROOT / "research/provenance.csv").open(newline="", encoding="utf-8") as file:
         provenance = [row["file"] for row in csv.DictReader(file)]
 
@@ -308,10 +329,6 @@ def edition_counts(pdf_text):
     embedded = set(re.findall(r"figures/(study-[\w-]+)\.pdf", QMD))
     assert study - embedded == {"study-28-strategies"}
     assert embedded <= study
-    if pdf_text is not None:
-        assert len(embedded) == len(
-            re.findall(r"^ *Figure \d+:", pdf_text, re.MULTILINE)
-        )
     coupled = {p.stem for p in figures.glob("study-*-coupled-*.pdf")}
     assert coupled | {plate["file_stem"] for plate in atlas["plates"]} <= embedded
 
@@ -363,6 +380,11 @@ def test_off_by_one_is_rejected(page, delta, edition_counts):
             assert_public_counts(changed, edition_counts)
 
 
+def workspace_version():
+    cargo = tomllib.loads((ROOT / "programs/rust/Cargo.toml").read_text())
+    return cargo["workspace"]["package"]["version"]
+
+
 def assert_root_inventory(readme):
     table = readme.split("**Table 1.**", 1)[1].split("\n## ", 1)[0]
     rows = re.findall(r"^\| \[([^]]+)\]\(([^)]+)\) \| (.+) \|$", table, re.MULTILINE)
@@ -376,10 +398,12 @@ def assert_root_inventory(readme):
         name = target.split("/")[0]
         assert label in (name, name.removesuffix(".md")) and (ROOT / target).is_file()
         if name == "paper":
-            assert target == "paper/README.md" and "v2.1.0" not in description, (
-                "paper edition"
+            version = workspace_version()
+            tag = "v" + version.partition("-")[0]
+            editions = set(re.findall(r"\bv?\d+\.\d+\.\d+(?:-[\w.-]+)?", description))
+            assert target == "paper/README.md" and editions == {version, tag}, (
+                f"paper edition: expected {version} and {tag}, got {editions}"
             )
-            assert "2.2.0-alpha.1" in description and "v2.2.0" in description
 
 
 def test_readme_root_inventory():
@@ -388,8 +412,11 @@ def test_readme_root_inventory():
 
 def test_stale_paper_row_is_rejected():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    with pytest.raises(AssertionError, match="paper edition"):
-        assert_root_inventory(readme.replace("2.2.0-alpha.1", "v2.1.0"))
+    version = workspace_version()
+    for stale in ("v2.1.0", version.partition("-")[0] + "-alpha.1"):
+        if stale != version:
+            with pytest.raises(AssertionError, match="paper edition"):
+                assert_root_inventory(readme.replace(f"`{version}`", f"`{stale}`"))
 
 
 @pytest.fixture(scope="module")

@@ -14,6 +14,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -135,6 +136,26 @@ fn reference_run(version: &str) -> Result<ReferenceRun, TestError> {
 impl ReferenceRun {
     fn prefixes(self) -> [&'static str; 3] {
         self.reports.map(|digest| &digest[..12])
+    }
+
+    fn printed_digests(self) -> impl Iterator<Item = &'static str> {
+        self.prefixes().into_iter().chain([&self.manifest[..12]])
+    }
+
+    fn verify_printed_seals(self, path: &str, text: &str) -> TestResult {
+        let tokens: BTreeSet<_> = text
+            .split(|c: char| !c.is_ascii_hexdigit())
+            .filter(|token| token.len() == 12)
+            .collect();
+        for prefix in self.printed_digests() {
+            if !tokens.contains(prefix) {
+                return Err(missing(&format!(
+                    "powsec-cli {} digest {prefix} in {path}",
+                    self.version
+                )));
+            }
+        }
+        Ok(())
     }
 
     fn verify_reports(self, manifest: &JsonObject) -> TestResult {
@@ -325,7 +346,6 @@ fn validate_manuscript(
         );
     }
 
-    // Until the next render only, the old TeX has one unversioned list and one mixed row.
     // Each slot must still match its own artifact, not just any known report prefix.
     let paragraphs: Vec<_> = text
         .split("\n\n")
@@ -341,22 +361,7 @@ fn validate_manuscript(
             .filter(|line| line.starts_with("| Backtest |"))
             .collect()
     };
-    let legacy = tex && paragraphs.len() == 1 && paragraphs[0].contains("sealed reports are");
-    if legacy {
-        // The original table caption repeats the frozen manifest outside the row.
-        let caption = normalized
-            .split_once("\\label{tbl-repro-rounds}")
-            .ok_or_else(|| missing("reproduction table label"))?
-            .0;
-        let caption = caption
-            .rsplit_once("\\caption{")
-            .ok_or_else(|| missing("reproduction table caption"))?
-            .1;
-        if !code_tokens(caption, true).contains(&&baseline.manifest[..12]) {
-            return Err(missing("frozen manifest in the reproduction table caption"));
-        }
-    }
-    let count = if legacy { 1 } else { runs.len() };
+    let count = runs.len();
     if paragraphs.len() != count || rows.len() != count {
         return Err(format!(
             "expected {count} report lists and backtest rows, found {} and {}",
@@ -389,13 +394,12 @@ fn validate_manuscript(
             )
             .into());
         }
-        if !legacy
-            && (!prose
+        if !prose
+            .windows(2)
+            .any(|pair| pair == ["powsec-cli", run.version])
+            || !cells
                 .windows(2)
                 .any(|pair| pair == ["powsec-cli", run.version])
-                || !cells
-                    .windows(2)
-                    .any(|pair| pair == ["powsec-cli", run.version]))
         {
             return Err(missing(&format!("powsec-cli {} attribution", run.version)));
         }
@@ -404,9 +408,8 @@ fn validate_manuscript(
             if !prose
                 .windows(2)
                 .any(|pair| pair == [seal.as_str(), *artifact])
-                || !allowed(i, seal)
-                || !allowed(i, &listed[i])
-                || (!legacy && (seal != run.prefixes()[i] || listed[i] != run.prefixes()[i]))
+                || seal != run.prefixes()[i]
+                || listed[i] != run.prefixes()[i]
             {
                 return Err(format!(
                     "invalid {} seal for {artifact}: {seal}, {}",
@@ -671,6 +674,36 @@ fn git_tag_exists(root: &Path, tag: &str) -> Result<bool, TestError> {
     }
 }
 
+fn git_text(root: &Path, args: &[&str]) -> Result<String, TestError> {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()?;
+    if !output.status.success() {
+        return Err(format!("git {args:?}: {}", String::from_utf8_lossy(&output.stderr)).into());
+    }
+    Ok(String::from_utf8(output.stdout)?)
+}
+
+fn verify_release_tag(root: &Path, revision: &str, crate_version: &str) -> TestResult {
+    if git_text(root, &["cat-file", "-t", revision])?.trim() != "tag" {
+        return Err(format!("{revision} must be an annotated tag").into());
+    }
+    let cargo = git_text(
+        root,
+        &["show", &format!("{revision}:programs/rust/Cargo.toml")],
+    )?;
+    let tagged_version = workspace_version(&cargo)?;
+    if tagged_version != crate_version {
+        return Err(format!(
+            "{revision} workspace version {tagged_version} must equal {crate_version}"
+        )
+        .into());
+    }
+    Ok(())
+}
+
 fn verify_cited_paths_in_revision(
     root: &Path,
     revision: &str,
@@ -800,7 +833,9 @@ fn validate_zenodo_supplement_and_cited_paths(
 
     verify_cited_paths_on_disk(root, &cited_paths)?;
     if git_tag_exists(root, &supplement_tag)? {
-        verify_cited_paths_in_revision(root, &format!("refs/tags/{supplement_tag}"), &cited_paths)?;
+        let revision = format!("refs/tags/{supplement_tag}");
+        verify_release_tag(root, &revision, crate_version)?;
+        verify_cited_paths_in_revision(root, &revision, &cited_paths)?;
     } else if !is_prerelease {
         // Untracked files must not satisfy the pre-tag release check (VCS-011).
         verify_cited_paths_in_revision(root, "HEAD", &cited_paths)?;
@@ -864,6 +899,117 @@ fn release_version_is_uniform_across_workspace_lock_policy_and_zenodo() -> TestR
     assert!(
         paper_readme.contains(&expected_readme_binding),
         "paper/README.md must bind backtest-manifest.json to pinned v2.1.0 prefix {manifest_prefix}"
+    );
+    reference_run(crate_version)?.verify_printed_seals("paper/README.md", &paper_readme)
+}
+
+#[test]
+fn assessed_paper_readme_and_each_missing_active_digest_fail() -> TestResult {
+    let path = "paper/README.md";
+    let old = git_text(&repo_root(), &["show", "5402649:paper/README.md"])?;
+    let alpha = reference_run("2.2.0-alpha.1")?;
+    assert!(alpha.verify_printed_seals(path, &old).is_err());
+    let active = reference_run(env!("CARGO_PKG_VERSION"))?;
+    let text = read_repo_text(path)?;
+    for prefix in active.printed_digests() {
+        let altered = text.replace(prefix, "deadbeef0000");
+        assert!(active.verify_printed_seals(path, &altered).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn lightweight_and_wrong_version_annotated_tags_fail() -> TestResult {
+    let guard = TempDirGuard::create_exclusive("powsec-release-tags")?;
+    let root = &guard.0;
+    let status = Command::new("git")
+        .args(["clone", "--quiet", "--shared", "--bare", "--no-tags"])
+        .arg(repo_root())
+        .arg(root)
+        .status()?;
+    assert!(status.success());
+    let revision = "refs/tags/v2.2.0";
+    git_text(root, &["update-ref", revision, "5402649"])?;
+    let err = verify_release_tag(root, revision, "2.2.0").unwrap_err();
+    assert!(err.to_string().contains("annotated tag"), "{err}");
+    git_text(
+        root,
+        &[
+            "-c",
+            "user.name=Release Test",
+            "-c",
+            "user.email=test@example.org",
+            "tag",
+            "--no-sign",
+            "-f",
+            "-a",
+            "v2.2.0",
+            "-m",
+            "Test release",
+            "5402649",
+        ],
+    )?;
+    let err = verify_release_tag(root, revision, "2.2.0").unwrap_err();
+    assert!(
+        err.to_string().contains("workspace version 2.2.0-alpha.1"),
+        "{err}"
+    );
+    Ok(())
+}
+
+// Write directly to stderr so a passing test cannot hide a skipped check in captured output.
+fn skipped(check: &str, reason: &str) -> TestResult {
+    writeln!(std::io::stderr().lock(), "SKIPPED {check}: {reason}")?;
+    Ok(())
+}
+
+#[test]
+fn release_pdf_shows_active_backtest_seals() -> TestResult {
+    let version = env!("CARGO_PKG_VERSION");
+    if version.contains('-') {
+        return skipped("release PDF backtest seals", "prerelease workspace");
+    }
+    let path = "paper/paper.pdf";
+    let output = match Command::new("pdftotext")
+        .arg("-layout")
+        .arg(repo_root().join(path))
+        .arg("-")
+        .output()
+    {
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            if std::env::var("GITHUB_ACTIONS").as_deref() == Ok("true") {
+                return skipped(
+                    "release PDF backtest seals",
+                    "pdftotext unavailable on hosted runner",
+                );
+            }
+            return Err(missing("pdftotext for release PDF backtest seals"));
+        }
+        result => result?,
+    };
+    if !output.status.success() {
+        return Err(format!("pdftotext: {}", String::from_utf8_lossy(&output.stderr)).into());
+    }
+    reference_run(version)?.verify_printed_seals(path, &String::from_utf8(output.stdout)?)
+}
+
+#[test]
+fn release_pdf_rejects_alpha_seals_but_allows_stored_alpha_versions() -> TestResult {
+    let release = reference_run("2.2.0")?;
+    let alpha = reference_run("2.2.0-alpha.1")?;
+    let text = |run: ReferenceRun| {
+        format!(
+            "Round 14: 2.2.0-alpha.1\nBacktest: {} {} {}",
+            run.version,
+            run.prefixes().join(" "),
+            &run.manifest[..12]
+        )
+    };
+    release.verify_printed_seals("paper/paper.pdf", &text(release))?;
+    assert!(
+        release
+            .verify_printed_seals("paper/paper.pdf", &text(alpha))
+            .is_err()
     );
     Ok(())
 }
@@ -1064,7 +1210,10 @@ fn unknown_versions_and_wrong_artifact_seals_are_rejected() -> TestResult {
 #[test]
 fn consistent_but_false_attribution_still_fails_fresh_replay() -> TestResult {
     if powsec_core::crate_target_triple() != REFERENCE_TARGET {
-        return Ok(());
+        return skipped(
+            "fresh backtest seal check for false attribution",
+            REFERENCE_TARGET,
+        );
     }
     let baseline = reference_run(PINNED_V210_VERSION)?;
     let active = reference_run(env!("CARGO_PKG_VERSION"))?;
@@ -1137,6 +1286,17 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
     let baseline = reference_run(PINNED_V210_VERSION)?;
     let active = reference_run(crate_version)?;
     active.verify_reports(&manifest)?;
+    if target_triple == REFERENCE_TARGET {
+        assert_eq!(
+            sha256_hex(&fs::read(out_dir.join("backtest-manifest.json"))?),
+            active.manifest
+        );
+    } else {
+        skipped(
+            "fresh backtest report seals, manifest and SVG comparison",
+            REFERENCE_TARGET,
+        )?;
+    }
     let frozen = fs::read(fig_path("inputs/backtest-manifest.json"))?;
     assert_eq!(sha256_hex(&frozen), baseline.manifest);
     baseline.verify_reports(parse_wire_json_bytes(&frozen, 32)?.as_object()?)?;

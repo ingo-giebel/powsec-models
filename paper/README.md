@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.20.0"
+version: "0.20.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -53,7 +53,11 @@ From the repository root, with the matching `powsec-cli` on `PATH`, run the foll
 powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest
 ```
 
-The [policy](../configuration/backtest-policy.json) selects the ex-ante scenario, `256` hindcast paths, and `64` paths per coalition. On `v2.1.0` (`aarch64-apple-darwin`), all `11` artifacts match `backtest-manifest.json` (`d93d43a90491…`), including the frozen scorecard (`a8cd8c00ce5d`) and early-warning (`0e0e9e54b7d6`) report seals. On the active `2.2.0-alpha.1` tree, all-links-on hindcast, scorecard (`a8cd8c00ce5d` on `v2.1.0`), and early-warning (`0e0e9e54b7d6` on `v2.1.0`) numerical CSV outputs and `fig1-hindcast-trajectories.svg` remain byte-identical, while the remediated switched-off ablation counterfactuals (`D-01`/`D-02`) produce `engine-ablation-shapley.json` seal `a2d01af3656e` and an updated `backtest-manifest.json` digest (`550473de69b8…`) because `crate_version` (`2.2.0-alpha.1`) and `engine_ablation_sha256` changed. Compare the committed four SVGs with the [figure digests](figures/README.md). Because `report_seals` and the provenance footers in `fig2`--`fig4.svg` hash `target_triple` alongside `crate_version`, replays on other platforms (such as `x86_64-unknown-linux-gnu`) should verify numerical outputs against the four seal-free CSV artifacts and `fig1-hindcast-trajectories.svg`. The released `v2.0.0` binary predates this command.
+The [policy](../configuration/backtest-policy.json) selects the ex-ante scenario, `256` hindcast paths, and `64` paths per coalition. On `v2.1.0` (`aarch64-apple-darwin`), all `11` artifacts match `backtest-manifest.json` (`d93d43a90491…`), including the frozen scorecard (`a8cd8c00ce5d`) and early-warning (`0e0e9e54b7d6`) report seals.
+
+On the active `2.2.0-alpha.1` tree, the all-links-on hindcast, scorecard, and early-warning numerical CSV outputs and `fig1-hindcast-trajectories.svg` remain byte-identical. The corrected switched-off counterfactuals change `engine-ablation-shapley.json` and its CSV file. The program version (`crate_version`) enters every report seal, so the seals of the scorecard, attribution, and early-warning reports are `d229702778bd`, `a2d01af3656e`, and `8d8a08847cd4`, and the `backtest-manifest.json` digest is `1779586dd68a…`.
+
+A report seal is the `report_sha256` field inside the JSON report, not a hash of the report file. The manifest digest is the SHA-256 of the `backtest-manifest.json` file. Compare the committed four SVGs with the [figure digests](figures/README.md). Because `report_seals` and the provenance footers in `fig2`--`fig4.svg` hash `target_triple` alongside `crate_version`, replays on other platforms (such as `x86_64-unknown-linux-gnu`) should verify numerical outputs against the four seal-free CSV artifacts and `fig1-hindcast-trajectories.svg`. The released `v2.0.0` binary predates this command.
 
 ## 3. Build
 

@@ -2,17 +2,32 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+breaking: false
+```
+
+Tests the retarget interval and lock-in threshold schema bounds. Checks the active paper README and release PDF against the three report seals and manifest digest, removes the obsolete TeX exception and verifies tag annotation and tagged workspace version. Adds negative cases for stale texts and incorrect tags and reports skipped comparisons.
 
 ## CHG-20261228-002
 

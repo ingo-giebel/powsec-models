@@ -2386,7 +2386,13 @@ fn backtest_schema_bounds_reject_single_field_violations_at_load_time()
         }
         Ok(())
     };
+    check(
+        "bip110_lock_in_threshold_blocks",
+        "52561",
+        Some("exceeds maximum 52560"),
+    )?;
     for (field, min, max) in [
+        ("retarget_interval_blocks", 2, 100_000),
         ("default_hindcast_paths", 1, 100_000),
         ("default_ablation_paths", 1, 100_000),
         ("exit_cascade_window_days", 1, 366),
