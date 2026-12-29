@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.1"
+version: "0.19.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ scope:
 breaking: false
 ```
 
-Tightens `scorecard.legacy_cascade_conservation_abs_tol` in `configuration/backtest-policy.schema.json` from inclusive `maximum: 1.0` to `exclusiveMaximum: 1.0` so schema validation matches the runtime requirement `[0, 1)`.
+Tightens `scorecard.legacy_cascade_conservation_abs_tol` in `configuration/backtest-policy.schema.json` from inclusive `maximum: 1.0` to `exclusiveMaximum: 1.0` (narrowing the schema interval to `(0, 1)`) so the strict `< 1.0` upper bound matches the runtime check.
 
 ## CHG-20261229-001
 

@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.2"
+version: "0.19.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ scope:
 breaking: false
 ```
 
-Prints `SKIPPED release tag annotation and tagged version: refs/tags/v<version> is absent` to `stderr` when a final workspace version has no annotated `refs/tags/v<version>` tag yet, and adds regression tests covering absent and misnamed tags (`v2.2`, `2.2.0`) as well as strict `< 1.0` `legacy_cascade_conservation_abs_tol` schema validation.
+Prints `SKIPPED release tag annotation and tagged version: refs/tags/v<version> is absent` to `stderr` when a final workspace version has no `refs/tags/v<version>` tag reference yet (whereas a same-name lightweight tag still fails annotation verification), and adds regression tests covering absent and misnamed tags (`v2.2`, `2.2.0`) as well as strict `< 1.0` `legacy_cascade_conservation_abs_tol` schema validation.
 
 ## CHG-20261229-002
 
