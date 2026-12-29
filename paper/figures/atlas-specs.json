@@ -9933,24 +9933,25 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6793083573487058,
         "bars": [
           {
             "label": "path",
-            "val": 0.612,
+            "val": 0.6123502377029106,
             "max": 1.0
           },
           {
             "label": "end value",
-            "val": 0.795,
+            "val": 0.7951241065074838,
             "max": 1.0
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6793083573487058,
             "max": 1.0
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$0.61m",
@@ -9966,7 +9967,7 @@
         "foot": "Same network, 5 runs, two training goals"
       },
       "mechanism_note": "The same network learns whether an asset reaches its gain before its loss limit within a year, not where it ends. The largest fall became smaller, but so did the final wealth.",
-      "verdict_note": "Verdict: path-trained AUC 0.547 vs. 0.510 and max fall −59% vs. −66%, but only $0.61m.",
+      "verdict_note": "0–5d means: path $612,350, end value $795,124, Bitcoin $679,308. AUC 0.547 vs. 0.510; largest fall −59% vs. −66%.",
       "badge_label": "FIXED TOPOLOGY",
       "panel_b_evidence_class": "schematic"
     },
@@ -10017,29 +10018,30 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6180464563307851,
         "bars": [
           {
             "label": "network",
-            "val": 0.632,
+            "val": 0.6322806163927158,
             "max": 1.3
           },
           {
             "label": "linear",
-            "val": 1.022,
+            "val": 1.0218369218452927,
             "max": 1.3
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6180464563307851,
             "max": 1.3
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$0.63m",
           "sub": "no delay: $0.65m",
-          "good": false
+          "good": true
         },
         "kpi2": {
           "label": "LARGEST FALL",
@@ -10047,10 +10049,10 @@
           "sub": "Bitcoin −77%",
           "good": true
         },
-        "foot": "Linear: ridge regression, 28 indicators"
+        "foot": "0–5d means: network $632,281\nBitcoin $618,046, linear $1,021,837"
       },
-      "mechanism_note": "Each of the 36 units stands for a typical market day, and neighbors learn together until the sheet covers the data. A linear readout turns the closest units into weights. Chosen before 2020, it ended below Bitcoin.",
-      "verdict_note": "Verdict: $0.63m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0683; stayed below Bitcoin.",
+      "mechanism_note": "The 36 units learn typical market days together. A linear readout turns the closest units into weights. Over delays of 0–5 days, Kohonen averaged more than held Bitcoin but less than Bitcoin with no delay ($679,308).",
+      "verdict_note": "Verdict: $0.63m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0683; above Bitcoin on the 0–5d mean.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10105,24 +10107,25 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6180464563307851,
         "bars": [
           {
             "label": "network",
-            "val": 0.582,
+            "val": 0.5820327341951412,
             "max": 1.3
           },
           {
             "label": "linear",
-            "val": 1.022,
+            "val": 1.0218369218452927,
             "max": 1.3
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6180464563307851,
             "max": 1.3
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$0.58m",
@@ -10135,10 +10138,10 @@
           "sub": "Bitcoin −77%",
           "good": true
         },
-        "foot": "Linear: ridge regression, 28 indicators"
+        "foot": "0–5d means: network $582,033\nBitcoin $618,046, linear $1,021,837"
       },
       "mechanism_note": "The graph starts with four units. Every 60 steps a new one appears where the error is largest, and links that go unused for too long vanish. In every run it grew to its limit of 24 units.",
-      "verdict_note": "Verdict: $0.58m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0683; stayed below Bitcoin.",
+      "verdict_note": "Verdict: $0.58m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0683; below Bitcoin on the 0–5d mean.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10193,24 +10196,25 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6180464563307851,
         "bars": [
           {
             "label": "network",
-            "val": 1.111,
+            "val": 1.1111244594994238,
             "max": 1.3
           },
           {
             "label": "linear",
-            "val": 1.022,
+            "val": 1.0218369218452927,
             "max": 1.3
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6180464563307851,
             "max": 1.3
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$1.11m",
@@ -10223,7 +10227,7 @@
           "sub": "Bitcoin −77%",
           "good": true
         },
-        "foot": "Linear: ridge regression, 28 indicators"
+        "foot": "0–5d means: network $1,111,124\nBitcoin $618,046, linear $1,021,837"
       },
       "mechanism_note": "Slow weights are refitted once a year. A second, fast matrix strengthens recent patterns every day and fades by 8% a day. The static twin without the fast matrix was not measurably worse.",
       "verdict_note": "Verdict: $1.11m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0041; failed coin panels.",
@@ -10351,24 +10355,25 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6180464563307851,
         "bars": [
           {
             "label": "network",
-            "val": 1.033,
+            "val": 1.0334776551332292,
             "max": 1.3
           },
           {
             "label": "linear",
-            "val": 1.022,
+            "val": 1.0218369218452927,
             "max": 1.3
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6180464563307851,
             "max": 1.3
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$1.03m",
@@ -10381,7 +10386,7 @@
           "sub": "Bitcoin −77%",
           "good": true
         },
-        "foot": "Linear: ridge regression, 28 indicators"
+        "foot": "0–5d means: network $1,033,478\nBitcoin $618,046, linear $1,021,837"
       },
       "mechanism_note": "Units with unstable gradients split in two, and weak links are cut. The network grows from 12 to about 18 units at every refit. The static twin, which never changes, was not measurably worse.",
       "verdict_note": "Verdict: $1.03m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0555; failed coin panels.",
@@ -10463,24 +10468,25 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6180464563307851,
         "bars": [
           {
             "label": "network",
-            "val": 1.037,
+            "val": 1.0365669446275123,
             "max": 1.3
           },
           {
             "label": "linear",
-            "val": 1.022,
+            "val": 1.0218369218452927,
             "max": 1.3
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6180464563307851,
             "max": 1.3
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$1.04m",
@@ -10493,7 +10499,7 @@
           "sub": "Bitcoin −77%",
           "good": true
         },
-        "foot": "Linear: ridge regression, 28 indicators"
+        "foot": "0–5d means: network $1,036,567\nBitcoin $618,046, linear $1,021,837"
       },
       "mechanism_note": "Each unit learns its own mix of five activation shapes. The planned rewiring of links never started in the registered run because of a defect in the program. An asterisk marks the repaired run.",
       "verdict_note": "Verdict: $1.04m; Bitcoin $0.68m (lag 0), ridge $1.02m. *Repaired $1.06m, Holm p=0.0146; failed coin panels.",
@@ -10563,24 +10569,25 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6180464563307851,
         "bars": [
           {
             "label": "network",
-            "val": 0.862,
+            "val": 0.8624979550940893,
             "max": 1.3
           },
           {
             "label": "linear",
-            "val": 1.022,
+            "val": 1.0218369218452927,
             "max": 1.3
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6180464563307851,
             "max": 1.3
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$0.86m",
@@ -10593,7 +10600,7 @@
           "sub": "Bitcoin −77%",
           "good": true
         },
-        "foot": "Linear: ridge regression, 28 indicators"
+        "foot": "0–5d means: network $862,498\nBitcoin $618,046, linear $1,021,837"
       },
       "mechanism_note": "A router sends each day to its two best specialists. Busy specialists split and idle ones are removed. The static twin with three fixed specialists was not measurably worse.",
       "verdict_note": "Verdict: $0.86m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.0140; failed coin panels.",
@@ -10657,24 +10664,25 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6180464563307851,
         "bars": [
           {
             "label": "network",
-            "val": 0.199,
+            "val": 0.19904301741367633,
             "max": 1.3
           },
           {
             "label": "linear",
-            "val": 1.022,
+            "val": 1.0218369218452927,
             "max": 1.3
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6180464563307851,
             "max": 1.3
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$0.20m",
@@ -10687,10 +10695,10 @@
           "sub": "Bitcoin −77%",
           "good": true
         },
-        "foot": "Linear: ridge regression, 28 indicators"
+        "foot": "0–5d means: network $199,043\nBitcoin $618,046, linear $1,021,837"
       },
       "mechanism_note": "Evolution starts from 18 random links and may add units and loops. The signals settle for four ticks before each decision. On average less than one link per network ran backward.",
-      "verdict_note": "Verdict: $0.20m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.8576; stayed below Bitcoin.",
+      "verdict_note": "Verdict: $0.20m; Bitcoin $0.68m (lag 0), ridge $1.02m. Holm p=0.8576; failed coin panels.",
       "badge_label": "SELF-MODIFYING",
       "panel_b_evidence_class": "measured"
     },
@@ -10744,24 +10752,25 @@
       "metrics": {
         "chart": "named_bars",
         "axis_note": "End value, mean of 0–5 days delay",
-        "ref": 0.679,
+        "ref": 0.6180464563307851,
         "bars": [
           {
             "label": "network",
-            "val": 1.078,
+            "val": 1.0782890954074487,
             "max": 1.3
           },
           {
             "label": "linear",
-            "val": 1.022,
+            "val": 1.0218369218452927,
             "max": 1.3
           },
           {
             "label": "Bitcoin",
-            "val": 0.679,
+            "val": 0.6180464563307851,
             "max": 1.3
           }
         ],
+        "capstyle": "butt",
         "kpi1": {
           "label": "END VALUE",
           "val": "$1.08m",
@@ -10774,7 +10783,7 @@
           "sub": "Bitcoin −77%",
           "good": false
         },
-        "foot": "Linear: ridge regression, 28 indicators"
+        "foot": "0–5d means: network $1,078,289\nBitcoin $618,046, linear $1,021,837"
       },
       "mechanism_note": "Three sparse convolutions read 63 days. Every cycle the weakest links are cut and as many reappear at random places. This companion was not one of the seven main tests.",
       "verdict_note": "Verdict: $1.08m; Bitcoin $0.68m (lag 0), ridge $1.02m. Trades 25.5×/yr.",

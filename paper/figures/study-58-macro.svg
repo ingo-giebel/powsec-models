@@ -46,12 +46,12 @@ z
    </g>
    <g id="line2d_1">
     <path d="M 94.548621 286.399112
-L 94.548621 15.686865
+L 94.548621 37.343845
 " clip-path="url(#p43b2bfd2c9)" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #163045; stroke-width: 0.9"/>
    </g>
    <g id="line2d_2">
     <path d="M 188.193957 286.399112
-L 188.193957 15.686865
+L 188.193957 37.343845
 " clip-path="url(#p43b2bfd2c9)" style="fill: none; stroke-dasharray: 0.9,1.485; stroke-dashoffset: 0; stroke: #0069a6; stroke-width: 0.9"/>
    </g>
    <g id="matplotlib.axis_1">
@@ -3135,7 +3135,7 @@ z
    </g>
    <g id="text_48">
     <!-- Bred Price -->
-    <g style="fill: #007564" transform="translate(406.747829 145.684179) scale(0.07 -0.07)">
+    <g style="fill: #007564" transform="translate(420.288799 154.846747) scale(0.07 -0.07)">
      <defs>
       <path id="DejaVuSans-25" d="M 1259 2228
 L 1259 519
@@ -3182,7 +3182,7 @@ z
      <use xlink:href="#DejaVuSans-48" transform="translate(446.734375 0)"/>
     </g>
     <!-- (−50.6%, 1.92) -->
-    <g style="fill: #007564" transform="translate(388.72611 154.085546) scale(0.07 -0.07)">
+    <g style="fill: #007564" transform="translate(402.26708 163.248114) scale(0.07 -0.07)">
      <use xlink:href="#DejaVuSans-b"/>
      <use xlink:href="#DejaVuSans-c9c" transform="translate(39.015625 0)"/>
      <use xlink:href="#DejaVuSans-18" transform="translate(122.8125 0)"/>

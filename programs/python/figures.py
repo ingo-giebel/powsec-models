@@ -2547,8 +2547,9 @@ def joint(s):
         low.plot(x, 0.68, "s", color=looks[asset], ms=6, clip_on=False)
         low.text(x + timedelta(days=40), 0.68, word, size=8, va="center")
     for day, name in [(date(2020, 3, 12), "crash"), (date(2022, 6, 13), "crash")]:
-        for b in (top, low):
-            b.axvline(day, color=RED, lw=0.8, ls=":")
+        top.axvline(day, color=RED, lw=0.8, ls=":")
+        # Stop just above the first holdings row, below the legend.
+        low.axvline(day, ymax=0.84, color=RED, lw=0.8, ls=":")
         top.text(day + timedelta(days=20), 1.05e5, name, size=8, color=RED, va="center")
     top.set_xlim(first, last)
     top.set_ylim(4.3e3, 1.5e5)
@@ -2747,12 +2748,13 @@ def survivors(s):
         ),
         ("Best coin,\nall coins", fair["Best coin, all coins"]["later"][0], RED),
     ]
+    start = 5  # log10 of the $100,000 starting portfolio
     for i, (_, value, color) in enumerate(rows):
         b.barh(-i, np.log10(value) - 1, 0.62, left=1, color=color)
         word = f"${value:,.0f}" if value < 1e5 else amount(value)
         inside = value > 1e6
         b.text(
-            np.log10(value) + (-0.12 if inside else 0.12),
+            start - 0.2 if inside else np.log10(value) + 0.12,
             -i,
             word,
             size=8,
@@ -2761,8 +2763,8 @@ def survivors(s):
             color="white" if inside else INK,
             weight="bold",
         )
-    b.axvline(5, color=INK, lw=1, ls="--")
-    b.text(5.05, 0.62, "start", size=8, va="center")
+    b.axvline(start, color=INK, lw=1, ls="--")
+    b.text(start + 0.12, 0.62, "start", size=8, va="center")
     b.set_yticks([-i for i in range(5)], [r[0] for r in rows], size=8)
     b.set_xlim(1, 7.6)
     b.set_ylim(-4.5, 0.95)
@@ -3297,7 +3299,7 @@ def learning(s):
         )
     for x0, y0, u0, v0, t, dx in [
         (42, 72, 25, 58, "no", -7),
-        (60, 72, 76, 58, "yes", 6),
+        (60, 72, 76, 58, "yes", 9),
         (15, 38, 11, 24, "yes", -8),
         (31, 38, 37, 24, "no", 6),
     ]:
@@ -3495,7 +3497,7 @@ def honesty(s):
     c.bar(x, q[:, 2] - q[:, 0], 0.55, bottom=q[:, 0], color="#d9c9e6")
     c.plot(x, q[:, 1], "_", color=PURPLE, ms=17, mew=2.5)
     c.axhline(0, color=INK, lw=1, ls="--")
-    c.text(5.45, -0.33, "holding bitcoin", size=8, ha="right")
+    c.text(5.45, -0.55, "holding bitcoin", size=8, ha="right")
     c.set_xticks(x, n)
     c.set_yticks([-2, 0, 2], ["1/4", "equal", "4 times"])
     c.set_xlabel("Number of random strategies tried", size=8.5)
@@ -4104,8 +4106,8 @@ def macro(s):
             va="center",
             ha="right",
         )
-    a.axvline(0.5, color=INK, lw=0.9, ls="--", zorder=0)
-    a.axvline(sw["auc"], color=BLUE, lw=0.9, ls=":", zorder=0)
+    a.axvline(0.5, ymax=0.92, color=INK, lw=0.9, ls="--", zorder=0)
+    a.axvline(sw["auc"], ymax=0.92, color=BLUE, lw=0.9, ls=":", zorder=0)
     a.text(0.504, -0.58, "chance", size=7.2, color=INK, va="center")
     a.set_yticks(spots, [labels["SWING"], *[labels[k] for k in archs]])
     for tick, name in zip(a.get_yticklabels(), ["SWING", *archs], strict=True):
@@ -4187,7 +4189,7 @@ def macro(s):
     )
     pts = [
         ("EVOLUTION JOINT", "s", RED, RED, 6.8, (-2.0, 0.012), "right", "bottom"),
-        ("EVOLUTION PRICE", "o", TEAL, TEAL, 5.8, (-0.35, -0.012), "right", "top"),
+        ("EVOLUTION PRICE", "o", TEAL, TEAL, 5.8, (1.1, -0.023), "right", "top"),
         ("EVOLUTION MACRO", "^", GRAY, GRAY, 5.4, (0.55, -0.005), "left", "top"),
         ("SWING", "o", BLUE, BLUE, 5.2, (0.45, -0.002), "left", "center"),
         (

@@ -2,17 +2,31 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.38.0"
+version: "0.39.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Keeps crash lines below the holdings legend on `study-40` and clears reference lines and arrows from labels on `study-43`, `study-50`, `study-52` and `study-58`. Adds SVG tests for line and box clearances across the study plates, numerical accuracy of the delay axes, and agreement of the comparison bars, reference lines and footers with the Round 18 and 19 delay means.
 
 ## CHG-20261228-003
 

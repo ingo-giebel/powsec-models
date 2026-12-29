@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.35.0"
+version: "0.36.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Regenerates the SVG and PDF pairs for `study-40`, `study-43`, `study-50`, `study-52` and `study-58` with clear labels. Corrects the `$1.25m` tick on `study-100` and widens both router boxes on `study-120`. Uses each round’s 0–5 day means for every bar and the Bitcoin reference on `study-114` through `study-122`. Distinguishes the Kohonen result from holding Bitcoin without delay, updates the specifications and rebuilds the affected atlas plates and two-up reading copy.
 
 ## CHG-20261228-002
 

@@ -2202,6 +2202,22 @@ def cards_new(src, start) -> dict[str, Any]:
     }
 
 
+def delay_bars(
+    values: dict[str, float], bitcoin: float, limit: float
+) -> dict[str, Any]:
+    """Use the same unrounded delay mean for the Bitcoin bar and its reference."""
+    return {
+        "chart": "named_bars",
+        "axis_note": "End value, mean of 0–5 days delay",
+        "ref": bitcoin / 1e6,
+        "bars": [
+            {"label": label, "val": value / 1e6, "max": limit}
+            for label, value in (values | {"Bitcoin": bitcoin}).items()
+        ],
+        "capstyle": "butt",
+    }
+
+
 def metrics_for(rd: str, key: str, src: dict[str, Any]) -> tuple[dict[str, Any], str]:
     """Panel (c) and the verdict line. All numbers come from the archived results."""
     kpi = lambda label, val, sub, good: {
@@ -2211,7 +2227,6 @@ def metrics_for(rd: str, key: str, src: dict[str, Any]) -> tuple[dict[str, Any],
         "good": bool(good),
     }
     rhythm = src["comb8"]["RHYTHM"]
-    btc = src["test19"]["strategies"]["Always Bitcoin"]["final"]
 
     if rd == "5":
         model = "C2" if key == "arch-ens" else key
@@ -2343,6 +2358,7 @@ def metrics_for(rd: str, key: str, src: dict[str, Any]) -> tuple[dict[str, Any],
             + tail,
         )
     if rd == "17":
+        btc = src["test17"]["strategies"]["Always Bitcoin"]["mean_later"]
         row = src["test17"]["strategies"][key]
         p = row["holm_family_B"]["p_itself"]
         return (
@@ -2368,10 +2384,11 @@ def metrics_for(rd: str, key: str, src: dict[str, Any]) -> tuple[dict[str, Any],
             f"Verdict: {usd(row['mean_later'])} on average over delays of 0 to 5 days, holding Bitcoin {usd(btc)}. Timing test: p = {p:.2f} after correction.",
         )
     if rd == "19":
-        row = src["test19"]["strategies"][key]
-        ridge = src["test19"]["strategies"]["Static Ridge Policy Baseline"][
-            "mean_later"
-        ]
+        strategies = src["test19"]["strategies"]
+        row = strategies[key]
+        btc = strategies["Always Bitcoin"]["mean_later"]
+        btc_lag0 = strategies["Always Bitcoin"]["final"]
+        ridge = strategies["Static Ridge Policy Baseline"]["mean_later"]
         if key == "MORPHACT_BASIS_POLICY":
             repaired = src["corr19"]["verdict"]["primary_family"][key]
             tail = f"*Repaired {usd(repaired['mean_later_usd'])}, Holm p={repaired['p_itself_holm']:.4f}; failed coin panels."
@@ -2379,25 +2396,18 @@ def metrics_for(rd: str, key: str, src: dict[str, Any]) -> tuple[dict[str, Any],
             tail = f"Trades {row['ann_turnover']:.1f}×/yr."
         else:
             p = row["holm_primary_family"]["p_itself_holm"]
+            passed = src["test19"]["verdicts"]["primary_family"][key][
+                "external_panels_passing"
+            ]
+            comparison = "above" if row["mean_later"] > btc else "below"
             tail = f"Holm p={p:.4f}; " + (
-                "failed coin panels."
-                if row["mean_later"] > btc
-                else "stayed below Bitcoin."
+                f"{comparison} Bitcoin on the 0–5d mean."
+                if passed
+                else "failed coin panels."
             )
         return (
             {
-                "chart": "named_bars",
-                "axis_note": "End value, mean of 0–5 days delay",
-                "ref": round(btc / 1e6, 3),
-                "bars": [
-                    {
-                        "label": "network",
-                        "val": round(row["mean_later"] / 1e6, 3),
-                        "max": 1.3,
-                    },
-                    {"label": "linear", "val": round(ridge / 1e6, 3), "max": 1.3},
-                    {"label": "Bitcoin", "val": round(btc / 1e6, 3), "max": 1.3},
-                ],
+                **delay_bars({"network": row["mean_later"], "linear": ridge}, btc, 1.3),
                 "kpi1": kpi(
                     "END VALUE",
                     usd(row["mean_later"]),
@@ -2410,9 +2420,12 @@ def metrics_for(rd: str, key: str, src: dict[str, Any]) -> tuple[dict[str, Any],
                     "Bitcoin −77%",
                     row["max_dd"] > -0.55,
                 ),
-                "foot": "Linear: ridge regression, 28 indicators",
+                "foot": (
+                    f"0–5d means: network ${row['mean_later']:,.0f}\n"
+                    f"Bitcoin ${btc:,.0f}, linear ${ridge:,.0f}"
+                ),
             },
-            f"Verdict: {usd(row['mean_later'])}; Bitcoin {usd(btc)} (lag 0), ridge {usd(ridge)}. {tail}",
+            f"Verdict: {usd(row['mean_later'])}; Bitcoin {usd(btc_lag0)} (lag 0), ridge {usd(ridge)}. {tail}",
         )
     if key == "BUBBLE_R9":
         new = src["eval9"]["new"]
@@ -2536,6 +2549,7 @@ def metrics_for(rd: str, key: str, src: dict[str, Any]) -> tuple[dict[str, Any],
         )
     hold = src["test18"]["models_holdout"]
     if key == "HORIZON_END_R18":
+        btc = hold["BUY_HOLD_BTC"]["portfolio"]["final"]
         net, ridge = hold["STATEFUL_HYSTERESIS_NET"], hold["RIDGE_RELATIVE_MATCHED_WH"]
         a, r = (
             float(net["forecast"]["mean_pairwise_auc"]),
@@ -2573,23 +2587,17 @@ def metrics_for(rd: str, key: str, src: dict[str, Any]) -> tuple[dict[str, Any],
     )
     fp, fe = float(path["lag0"]["max_dd"]), float(end["lag0"]["max_dd"])
     vp, ve = float(path["mean_0_5d_final"]), float(end["mean_0_5d_final"])
+    btc = hold["BUY_HOLD_BTC"]["portfolio"]["mean_0_5d_final"]
     return (
         {
-            "chart": "named_bars",
-            "axis_note": "End value, mean of 0–5 days delay",
-            "ref": round(btc / 1e6, 3),
-            "bars": [
-                {"label": "path", "val": round(vp / 1e6, 3), "max": 1.0},
-                {"label": "end value", "val": round(ve / 1e6, 3), "max": 1.0},
-                {"label": "Bitcoin", "val": round(btc / 1e6, 3), "max": 1.0},
-            ],
+            **delay_bars({"path": vp, "end value": ve}, btc, 1.0),
             "kpi1": kpi("END VALUE", usd(vp), f"other goal {usd(ve)}", vp > btc),
             "kpi2": kpi(
                 "LARGEST FALL", pct(fp, 0), f"other goal {pct(fe, 0)}", fp > fe
             ),
             "foot": "Same network, 5 runs, two training goals",
         },
-        f"Verdict: path-trained AUC {ap:.3f} vs. {ae:.3f} and max fall {pct(fp, 0)} vs. {pct(fe, 0)}, but only {usd(vp)}.",
+        f"0–5d means: path ${vp:,.0f}, end value ${ve:,.0f}, Bitcoin ${btc:,.0f}. AUC {ap:.3f} vs. {ae:.3f}; largest fall {pct(fp, 0)} vs. {pct(fe, 0)}.",
     )
 
 
@@ -2677,7 +2685,14 @@ def build_specs(src: dict[str, Any], start: dict[str, Any]) -> list[dict[str, An
 def without_arrays(value: Any) -> Any:
     """Leave out the large arrays (keys with an underscore); they stay in `research/`."""
     if isinstance(value, dict):
-        return {k: without_arrays(v) for k, v in value.items() if not k.startswith("_")}
+        # Keep the dollar bars and reference line at their plotted precision.
+        # Rounding to five decimals in millions loses individual dollars.
+        exact = {"bars", "ref"} if value.get("chart") == "named_bars" else set()
+        return {
+            k: v if k in exact else without_arrays(v)
+            for k, v in value.items()
+            if not k.startswith("_")
+        }
     if isinstance(value, (list, tuple)):
         return [without_arrays(v) for v in value]
     if isinstance(value, float):
@@ -2763,6 +2778,7 @@ class PlateCanvas:
         ls: str = "-",
         alpha: float = 1.0,
         zorder: float = 2,
+        capstyle: str = "round",
     ) -> None:
         self.ax.plot(
             [x1, x2],
@@ -2771,7 +2787,7 @@ class PlateCanvas:
             linewidth=lw,
             linestyle=ls,
             alpha=alpha,
-            solid_capstyle="round",
+            solid_capstyle=capstyle,
             zorder=zorder,
         )
 
@@ -4148,15 +4164,16 @@ def draw_shapes(f: Frame, g: dict[str, Any]) -> None:
 def draw_modules(f: Frame, g: dict[str, Any]) -> None:
     c, y = f.c, 124.5
     x_in, x_r, x_m, x_o = f.x0 + 3, f.px + 37, f.px + 86, f.x1 - 5
+    half_width = 16
     for ya in _ys(6, 104, 145):
-        c.line(x_in, ya, x_r - 10, y, f.link, lw=0.7, alpha=0.7)
+        c.line(x_in, ya, x_r - half_width, y, f.link, lw=0.7, alpha=0.7)
         c.node(x_in, ya, r=2.4, fc=BLUE)
     for k, (state, ym) in enumerate(zip(g["states"], _ys(6, Y1 - 5, Y0 + 5))):
         on = state != "idle"
         ec = {"live": BLUE, "new": EMERALD, "some": EMERALD, "idle": MUTED}[state]
         if on:
             c.line(
-                x_r + 10,
+                x_r + half_width,
                 y,
                 x_m - 24,
                 ym,
@@ -4197,7 +4214,17 @@ def draw_modules(f: Frame, g: dict[str, Any]) -> None:
                 ec=WHITE if on else MUTED,
                 lw=0.4,
             )
-    f.box(x_r, y, 25, 25, "router\n2 of 6", PALE_PURPLE, PURPLE, PURPLE, size=6.6)
+    f.box(
+        x_r,
+        y,
+        2 * half_width,
+        25,
+        "router\n2 of 6",
+        PALE_PURPLE,
+        PURPLE,
+        PURPLE,
+        size=6.6,
+    )
     for yo in (y + 14, y, y - 14):
         c.node(x_o, yo, r=2.8, fc=TEAL)
     f.label(x_in + 3, "28", half=10)
@@ -4546,7 +4573,7 @@ def draw_test_panel(c: PlateCanvas, px: float, pw: float, m: dict[str, Any]) -> 
             yt = map_y(tv)
             c.line(plot_x0, yt, plot_x1, yt, BORDER_BLUE, lw=0.45, ls="-", zorder=1)
             c.line(plot_x0 - 2.5, yt, plot_x0, yt, GREY, lw=0.6)
-            lbl = f"${tv:.1f}m" if step >= 0.4 else f"${tv:.2f}m"
+            lbl = f"${tv:.2f}m"
             c.txt(
                 plot_x0 - 3.5,
                 yt,
@@ -4606,7 +4633,15 @@ def draw_test_panel(c: PlateCanvas, px: float, pw: float, m: dict[str, Any]) -> 
                 bounds=(px + 2, yb - 5.5, plot_x0 - 1, yb + 5.5),
             )
             col = (EMERALD if b["val"] >= ref else BLUE) if idx_b == 0 else MUTED
-            c.line(plot_x0, yb, map_x(b["val"]), yb, col, lw=5.2)
+            c.line(
+                plot_x0,
+                yb,
+                map_x(b["val"]),
+                yb,
+                col,
+                lw=5.2,
+                capstyle=m.get("capstyle", "round"),
+            )
 
     # KPI callout strip inside Panel (c): y in [66, 113]
     c.line(px + 3, 113, px + pw - 3, 113, BORDER_BLUE, lw=0.6)

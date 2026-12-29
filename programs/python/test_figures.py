@@ -4,17 +4,24 @@ import csv
 import hashlib
 import itertools
 import json
+import math
 import re
 import runpy
 import shutil
 import subprocess
 from datetime import date
+from functools import cache
 from xml.etree import ElementTree as ET
 
 import matplotlib as mpl
 import numpy as np
 import pytest
+from fontTools.misc.transform import Transform
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.svgLib.path import parse_path
+from matplotlib.path import Path as MplPath
 from matplotlib.text import Text
+from matplotlib.transforms import Bbox
 
 import figures as f
 import figures_coupled_nn as fc
@@ -153,6 +160,303 @@ def _line_intersects_text_box(ax, line, tb):
         ):
             return True
     return False
+
+
+@cache
+def _glyph_bounds(d):
+    pen = BoundsPen(None)
+    parse_path(d, pen)
+    return pen.bounds
+
+
+def _svg_transform(element):
+    # Matplotlib embeds glyphs as paths, positioned with nested transforms.
+    transform = Transform()
+    for op, args in re.findall(r"(\w+)\(([^)]+)\)", element.get("transform", "")):
+        params = list(map(float, args.split()))
+        if op == "rotate":
+            transform = transform.rotate(math.radians(params[0]))
+        elif op == "translate":
+            transform = transform.translate(*params)
+        else:
+            assert op == "scale"
+            transform = transform.scale(*params)
+    return transform
+
+
+def _svg_texts(root):
+    """One ink bounding box per printed line, including ticks and legends."""
+    glyphs = {p.get("id"): p for p in root.findall(".//{*}path[@id]")}
+    for g in root.findall(".//{*}g"):
+        if not g.get("id", "").startswith("text_"):
+            continue
+        for label, group in itertools.pairwise(g):
+            if label.tag != ET.Comment:
+                continue
+            points = []
+            t = _svg_transform(group)
+            for use in group.findall("{*}use"):
+                glyph = glyphs[use.get("{http://www.w3.org/1999/xlink}href")[1:]]
+                b = _glyph_bounds(glyph.get("d", ""))
+                if b:  # Spaces have no outline.
+                    tr = t.transform(_svg_transform(use)).transform(
+                        _svg_transform(glyph)
+                    )
+                    points.extend(
+                        tr.transformPoints(itertools.product(b[::2], b[1::2]))
+                    )
+            if points:
+                x, y = zip(*points)
+                yield (
+                    label.text.strip(),
+                    Bbox.from_extents(min(x), min(y), max(x), max(y)),
+                    group,
+                )
+
+
+def _svg_paths(root):
+    """Read Matplotlib strokes and patches, not the glyphs inside <defs>."""
+    for g in root.findall(".//{*}g"):
+        if not g.get("id", "").startswith(("line2d_", "patch_")):
+            continue
+        for el in g.findall("{*}path"):
+            d = el.get("d", "")
+            cmd = "".join(re.findall("[A-Zz]", d))
+            if cmd not in {"MQ", "MLL", "MLLz", "ML", "MLLLz", "MLQLQLQLQz", "MLLLLL"}:
+                continue
+            nums = map(float, re.findall(r"[-.0-9]+", d))
+            style = dict(p.split(": ") for p in el.get("style", "").split("; ") if p)
+            yield cmd, list(zip(nums, nums)), style, el
+
+
+def _read_svg(data):
+    return ET.fromstring(
+        data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+    )
+
+
+def _check_svg_clearance(root):
+    """Check visible arrows, references and container edges in SVG point units."""
+    order = {el: index for index, el in enumerate(root.iter())}
+    grids = {
+        p
+        for axis in root.findall(".//{*}g")
+        if axis.get("id", "").startswith("matplotlib.axis_")
+        for p in axis.findall(".//{*}path")
+    }
+    clips = {
+        c.get("id"): Bbox.from_bounds(
+            *(float(c[0].get(k)) for k in ("x", "y", "width", "height"))
+        )
+        for c in root.findall(".//{*}clipPath")
+    }
+    canvas = Bbox.from_bounds(*map(float, root.get("viewBox").split()))
+    labels = list(_svg_texts(root))
+    assert labels
+    lines, boxes = [], []
+    for cmd, xy, style, el in _svg_paths(root):
+        clip = clips.get(el.get("clip-path", "")[5:-1])
+        if cmd in ("MLLLz", "MLQLQLQLQz"):
+            box = MplPath(xy).get_extents()
+            # Axes backgrounds and full-width/height data spans are not label boxes.
+            if cmd == "MLLLz":
+                if clip is None and any(
+                    np.allclose(box.extents, frame.extents)
+                    for frame in [canvas, *clips.values()]
+                ):
+                    continue
+                if clip is not None and (
+                    box.width >= clip.width - 1e-5 or box.height >= clip.height - 1e-5
+                ):
+                    continue
+            boxes.append((box, style, el))
+        elif "stroke" in style and el not in grids:
+            # Quadratic arrow shafts, their heads, and solid or dashed reference
+            # lines. Oblique neural links and data series are not reference lines.
+            if cmd == "ML":
+                (x0, y0), (x1, y1) = xy
+                # Include long diagonals such as the ROC no-skill reference.
+                spans_plot = clip is not None and (
+                    abs(x1 - x0) > clip.width / 2 or abs(y1 - y0) > clip.height / 2
+                )
+                if x0 != x1 and y0 != y1 and not spans_plot:
+                    continue
+            elif cmd not in ("MQ", "MLL", "MLLz"):
+                continue
+            codes = (
+                [MplPath.MOVETO, MplPath.CURVE3, MplPath.CURVE3]
+                if cmd == "MQ"
+                else None
+            )
+            radius = float(style.get("stroke-width", 1)) / 2
+            lines.append((MplPath(xy, codes), el, clip, radius))
+
+    for label, ink, text in labels:
+        background = -1
+        for box, style, el in boxes:
+            if not box.overlaps(ink):
+                continue
+            if "stroke" not in style and not box.contains(
+                *ink.get_points().mean(axis=0)
+            ):
+                continue
+            horizontal = min(ink.x0 - box.x0, box.x1 - ink.x1)
+            vertical = min(ink.y0 - box.y0, box.y1 - ink.y1)
+            assert min(horizontal, vertical) > 0, (label, ink, box)
+            if label == "router":
+                assert horizontal > 2, (label, ink, box)
+            # A label backplate or framed legend drawn *after* a reference
+            # interrupts it. Bare labels always use the full geometric path.
+            if (
+                style.get("fill", "none") != "none"
+                and float(style.get("opacity", 1)) >= 0.8
+                and order[el] < order[text]
+            ):
+                background = max(background, order[el])
+        for path, el, clip, radius in lines:
+            if order[el] > background and (clip is None or clip.overlaps(ink)):
+                assert not path.intersects_bbox(ink.padded(radius), filled=False), (
+                    label,
+                    ink,
+                    path,
+                )
+
+
+def test_svg_line_and_box_clearances():
+    atlas = json.loads((f.PAPER / "atlas-specs.json").read_bytes())["plates"]
+    stems = [name for name, _ in f.all_plots() + list(fc.PLOTS)] + [
+        p["file_stem"] for p in atlas
+    ]
+    for name in stems:
+        try:
+            _check_svg_clearance(_read_svg((f.PAPER / f"{name}.svg").read_bytes()))
+        except AssertionError as exc:
+            raise AssertionError(f"{name}: {exc}") from exc
+
+
+def _check_delay_ticks(root, curve):
+    # Calibrate the ordinate from all six plotted values, independently of
+    # the tick generator, including the end ticks themselves.
+    paths = list(_svg_paths(root))
+    [points] = [
+        xy
+        for cmd, xy, style, _ in paths
+        if cmd == "MLLLLL" and style.get("stroke-width") == "1.5"
+    ]
+    y = [p[1] for p in points]
+    scale, offset = np.polyfit(y, curve, 1)
+    assert np.allclose(np.array(y) * scale + offset, curve, atol=1e-6)
+    grid = [
+        xy[0]
+        for cmd, xy, style, _ in paths
+        if cmd == "ML"
+        and style.get("stroke-width") == "0.45"
+        and xy[1][0] - xy[0][0] > 40
+        and xy[0][1] == xy[1][1]
+    ]
+    assert len(grid) == 3
+    texts = list(_svg_texts(root))
+    for spine, height in grid:
+        [printed] = [
+            float(label[1:-1])
+            for label, box, _ in texts
+            if re.fullmatch(r"\$\d+\.\d+m", label)
+            and spine - 6 < box.x1 < spine
+            and box.y0 < height < box.y1
+        ]
+        expected = height * scale + offset
+        assert abs(printed - expected) < 0.01, (printed, expected)
+
+
+def _delay_means(spec):
+    research = f.ROOT / "research"
+    if spec["round"] == "18":
+        folder = research / "round-18-horizons"
+        models = json.loads((folder / "test18.json").read_bytes())["models_holdout"]
+        goals = json.loads((folder / "ablation18.json").read_bytes())["axes"][
+            "target_and_rebalancing"
+        ]
+        return {
+            "path": goals["excursion__conviction_hysteresis"]["holdout_2020_2026"][
+                "mean_0_5d_final"
+            ],
+            "end value": goals["endpoint__conviction_hysteresis"]["holdout_2020_2026"][
+                "mean_0_5d_final"
+            ],
+            "Bitcoin": models["BUY_HOLD_BTC"]["portfolio"]["mean_0_5d_final"],
+        }
+    rows = json.loads((research / "round-19-selforg/test19.json").read_bytes())[
+        "strategies"
+    ]
+    return {
+        "network": rows[spec["key"]]["mean_later"],
+        "linear": rows["Static Ridge Policy Baseline"]["mean_later"],
+        "Bitcoin": rows["Always Bitcoin"]["mean_later"],
+    }
+
+
+def _check_delay_bars(root, spec):
+    values = _delay_means(spec)
+    metrics = spec["metrics"]
+    texts = list(_svg_texts(root))
+    assert any(label == "End value, mean of 0–5 days delay" for label, _, _ in texts)
+    # Panel (c) has an 84-point plotting width, beginning at x=366 pt.
+    per_point = metrics["bars"][0]["max"] * 1e6 / 84
+    measured, refs = {}, []
+    for cmd, xy, style, _ in _svg_paths(root):
+        if cmd != "ML":
+            continue
+        (x0, y0), (x1, y1) = xy
+        if style.get("stroke-width") == "5.2":
+            assert x0 == 366 and y0 == y1
+            [name] = [
+                label
+                for label, box, _ in texts
+                if label in values and 318 < box.x0 < x0 and box.y0 < y0 < box.y1
+            ]
+            assert name not in measured
+            measured[name] = (x1 - x0) * per_point
+        elif x0 == x1 and x0 >= 366 and "stroke-dasharray" in style:
+            refs.append((x0 - 366) * per_point)
+    # Six SVG decimal places resolve these scales to better than one cent.
+    assert measured == pytest.approx(values, abs=0.01, rel=0), (measured, values)
+    assert refs == pytest.approx([values["Bitcoin"]], abs=0.01, rel=0), refs
+    declared = {bar["label"]: bar["val"] * 1e6 for bar in metrics["bars"]}
+    assert declared == pytest.approx(values, abs=0.01, rel=0)
+    assert metrics["ref"] * 1e6 == pytest.approx(values["Bitcoin"], abs=0.01, rel=0)
+    labels = [label for label, _, _ in texts]
+    footer = (
+        " ".join(metrics["foot"].splitlines())
+        if spec["round"] == "19"
+        else spec["verdict_note"]
+    )
+    assert footer.startswith("0–5d means:") and footer in " ".join(labels)
+    for value in values.values():
+        assert f"${value:,.0f}" in footer
+    if spec["key"] == "KOHONEN_KSOM_REGIME":
+        assert metrics["kpi1"]["good"] and measured["network"] > measured["Bitcoin"]
+        assert "above Bitcoin on the 0–5d mean" in " ".join(labels)
+        assert "it ended below Bitcoin" not in " ".join(labels)
+
+
+def test_svg_delay_axis_precision_and_bar_measures():
+    plates = json.loads((f.PAPER / "atlas-specs.json").read_bytes())["plates"]
+    ticks, bars = set(), set()
+    for spec in plates:
+        sid, metrics = spec["study_id"], spec["metrics"]
+        if metrics["chart"] == "delay_curve":
+            ticks.add(sid)
+            _check_delay_ticks(
+                _read_svg((f.PAPER / f"study-{sid}-atlas.svg").read_bytes()),
+                metrics["curve"],
+            )
+        elif 114 <= sid <= 122:
+            bars.add(sid)
+            _check_delay_bars(
+                _read_svg((f.PAPER / f"study-{sid}-atlas.svg").read_bytes()), spec
+            )
+    assert ticks == {99, 100, 101, 102, 103, 113}
+    assert bars == set(range(114, 123))
 
 
 def _verify_atlas_captions(specs, qmd_text):
