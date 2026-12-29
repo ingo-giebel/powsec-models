@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import warnings
 from collections import Counter
 from contextlib import nullcontext
@@ -1892,7 +1893,89 @@ _HOSTED_OMITTED_CHECK_MARKERS = (
     "Poppler (pdftotext, pdftohtml, pdfinfo) and local XeLaTeX PDF text, bold-index destination, overfull-box, and PDF seal assertions",
     "aarch64-apple-darwin reference-target fresh powsec-cli backtest seal and SVG footer byte-identity replay",
     "check-full.sh-only local gates",
+    "the deep-lane plan test (m34_backtest_properties.rs), which needs the v2.0.0 tag and cargo-mutants",
 )
+
+_SUPPORTED_FAST_LANE_CARGO_SUBCOMMANDS = {
+    "metadata",
+    "fmt",
+    "clippy",
+    "doc",
+    "test",
+}
+
+
+def _clean_yaml_scalar(raw_val: str) -> str:
+    val = raw_val.strip()
+    if len(val) >= 2 and val[0] == val[-1] and val[0] in {'"', "'"}:
+        return val[1:-1]
+    return re.sub(r"\s+#.*$", "", val).strip()
+
+
+def _parse_workflow_steps(workflow_yaml: str) -> list[dict[str, str]]:
+    steps_match = re.search(r"^([ ]*)steps:\s*(?:#.*)?$", workflow_yaml, re.MULTILINE)
+    assert steps_match is not None, "missing steps: section in workflow YAML"
+    steps_indent = len(steps_match.group(1))
+    tail_lines = workflow_yaml[steps_match.end() :].splitlines()
+
+    steps: list[dict[str, str]] = []
+    item_indent: int | None = None
+    current: dict[str, str] | None = None
+    block_key: str | None = None
+    block_parent_indent = 0
+
+    for raw in tail_lines:
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        if block_key is not None:
+            if indent > block_parent_indent and current is not None:
+                prev = current[block_key]
+                current[block_key] = f"{prev}\n{stripped}" if prev else stripped
+                continue
+            block_key = None
+
+        is_list_item = raw[indent:].startswith("- ")
+        if item_indent is None:
+            if indent < steps_indent or (indent == steps_indent and not is_list_item):
+                break
+            if is_list_item:
+                item_indent = indent
+        else:
+            if indent < item_indent or (indent == item_indent and not is_list_item):
+                break
+
+        if item_indent is not None and indent == item_indent and is_list_item:
+            current = {}
+            steps.append(current)
+            entry = raw[indent + 2 :].strip()
+            kv = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", entry)
+            if kv:
+                key, val = kv.group(1), _clean_yaml_scalar(kv.group(2))
+                if val in {"|", ">", "|-", ">-"}:
+                    current[key] = ""
+                    block_key = key
+                    block_parent_indent = indent + 2
+                else:
+                    current[key] = val
+            continue
+
+        if (
+            current is not None
+            and item_indent is not None
+            and indent == item_indent + 2
+        ):
+            kv = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", raw[indent:].strip())
+            if kv:
+                key, val = kv.group(1), _clean_yaml_scalar(kv.group(2))
+                if val in {"|", ">", "|-", ">-"}:
+                    current[key] = ""
+                    block_key = key
+                    block_parent_indent = indent
+                else:
+                    current[key] = val
+    return steps
 
 
 def _extract_fast_lane_validation_tools(fast_script: str) -> tuple[set[str], set[str]]:
@@ -1931,6 +2014,10 @@ def _extract_fast_lane_validation_tools(fast_script: str) -> tuple[set[str], set
         normalized_lines.append(buf)
 
     for line in normalized_lines:
+        for subcmd in re.findall(r"\bcargo\s+(?:[+-]\S+\s+)*([A-Za-z0-9_-]+)", line):
+            assert subcmd in _SUPPORTED_FAST_LANE_CARGO_SUBCOMMANDS, (
+                f"unsupported fast-lane cargo subcommand: {subcmd}"
+            )
         if "cargo fmt" in line:
             rust_components.add("rustfmt-preview")
         if "cargo clippy" in line:
@@ -1944,9 +2031,36 @@ def _extract_fast_lane_validation_tools(fast_script: str) -> tuple[set[str], set
                 tokens.pop(0)
             if tokens[:2] == ["xargs", "-0"]:
                 tokens = tokens[2:]
+            if tokens and tokens[0].strip("\"'") == "command":
+                rest = tokens[1:]
+                is_lookup = False
+                while rest and rest[0].startswith("-") and rest[0] != "-":
+                    opt = rest.pop(0)
+                    if opt == "--":
+                        break
+                    if any(flag in opt[1:] for flag in ("v", "V")):
+                        is_lookup = True
+                tokens = [] if is_lookup else rest
             if not tokens:
                 continue
             cmd = tokens[0].strip("\"'")
+            if cmd == "cargo":
+                cargo_args = [
+                    tok.strip("\"'")
+                    for tok in tokens[1:]
+                    if not tok.startswith(("-", "+", "<", ">"))
+                ]
+                assert cargo_args, (
+                    f"bare cargo invocation without subcommand in: {line}"
+                )
+                subcmd = cargo_args[0]
+                assert subcmd in _SUPPORTED_FAST_LANE_CARGO_SUBCOMMANDS, (
+                    f"unsupported fast-lane cargo subcommand: {subcmd}"
+                )
+                if subcmd == "fmt":
+                    rust_components.add("rustfmt-preview")
+                elif subcmd == "clippy":
+                    rust_components.add("clippy-preview")
             if (
                 cmd in _POSIX_AND_BASE_RUNNER_COMMANDS
                 or cmd in local_functions
@@ -2083,6 +2197,24 @@ def _verify_fast_lane_workflow_pins_and_omitted_checks(
     unpinned = required_hosted_tools - pinned_tools
     assert not unpinned, f"unpinned fast-lane tool(s): {sorted(unpinned)}"
 
+    workflow_header = workflow_yaml.split("steps:", 1)[0]
+    assert not re.search(r"^\s*continue-on-error\s*:", workflow_header, re.MULTILINE), (
+        "check.yml job must not set continue-on-error"
+    )
+    steps = _parse_workflow_steps(workflow_yaml)
+    fast_lane_steps = [
+        step for step in steps if step.get("run") == "programs/shell/check-fast.sh"
+    ]
+    assert len(fast_lane_steps) == 1, (
+        "check.yml must execute programs/shell/check-fast.sh in one dedicated step"
+    )
+    assert "continue-on-error" not in fast_lane_steps[0], (
+        "fast-lane workflow step must not set continue-on-error"
+    )
+    assert "if" not in fast_lane_steps[0], (
+        "fast-lane workflow step must not set an if condition"
+    )
+
     for marker in _HOSTED_OMITTED_CHECK_MARKERS:
         assert marker in workflow_yaml, (
             f"check.yml missing omitted-check notice: {marker}"
@@ -2094,6 +2226,7 @@ def _verify_fast_lane_workflow_pins_and_omitted_checks(
     if status_md is not None:
         assert "awaits workflow enablement" not in status_md
         assert "once the owner enables the workflow" not in status_md
+        assert "the deep-lane plan test, which needs `cargo-mutants`" in status_md
         for tool_key, ver in pinned_versions.items():
             assert f"`{tool_key} {ver}`" in status_md, (tool_key, ver)
 
@@ -2120,13 +2253,81 @@ def test_fast_lane_workflow_pins_every_validation_tool_and_logs_omitted_checks()
                 fast_script, old_workflow.decode("utf-8"), rust_toolchain
             )
 
-    # Negative probe 2: omitting any hosted-skipped-check marker from check.yml or check-fast.sh fails.
-    with pytest.raises(AssertionError, match="missing omitted-check notice"):
+    # Negative probe 2: omitting any hosted-skipped-check marker from check.yml, check-fast.sh, or status fails.
+    for marker in (_HOSTED_OMITTED_CHECK_MARKERS[1], _HOSTED_OMITTED_CHECK_MARKERS[4]):
+        with pytest.raises(AssertionError, match="missing omitted-check notice"):
+            _verify_fast_lane_workflow_pins_and_omitted_checks(
+                fast_script,
+                workflow_yaml.replace(marker, ""),
+                rust_toolchain,
+            )
+        with pytest.raises(AssertionError, match="missing omitted-check log line"):
+            _verify_fast_lane_workflow_pins_and_omitted_checks(
+                fast_script.replace(marker, ""),
+                workflow_yaml,
+                rust_toolchain,
+            )
+    with pytest.raises(AssertionError):
         _verify_fast_lane_workflow_pins_and_omitted_checks(
             fast_script,
-            workflow_yaml.replace(_HOSTED_OMITTED_CHECK_MARKERS[1], ""),
+            workflow_yaml,
+            rust_toolchain,
+            status_md.replace(
+                "the deep-lane plan test, which needs `cargo-mutants`", ""
+            ),
+        )
+
+    # Negative probe 3: replacing `run: programs/shell/check-fast.sh` with `run: true` fails.
+    with pytest.raises(
+        AssertionError,
+        match="must execute programs/shell/check-fast.sh in one dedicated step",
+    ):
+        _verify_fast_lane_workflow_pins_and_omitted_checks(
+            fast_script,
+            workflow_yaml.replace("run: programs/shell/check-fast.sh", "run: true"),
             rust_toolchain,
         )
+
+    # Negative probe 4: adding `continue-on-error: true` to the fast-lane step fails.
+    with pytest.raises(AssertionError, match="must not set continue-on-error"):
+        _verify_fast_lane_workflow_pins_and_omitted_checks(
+            fast_script,
+            workflow_yaml.replace(
+                "      - name: Run the fast lane\n        run: programs/shell/check-fast.sh",
+                "      - name: Run the fast lane\n        continue-on-error: true\n        run: programs/shell/check-fast.sh",
+            ),
+            rust_toolchain,
+        )
+
+    # Negative probe 5: adding `if: false` or `if: always()` to the fast-lane step fails.
+    for cond in ("false", "always()"):
+        with pytest.raises(AssertionError, match="must not set an if condition"):
+            _verify_fast_lane_workflow_pins_and_omitted_checks(
+                fast_script,
+                workflow_yaml.replace(
+                    "      - name: Run the fast lane\n        run: programs/shell/check-fast.sh",
+                    f"      - name: Run the fast lane\n        if: {cond}\n        run: programs/shell/check-fast.sh",
+                ),
+                rust_toolchain,
+            )
+
+    # Negative probe 6: invoking an unpinned tool via `command` or an unsupported cargo subcommand fails.
+    for extra_call in ("command jq --version", "command -p jq --version"):
+        with pytest.raises(AssertionError, match="unexpected fast-lane tool set"):
+            _verify_fast_lane_workflow_pins_and_omitted_checks(
+                f"{fast_script}\n{extra_call}\n",
+                workflow_yaml,
+                rust_toolchain,
+            )
+    for cargo_call in ("cargo nextest run", "cargo deny check", "cargo llvm-cov"):
+        with pytest.raises(
+            AssertionError, match="unsupported fast-lane cargo subcommand"
+        ):
+            _verify_fast_lane_workflow_pins_and_omitted_checks(
+                f"{fast_script}\n{cargo_call}\n",
+                workflow_yaml,
+                rust_toolchain,
+            )
 
 
 def _round18_matched_ridge_surfaces() -> dict[str, str]:
@@ -2825,7 +3026,7 @@ def _verify_nn_lineage_table(
             for idx, (tex_row, exp_refs) in enumerate(
                 zip(raw_tex_rows, expected_refs_per_row, strict=True), 1
             ):
-                tex_col1 = tex_row.split("&", 1)[0]
+                tex_col1 = re.split(r"(?<!\\)&", tex_row, maxsplit=1)[0]
                 assert not re.search(r"\\texttt\{\d+\}", tex_col1), (
                     f"paper.tex row {idx} still has bare plate number: {tex_col1}"
                 )
@@ -2929,3 +3130,104 @@ def test_nn_lineage_table_figure_references_and_f05_numbers():
         f"every delay), while Round 19 holds Treasury bills until the delayed purchase "
         f"(\\${btc19['mean_later']:,.0f} on average)."
     ) in r19_para
+
+
+def _number_satisfies_schema_bounds(spec: dict[str, object], value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    val = float(value)
+    if not math.isfinite(val):
+        return False
+    if "minimum" in spec and val < float(spec["minimum"]):  # type: ignore[arg-type]
+        return False
+    if "exclusiveMinimum" in spec and val <= float(spec["exclusiveMinimum"]):  # type: ignore[arg-type]
+        return False
+    if "maximum" in spec and val > float(spec["maximum"]):  # type: ignore[arg-type]
+        return False
+    return not (
+        "exclusiveMaximum" in spec and val >= float(spec["exclusiveMaximum"])  # type: ignore[arg-type]
+    )
+
+
+def test_backtest_policy_schema_rejects_unit_cascade_tolerance():
+    schema = load(ROOT / "configuration/backtest-policy.schema.json")
+    policy = load(ROOT / "configuration/backtest-policy.json")
+    tol_spec = schema["properties"]["scorecard"]["properties"][
+        "legacy_cascade_conservation_abs_tol"
+    ]
+    assert tol_spec == {
+        "type": "number",
+        "exclusiveMinimum": 0.0,
+        "exclusiveMaximum": 1.0,
+    }
+    assert not _number_satisfies_schema_bounds(tol_spec, 1.0)
+    assert not _number_satisfies_schema_bounds(tol_spec, 0.0)
+    assert _number_satisfies_schema_bounds(tol_spec, 0.999999)
+    assert _number_satisfies_schema_bounds(
+        tol_spec, policy["scorecard"]["legacy_cascade_conservation_abs_tol"]
+    )
+
+    if _has_git_commit("80d4b48"):
+        old_blob = _git_blob_bytes(
+            "80d4b48", "configuration/backtest-policy.schema.json"
+        )
+        assert old_blob is not None
+        old_spec = json.loads(old_blob.decode("utf-8"))["properties"]["scorecard"][
+            "properties"
+        ]["legacy_cascade_conservation_abs_tol"]
+        assert _number_satisfies_schema_bounds(old_spec, 1.0)
+
+
+_PRERELEASE_WORKSPACE_QUALIFICATION_RE = re.compile(
+    r"\b(?:active|current)\s+`?powsec-core`?\s+and\s+`?powsec-cli`?\s+`?2\.2\.0-[A-Za-z0-9.-]+`?\s+workspace\b",
+    re.IGNORECASE,
+)
+
+
+def _verify_release_invariant_workspace_qualification(
+    text: str, *, require_backticks: bool = True
+) -> None:
+    compact = re.sub(r"\s+", " ", text)
+    assert not _PRERELEASE_WORKSPACE_QUALIFICATION_RE.search(compact), (
+        "workspace qualification sentence still names a prerelease active/current workspace"
+    )
+    if require_backticks:
+        assert "added in `2.2.0-alpha.1`" in compact
+        assert (
+            "the current `powsec-core` and `powsec-cli` workspace passes over 835 automated Rust tests"
+            in compact
+        )
+    else:
+        assert "added in 2.2.0-alpha.1" in compact
+        assert (
+            "the current powsec-core and powsec-cli workspace passes over 835 automated Rust tests"
+            in compact
+        )
+
+
+def test_workspace_qualification_sentence_is_release_invariant():
+    _verify_release_invariant_workspace_qualification(PAPER)
+
+    cargo_toml = tomllib.loads(
+        (ROOT / "programs/rust/Cargo.toml").read_text(encoding="utf-8")
+    )
+    ws_version = cargo_toml["workspace"]["package"]["version"]
+    pdf_path = ROOT / "paper/paper.pdf"
+    if "-" not in ws_version and pdf_path.is_file() and shutil.which("pdftotext"):
+        pdf_txt = subprocess.check_output(
+            ["pdftotext", str(pdf_path), "-"],
+            cwd=ROOT,
+            encoding="utf-8",
+        )
+        _verify_release_invariant_workspace_qualification(
+            pdf_txt, require_backticks=False
+        )
+
+    if _has_git_commit("80d4b48"):
+        old_qmd = _git_blob_bytes("80d4b48", "paper/paper.qmd")
+        assert old_qmd is not None
+        with pytest.raises(
+            AssertionError,
+            match="still names a prerelease active/current workspace",
+        ):
+            _verify_release_invariant_workspace_qualification(old_qmd.decode("utf-8"))

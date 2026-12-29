@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.50.1"
+version: "0.50.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+  - "programs/rust/powsec-core/tests/m34_backtest_properties.rs"
+breaking: false
+```
+
+Emits explicit `SKIPPED` notices to `stderr` when a final release version lacks `refs/tags/v<version>` in `release_seal_gate.rs` or when `v2.0.0` / `cargo-mutants` is absent in `m34_backtest_properties.rs`, and adds automated regression tests covering absent and misnamed release tags, `legacy_cascade_conservation_abs_tol` unit rejection versus sub-unit acceptance, and `cargo-mutants`-absent deep-lane plan skipping.
 
 ## CHG-20261229-001
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.127.2"
+version: "0.127.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - ".github/workflows/check.yml"
+breaking: false
+```
+
+Adds the deep-lane plan test (`m34_backtest_properties.rs`, requiring the `v2.0.0` tag and `cargo-mutants`) as item `5` of the omitted-check header comment in `.github/workflows/check.yml`.
 
 ## CHG-20261229-002
 

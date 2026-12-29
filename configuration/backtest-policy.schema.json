@@ -254,7 +254,7 @@
         "baseline_difficulty_rel_tol"
       ],
       "properties": {
-        "legacy_cascade_conservation_abs_tol": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0 },
+        "legacy_cascade_conservation_abs_tol": { "type": "number", "exclusiveMinimum": 0.0, "exclusiveMaximum": 1.0 },
         "hac_max_lag_daily": { "type": "integer", "minimum": 0, "maximum": 365 },
         "hac_max_lag_sessions": { "type": "integer", "minimum": 0, "maximum": 365 },
         "hac_max_lag_epochs": { "type": "integer", "minimum": 0, "maximum": 100 },

@@ -886,6 +886,7 @@ fn release_version_is_uniform_across_workspace_lock_policy_and_zenodo() -> TestR
         "expected >= 25 distinct cited repository paths, got {}",
         cited_paths.len()
     );
+    note_missing_final_release_tag(&root, crate_version, std::io::stderr().lock())?;
     if crate_version != PINNED_V210_VERSION {
         assert_eq!(
             prev_tag.trim_start_matches('v'),
@@ -957,9 +958,96 @@ fn lightweight_and_wrong_version_annotated_tags_fail() -> TestResult {
     Ok(())
 }
 
+fn skipped_to(mut out: impl Write, check: &str, reason: &str) -> TestResult {
+    writeln!(out, "SKIPPED {check}: {reason}")?;
+    Ok(())
+}
+
 // Write directly to stderr so a passing test cannot hide a skipped check in captured output.
 fn skipped(check: &str, reason: &str) -> TestResult {
-    writeln!(std::io::stderr().lock(), "SKIPPED {check}: {reason}")?;
+    skipped_to(std::io::stderr().lock(), check, reason)
+}
+
+fn note_missing_final_release_tag(root: &Path, crate_version: &str, out: impl Write) -> TestResult {
+    let tag = format!("v{crate_version}");
+    if !crate_version.contains('-') && !git_tag_exists(root, &tag)? {
+        skipped_to(
+            out,
+            "release tag annotation and tagged version",
+            &format!("refs/tags/{tag} is absent"),
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn missing_and_misnamed_final_release_tags_emit_skipped_notice() -> TestResult {
+    let guard = TempDirGuard::create_exclusive("powsec-release-tag-skip")?;
+    let root = &guard.0;
+    let status = Command::new("git")
+        .args(["clone", "--quiet", "--shared", "--bare", "--no-tags"])
+        .arg(repo_root())
+        .arg(root)
+        .status()?;
+    assert!(status.success());
+
+    let expected =
+        "SKIPPED release tag annotation and tagged version: refs/tags/v2.2.0 is absent\n";
+
+    let mut prerelease_out = Vec::new();
+    note_missing_final_release_tag(root, "2.2.0-alpha.1", &mut prerelease_out)?;
+    assert!(prerelease_out.is_empty());
+
+    // 1. Without any v2.2.0 tag, the SKIPPED notice is emitted.
+    let mut no_tag_out = Vec::new();
+    note_missing_final_release_tag(root, "2.2.0", &mut no_tag_out)?;
+    assert_eq!(String::from_utf8(no_tag_out)?, expected);
+
+    // 2. When only misnamed tags v2.2 and 2.2.0 exist, the SKIPPED notice is still emitted.
+    for misnamed in ["v2.2", "2.2.0"] {
+        git_text(
+            root,
+            &[
+                "-c",
+                "user.name=Release Test",
+                "-c",
+                "user.email=test@example.org",
+                "tag",
+                "--no-sign",
+                "-a",
+                misnamed,
+                "-m",
+                "Misnamed release tag",
+                "HEAD",
+            ],
+        )?;
+        assert!(git_tag_exists(root, misnamed)?);
+    }
+    let mut misnamed_out = Vec::new();
+    note_missing_final_release_tag(root, "2.2.0", &mut misnamed_out)?;
+    assert_eq!(String::from_utf8(misnamed_out)?, expected);
+
+    // 3. When annotated tag v2.2.0 exists, no SKIPPED line is emitted.
+    git_text(
+        root,
+        &[
+            "-c",
+            "user.name=Release Test",
+            "-c",
+            "user.email=test@example.org",
+            "tag",
+            "--no-sign",
+            "-a",
+            "v2.2.0",
+            "-m",
+            "Release v2.2.0",
+            "HEAD",
+        ],
+    )?;
+    assert!(git_tag_exists(root, "v2.2.0")?);
+    let mut tagged_out = Vec::new();
+    note_missing_final_release_tag(root, "2.2.0", &mut tagged_out)?;
+    assert!(tagged_out.is_empty());
     Ok(())
 }
 
@@ -1738,5 +1826,92 @@ fn backtest_policy_and_binding_requirement_miner_tickers_exist_in_pinned_filings
         // Negative check: unpinned ticker BTDR is absent from the frozen M1 filings snapshot.
         assert!(!present_tickers.contains("BTDR"));
     }
+    Ok(())
+}
+
+#[test]
+fn backtest_policy_schema_rejects_unit_cascade_tolerance_and_accepts_sub_unit() -> TestResult {
+    let guard = TempDirGuard::create_exclusive("powsec-backtest-tol-bound")?;
+    let temp_root = &guard.0;
+    let cfg_dir = temp_root.join("configuration");
+    fs::create_dir_all(&cfg_dir)?;
+
+    let schema_text = read_repo_text("configuration/backtest-policy.schema.json")?;
+    for name in [
+        "backtest-policy.schema.json",
+        "cli-runtime-policy.schema.json",
+        "cli-runtime-policy.json",
+    ] {
+        fs::copy(
+            repo_root().join("configuration").join(name),
+            cfg_dir.join(name),
+        )?;
+    }
+
+    let base_policy = read_repo_text("configuration/backtest-policy.json")?;
+    let needle = "\"legacy_cascade_conservation_abs_tol\": 1e-4";
+    assert!(
+        base_policy.contains(needle),
+        "missing expected tolerance field in configuration/backtest-policy.json"
+    );
+
+    let unit_policy =
+        base_policy.replacen(needle, "\"legacy_cascade_conservation_abs_tol\": 1.0", 1);
+    let sub_unit_policy = base_policy.replacen(
+        needle,
+        "\"legacy_cascade_conservation_abs_tol\": 0.999999",
+        1,
+    );
+    fs::write(cfg_dir.join("tol-unit.json"), &unit_policy)?;
+    fs::write(cfg_dir.join("tol-sub-unit.json"), &sub_unit_policy)?;
+
+    let err = BacktestPolicy::load_from_repo(temp_root, "configuration/tol-unit.json")
+        .err()
+        .ok_or_else(|| missing("expected schema rejection for tolerance 1.0"))?
+        .to_string();
+    assert!(
+        err.contains("legacy_cascade_conservation_abs_tol")
+            && err.contains("must be strictly below 1"),
+        "unexpected tolerance 1.0 error: {err}"
+    );
+
+    let mut cli_out = Vec::new();
+    let cli_err = run_cli_with_writer(
+        &[
+            String::from("backtest"),
+            String::from("--repo-root"),
+            temp_root.to_string_lossy().into_owned(),
+            String::from("--backtest-policy"),
+            String::from("configuration/tol-unit.json"),
+            String::from("--output-dir"),
+            temp_root.join("out").to_string_lossy().into_owned(),
+        ],
+        &mut cli_out,
+    )
+    .err()
+    .ok_or_else(|| missing("expected CLI schema rejection for tolerance 1.0"))?
+    .to_string();
+    assert!(
+        cli_err.contains("legacy_cascade_conservation_abs_tol")
+            && cli_err.contains("must be strictly below 1"),
+        "unexpected CLI tolerance 1.0 error: {cli_err}"
+    );
+
+    let accepted = BacktestPolicy::load_from_repo(temp_root, "configuration/tol-sub-unit.json")?;
+    assert!(
+        (accepted.scorecard.legacy_cascade_conservation_abs_tol - 0.999_999).abs() <= 1e-12,
+        "unexpected decoded tolerance: {}",
+        accepted.scorecard.legacy_cascade_conservation_abs_tol
+    );
+
+    // Negative check: restoring inclusive `"maximum": 1.0` would accept `tol-unit.json` at load.
+    let old_schema = schema_text.replacen(
+        "\"legacy_cascade_conservation_abs_tol\": { \"type\": \"number\", \"exclusiveMinimum\": 0.0, \"exclusiveMaximum\": 1.0 }",
+        "\"legacy_cascade_conservation_abs_tol\": { \"type\": \"number\", \"exclusiveMinimum\": 0.0, \"maximum\": 1.0 }",
+        1,
+    );
+    assert_ne!(old_schema, schema_text);
+    fs::write(cfg_dir.join("backtest-policy.schema.json"), &old_schema)?;
+    assert!(BacktestPolicy::load_from_repo(temp_root, "configuration/tol-unit.json").is_ok());
     Ok(())
 }

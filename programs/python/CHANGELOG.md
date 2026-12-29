@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.6"
+version: "0.43.7"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-012
+
+```yaml
+id: "CHG-20261229-012"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Hardens the hosted fast-lane parity test in `test_manuscript_claims.py` to verify the fifth omitted check (`m34_backtest_properties.rs` / `cargo-mutants`), extract tools invoked through `command`, restrict `cargo` subcommands to `{metadata, fmt, clippy, doc, test}`, and require a dedicated `run: programs/shell/check-fast.sh` workflow step without `continue-on-error` or `if`, splits LaTeX `longtable` columns on unescaped `&` in `_verify_nn_lineage_table`, and adds regression tests for `exclusiveMaximum: 1.0` on `legacy_cascade_conservation_abs_tol` and release-invariant workspace qualification wording in `paper/paper.qmd`.
 
 ## CHG-20261229-011
 

@@ -18,6 +18,7 @@
 //!    precision, Hanssen-Kuipers skill bounds, and exact Clopper-Pearson interval containment.
 
 use std::fs;
+use std::io::Write as _;
 use std::path::PathBuf;
 
 use proptest::prelude::*;
@@ -70,6 +71,10 @@ fn deep_plan_accepts_an_empty_lib_catalog() -> PropertyLoaderResult<()> {
             .output()
             .is_err()
     {
+        writeln!(
+            std::io::stderr().lock(),
+            "SKIPPED deep lane plan: needs the v2.0.0 tag and cargo-mutants"
+        )?;
         return Ok(());
     }
     let output = Command::new(root.join("programs/shell/check-deep.sh"))
@@ -664,5 +669,71 @@ fn full_factorial_32_short_run_preserves_shapley_efficiency_and_stage0_matching(
             analysis.estimand
         );
     }
+    Ok(())
+}
+
+#[test]
+#[cfg(unix)]
+fn deep_plan_prints_skipped_line_when_cargo_mutants_is_missing() -> PropertyLoaderResult<()> {
+    use std::os::unix::fs::symlink;
+    use std::process::Command;
+
+    struct TempBinDir(PathBuf);
+    impl Drop for TempBinDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    let tmp_bin =
+        TempBinDir(std::env::temp_dir().join(format!("powsec-no-mutants-{}", std::process::id())));
+    let _ = fs::remove_dir_all(&tmp_bin.0);
+    fs::create_dir_all(&tmp_bin.0)?;
+
+    let path_var = std::env::var_os("PATH").ok_or("PATH is unset")?;
+    let git_exe = std::env::split_paths(&path_var)
+        .map(|dir| dir.join("git"))
+        .find(|candidate| candidate.is_file())
+        .ok_or("git binary not found on PATH")?;
+    symlink(git_exe, tmp_bin.0.join("git"))?;
+
+    let root = repo_root();
+    if root.join(".git").exists()
+        && Command::new("git")
+            .current_dir(&root)
+            .args(["rev-parse", "--verify", "refs/tags/v2.0.0"])
+            .output()?
+            .status
+            .success()
+    {
+        assert!(
+            Command::new("git")
+                .env("PATH", &tmp_bin.0)
+                .current_dir(&root)
+                .args(["rev-parse", "--verify", "refs/tags/v2.0.0"])
+                .output()?
+                .status
+                .success()
+        );
+    }
+
+    let output = Command::new(std::env::current_exe()?)
+        .env("PATH", &tmp_bin.0)
+        .args([
+            "--exact",
+            "deep_plan_accepts_an_empty_lib_catalog",
+            "--nocapture",
+        ])
+        .output()?;
+    assert!(
+        output.status.success(),
+        "child test failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stderr = String::from_utf8(output.stderr)?;
+    assert!(
+        stderr.contains("SKIPPED deep lane plan: needs the v2.0.0 tag and cargo-mutants"),
+        "missing SKIPPED line in stderr: {stderr}"
+    );
     Ok(())
 }

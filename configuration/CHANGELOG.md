@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.19.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration/backtest-policy.schema.json"
+breaking: false
+```
+
+Tightens `scorecard.legacy_cascade_conservation_abs_tol` in `configuration/backtest-policy.schema.json` from inclusive `maximum: 1.0` to `exclusiveMaximum: 1.0` so schema validation matches the runtime requirement `[0, 1)`.
 
 ## CHG-20261229-001
 

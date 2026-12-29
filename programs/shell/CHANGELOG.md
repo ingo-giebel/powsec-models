@@ -2,7 +2,7 @@
 title: "PoW Security Models Shell root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.1"
+version: "0.7.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Shell root changelog
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/shell/check-fast.sh"
+breaking: false
+```
+
+Adds the deep-lane plan test (`m34_backtest_properties.rs`, requiring the `v2.0.0` tag and `cargo-mutants`) as item `5` of the hosted omitted-check log block in `programs/shell/check-fast.sh`.
 
 ## CHG-20261229-001
 

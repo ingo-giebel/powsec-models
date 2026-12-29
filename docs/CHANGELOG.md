@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.2"
+version: "0.111.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261229-005
+
+```yaml
+id: "CHG-20261229-005"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Completes steps 2, 6, and 7 of the `2.2.0` release checklist in `docs/MILESTONES.md` (`0.16.1`: four-place edition-date synchronization, concise `2.2.0` RC Table 1 wording, `paper/CHANGELOG.md` and `programs/rust/CHANGELOG.md` entries, removal of completed review and action-plan records with conversion of remaining review links into code spans, and pre- versus post-tag `SKIPPED release tag annotation and tagged version` verification), shortens the `M5` Table 1 summary in `docs/PROJECT-STATUS.md` (`0.123.5`) for `DOC-021` release-candidate headroom, and adds the deep-lane plan test (`cargo-mutants`) to its hosted omitted-check list.
 
 ## CHG-20261229-004
 
