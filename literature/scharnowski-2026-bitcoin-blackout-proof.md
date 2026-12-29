@@ -2,11 +2,11 @@
 title: "Bitcoin blackout: Proof-of-work and the risks of mining centralization"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Bitcoin blackout: Proof-of-work and the ris
 
 ## 1. Citation
 
-Scharnowski, S., & Shi, Y. (2026). *Bitcoin blackout: Proof-of-work and the risks of mining centralization*. Journal of Financial Stability. Retrieved December 7, 2026, from [primary source](https://doi.org/10.2139/ssrn.3936787).
+Scharnowski, S., & Shi, Y. (2026). *Bitcoin blackout: Proof-of-work and the risks of mining centralization*. Journal of Financial Stability, *85*, 101569. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.jfs.2026.101569).
 
 ## 2. Canonical CSL-JSON
 
@@ -40,6 +40,9 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     }
   ],
   "container-title": "Journal of Financial Stability",
+  "publisher": "Elsevier BV",
+  "volume": "85",
+  "page": "101569",
   "issued": {
     "date-parts": [
       [
@@ -56,8 +59,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       ]
     ]
   },
-  "URL": "https://doi.org/10.2139/ssrn.3936787",
-  "DOI": "10.2139/ssrn.3936787"
+  "URL": "https://doi.org/10.1016/j.jfs.2026.101569",
+  "DOI": "10.1016/j.jfs.2026.101569"
 }
 ```
 
@@ -65,7 +68,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.3936787`, OpenAlex `W7165846251`). Inspected abstract and bibliographic scope (762 characters of registry abstract text; `5` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `901aedd681084f17e6b1c64c601408f80b310d6dde0b80dfc9593d29eed1c171`) are staged outside version control under gitignored `literature/downloads/metadata/scharnowski-2026-bitcoin-blackout-proof.json`; unauthenticated publisher HTTP retrieval returned a landing, redirect, or anti-bot challenge shell rather than verifiable primary full text, so no local full-text artifact is claimed. Peer-reviewed archival venue verified: Journal of Financial Stability; the registry DOI `10.2139/ssrn.3936787` identifies the open SSRN edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server.
+Verified on `2026-12-07` via `OpenAlex` (`W7165846251`; published journal DOI `10.1016/j.jfs.2026.101569`, earlier SSRN preprint DOI `10.2139/ssrn.3936787`). Inspected abstract and bibliographic scope (762 characters of registry abstract text inspected under the earlier SSRN preprint DOI `10.2139/ssrn.3936787`; `5` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `901aedd681084f17e6b1c64c601408f80b310d6dde0b80dfc9593d29eed1c171`) are staged outside version control under gitignored `literature/downloads/metadata/scharnowski-2026-bitcoin-blackout-proof.json`; unauthenticated publisher HTTP retrieval returned a landing, redirect, or anti-bot challenge shell rather than verifiable primary full text, so no local full-text artifact is claimed. Published journal DOI (`10.1016/j.jfs.2026.101569`), volume (`85`), article number (`101569`), and publisher (`Elsevier BV`) for *Journal of Financial Stability* were reconciled on `2026-12-29` against the Crossref DOI registry; the inspected abstract was read under the earlier SSRN preprint DOI `10.2139/ssrn.3936787`.
 
 ## 4. Project use and limits
 

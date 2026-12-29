@@ -2,15 +2,15 @@
 title: "Limit order book resilience and cross impact limit order book model"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
-reference_key: "xin-2026-limit-order-book"
+reference_key: "geng-2015-limit-order-book"
 ---
 # Limit order book resilience and cross impact limit order book model
 
@@ -18,7 +18,7 @@ This record registers and evaluates *Limit order book resilience and cross impac
 
 ## 1. Citation
 
-Xin, G. (2026). *Limit order book resilience and cross impact limit order book model* [Thesis, University of Warwick]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.82444/warw.33688075).
+Geng, X. (2015). *Limit order book resilience and cross impact limit order book model* [Thesis, University of Warwick]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.82444/warw.33688075).
 
 ## 2. Canonical CSL-JSON
 
@@ -26,13 +26,13 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ```json
 {
-  "id": "xin-2026-limit-order-book",
+  "id": "geng-2015-limit-order-book",
   "type": "thesis",
   "title": "Limit order book resilience and cross impact limit order book model",
   "author": [
     {
-      "given": "Geng",
-      "family": "Xin"
+      "given": "Xin",
+      "family": "Geng"
     }
   ],
   "publisher": "University of Warwick",
@@ -40,7 +40,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "issued": {
     "date-parts": [
       [
-        2026
+        2015
       ]
     ]
   },
@@ -62,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.82444/warw.33688075`, OpenAlex `W1588717308`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2062487` bytes, SHA-256 `5d35f5ba460a7aec5f8e7084b9154142b6a8ad3eb44bfd271c4b3d2932f496e7`) and full registry metadata snapshot (SHA-256 `85bc23292f650df5008f621523b40020b99637e78d12b7f576e546b246af96f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.82444/warw.33688075`, OpenAlex `W1588717308`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2062487` bytes, SHA-256 `5d35f5ba460a7aec5f8e7084b9154142b6a8ad3eb44bfd271c4b3d2932f496e7`) and full registry metadata snapshot (SHA-256 `85bc23292f650df5008f621523b40020b99637e78d12b7f576e546b246af96f7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author name (`Xin Geng`) and thesis completion date (`February 2015`, Doctor of Philosophy, Mathematics, University of Warwick) were reconciled on `2026-12-29` against the thesis PDF title page; the Warwick WRAP repository registered DOI `10.82444/warw.33688075` in 2026 for the February 2015 thesis.
 
 ## 4. Project use and limits
 

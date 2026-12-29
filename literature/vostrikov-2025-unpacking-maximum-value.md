@@ -2,11 +2,11 @@
 title: "Unpacking Maximum Extractable Value on Polygon: A Study on Atomic Arbitrage"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "vostrikov-2025-unpacking-maximum-value",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Unpacking Maximum Extractable Value on Polygon: A Study on Atomic Arbitrage",
   "author": [
     {

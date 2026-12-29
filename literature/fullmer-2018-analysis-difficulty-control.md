@@ -2,11 +2,11 @@
 title: "Analysis of Difficulty Control in Bitcoin and Proof-of-Work Blockchains"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "fullmer-2018-analysis-difficulty-control",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Analysis of Difficulty Control in Bitcoin and Proof-of-Work Blockchains",
   "author": [
     {

@@ -2,11 +2,11 @@
 title: "TxProbe: Discovering Bitcoin’s Network Topology Using Orphan Transactions"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "delgado-2019-txprobe-discovering-bitcoin",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "TxProbe: Discovering Bitcoin\u2019s Network Topology Using Orphan Transactions",
   "author": [
     {

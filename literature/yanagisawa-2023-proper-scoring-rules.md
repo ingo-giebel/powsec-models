@@ -2,7 +2,7 @@
 title: "Proper Scoring Rules for Survival Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "yanagisawa-2023-proper-scoring-rules",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Proper Scoring Rules for Survival Analysis",
   "author": [
     {

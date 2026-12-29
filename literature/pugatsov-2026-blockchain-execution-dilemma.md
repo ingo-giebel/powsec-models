@@ -1,8 +1,8 @@
 ---
-title: "The Blockchain Execution Dilemma: Optimizing Revenue XOR Fair Ordering"
+title: "The Execution Dilemma in Pessimistic Blockchains: Profitability XOR Fair Ordering"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,13 +12,13 @@ parent: "README.md"
 last_verified: "2026-12-07"
 reference_key: "pugatsov-2026-blockchain-execution-dilemma"
 ---
-# The Blockchain Execution Dilemma: Optimizing Revenue XOR Fair Ordering
+# The Execution Dilemma in Pessimistic Blockchains: Profitability XOR Fair Ordering
 
-This record registers and evaluates *The Blockchain Execution Dilemma: Optimizing Revenue XOR Fair Ordering* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+This record registers and evaluates *The Execution Dilemma in Pessimistic Blockchains: Profitability XOR Fair Ordering* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
 
 ## 1. Citation
 
-Pugatsov, A., Ileri, C. U., & Decouchant, J. (2026). *The Blockchain Execution Dilemma: Optimizing Revenue XOR Fair Ordering*. In *8th Conference on Advances in Financial Technologies (AFT 2026), LIPIcs, Volume 395* (pp. 27:1-27:26). Schloss Dagstuhl – Leibniz-Zentrum für Informatik. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2026.27).
+Pugatsov, A., Ileri, C. U., & Decouchant, J. (2026). *The Execution Dilemma in Pessimistic Blockchains: Profitability XOR Fair Ordering*. In *8th Conference on Advances in Financial Technologies (AFT 2026), LIPIcs, Volume 395* (pp. 27:1-27:26). Schloss Dagstuhl – Leibniz-Zentrum für Informatik. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2026.27).
 
 ## 2. Canonical CSL-JSON
 
@@ -28,7 +28,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 {
   "id": "pugatsov-2026-blockchain-execution-dilemma",
   "type": "paper-conference",
-  "title": "The Blockchain Execution Dilemma: Optimizing Revenue XOR Fair Ordering",
+  "title": "The Execution Dilemma in Pessimistic Blockchains: Profitability XOR Fair Ordering",
   "author": [
     {
       "given": "Artjom",
@@ -72,7 +72,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2026.27`, arXiv `2604.23266`, OpenAlex `W7157075457`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1377718` bytes, SHA-256 `08861e7fbbed44bd87723c37cc165ec89fca8707dd7ab06f2b351700100d5d04`) and full registry metadata snapshot (SHA-256 `5feb27303f87cd71c0d2f063c96aae5016b6dc950ae41a085c16660e83e57581`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Publication type, conference proceedings title (`8th Conference on Advances in Financial Technologies (AFT 2026), LIPIcs, Volume 395`), page span (`27:1-27:26`), and publisher (`Schloss Dagstuhl – Leibniz-Zentrum für Informatik`) were reconciled on `2026-12-29` against the DataCite DOI registry.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2026.27`, arXiv `2604.23266`, OpenAlex `W7157075457`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1377718` bytes, SHA-256 `08861e7fbbed44bd87723c37cc165ec89fca8707dd7ab06f2b351700100d5d04`) and full registry metadata snapshot (SHA-256 `5feb27303f87cd71c0d2f063c96aae5016b6dc950ae41a085c16660e83e57581`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Published title (`The Execution Dilemma in Pessimistic Blockchains: Profitability XOR Fair Ordering`), publication type, conference proceedings title (`8th Conference on Advances in Financial Technologies (AFT 2026), LIPIcs, Volume 395`), page span (`27:1-27:26`), and publisher (`Schloss Dagstuhl – Leibniz-Zentrum für Informatik`) were reconciled on `2026-12-29` against the DataCite DOI registry.
 
 ## 4. Project use and limits
 

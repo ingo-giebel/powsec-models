@@ -2,11 +2,11 @@
 title: "Short Paper: Revisiting Difficulty Control for Blockchain Systems"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "meshkov-2017-short-paper-revisiting",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Short Paper: Revisiting Difficulty Control for Blockchain Systems",
   "author": [
     {

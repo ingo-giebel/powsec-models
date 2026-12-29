@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.1"
+version: "0.11.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261229-004
+
+```yaml
+id: "CHG-20261229-004"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature"
+breaking: false
+```
+
+Reconciles eight bibliographic records against primary title pages, Crossref/DataCite registries, and the staged Bitcoin Forum Topic 43692 snapshot, and reclassifies `126` conference-proceedings records from `article-journal` to `paper-conference`: updates `pugatsov-2026-blockchain-execution-dilemma` (and `literature/README.md`) to the published LIPIcs title (*The Execution Dilemma in Pessimistic Blockchains: Profitability XOR Fair Ordering*); aligns `roughgarden-2021-transaction-fee-mechanism` with the ACM EC 2021 proceedings edition (`10.1145/3465456.3467591`, `paper-conference`); updates `scharnowski-2026-bitcoin-blackout-proof` (`10.1016/j.jfs.2026.101569`, *Journal of Financial Stability* 85, 101569) and `mazur-2025-spot-bitcoin-etfs` (`10.3905/jai.2025.1.239`, *The Journal of Alternative Investments* 27(4), 110-123) to their published journal DOIs while recording that inspected abstracts originated from the earlier SSRN preprint DOIs; renames the three University of Warwick theses to their title-page completion years and author order (`geng-2015-limit-order-book` for Xin Geng, February 2015; `wong-2002-pricing-corporate-debt`, March 2002; `rozental-2019-essays-exchange-traded`, September 2019) while noting 2026 WRAP DOI registration; restores the exact Bitcoin Forum Topic 43692 thread title (*Possible way to make a very profitable 50 plus ish attack for pools?*) with ArtForz reply attribution (`#6`–`#14`) in `artforz-2011-bitcoin-timewarp-off-by-one` and `literature/README.md`; and sets `"type": "paper-conference"` across all `126` conference-paper records (`94` Crossref `proceedings-article` including `roughgarden-2021-transaction-fee-mechanism`, `25` Crossref `book-chapter` proceedings papers, `6` archive-DOI conference records, and `1` no-DOI workshop proceedings record). Corpus counts remain unchanged (`1,186` active records; `1,112` screened `M1` records).
 
 ## CHG-20261229-003
 

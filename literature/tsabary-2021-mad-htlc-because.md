@@ -2,11 +2,11 @@
 title: "MAD-HTLC: Because HTLC is Crazy-Cheap to Attack"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-08"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "tsabary-2021-mad-htlc-because",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "MAD-HTLC: Because HTLC is Crazy-Cheap to Attack",
   "author": [
     {

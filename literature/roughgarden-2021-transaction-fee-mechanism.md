@@ -2,11 +2,11 @@
 title: "Transaction Fee Mechanism Design"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Transaction Fee Mechanism Design* within th
 
 ## 1. Citation
 
-Roughgarden, T. (2021). *Transaction Fee Mechanism Design*. Journal of the ACM. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1145/3465456.3467591).
+Roughgarden, T. (2021). *Transaction Fee Mechanism Design*. In *Proceedings of the 22nd ACM Conference on Economics and Computation* (p. 792). ACM. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1145/3465456.3467591).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "roughgarden-2021-transaction-fee-mechanism",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Transaction Fee Mechanism Design",
   "author": [
     {
@@ -35,7 +35,9 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Roughgarden"
     }
   ],
-  "container-title": "Journal of the ACM",
+  "container-title": "Proceedings of the 22nd ACM Conference on Economics and Computation",
+  "publisher": "ACM",
+  "page": "792-792",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +63,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3465456.3467591`, arXiv `2106.01340`, OpenAlex `W3168113290`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `230` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `69c6c25b749ce5079bb69108df8bd9574aafc43aa6f2d1e5cfa091e022125461`) are staged outside version control under gitignored `literature/downloads/metadata/roughgarden-2021-transaction-fee-mechanism.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3465456.3467591`, arXiv `2106.01340`, OpenAlex `W3168113290`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `230` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `69c6c25b749ce5079bb69108df8bd9574aafc43aa6f2d1e5cfa091e022125461`) are staged outside version control under gitignored `literature/downloads/metadata/roughgarden-2021-transaction-fee-mechanism.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Publication type (`paper-conference`), proceedings title (`Proceedings of the 22nd ACM Conference on Economics and Computation`), page (`792`), and publisher (`ACM`) were reconciled on `2026-12-29` against the Crossref DOI registry for `10.1145/3465456.3467591` (the later 2024 *Journal of the ACM* archival edition carries DOI `10.1145/3674143`).
 
 ## 4. Project use and limits
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.3"
+version: "0.43.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-009
+
+```yaml
+id: "CHG-20261229-009"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_literature_register.py"
+breaking: false
+```
+
+Adds exact `title` checks across all `14` entries in `F18_EXPECTED_RECORDS` (with a negative check catching the superseded `pugatsov-2026` preprint title), adds `F11_EXPECTED_RECORDS` pinning the seven additional reconciled records and `literature/README.md` rows (including the renamed title-page-verified Warwick theses `geng-2015-limit-order-book`, `wong-2002-pricing-corporate-debt`, and `rozental-2019-essays-exchange-traded` plus Geng's updated author digest `b1a673c4242e`), adds conference-proceedings type regression and negative tests rejecting `article-journal` on conference/proceedings/workshop/LNCS/LIPIcs venues, expands `RETAINED_SCOPE_EXCEPTIONS` to the six named records including `sharma-2019-high-performance-computing`, updates the `concept/PRIOR-ART-EVALUATION.md` scope-rule text assertions, and aligns `CROSS_DISCIPLINARY_VENUES` justifications (`pop-2018`, `dilley-2016`, `yiu-2021`, and sibling entries) strictly with each work's staged abstract.
 
 ## CHG-20261229-008
 

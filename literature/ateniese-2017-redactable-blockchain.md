@@ -2,11 +2,11 @@
 title: "Redactable Blockchain – or – Rewriting History in Bitcoin and Friends"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "ateniese-2017-redactable-blockchain",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Redactable Blockchain \u2013 or \u2013 Rewriting History in Bitcoin and Friends",
   "author": [
     {

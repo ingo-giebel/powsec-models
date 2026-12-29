@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.26.1"
+version: "0.26.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+breaking: false
+```
+
+Updates Section 1.1 of [PRIOR-ART-EVALUATION](PRIOR-ART-EVALUATION.md) (`0.8.3`) so the retained post-screening exception disclosure names six exceptions—the five energy-system works plus `sharma-2019-high-performance-computing` on general cloud high-performance computing—rather than speaking only of energy-system works (noting also that venue-matched records such as `mehrabi-2025-optimal-mechanisms-demand` were likewise not re-screened record by record), and updates Section 1.2 to document the `2026-12-29` reconciliation of eight literature records and reclassification of `126` conference-proceedings records to `paper-conference` with corpus counts unchanged (`1,112` screened `M1` records; `1,186` active records).
 
 ## CHG-20261229-002
 

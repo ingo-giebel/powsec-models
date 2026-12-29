@@ -2,11 +2,11 @@
 title: "PoW Security Models literature"
 document_type: "reference-index"
 status: "current"
-version: "0.6.0"
+version: "0.6.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -110,7 +110,7 @@ Table 1 maps each entry of this directory to its cohort, evaluation tier, domain
 | [arnosti-2022-bitcoin-natural-oligopoly](arnosti-2022-bitcoin-natural-oligopoly.md) | Tier S (99/100, P02, 2022): Bitcoin: A Natural Oligopoly |
 | [aronoff-2024-targeted-nakamoto-bitcoin](aronoff-2024-targeted-nakamoto-bitcoin.md) | Tier B (69/100, P01, 2024): Targeted Nakamoto: A Bitcoin Protocol to Balance Network Security and Carbon Emissions |
 | [aronoff-2026-model-estimation-bitcoin](aronoff-2026-model-estimation-bitcoin.md) | Tier A (72/100, P04, 2026): A Model and Estimation of the Bitcoin Transaction Fee |
-| [artforz-2011-bitcoin-timewarp-off-by-one](artforz-2011-bitcoin-timewarp-off-by-one.md) | Tier A (82/100, P01, 2011): Disclosure of Bitcoin's 2015-Interval Retarget Off-by-One and Timewarp Timestamp Vulnerability |
+| [artforz-2011-bitcoin-timewarp-off-by-one](artforz-2011-bitcoin-timewarp-off-by-one.md) | Tier A (82/100, P01, 2011): Possible way to make a very profitable 50 plus ish attack for pools? (Bitcoin Forum Topic 43692, ArtForz replies #6–#14) |
 | [ashish-2026-impact-bitcoin-etf](ashish-2026-impact-bitcoin-etf.md) | Tier B (66/100, P07, 2026): The Impact of Bitcoin ETF Flows on Price Dynamics: Evidence from the Post-Approval Era |
 | [asif-2023-shaping-future-ethereum](asif-2023-shaping-future-ethereum.md) | Tier S (87/100, P01, 2023): Shaping the future of Ethereum: exploring energy consumption in Proof-of-Work and Proof-of-Stake consensus |
 | [asmussen-2007-stochastic-simulation](asmussen-2007-stochastic-simulation.md) | Tier S (92/100, P08, 2007): Stochastic Simulation: Algorithms and Analysis |
@@ -493,6 +493,7 @@ Table 1 maps each entry of this directory to its cohort, evaluation tier, domain
 | [gatheral-2010-dynamic-arbitrage-market](gatheral-2010-dynamic-arbitrage-market.md) | Tier S (99/100, P06, 2010): No-dynamic-arbitrage and market impact |
 | [ge-2022-survey-consensus-algorithms](ge-2022-survey-consensus-algorithms.md) | Tier A (80/100, P01, 2022): Survey of Consensus Algorithms for Proof of Stake in Blockchain |
 | [gencer-2018-decentralization-bitcoin](gencer-2018-decentralization-bitcoin.md) | Tier S (97/100, P02, 2018): Decentralization in Bitcoin and Ethereum Networks |
+| [geng-2015-limit-order-book](geng-2015-limit-order-book.md) | Tier A (71/100, P06, 2015): Limit order book resilience and cross impact limit order book model |
 | [gers-2000-learning-to-forget](gers-2000-learning-to-forget.md) | Curated post-M1; Tier S (92/100, P09, 2000): Learning to Forget: Continual Prediction with LSTM |
 | [gervais-2016-security-performance-proof](gervais-2016-security-performance-proof.md) | Tier S (99/100, P01, 2016): On the Security and Performance of Proof of Work Blockchains |
 | [ghobadzadeh-2026-coalition-energy-grid](ghobadzadeh-2026-coalition-energy-grid.md) | Tier A (73/100, P03, 2026): Coalition-based energy management of grid-connected smart homes in the day-ahead electricity market |
@@ -922,7 +923,7 @@ Table 1 maps each entry of this directory to its cohort, evaluation tier, domain
 | [potts-2025-grid-planning-insights](potts-2025-grid-planning-insights.md) | Tier A (80/100, P03, 2025): Grid planning insights from near-optimal generation portfolios amidst large-load growth |
 | [prakash-2022-blockchain-technology-text](prakash-2022-blockchain-technology-text.md) | Tier A (80/100, P02, 2022): Blockchain technology for cybersecurity: A text mining literature analysis |
 | [prat-2021-equilibrium-model-market](prat-2021-equilibrium-model-market.md) | Tier S (99/100, P03, 2021): An Equilibrium Model of the Market for Bitcoin Mining |
-| [pugatsov-2026-blockchain-execution-dilemma](pugatsov-2026-blockchain-execution-dilemma.md) | Tier A (70/100, P04, 2026): The Blockchain Execution Dilemma: Optimizing Revenue XOR Fair Ordering |
+| [pugatsov-2026-blockchain-execution-dilemma](pugatsov-2026-blockchain-execution-dilemma.md) | Tier A (70/100, P04, 2026): The Execution Dilemma in Pessimistic Blockchains: Profitability XOR Fair Ordering |
 | [punder-2026-localizing-strictly-proper](punder-2026-localizing-strictly-proper.md) | Tier A (78/100, P09, 2026): Localizing Strictly Proper Scoring Rules |
 | [puy-2020-sensitivity-analysis-pawn](puy-2020-sensitivity-analysis-pawn.md) | Tier A (77/100, P08, 2020): A sensitivity analysis of the PAWN sensitivity index |
 | [puy-2021-comprehensive-comparison-total](puy-2021-comprehensive-comparison-total.md) | Tier A (81/100, P08, 2021): A COMPREHENSIVE COMPARISON OF TOTAL-ORDER ESTIMATORS FOR GLOBAL SENSITIVITY ANALYSIS |
@@ -958,7 +959,7 @@ Table 1 maps each entry of this directory to its cohort, evaluation tier, domain
 | [rosolem-2012-fully-multiple-criteria](rosolem-2012-fully-multiple-criteria.md) | Tier A (80/100, P08, 2012): A fully multiple‐criteria implementation of the Sobol′ method for parameter sensitivity analysis |
 | [roughgarden-2020-transaction-fee-mechanism](roughgarden-2020-transaction-fee-mechanism.md) | Tier S (96/100, P04, 2020): Transaction Fee Mechanism Design for the Ethereum Blockchain: An Economic Analysis of EIP-1559 |
 | [roughgarden-2021-transaction-fee-mechanism](roughgarden-2021-transaction-fee-mechanism.md) | Tier S (99/100, P04, 2021): Transaction Fee Mechanism Design |
-| [rozental-2026-essays-exchange-traded](rozental-2026-essays-exchange-traded.md) | Tier B (69/100, P07, 2026): Essays on exchange-traded funds |
+| [rozental-2019-essays-exchange-traded](rozental-2019-essays-exchange-traded.md) | Tier B (69/100, P07, 2019): Essays on exchange-traded funds |
 | [rudd-2022-100-important-questions](rudd-2022-100-important-questions.md) | Tier A (73/100, P03, 2022): 100 important questions about Bitcoin’s energy use and ESG impacts |
 | [rudd-2023-bitcoin-its-energy](rudd-2023-bitcoin-its-energy.md) | Tier S (85/100, P03, 2023): Bitcoin and Its Energy, Environmental, and Social Impacts: An Assessment of Key Research Needs in the Mining Sector |
 | [rudd-2025-bitcoin-supply-demand](rudd-2025-bitcoin-supply-demand.md) | Tier A (74/100, P07, 2025): Bitcoin Supply, Demand, and Price Dynamics |
@@ -1141,7 +1142,7 @@ Table 1 maps each entry of this directory to its cohort, evaluation tier, domain
 | [winston-2020-monotone-equilibrium](winston-2020-monotone-equilibrium.md) | Curated post-M1; Tier S (91/100, P10, 2020): Monotone operator equilibrium networks |
 | [winzer-2019-temporary-censorship-attacks](winzer-2019-temporary-censorship-attacks.md) | Tier S (90/100, P02, 2019): Temporary Censorship Attacks in the Presence of Rational Miners |
 | [woebbeking-2021-cryptocurrency-volatility](woebbeking-2021-cryptocurrency-volatility.md) | Tier A (77/100, P05, 2021): Cryptocurrency volatility markets |
-| [wong-2026-pricing-corporate-debt](wong-2026-pricing-corporate-debt.md) | Tier B (69/100, P07, 2026): The pricing of corporate debt and related issues |
+| [wong-2002-pricing-corporate-debt](wong-2002-pricing-corporate-debt.md) | Tier B (69/100, P07, 2002): The pricing of corporate debt and related issues |
 | [wright-2026-beyond-permissionless-rule](wright-2026-beyond-permissionless-rule.md) | Tier A (72/100, P02, 2026): Beyond ‘permissionless’: governance, commitment, and rule change in public blockchains |
 | [wright-2026-pool-operator-concentration](wright-2026-pool-operator-concentration.md) | Tier A (79/100, P02, 2026): Pool-Operator Concentration After the 2021 China Mining Ban: Full Block-Attribution Evidence from the Bitcoin Mining-Pool Layer,... |
 | [wu-2024-strategic-bidding-wars](wu-2024-strategic-bidding-wars.md) | Tier A (81/100, P04, 2024): Strategic Bidding Wars in On-chain Auctions |
@@ -1150,7 +1151,6 @@ Table 1 maps each entry of this directory to its cohort, evaluation tier, domain
 | [wu-2026-strategic-bidding-incentives](wu-2026-strategic-bidding-incentives.md) | Tier A (72/100, P04, 2026): Strategic Bidding Incentives in Ethereum Block Building Auctions |
 | [wu-2026-wait-probe-arbitrage](wu-2026-wait-probe-arbitrage.md) | Tier A (79/100, P04, 2026): To Wait or To Probe: Arbitrage Competition on High-Throughput Blockchains |
 | [xiao-2020-modeling-impact-network](xiao-2020-modeling-impact-network.md) | Tier A (81/100, P01, 2020): Modeling the Impact of Network Connectivity on Consensus Security of Proof-of-Work Blockchain |
-| [xin-2026-limit-order-book](xin-2026-limit-order-book.md) | Tier A (71/100, P06, 2026): Limit order book resilience and cross impact limit order book model |
 | [xu-2023-survey-blockchain-consensus](xu-2023-survey-blockchain-consensus.md) | Tier S (87/100, P01, 2023): A Survey of Blockchain Consensus Protocols |
 | [xu-2024-efficient-risk-estimation](xu-2024-efficient-risk-estimation.md) | Tier A (72/100, P08, 2024): Efficient risk estimation via nested multilevel quasi-Monte Carlo simulation |
 | [xu-2026-ghostcite-large-scale](xu-2026-ghostcite-large-scale.md) | Tier A (75/100, P10, 2026): GhostCite: A Large-Scale Analysis of Citation Validity in the Age of Large Language Models |

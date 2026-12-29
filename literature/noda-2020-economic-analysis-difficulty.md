@@ -2,11 +2,11 @@
 title: "An Economic Analysis of Difficulty Adjustment Algorithms in Proof-of-Work Blockchain Systems"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "noda-2020-economic-analysis-difficulty",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "An Economic Analysis of Difficulty Adjustment Algorithms in Proof-of-Work Blockchain Systems",
   "author": [
     {
