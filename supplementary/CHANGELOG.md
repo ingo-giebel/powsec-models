@@ -2,7 +2,7 @@
 title: "PoW Security Models supplementary material changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.2"
+version: "0.6.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models supplementary material changelog
 
 This changelog records intentional changes in `supplementary/` and their consequences.
+
+## CHG-20261229-005
+
+```yaml
+id: "CHG-20261229-005"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "supplementary/build_supplementary.py"
+breaking: false
+```
+
+Allows percentages of simulated paths in Round 20 text while rejecting unsupported settling claims phrased as “is why” or “is the reason.” Adds positive and negative diagnosis checks. The four catalog files and their manifest remain byte-identical.
 
 ## CHG-20261229-004
 

@@ -2,17 +2,33 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.50.0"
+version: "0.50.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_data.rs"
+breaking: false
+```
+
+Adds a second Round 20 prefix test with missing BTC volumes, risky positions and separate upward and downward price shocks. Checks the daily ledger against the held and purchased assets, distinguishes morning execution marks from opens in both partitions, and verifies that pruning keeps the entire protected path. Clarifies the local tie rules for widest paths. The original synthetic panel, stored digests and learner behavior are unchanged.
 
 ## CHG-20261227-003
 

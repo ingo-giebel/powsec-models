@@ -18,6 +18,7 @@ const CSV: &str = include_str!("../../../../configuration/fixtures/coupled-nn.cs
 const POLICY: &str = include_str!("../../../../configuration/coupled-nn-policy.json");
 const BOUNDARY: &str = "2019-12-31";
 const END: &str = "2026-12-23";
+const CUTOFFS: [&str; 2] = ["2021-12-31", "2022-12-30"];
 
 fn weights(snapshot: &str) -> Result<[f32; 2]> {
     let graph = parse_wire_json(snapshot, 16)?;
@@ -129,7 +130,14 @@ fn synthetic_panel() -> Result<String> {
     Ok(panel)
 }
 
-fn variants(panel: &str, cut: &str) -> Result<(String, String)> {
+/// Factor applied after the cutoff to the value in column `index` (date excluded).
+type Shock = fn(usize) -> f64;
+
+fn hundredfold(_: usize) -> f64 {
+    100.0
+}
+
+fn variants(panel: &str, cut: &str, shock: Shock) -> Result<(String, String)> {
     let (header, rows) = panel.split_once('\n').ok_or("missing rows")?;
     let mut prefix = format!("{header}\n");
     let mut corrupt = prefix.clone();
@@ -147,7 +155,7 @@ fn variants(panel: &str, cut: &str) -> Result<(String, String)> {
                 if index < 4 || value.is_empty() || (date == "2020-01-02" && index == 4) {
                     write!(corrupt, ",{value}")?;
                 } else {
-                    write!(corrupt, ",{}", 100.0 * value.parse::<f64>()?)?;
+                    write!(corrupt, ",{}", shock(index) * value.parse::<f64>()?)?;
                 }
             }
             corrupt.push('\n');
@@ -166,7 +174,7 @@ fn pre_test(cfg: &str, panel: &str) -> Result<String> {
 }
 
 fn check_boundary(cfg: &str, panel: &str) -> Result<()> {
-    let (mut prefix, corrupt) = variants(panel, BOUNDARY)?;
+    let (mut prefix, corrupt) = variants(panel, BOUNDARY, hundredfold)?;
     assert!(!prefix.contains("2020-01-02,"));
     // The receipt API requires a nonempty test partition. Supply one constant
     // evaluation row independent of every holdout observation. The compared
@@ -185,8 +193,7 @@ fn check_boundary(cfg: &str, panel: &str) -> Result<()> {
     let full = pre_test(cfg, panel)?;
     assert_eq!(pre_test(&cfg.replace(END, "2020-01-02"), &prefix)?, full);
     assert_eq!(pre_test(cfg, &corrupt)?, full);
-    multi_cutoff_complete_daily_records(cfg, panel)?;
-    Ok(())
+    multi_cutoff_complete_daily_records(cfg, panel, &[hundredfold])
 }
 
 fn small_oof() -> String {
@@ -197,60 +204,62 @@ fn small_oof() -> String {
         .replace("\"oof_embargo_sessions\": 0", "\"oof_embargo_sessions\": 1")
 }
 
-fn multi_cutoff_complete_daily_records(cfg: &str, panel: &str) -> Result<()> {
+fn multi_cutoff_complete_daily_records(cfg: &str, panel: &str, shocks: &[Shock]) -> Result<()> {
     let full_val = parse_wire_json(&run(cfg, panel)?, 32)?;
     let full_obj = full_val.as_object()?;
     let full_pre_sha = full_obj["test"].as_object()?["model_state_sha256_pre_test"].as_str()?;
     let full_daily = full_obj["daily"].as_array()?;
-    for cut in ["2021-12-31", "2022-12-30"] {
-        let (prefix, corrupt) = variants(panel, cut)?;
-        let trunc_val = parse_wire_json(&run(&cfg.replace(END, cut), &prefix)?, 32)?;
-        let corrupt_val = parse_wire_json(&run(cfg, &corrupt)?, 32)?;
-        let trunc_obj = trunc_val.as_object()?;
-        let corrupt_obj = corrupt_val.as_object()?;
-        assert_eq!(
-            trunc_obj["cycles"], full_obj["cycles"],
-            "cycles diverged at {cut}"
-        );
-        assert_eq!(
-            corrupt_obj["cycles"], full_obj["cycles"],
-            "corrupt cycles diverged at {cut}"
-        );
-        assert_eq!(
-            trunc_obj["test"].as_object()?["model_state_sha256_pre_test"].as_str()?,
-            full_pre_sha,
-            "trunc pre-test SHA-256 diverged at {cut}"
-        );
-        assert_eq!(
-            corrupt_obj["test"].as_object()?["model_state_sha256_pre_test"].as_str()?,
-            full_pre_sha,
-            "corrupt pre-test SHA-256 diverged at {cut}"
-        );
-        let trunc_daily = trunc_obj["daily"].as_array()?;
-        let corrupt_daily = corrupt_obj["daily"].as_array()?;
-        assert!(!trunc_daily.is_empty() && trunc_daily.len() < full_daily.len());
-        for i in 0..trunc_daily.len() {
-            let rec = full_daily[i].as_object()?;
-            for required_key in ["forecast", "policy", "target", "wealth", "mistake"] {
-                assert!(
-                    rec.contains_key(required_key),
-                    "missing daily record field {required_key} at {cut}[{i}]"
+    for cut in CUTOFFS {
+        for &shock in shocks {
+            let (prefix, corrupt) = variants(panel, cut, shock)?;
+            let trunc_val = parse_wire_json(&run(&cfg.replace(END, cut), &prefix)?, 32)?;
+            let corrupt_val = parse_wire_json(&run(cfg, &corrupt)?, 32)?;
+            let trunc_obj = trunc_val.as_object()?;
+            let corrupt_obj = corrupt_val.as_object()?;
+            assert_eq!(
+                trunc_obj["cycles"], full_obj["cycles"],
+                "cycles diverged at {cut}"
+            );
+            assert_eq!(
+                corrupt_obj["cycles"], full_obj["cycles"],
+                "corrupt cycles diverged at {cut}"
+            );
+            assert_eq!(
+                trunc_obj["test"].as_object()?["model_state_sha256_pre_test"].as_str()?,
+                full_pre_sha,
+                "trunc pre-test SHA-256 diverged at {cut}"
+            );
+            assert_eq!(
+                corrupt_obj["test"].as_object()?["model_state_sha256_pre_test"].as_str()?,
+                full_pre_sha,
+                "corrupt pre-test SHA-256 diverged at {cut}"
+            );
+            let trunc_daily = trunc_obj["daily"].as_array()?;
+            let corrupt_daily = corrupt_obj["daily"].as_array()?;
+            assert!(!trunc_daily.is_empty() && trunc_daily.len() < full_daily.len());
+            for i in 0..trunc_daily.len() {
+                let rec = full_daily[i].as_object()?;
+                for required_key in ["forecast", "policy", "target", "wealth", "mistake"] {
+                    assert!(
+                        rec.contains_key(required_key),
+                        "missing daily record field {required_key} at {cut}[{i}]"
+                    );
+                }
+                assert_eq!(
+                    trunc_daily[i], full_daily[i],
+                    "truncated daily record diverged at cutoff {cut} session {i}"
+                );
+                assert_eq!(
+                    corrupt_daily[i], full_daily[i],
+                    "post-cutoff corrupted daily record diverged at cutoff {cut} session {i}"
                 );
             }
-            assert_eq!(
-                trunc_daily[i], full_daily[i],
-                "truncated daily record diverged at cutoff {cut} session {i}"
-            );
-            assert_eq!(
-                corrupt_daily[i], full_daily[i],
-                "post-cutoff corrupted daily record diverged at cutoff {cut} session {i}"
+            assert_ne!(
+                &corrupt_daily[trunc_daily.len()..],
+                &full_daily[trunc_daily.len()..],
+                "post-cutoff corruption did not change post-cutoff records after {cut}"
             );
         }
-        assert_ne!(
-            &corrupt_daily[trunc_daily.len()..],
-            &full_daily[trunc_daily.len()..],
-            "post-cutoff corruption did not change post-cutoff records after {cut}"
-        );
     }
     Ok(())
 }
@@ -285,12 +294,12 @@ fn training_on_two_holdout_days_is_detected_only_at_the_2019_cut() -> Result<()>
         .replace(BOUNDARY, "2020-01-03")
         .replace("2020-01-02", "2020-01-06");
     let state = pre_test(&leaked, &panel)?;
-    let (prefix, corrupt) = variants(&panel, BOUNDARY)?;
+    let (prefix, corrupt) = variants(&panel, BOUNDARY, hundredfold)?;
     assert_ne!(state, pre_test(&clean, &panel)?);
     assert_ne!(state, pre_test(&leaked, &corrupt)?);
     assert!(run(&leaked, &prefix).is_err());
-    for cut in ["2021-12-31", "2022-12-30"] {
-        let (prefix, corrupt) = variants(&panel, cut)?;
+    for cut in CUTOFFS {
+        let (prefix, corrupt) = variants(&panel, cut, hundredfold)?;
         assert_eq!(state, pre_test(&leaked.replace(END, cut), &prefix)?);
         assert_eq!(state, pre_test(&leaked, &corrupt)?);
     }
@@ -874,10 +883,8 @@ fn per_network_target_permutation_is_verified_for_nn1_and_nn2_separately() -> Re
     Ok(())
 }
 
-#[test]
-fn row_l1_contraction_pins_final_states_and_recurrent_contraction_bound() -> Result<()> {
-    let panel = regime_panel()?;
-    let row_l1_cfg = small_oof()
+fn row_l1_config() -> String {
+    small_oof()
         .replace(
             "\"propagation_mode\": \"saturating_divisive\"",
             "\"propagation_mode\": \"row_l1_contraction\"",
@@ -897,7 +904,13 @@ fn row_l1_contraction_pins_final_states_and_recurrent_contraction_bound() -> Res
         .replace(
             "\"online_test_learning_scale\": 0.1",
             "\"online_test_learning_scale\": 0.5",
-        );
+        )
+}
+
+#[test]
+fn row_l1_contraction_pins_final_states_and_recurrent_contraction_bound() -> Result<()> {
+    let panel = regime_panel()?;
+    let row_l1_cfg = row_l1_config();
 
     let d_row_l1 = state_digests(&row_l1_cfg, &panel)?;
     assert_eq!(
@@ -1261,5 +1274,144 @@ fn settling_tolerances_unsettled_hold_fallback_and_min_ticks_are_enforced() -> R
             "{label}: without hold_on_unsettled fallback, policy must take a non-hold action"
         );
     }
+    Ok(())
+}
+
+/// Sessions of the second prefix panel that carry no BTC volume: each cutoff and
+/// the session before it.
+const NO_VOLUME: [&str; 4] = ["2021-12-30", CUTOFFS[0], "2022-12-29", CUTOFFS[1]];
+
+/// The regime panel with its eight evaluation rows moved next to the two cutoffs.
+/// Prices are unchanged.
+fn trading_panel() -> Result<String> {
+    let dates = [
+        "2020-01-02",
+        "2021-12-29",
+        NO_VOLUME[0],
+        NO_VOLUME[1],
+        "2022-12-28",
+        NO_VOLUME[2],
+        NO_VOLUME[3],
+        END,
+    ];
+    let source = regime_panel()?;
+    let rows: Vec<_> = source.lines().collect();
+    let (head, evaluation) = rows.split_at(rows.len() - dates.len());
+    let mut panel = head.join("\n") + "\n";
+    for (row, date) in evaluation.iter().zip(dates) {
+        let mut cols: Vec<_> = row.split(',').map(str::to_owned).collect();
+        let t = parse_utc_civil_day(date).ok_or("invalid date")? * 86400;
+        date.clone_into(&mut cols[0]);
+        for (offset, clock) in cols[1..5].iter_mut().enumerate() {
+            *clock = (t + i64::try_from(offset)?).to_string();
+        }
+        if NO_VOLUME.contains(&date) {
+            cols[10].clear();
+        }
+        writeln!(panel, "{}", cols.join(","))?;
+    }
+    Ok(panel)
+}
+
+/// Column indices count from the first clock: 5, 11 and 17 are evening prices.
+fn evening_column(index: usize) -> bool {
+    matches!(index, 5 | 11 | 17)
+}
+
+/// The first later morning jumps a hundredfold; every later intraday factor doubles.
+fn surge(index: usize) -> f64 {
+    if evening_column(index) { 200.0 } else { 100.0 }
+}
+
+/// The first later session falls by half overnight and by half again within the day.
+fn crash(index: usize) -> f64 {
+    if evening_column(index) { 0.25 } else { 0.5 }
+}
+
+#[test]
+fn trading_prefix_records_are_independent_of_later_rows() -> Result<()> {
+    let panel = trading_panel()?;
+    let cfg = row_l1_config();
+    // Without a risky position on a cutoff day, later prices cannot show up in that record.
+    let receipt = parse_wire_json(&run(&cfg, &panel)?, 32)?;
+    let daily = receipt.as_object()?["daily"].as_array()?;
+    let mut risky_cutoffs = 0;
+    for record in daily {
+        let record = record.as_object()?;
+        if CUTOFFS.contains(&record["date"].as_str()?) && record["target"].as_u64_exact()? != 2 {
+            risky_cutoffs += 1;
+        }
+    }
+    assert!(risky_cutoffs > 0, "no risky position on any cutoff day");
+    multi_cutoff_complete_daily_records(&cfg, &panel, &[surge, crash])
+}
+
+#[test]
+fn daily_ledger_books_the_held_asset_overnight_and_the_target_intraday() -> Result<()> {
+    let panel = regime_panel()?;
+    let cfg = row_l1_config();
+    let receipt = parse_wire_json(&run(&cfg, &panel)?, 32)?;
+    let daily = receipt.as_object()?["daily"].as_array()?;
+    let rows: Vec<_> = panel
+        .lines()
+        .skip(1)
+        .filter(|row| &row[..10] > BOUNDARY)
+        .collect();
+    assert_eq!(
+        daily.len(),
+        rows.len(),
+        "expected one ledger entry per test session"
+    );
+    let mut wealth = parse_wire_json(&cfg, 32)?.as_object()?["initial_wealth"].as_f64_finite()?;
+    let mut held: Option<(usize, f64)> = None;
+    let mut switched = false;
+    for (record, row) in daily.iter().zip(rows) {
+        let fields: Vec<_> = row.split(',').collect();
+        let date = fields[0];
+        let rec = record.as_object()?;
+        assert_eq!(
+            rec["date"].as_str()?,
+            date,
+            "ledger date must match the price row"
+        );
+        let target = usize::try_from(rec["target"].as_u64_exact()?)?;
+        // Four clocks precede the six columns for each asset, starting with morning and evening.
+        let morning = |asset: usize| fields[5 + 6 * asset].parse::<f64>();
+        let evening = fields[6 + 6 * target].parse::<f64>()?;
+        let overnight = if let Some((asset, previous_evening)) = held {
+            switched |= asset != target;
+            morning(asset)? / previous_evening
+        } else {
+            1.0
+        };
+        let intraday = evening / morning(target)?;
+        let retention = rec["retention"].as_f64_finite()?;
+        assert_eq!(
+            rec["overnight"].as_f64_finite()?,
+            overnight,
+            "{date}: overnight must use the previously held asset's morning divided by its previous evening"
+        );
+        assert_eq!(
+            rec["intraday"].as_f64_finite()?,
+            intraday,
+            "{date}: intraday must use the target asset's evening divided by its morning"
+        );
+        assert_eq!(
+            retention == 1.0,
+            held.is_some_and(|(asset, _)| asset == target),
+            "{date}: only an unchanged position should avoid trading fees"
+        );
+        wealth *= overnight * retention * intraday;
+        let booked = rec["wealth"].as_f64_finite()?;
+        assert!(
+            (booked - wealth).abs() <= 1e-9 * wealth,
+            "{date}: expected wealth {wealth} after overnight return, trading fees and intraday return, got {booked}"
+        );
+        held = Some((target, evening));
+    }
+    assert!(
+        switched,
+        "ledger check must exercise at least one asset switch"
+    );
     Ok(())
 }

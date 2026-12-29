@@ -10,6 +10,7 @@ import tomllib
 import unicodedata
 import xml.etree.ElementTree as ET
 import zlib
+from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -572,14 +573,17 @@ def assert_edition_date_synchronized(
     status_text: str,
     paper_readme_text: str,
     paper_changelog_text: str,
+    tex_text: str,
 ) -> None:
-    changelog_dates = re.findall(
-        r'^## CHG-\d{8}-\d+\s+```yaml\s+id: "CHG-\d{8}-\d+"\s+date: "(\d{4}-\d{2}-\d{2})"',
-        paper_changelog_text,
-        re.MULTILINE,
-    )
-    assert changelog_dates, "Missing CHG date in paper/CHANGELOG.md"
-    newest = changelog_dates[0]
+    # Only entries that rebuild the PDF set the edition date.
+    changelog_dates = [
+        match[1]
+        for block in re.split(r"^(?=## CHG-)", paper_changelog_text, flags=re.MULTILINE)
+        if '- "paper/paper.pdf"' in block
+        and (match := re.search(r'^date: "(\d{4}-\d{2}-\d{2})"', block, re.MULTILINE))
+    ]
+    assert changelog_dates, "Missing PDF change date in paper/CHANGELOG.md"
+    newest = max(changelog_dates)
 
     qmd_match = re.search(r'^date: "(\d{4}-\d{2}-\d{2})"$', qmd_text, re.MULTILINE)
     assert qmd_match is not None, "Missing frontmatter date in paper/paper.qmd"
@@ -597,11 +601,19 @@ def assert_edition_date_synchronized(
     )
     assert readme_match is not None, "Missing edition date in paper/README.md"
 
+    tex_match = re.search(
+        r"^\\date\{(\d{4}-\d{2}-\d{2})\}$",
+        tex_text,
+        re.MULTILINE,
+    )
+    assert tex_match is not None, "Missing date in paper/paper.tex"
+
     found = {
         "paper/paper.qmd": qmd_match[1],
         "paper/.zenodo.json": zenodo_date,
         "docs/PROJECT-STATUS.md": status_match[1],
         "paper/README.md": readme_match[1],
+        "paper/paper.tex": tex_match[1],
     }
     for surface, date_val in found.items():
         assert date_val == newest, (
@@ -613,9 +625,23 @@ def test_edition_date_matches_newest_paper_changelog_entry():
     zenodo_text = (PAPER / ".zenodo.json").read_text(encoding="utf-8")
     paper_readme_text = (PAPER / "README.md").read_text(encoding="utf-8")
     paper_changelog_text = (PAPER / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert_edition_date_synchronized(
-        QMD, zenodo_text, STATUS, paper_readme_text, paper_changelog_text
+    texts = (QMD, zenodo_text, STATUS, paper_readme_text)
+    assert_edition_date_synchronized(*texts, paper_changelog_text, TEX)
+
+    current = json.loads(zenodo_text)["publication_date"]
+    later = (date.fromisoformat(current) + timedelta(days=1)).isoformat()
+    change_id = f"CHG-{later.replace('-', '')}-001"
+    readme_change = (
+        f'## {change_id}\n\n```yaml\nid: "{change_id}"\ndate: "{later}"\n'
+        'scope:\n  - "paper/README.md"\n```\n\n'
     )
+    assert_edition_date_synchronized(*texts, readme_change + paper_changelog_text, TEX)
+    pdf_change = readme_change.replace("paper/README.md", "paper/paper.pdf")
+    updated = [text.replace(current, later) for text in texts]
+    with pytest.raises(AssertionError, match=r"paper/paper\.tex has edition date"):
+        assert_edition_date_synchronized(
+            *updated, pdf_change + paper_changelog_text, TEX
+        )
 
     for idx, stale in enumerate(("2026-12-27",)):
         with pytest.raises(AssertionError, match="expected newest paper/CHANGELOG.md"):
@@ -631,6 +657,7 @@ def test_edition_date_matches_newest_paper_changelog_entry():
                 STATUS,
                 paper_readme_text,
                 paper_changelog_text,
+                TEX,
             )
         with pytest.raises(AssertionError, match="expected newest paper/CHANGELOG.md"):
             assert_edition_date_synchronized(
@@ -644,6 +671,7 @@ def test_edition_date_matches_newest_paper_changelog_entry():
                 STATUS,
                 paper_readme_text,
                 paper_changelog_text,
+                TEX,
             )
         with pytest.raises(AssertionError, match="expected newest paper/CHANGELOG.md"):
             assert_edition_date_synchronized(
@@ -657,6 +685,7 @@ def test_edition_date_matches_newest_paper_changelog_entry():
                 ),
                 paper_readme_text,
                 paper_changelog_text,
+                TEX,
             )
 
     def git_file(rev: str, rel: str) -> str:
@@ -671,4 +700,5 @@ def test_edition_date_matches_newest_paper_changelog_entry():
             git_file(REAUDIT_ASSESSED, "docs/PROJECT-STATUS.md"),
             git_file(REAUDIT_ASSESSED, "paper/README.md"),
             git_file(REAUDIT_ASSESSED, "paper/CHANGELOG.md"),
+            git_file(REAUDIT_ASSESSED, "paper/paper.tex"),
         )

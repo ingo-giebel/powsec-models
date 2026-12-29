@@ -8442,7 +8442,16 @@ def run_unit_tests(
 
     s23_master_diagnoses = [str(r["detailed_diagnosis"]) for r in s23_rows]
     verify_round20_settling_diagnosis(s23_master_diagnoses)
+    verify_round20_settling_diagnosis(
+        [
+            f"{APPROVED_R20_SETTLING_SENTENCES} With all five coupling links on, "
+            "the feedback drove the hashrate to zero in 100% of paths."
+        ]
+    )
     for bad_s23_diag in (
+        f"{APPROVED_R20_SETTLING_SENTENCES} Divisive normalization is why every variant settles.",
+        f"{APPROVED_R20_SETTLING_SENTENCES} Divisive normalization is the reason every variant settles.",
+        f"{APPROVED_R20_SETTLING_SENTENCES} Settling reached 100% thanks to divisive normalization.",
         "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). Wave-2 saturating divisive normalization raised settling to 100% and beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
         "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). The Wave-2 32-tick iteration limit and purged out-of-fold coupling settled on 100% of test days across all four settling variants (including without normalization), while saturating divisive normalization settled faster; all seeds beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
         "The 32-tick iteration limit ran across all four variants (without normalization), and saturating divisive normalization caused 100% settling while settling faster.",
@@ -8524,7 +8533,7 @@ _R20_DISPROVED_SETTLE_CAUSE_SUBJECT_RE = re.compile(
     r"guaranteed|guarantees|allowed|allows|let|lets|"
     r"(?:was|is|were|are)\s+(?:the\s+cause|necessary|required|needed|mathematically\s+decisive))\b"
     + _R20_GAP
-    + r"\b(?:settling|settled|settle|100(?:\.0)?\s*%)",
+    + r"\b(?:settling|settled|settle|100(?:\.0)?\s*%(?!\s+of\s+(?:the\s+)?(?:simulated\s+)?paths))",
     re.IGNORECASE,
 )
 
@@ -8535,6 +8544,15 @@ _R20_DISPROVED_SETTLE_CAUSE_PASSIVE_RE = re.compile(
     r"enabled\s+(?:by|via|with|through))\b[^.;]*?"
     r"(?:normalization|layernorm|layer\s+norm|saturating\s+divisive|constant[-_\s]sum|row[-_\s]l1|"
     r"out[-_\s]of[-_\s]fold|\boof\b|coupling)",
+    re.IGNORECASE,
+)
+
+_R20_DISPROVED_SETTLE_REASON_RE = re.compile(
+    r"(?:normalization|saturating\s+divisive|out[-_\s]of[-_\s]fold|\boof\b|coupling)"
+    + _R20_GAP
+    + r"\b(?:is\s+why|is\s+the\s+reason)\b"
+    + _R20_GAP
+    + r"\bsettl",
     re.IGNORECASE,
 )
 
@@ -8571,9 +8589,14 @@ def verify_round20_settling_diagnosis(
         return
     for raw_text in s23_diagnoses:
         norm = " ".join(raw_text.split())
-        if _R20_DISPROVED_SETTLE_CAUSE_SUBJECT_RE.search(
-            norm
-        ) or _R20_DISPROVED_SETTLE_CAUSE_PASSIVE_RE.search(norm):
+        if any(
+            pattern.search(norm)
+            for pattern in (
+                _R20_DISPROVED_SETTLE_CAUSE_SUBJECT_RE,
+                _R20_DISPROVED_SETTLE_CAUSE_PASSIVE_RE,
+                _R20_DISPROVED_SETTLE_REASON_RE,
+            )
+        ):
             raise ValueError(
                 "Round 20 settling diagnosis falsely credits normalization or OOF coupling as causing 100% settling "
                 f"although every variant (including unnormalized and no_oof) settles 100%: {norm!r}"

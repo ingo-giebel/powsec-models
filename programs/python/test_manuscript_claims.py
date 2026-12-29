@@ -1222,8 +1222,9 @@ def retracted_words(name, text):
 
 
 def test_retracted_words_are_absent_from_active_pages():
-    names = [*active_pages(), FIGURE_2]
+    names = [*active_pages(), FIGURE_2, "paper/.zenodo.json"]
     assert {
+        "paper/.zenodo.json",
         "BINDING-REQUIREMENTS.md",
         "VISION.html",
         "docs/MILESTONES.md",
@@ -1245,6 +1246,7 @@ def test_retracted_words_are_absent_from_active_pages():
         if (words := retracted_words(name, (ROOT / name).read_text(encoding="utf-8")))
     }
     assert not found
+    assert retracted_words("paper/.zenodo.json", '{"description": "Pre-registered"}')
 
     with tempfile.TemporaryDirectory() as tmp:
         sim = Path(tmp)
@@ -1524,7 +1526,23 @@ _R20_DISPROVED_CAUSE_PATTERNS = (
         r"guaranteed|guarantees|allowed|allows|let|lets|"
         r"(?:was|is|were|are)\s+(?:the\s+cause|necessary|required|needed|mathematically\s+decisive))\b"
         + _R20_GAP
-        + r"\b(?:settling|settled|settle|100(?:\.0)?\s*%)",
+        + r"\b(?:settling|settled|settle|100(?:\.0)?\s*%(?!\s+of\s+(?:the\s+)?(?:simulated\s+)?paths))",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:settling|settled|settles?|100(?:\.0)?\s*%(?!\s+of\s+(?:the\s+)?(?:simulated\s+)?paths))"
+        + _R20_GAP
+        + r"\b(?:due\s+to|because\s+of|owing\s+to|thanks\s+to|caused\s+by)\b"
+        + _R20_GAP
+        + r"(?:normalization|saturating\s+divisive|out[-_\s]of[-_\s]fold|\boof\b|coupling)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:normalization|saturating\s+divisive|out[-_\s]of[-_\s]fold|\boof\b|coupling)"
+        + _R20_GAP
+        + r"\b(?:is\s+why|is\s+the\s+reason)\b"
+        + _R20_GAP
+        + r"\bsettl",
         re.IGNORECASE,
     ),
     re.compile(
@@ -1617,6 +1635,24 @@ def _s23_csv_texts(csv_bytes: bytes, column: str) -> str:
     s23 = [r[column] for r in rows if r.get("stage_id") == "S23"]
     assert s23
     return "\n".join(s23)
+
+
+def test_round_20_settling_guard_distinguishes_path_counts_from_causes():
+    ablation = load(R20 / "ablation20.json")
+    name = "research/README.md"
+    true_claim = "With all five coupling links on, the feedback drove the hashrate to zero in 100% of paths."
+    _verify_round20_settling_text(
+        name, f"{EMPIRICAL_R20_SETTLING} {true_claim}", ablation
+    )
+    for claim in (
+        "Divisive normalization is why every variant settles.",
+        "Divisive normalization is the reason every variant settles.",
+        "Settling reached 100% thanks to divisive normalization.",
+    ):
+        with pytest.raises(AssertionError, match="disproved/untested Round 20 cause"):
+            _verify_round20_settling_text(
+                name, f"{EMPIRICAL_R20_SETTLING} {claim}", ablation
+            )
 
 
 def test_round_20_settling_and_diagnostic_causes_across_all_surfaces():
@@ -2129,17 +2165,14 @@ def _verify_switched_off_64_path_counts(
     assert expected_collapsed == 61
     for name, raw in pages.items():
         cleaned = raw.replace("`", "").replace("92.2% (59/64) in frozen v2.1.0", "")
-        for match in re.finditer(r"\b(\d+)\s*(?:/|of)\s*64\b", cleaned):
-            # Allow architectural/channel/Sobol dimensions that do not count 64 paths,
-            # while rejecting any wrong switched-off path count (in particular 59 of 64).
+        for match in re.finditer(
+            r"\b(\d+)\s*(?:/|(?:out )?of(?: the)?)\s*64\b", cleaned
+        ):
+            # Other experiments also count 64 paths. Only constrain switched-off
+            # claims and the retracted 59/64 outside its frozen comparison.
             found = int(match.group(1))
             window = cleaned[max(0, match.start() - 120) : match.end() + 60].lower()
-            if (
-                found == 59
-                or "path" in window
-                or "switched off" in window
-                or "links off" in window
-            ):
+            if found == 59 or "switched off" in window or "links off" in window:
                 assert found == expected_collapsed, (
                     f"{name} has retracted switched-off count {match.group(0)!r}"
                 )
@@ -2162,6 +2195,22 @@ def test_retracted_59_of_64_rejected_across_vision_readme_and_active_pages():
     for rel in active_pages():
         pages.setdefault(rel, (ROOT / rel).read_text(encoding="utf-8"))
     _verify_switched_off_64_path_counts(pages, expected)
+
+    _verify_switched_off_64_path_counts(
+        {
+            "VISION.html": pages["VISION.html"],
+            "README.md": "With ETF flows repaired, 16 of 64 paths still collapsed.",
+        },
+        expected,
+    )
+    for phrase in ("59 out of 64", "59 of the 64", "59 out of the 64"):
+        with pytest.raises(
+            AssertionError, match="VISION.html has retracted switched-off count"
+        ):
+            _verify_switched_off_64_path_counts(
+                {"VISION.html": pages["VISION.html"] + f"\n{phrase} paths collapsed."},
+                expected,
+            )
 
     # Negative probes: "59 of 64" in VISION.html or root README.md must fail.
     bad_vision = pages["VISION.html"].replace("61 of 64", "59 of 64")

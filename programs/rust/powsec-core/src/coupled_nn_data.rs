@@ -445,8 +445,38 @@ mod tests {
     #[test]
     fn current_evening_only_affects_tomorrow_and_weekends_compound() {
         let p = small();
-        let (_, a) = prepare(CSV, &p).unwrap();
-        let (_, b) = prepare(&CSV.replace("107,102,107", "107,115,107"), &p).unwrap();
+        // Open is not the morning execution mark in either partition.
+        let fixture = CSV
+            .replace("104,109,104", "104,109,103")
+            .replace("105,100,105", "105,100,104")
+            .replace("109,104,109", "109,104,108");
+        let (training, a) = prepare(&fixture, &p).unwrap();
+        let (_, b) = prepare(&fixture.replace("107,102,107", "107,115,107"), &p).unwrap();
+        let prices = rows(&fixture).unwrap().rows;
+        for sessions in [&training, &a] {
+            let mut previous: Option<&Row> = None;
+            for session in sessions {
+                let row = prices.iter().find(|r| r.date == session.date).unwrap();
+                for asset in 0..3 {
+                    let morning = row.fields[6 * asset].unwrap();
+                    let evening = row.fields[6 * asset + 1].unwrap();
+                    let overnight =
+                        previous.map_or(1.0, |prev| morning / prev.fields[6 * asset + 1].unwrap());
+                    assert_eq!(
+                        session.overnight[asset], overnight,
+                        "{} asset {asset}: overnight must use morning over the previous evening, or one at the partition start",
+                        session.date
+                    );
+                    assert_eq!(
+                        session.intraday[asset],
+                        evening / morning,
+                        "{} asset {asset}: intraday must use evening over morning, not open",
+                        session.date
+                    );
+                }
+                previous = Some(row);
+            }
+        }
         assert_eq!(a[0].x, b[0].x);
         assert_ne!(a[1].x, b[1].x);
         assert_eq!(a[2].overnight[0], 109. / 113.);

@@ -183,8 +183,10 @@ pub(crate) struct PruneStats {
 pub(crate) struct PruneConstraints<'a> {
     /// Input channel indices (`< self.inputs`) that must retain at least one
     /// outgoing synapse to a surviving hidden neuron whenever one exists before pruning.
-    /// Their widest-bottleneck output-reaching paths (shortest hop length, then lowest
-    /// edge index, only for ties) are locked before synapse ranking.
+    /// Before ranking, lock one widest path to a readout if one exists. Each hidden
+    /// unit keeps its widest remaining path; the input edge uses the whole path's
+    /// bottleneck. Both break ties by fewer hops, then lower edge index. This need
+    /// not select the shortest of all equally wide paths.
     pub(crate) protected_inputs: &'a [usize],
     /// When `true`, pruning rejects candidate edge deletions that would disconnect
     /// any surviving hidden neuron from all input channels and peels any pre-existing
@@ -1064,10 +1066,12 @@ impl Graph {
         live
     }
 
-    /// Lock the widest-bottleneck output-reaching path (largest smallest `|weight|`,
-    /// using shortest hop length and then lowest edge index only for ties; or the
-    /// largest-`|weight|` direct outgoing synapse when an input initially has no
-    /// output-reaching path) for each protected input before synapse ranking.
+    /// For each hidden unit, keep the path to a readout with the largest minimum
+    /// `|weight|`. Choose the input edge by the whole path's bottleneck. At both
+    /// steps prefer fewer hops, then a lower edge index, on ties. A narrow input
+    /// edge can hide a difference in the remaining widths, so the locked path is
+    /// widest but not necessarily the shortest among equally wide paths.
+    /// If no readout is reachable, lock the largest-`|weight|` direct synapse.
     /// Locked synapses are kept and hidden units on locked paths are exempted from
     /// isolated-unit removal in every subsequent check, just as grace-period units are.
     fn lock_protected_input_paths(
@@ -2775,6 +2779,45 @@ mod tests {
             .collect();
         assert_eq!(kept_in0_weights, vec![0.9]);
         assert!(g.neuron_ids.contains(&4), "grace neuron must survive");
+        Ok(())
+    }
+
+    #[test]
+    fn protected_input_keeps_both_edges_of_the_widest_path_despite_low_activity()
+    -> Result<(), String> {
+        let mut p = policy()?;
+        p.grace_cycles = 0;
+        p.synapse_prune_fraction = 1.0;
+        p.min_synapse_utility = 0.0;
+
+        // The silent relay h0 makes the tail of input -> h0 -> h1 cheap to prune.
+        // The weaker direct path to h2 would still satisfy reachability alone.
+        let mut graph = Graph::new(&p, 1, 3, 11, 1, 1, 0)?;
+        graph.incoming = Incoming {
+            start: vec![0, 1, 2, 4],
+            source: vec![0, 1, 0, 3],
+            weight: vec![0.8, 0.8, 0.3, 0.1],
+        };
+        graph.readout = vec![0.0, 1.0, 1.0];
+        graph.activity_sum = vec![1.0, 0.0, 1.0, 1.0];
+        graph.samples = 1;
+        graph.prune_with_constraints(
+            &p,
+            PruneConstraints {
+                protected_inputs: &[0],
+                enforce_input_reachability: false,
+            },
+        );
+        assert_eq!(
+            graph.incoming.weight,
+            [0.8, 0.8],
+            "pruning must keep both edges of the protected input's widest path to a readout"
+        );
+        assert_eq!(
+            graph.neuron_ids,
+            [0, 1],
+            "only the protected relay and its readout unit should survive"
+        );
         Ok(())
     }
 

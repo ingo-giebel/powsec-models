@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.2"
+version: "0.43.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-008
+
+```yaml
+id: "CHG-20261229-008"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_layout_and_public_pages.py"
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Distinguishes simulated path counts from Round 20 settling claims, rejects passive and reworded causal claims, and checks the paper metadata for retracted terms. Tests the switched-off count in additional wordings without rejecting unrelated experiments. Uses the latest PDF change for the edition date and checks the rendered LaTeX date alongside the four published dates.
 
 ## CHG-20261229-007
 
