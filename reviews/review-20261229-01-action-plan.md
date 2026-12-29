@@ -2,7 +2,7 @@
 title: "Action plan for review 2026-12-29-01"
 document_type: "operations-guide"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Claude"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "README.md"
 ---
 # Action plan for review 2026-12-29-01
 
-This plan orders the corrections for the 15 findings of [review-20261229-01](review-20261229-01.md). It contains three open decisions of the design authority (`D-01`–`D-03`) and seven execution packages (`AP-01`–`AP-07`).
+This plan orders the corrections for the 15 findings of [review-20261229-01](review-20261229-01.md). It contains three decided choices of the design authority (`D-01`–`D-03`) and seven execution packages (`AP-01`–`AP-07`).
 
 ## 1. Plan header
 
@@ -26,18 +26,18 @@ design_authority: "Ingo Giebel"
 assessed_commit: "80d4b48539fa907c1c0213d4741d10970bd5a8de"
 planning_baseline: "80d4b48539fa907c1c0213d4741d10970bd5a8de"
 target_release: "v2.2.0"
-plan_status: "open"
+plan_status: "in-progress"
 ~~~
 
 **Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
 
-**Permitted scope.** Implementation is not authorized. After the design authority has decided the verdicts and decisions, the packages may change only the paths that they list, together with the change logs, the provenance table, and the status page that describe these changes. Sealed research files, frozen data, all existing tags, the frozen showcase pages, stored forecasts, and the stored lines of the live record stay unchanged.
+**Permitted scope.** Following design-authority approval of all 15 verdicts and three decisions (`D-01`–`D-03`, all Option A), each package changes only its declared paths, regenerated companion outputs and manifests, provenance hashes for amended non-sealed text, directory change logs, and documents or tests that quote their numbers. Sealed research files, frozen data, all existing tags, the frozen showcase pages, stored forecasts, and the stored lines of the live record stay unchanged.
 
 **Shared files.** Several packages change `paper/paper.qmd`, `programs/python/test_manuscript_claims.py`, or `research/round-18-horizons/README.md`. Within a wave, they change a shared file one after the other in the order of their numbers. Only `AP-07` builds `paper/paper.pdf` and `paper/paper.tex` for the final edition.
 
 ## 2. Design-authority decisions
 
-Three choices are open. The decisions of the three earlier plans stay in force and are not reopened.
+All three choices are decided. The decisions of the three earlier plans stay in force and are not reopened.
 
 ### 2.1 D-01 — The original commit with the plan of Round 15
 
@@ -55,11 +55,11 @@ title: "The original commit with the plan of Round 15"
 related_findings:
   - "F-03"
 options_summary: "A: keep the original commits in the local repository under references that are not pushed, for example refs/backup/round-15-plan and refs/backup/round-19-correction, and describe both times in research/PLANS.md; no change to the public history. B: also publish them under a branch or tag; a reader can then see the commits, but the public repository gets a reference outside its history, and the time is still set by our own computer."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-29"
+rationale_and_constraints: "Keep the original unrewritten commits for Round 15 (3a36013, db3a954, 3023726) and Round 19 (17eb1c0, 7022f47) under local non-pushed refs/backup/* references so Git garbage collection cannot prune them, and state both author times and rewritten commit times truthfully in research/PLANS.md while keeping 64 of 338 main tests unchanged."
 ~~~
 
 ### 2.2 D-02 — A retained work with a justification that it does not meet
@@ -78,11 +78,11 @@ title: "A retained work with a justification that it does not meet"
 related_findings:
   - "F-12"
 options_summary: "A: name it as the sixth work that is kept although it does not meet the rule, and adjust the text of the concept, which now speaks only of works on energy systems. B: remove it from the corpus and change the counts in many places."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-29"
+rationale_and_constraints: "Keep sharma-2019-high-performance-computing in the 1,112-work corpus as the sixth named retained_exception in test_literature_register.py so all corpus counts stay invariant, and adjust concept/PRIOR-ART-EVALUATION.md so the exception disclosure no longer speaks only of energy-system works."
 ~~~
 
 ### 2.3 D-03 — The term out-of-sample on the plates of the networks
@@ -101,11 +101,11 @@ title: "The term out-of-sample on the plates of the networks"
 related_findings:
   - "F-13"
 options_summary: "A: rename the heading, the captions, one axis label, the lines in the README of Round 18, and the other uses that the review names, and remove the exceptions in the test; many generated files change, the content does not. B: keep the heading and explain in the introduction of the plates and in the glossary that the years were known; small change, but a plate that is read alone can still be misunderstood."
-decision_status: "pending"
-selected_option: ""
+decision_status: "decided"
+selected_option: "A"
 decided_by: "Ingo Giebel"
-decided_date: ""
-rationale_and_constraints: ""
+decided_date: "2026-12-29"
+rationale_and_constraints: "Rename (c) Out-of-sample test on all 56 network plates to (c) Test on the known years <period>, replace remaining active uses of out-of-sample for the known holdout years across captions, figures, and Round 18 README, remove obsolete test allowlist entries, and scan plate text in test_manuscript_claims.py."
 ~~~
 
 ## 3. Ordered action packages
