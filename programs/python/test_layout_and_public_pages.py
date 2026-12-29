@@ -23,6 +23,7 @@ TEX = (PAPER / "paper.tex").read_text(encoding="utf-8")
 PDF = PAPER / "paper.pdf"
 INITIAL = "023583ce464d182b62b11c8773a2ea210cae4320"
 ASSESSED = "4770f569bea2147973f49ca3c6c527e6e33a2b78"
+REAUDIT_ASSESSED = "54026498d51ef05a7e14ee6c9aa47e5ab1a66334"
 PUBLIC_PAGES = ("README.md", "VISION.html")
 RAW_COMMANDS = (r"\to", r"\times", r"\text{", r"\le", r"\ge", r"\pm", r"\frac{")
 CODE_SPAN = re.compile(r"(?<!`)(`+)([^`\n]+)\1(?!`)")
@@ -529,7 +530,7 @@ def test_superseded_round14_ratio_is_rejected(status_counts):
         )
 
 
-@pytest.mark.parametrize("base", [INITIAL, ASSESSED])
+@pytest.mark.parametrize("base", [INITIAL, ASSESSED, REAUDIT_ASSESSED])
 def test_changed_directories_have_changelog_entries(base):
     # Include tracked edits when running the lane before the package commit.
     paths = subprocess.check_output(
@@ -563,3 +564,111 @@ def test_known_issues_growth_is_accepted_when_status_matches(
     assert_current_milestone(updated_status, status_counts, ROUND14)
     with pytest.raises(AssertionError):
         assert_current_milestone(STATUS, status_counts, ROUND14)
+
+
+def assert_edition_date_synchronized(
+    qmd_text: str,
+    zenodo_text: str,
+    status_text: str,
+    paper_readme_text: str,
+    paper_changelog_text: str,
+) -> None:
+    changelog_dates = re.findall(
+        r'^## CHG-\d{8}-\d+\s+```yaml\s+id: "CHG-\d{8}-\d+"\s+date: "(\d{4}-\d{2}-\d{2})"',
+        paper_changelog_text,
+        re.MULTILINE,
+    )
+    assert changelog_dates, "Missing CHG date in paper/CHANGELOG.md"
+    newest = changelog_dates[0]
+
+    qmd_match = re.search(r'^date: "(\d{4}-\d{2}-\d{2})"$', qmd_text, re.MULTILINE)
+    assert qmd_match is not None, "Missing frontmatter date in paper/paper.qmd"
+    zenodo_date = json.loads(zenodo_text)["publication_date"]
+    status_match = re.search(
+        r"\*\*Current edition \([^)]+\)\.\*\*[^\n]*?dated `(\d{4}-\d{2}-\d{2})`",
+        status_text,
+    )
+    assert status_match is not None, (
+        "Missing Current edition date in docs/PROJECT-STATUS.md"
+    )
+    readme_match = re.search(
+        r"of the `(\d{4}-\d{2}-\d{2})` `\d+`-page `paper\.pdf`",
+        paper_readme_text,
+    )
+    assert readme_match is not None, "Missing edition date in paper/README.md"
+
+    found = {
+        "paper/paper.qmd": qmd_match[1],
+        "paper/.zenodo.json": zenodo_date,
+        "docs/PROJECT-STATUS.md": status_match[1],
+        "paper/README.md": readme_match[1],
+    }
+    for surface, date_val in found.items():
+        assert date_val == newest, (
+            f"{surface} has edition date {date_val}, expected newest paper/CHANGELOG.md date {newest}"
+        )
+
+
+def test_edition_date_matches_newest_paper_changelog_entry():
+    zenodo_text = (PAPER / ".zenodo.json").read_text(encoding="utf-8")
+    paper_readme_text = (PAPER / "README.md").read_text(encoding="utf-8")
+    paper_changelog_text = (PAPER / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert_edition_date_synchronized(
+        QMD, zenodo_text, STATUS, paper_readme_text, paper_changelog_text
+    )
+
+    for idx, stale in enumerate(("2026-12-27",)):
+        with pytest.raises(AssertionError, match="expected newest paper/CHANGELOG.md"):
+            assert_edition_date_synchronized(
+                re.sub(
+                    r'^date: "\d{4}-\d{2}-\d{2}"$',
+                    f'date: "{stale}"',
+                    QMD,
+                    count=1,
+                    flags=re.MULTILINE,
+                ),
+                zenodo_text,
+                STATUS,
+                paper_readme_text,
+                paper_changelog_text,
+            )
+        with pytest.raises(AssertionError, match="expected newest paper/CHANGELOG.md"):
+            assert_edition_date_synchronized(
+                QMD,
+                re.sub(
+                    r'"publication_date": "\d{4}-\d{2}-\d{2}"',
+                    f'"publication_date": "{stale}"',
+                    zenodo_text,
+                    count=1,
+                ),
+                STATUS,
+                paper_readme_text,
+                paper_changelog_text,
+            )
+        with pytest.raises(AssertionError, match="expected newest paper/CHANGELOG.md"):
+            assert_edition_date_synchronized(
+                QMD,
+                zenodo_text,
+                re.sub(
+                    r"(dated `)\d{4}-\d{2}-\d{2}(`)",
+                    rf"\g<1>{stale}\2",
+                    STATUS,
+                    count=1,
+                ),
+                paper_readme_text,
+                paper_changelog_text,
+            )
+
+    def git_file(rev: str, rel: str) -> str:
+        return subprocess.check_output(
+            ["git", "show", f"{rev}:{rel}"], cwd=ROOT, encoding="utf-8"
+        )
+
+    with pytest.raises(AssertionError, match="expected newest paper/CHANGELOG.md"):
+        assert_edition_date_synchronized(
+            git_file(REAUDIT_ASSESSED, "paper/paper.qmd"),
+            git_file(REAUDIT_ASSESSED, "paper/.zenodo.json"),
+            git_file(REAUDIT_ASSESSED, "docs/PROJECT-STATUS.md"),
+            git_file(REAUDIT_ASSESSED, "paper/README.md"),
+            git_file(REAUDIT_ASSESSED, "paper/CHANGELOG.md"),
+        )

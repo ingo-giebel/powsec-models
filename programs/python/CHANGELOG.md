@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.1"
+version: "0.43.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-007
+
+```yaml
+id: "CHG-20261229-007"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_layout_and_public_pages.py"
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Adds `test_edition_date_matches_newest_paper_changelog_entry` verifying that the edition date in `paper/paper.qmd`, `paper/.zenodo.json`, `docs/PROJECT-STATUS.md`, and `paper/README.md` equals the newest entry date in `paper/CHANGELOG.md` (while assessed commit `5402649` fails), includes `5402649` in `test_changed_directories_have_changelog_entries`, and prunes gitignored local directories (`.obsidian`, `.quarto`, `literature/downloads`, `research/strategy-live/root`, `mutants.out*`, `*.egg-info`, and `open-items/OVERVIEW.md`) from `active_pages()` in `test_manuscript_claims.py`.
 
 ## CHG-20261229-006
 

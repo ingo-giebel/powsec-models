@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.19.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Updates two comments in `src/backtest.rs` and `tests/cli_integration.rs` from `12-file bundle` to `13-file bundle` (`11` sealed artifacts, `engine-ablation-coalitions.csv`, and `backtest-manifest.json`).
 
 ## CHG-20261229-001
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.54.0"
+version: "0.55.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/paper.pdf"
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+breaking: false
+```
+
+Renders the `183`-page `2.2.0-alpha.1` working paper (`paper.pdf` and `paper.tex`) from all `review-20261228-02` corrections (`AP-01`–`AP-08`: updated `research/provenance.csv` and `supplementary` digests, four unlogged pre-run plan exceptions covering `64` of `338` main tests, seven corrected factual statements, Round 20 empirical settling and full-daily-record `2021`/`2022` prefix-test disclosures plus qualified untested causal attributions on `study-105` and `study-106`, topical scope rule and retracted-term cleanup, cleared figure label geometry on `study-40`, `study-43`, `study-50`, `study-52`, and `study-58` alongside `study-100` two-decimal axis ticks and unified `0–5d` delay comparison bars across `study-114` through `study-122`, and reproduction-table stored-producer versus active-release seal notes) and sets the synchronized edition date `2026-12-29` across `paper.qmd`, `.zenodo.json`, and `paper/README.md` (`0.20.2`, `837` accepted index marks).
 
 ## CHG-20261229-001
 

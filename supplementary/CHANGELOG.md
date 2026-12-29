@@ -2,7 +2,7 @@
 title: "PoW Security Models supplementary material changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.1"
+version: "0.6.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models supplementary material changelog
 
 This changelog records intentional changes in `supplementary/` and their consequences.
+
+## CHG-20261229-004
+
+```yaml
+id: "CHG-20261229-004"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "supplementary/CHANGELOG.md"
+breaking: false
+```
+
+Clarifies `CHG-20261228-001` (`4770f56..5402649`): that revision updated the Round 18 `$600,168` matched Ridge figure (`S21`) and Round 20 settling summary (`S23`) in `supplementary/build_supplementary.py` and the regenerated CSV tables, workbook, and manifest, alongside the pre-run plan-hash note in `supplementary/README.md` (`0.3.1`); no coin control row changed.
 
 ## CHG-20261229-003
 

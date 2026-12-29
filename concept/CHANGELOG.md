@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.26.0"
+version: "0.26.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "concept/CHANGELOG.md"
+breaking: false
+```
+
+Clarifies `CHG-20261228-001` (`4770f56..5402649`): in `concept/PRIOR-ART-EVALUATION.md` (`0.8.1`), that revision added the topical scope rule (`### 1.1`, tests `D` and `T`), added the `### 1.2 Screening record and corpus counts` subsection heading and the `2026-12-28` author/venue metadata reconciliation note (the `1,112`-source screening counts already existed at `4770f56`), replaced `"M3 out-of-sample backtest"` with `"M3 historical-replay backtest"` in the `P09` table row, and distinguished exception-count test power from expected-shortfall backtests in item `8` (no `"pre-registered"` wording changed in that file); it also updated `1,161` to `1,112` in `concept/README.md` (`0.4.5`) and aligned `etf_max_aum_btc` signed-power `sign(v) * |v|^nu` temporary impact in `concept/SCENARIO-CONTRACT.md` (`0.5.7`). No change in `concept/` addressed evidence for named companies versus deployment claims.
 
 ## CHG-20261229-001
 

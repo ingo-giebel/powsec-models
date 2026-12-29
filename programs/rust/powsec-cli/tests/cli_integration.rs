@@ -1189,7 +1189,7 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
     );
 
     // Concurrent publishers racing on the same target serialize cleanly:
-    // exactly one succeeds with a full verified 12-file bundle; the others fail cleanly because
+    // exactly one succeeds with a full verified 13-file bundle; the others fail cleanly because
     // destination is now non-empty; readers never observe a partial bundle.
     let conc_parent = base_tmp.join("conc_parent");
     fs::create_dir_all(&conc_parent)?;

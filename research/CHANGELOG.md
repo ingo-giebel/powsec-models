@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.24.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261229-004
+
+```yaml
+id: "CHG-20261229-004"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "research/CHANGELOG.md"
+breaking: false
+```
+
+Supplements `CHG-20261228-001` (`4770f56..5402649`) by recording the December 28 updates to `research/README.md` (`0.15.3`: share-matched null comparison `checks/share-matched-null.py`, two-step Round 11 `$18M` to `$1,786` surviving-coins and `$49` all-`551`-pairs decomposition, Round 18 `$600,168` matched Ridge figure, and planned-before-run terminology) and `research/KNOWN-ISSUES.md` (`0.13.2`: qualifying entry `135` as describing the sealed Round 14 runs while the active program uses the configured exponent in both modes, and correcting the Round 14 run commit in entry `138` from `80f46f5` to `b6bd961`).
 
 ## CHG-20261229-003
 

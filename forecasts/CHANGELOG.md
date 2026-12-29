@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.15.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,21 @@ parent: "README.md"
 ---
 # PoW Security Models live forecasts changelog
 
-This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. Scheduled daily forecast files under `forecasts/live/` and automated score updates in `forecasts/scores.json` are not listed individually.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "forecasts/CHANGELOG.md"
+breaking: false
+```
+
+Clarifies the scope note to state explicitly that automated score updates in `forecasts/scores.json` (such as `827b58a` after the `2026-12-28` daily run), alongside scheduled daily forecast files under `forecasts/live/`, are excluded from individual changelog entries.
 
 ## CHG-20261229-001
 

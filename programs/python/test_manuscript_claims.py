@@ -10,6 +10,7 @@ import re
 import runpy
 import subprocess
 import sys
+import tempfile
 import warnings
 from collections import Counter
 from contextlib import nullcontext
@@ -1094,15 +1095,24 @@ RETRACTED = re.compile(
     r"pre[-‑ ]?(?:register|registration)|out[-‑ ]of[-‑ ]sample", re.IGNORECASE
 )
 SKIPPED_DIRS = {
+    ".eggs",
     ".git",
+    ".obsidian",
     ".pytest_cache",
+    ".quarto",
     ".ruff_cache",
     ".venv",
     "__pycache__",
+    "build",
+    "dist",
     "node_modules",
     "reviews",
     "scratch",
     "target",
+}
+SKIPPED_SUBTREES = {
+    "literature/downloads",
+    "research/strategy-live/root",
 }
 SKIPPED_FILES = {"CHANGELOG.md", "KNOWN-ISSUES.md"}
 # Tightly scoped phrases in a statistical sense, verbatim external paper titles,
@@ -1167,9 +1177,12 @@ ALLOWED_PHRASES = {
 FIGURE_2 = "paper/figures/fig2-table3-scorecard-comparison.svg"
 
 
-def sealed_files():
+def sealed_files(root=ROOT):
     sealed = set()
-    for log in (ROOT / "research").rglob("HASHES*.txt"):
+    research_dir = root / "research"
+    if not research_dir.is_dir():
+        return sealed
+    for log in research_dir.rglob("HASHES*.txt"):
         for name in re.findall(
             r"\b[0-9a-f]{64}\s+(\S+)", log.read_text(encoding="utf-8")
         ):
@@ -1177,16 +1190,25 @@ def sealed_files():
     return sealed
 
 
-def active_pages():
-    sealed = sealed_files()
-    for directory, subdirectories, files in os.walk(ROOT):
-        subdirectories[:] = sorted(set(subdirectories) - SKIPPED_DIRS)
+def active_pages(root=ROOT):
+    sealed = sealed_files(root)
+    for directory, subdirectories, files in os.walk(root):
+        rel_dir = Path(directory).relative_to(root).as_posix()
+        prefix = "" if rel_dir == "." else f"{rel_dir}/"
+        subdirectories[:] = sorted(
+            d
+            for d in set(subdirectories) - SKIPPED_DIRS
+            if not d.startswith("mutants.out")
+            and not d.endswith(".egg-info")
+            and f"{prefix}{d}" not in SKIPPED_SUBTREES
+        )
         for file in sorted(files):
             path = Path(directory) / file
-            name = path.relative_to(ROOT).as_posix()
+            name = path.relative_to(root).as_posix()
             if (
                 path.suffix in (".md", ".html", ".qmd")
                 and file not in SKIPPED_FILES
+                and not name.endswith("open-items/OVERVIEW.md")
                 and not (name.startswith("docs/showcase/") and path.suffix == ".html")
                 and path.resolve() not in sealed
             ):
@@ -1213,12 +1235,34 @@ def test_retracted_words_are_absent_from_active_pages():
         "research/round-14-simrepair/README.md",
         "research/round-19-selforg/README.md",
     } <= set(names)
+    assert not any(
+        name.startswith(("literature/downloads/", "research/strategy-live/root/"))
+        for name in names
+    )
     found = {
         name: words
         for name in names
         if (words := retracted_words(name, (ROOT / name).read_text(encoding="utf-8")))
     }
     assert not found
+
+    with tempfile.TemporaryDirectory() as tmp:
+        sim = Path(tmp)
+        for rel in ("literature/README.md", "open-items/README.md"):
+            target = sim / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("ok\n", encoding="utf-8")
+        for rel in (
+            "literature/downloads/files/archive.html",
+            "research/strategy-live/root/note.md",
+            "paper/.quarto/cache.html",
+            ".obsidian/workspace.md",
+            "open-items/OVERVIEW.md",
+        ):
+            target = sim / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b"\xa0")
+        assert [*active_pages(sim)] == ["literature/README.md", "open-items/README.md"]
 
 
 @pytest.mark.parametrize(

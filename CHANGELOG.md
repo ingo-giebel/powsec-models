@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.127.1"
+version: "0.127.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "CHANGELOG.md"
+breaking: false
+```
+
+Clarifies `CHG-20261228-003` (`4770f56..5402649`): that revision replaced `"out-of-sample head-to-head backtesting"` with `"head-to-head historical-replay backtesting"` in `PSM-REQ-003` of `BINDING-REQUIREMENTS.md` (`0.5.1`), added `fetch-tags: true` to `.github/workflows/check.yml`, updated `README.md` and `VISION.html`, and filed `reviews/review-20261228-01.md` and `reviews/review-20261228-01-action-plan.md`; it did not change any miner-evidence requirement.
 
 ## CHG-20261229-001
 

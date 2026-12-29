@@ -328,7 +328,7 @@ testing}, \xmpquote{benchmark comparison}},
   pdfcreator={LaTeX via pandoc}}
 
 
-\renewcommand{\today}{2026-12-27}
+\renewcommand{\today}{2026-12-29}
 \newcommand{\runninghead}{A Preprint }
 \renewcommand{\runninghead}{Buy, Sell or Hold? }
 \title{Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse
@@ -336,7 +336,7 @@ Forecast That Failed}
 \def\asep{\\\\\\ } % default: all authors on same column
 \author{\textbf{Ingo
 Giebel}~\orcidlink{0009-0005-4238-000X}\\\\Independent Researcher\\\\}
-\date{2026-12-27}
+\date{2026-12-29}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -534,17 +534,18 @@ document the selection with the flow chart of PRISMA 2020, a standard
 for systematic reviews (Page et al. 2021). The search served the
 simulation; it is not a complete systematic review, and we did not
 search the literature on forecasting in the same way. The search
-returned 2,635 records, 2,628 of them unique; 1,112 met our criteria
-after removing 49 off-domain keyword collisions alongside 24 initial
-scope exclusions (Figure~\ref{fig-literature}). Upstream registry
-abstract previews during screening were truncated at 1,200 characters on
-493 originally admitted records (460 remaining), and 48 unscreened
-curated post-M1 additions (foundational neural, forecasting, and risk
-sources) plus 26 seeded engineering standards are tracked separately
-from the screened M1 corpus (1,186 active register records total).
-Appendix \ref{sec-app-literature} gives the screening steps and the main
-sources for each topic. Four lines of research matter most for the
-simulation, a fifth for the forecasts.
+returned 2,635 records, 2,628 of them unique; 1,112 were retained after
+removing 49 off-domain keyword collisions alongside 24 initial scope
+exclusions, and 1,443 candidates of lower rank were not selected
+(Figure~\ref{fig-literature}). Upstream registry abstract previews
+during screening were truncated at 1,200 characters on 493 originally
+admitted records (460 remaining), and 48 unscreened curated post-M1
+additions (foundational neural, forecasting, and risk sources) plus 26
+seeded engineering standards are tracked separately from the screened M1
+corpus (1,186 active register records total). Appendix
+\ref{sec-app-literature} gives the screening steps and the main sources
+for each topic. Four lines of research matter most for the simulation, a
+fifth for the forecasts.
 
 \textbf{Consensus and attacks.} This work analyzes how
 \index{Block}blocks are produced, how difficulty adjusts and how
@@ -1968,8 +1969,8 @@ From the 803 Binance \index{Stable coin}Tether pairs (after excluding
 stablecoins, wrapped and \index{Leverage, borrowed money}leveraged
 tokens, Bitcoin and the five earlier coins, and splitting ten coin
 histories where trading resumed after a pause of at least three days at
-a price more than three times higher or lower), 551 histories reached
-one year of prices and became eligible for the basket over time, and 483
+a price more than three times higher or lower), 546 histories reached
+one year of prices (551 with the five earlier coins). Of the 546, 483
 also had at least 126 test days from 2019 on (including 171 histories
 that ended before the end of 2026: 169 delistings and two pre-swap
 segments; Figure~\ref{fig-survivors}):
@@ -3294,16 +3295,18 @@ later, the gains are 35\% and 15\% instead of 33\% and 18\%. Forecasts
 published in advance avoid this problem: they use what the sources offer
 on that day.
 
-\textbf{Nobody else can verify the order of our work.} We wrote each
-test plan before the run, but we did not publish it at that time. Only
-our own records show the order. For two plans, these records are only
-file dates, not a logged checksum: the comparison in
-Section~\ref{sec-app-first} and the first plan of the first group
-(Appendix \ref{sec-test-forecast}). That first plan was last saved
-together with its program, ten seconds before the results. The daily
-forecasts are public from the moment of upload. But the dates in the
-version history come from our own computer, and an independent time
-stamp is still missing.
+\textbf{Nobody else can verify the order of our work.} Plans were
+written before each run. None was deposited in an external public
+registry, and only our own records show the order. For four plans with
+main tests we have no record that a hash existed before the run: the
+first comparison (37 main tests), the development part of Round 1 (12),
+Round 18 (6), and Round 20 (9), together 64 of 338. For the first
+comparison (Section~\ref{sec-app-first}) and the development part of
+Round 1 (Appendix \ref{sec-test-forecast}), we have only file dates. The
+Round 1 plan was last saved together with its program, ten seconds
+before the results. The daily forecasts are public from the moment of
+upload. But the dates in the version history come from our own computer,
+and an independent time stamp is still missing.
 
 \textbf{Events overlap.} Forecasts on consecutive days share most of
 their target period. Our tests allow for this, but rare events remain
@@ -3732,12 +3735,11 @@ High correlation across coins \\
 \item
   \textbf{Understand the rhythm.} Almost everything rests on it
   (Section~\ref{sec-reasons}). One study finds that the four-year cycle
-  has weakened since 2023 and loses its \index{Significant}significance
-  once shares and the dollar are taken into account (Blanc-Blocquel and
-  Oviedo 2026). If this is right, the rhythm will fail, and the model
-  must notice it early. The next version should therefore reduce the
-  weight of the rhythm when its forecasts get worse, by a rule fixed in
-  advance.
+  has weakened since 2023 and loses its significance once shares and the
+  dollar are taken into account (Blanc-Blocquel and Oviedo 2026). If
+  this is right, the rhythm will fail, and the model must notice it
+  early. The next version should therefore reduce the weight of the
+  rhythm when its forecasts get worse, by a rule fixed in advance.
 \end{enumerate}
 
 \subsection{How we would notice progress}\label{sec-progress}
@@ -5759,17 +5761,20 @@ the run planned before we found the defects, two of seven networks met
 the Bitcoin wealth and timing criteria. Four met them after the post-hoc
 repairs. None of these networks passed on either crypto panel.
 
-\textbf{Safe-Rust coupled cyclic dual-network policies (Round 20).}
-Implementing a zero-\texttt{unsafe} Rust dual-network engine
+\textbf{Safe-Rust coupled cyclic dual-network policies (Round 20).} We
+implemented a zero-\texttt{unsafe} Rust dual-network engine
 (\texttt{powsec-core::coupled\_nn*}, \texttt{powsec-cli\ coupled-nn})
 with saturating \index{Divisive normalization}divisive normalization, a
-32-tick cap, and purged walk-forward out-of-fold coupling raised
-test-time settling from 0.0\% in the initial four-tick constant-sum
-prototype to 100.0\% across all three normalization regimes and enabled
-active switching (165, 568, and 143 switches across three seeds). On
-2020--2026 (Round 20 9:30 a.m. ET lag-0 fills), \$100,000 ended at
-\$135,603, \$108,686, and \$236,440 (−40.2\%, −50.2\%, and −30.9\%
-maximum drawdown). Although every seed beat its NN1-only argmax baseline
+32-tick cap, and purged walk-forward out-of-fold coupling, whereas the
+initial four-tick constant-sum prototype settled on 0.0\% of test days.
+With the 32-tick cap, every tested variant settles on every test day.
+Among all four settling variants, including the one without
+normalization, saturating divisive normalization settles faster, because
+it needs the fewest ticks. Mistake-gated online updates enabled active
+switching (165, 568, and 143 switches across three seeds). On 2020--2026
+(Round 20 9:30 a.m. ET lag-0 fills), \$100,000 ended at \$135,603,
+\$108,686, and \$236,440 (−40.2\%, −50.2\%, and −30.9\% maximum
+drawdown). Although every seed beat its NN1-only argmax baseline
 (\$45,639, \$91,300, and \$129,807), all trailed passive Bitcoin
 (\$660,731 at 9:30 a.m. fills, versus \$679,308 at close fills) and the
 200-session moving-average rule (\$626,864 at 9:30 a.m. fills), zero of
@@ -5787,17 +5792,19 @@ deterministic supplementary catalog
 (\texttt{supplementary/model-outcomes-overview.xlsx}) records 2,487
 documented rows across 23 empirical stages (\texttt{S01}--\texttt{S23}),
 of which 25 of 338 main tests planned before the run (7.40\%) met the
-catalog rule. Plans were written before each run, and all but two early
-ones were also hashed locally before it; none was deposited in an
-external public registry. The two exceptions are the first comparison
-(37 main tests) and the development part of Round 1 (12 main tests),
-together 49 of 338 (\texttt{research/PLANS.md}). Under other counting
-rules, excluding the 12 post-hoc simple-rule benchmarks of \texttt{S01}
-gives 24 of 326 (7.36\%), requiring dual-null passage against both
-random strategies and shifted calls in \texttt{S12} gives 22 of 338
-(6.51\%), and restoring the original within-family \texttt{S07} Forecast
-Round 5 pass before the round-wide 30-test filter gives 26 of 338
-(7.69\%).
+catalog rule. Plans were written before each run. None was deposited in
+an external public registry, and only our own records show the order.
+For four plans with main tests we have no record that a hash existed
+before the run: the first comparison (37 main tests), the development
+part of Round 1 (12), Round 18 (6), and Round 20 (9), together 64 of
+338. Table 1 of \texttt{research/PLANS.md} lists the evidence. The
+simple rules for the 12 comparisons in \texttt{S01} were fixed after the
+first forecast. Under other counting rules, excluding the 12 post-hoc
+simple-rule benchmarks of \texttt{S01} gives 24 of 326 (7.36\%),
+requiring dual-null passage against both random strategies and shifted
+calls in \texttt{S12} gives 22 of 338 (6.51\%), and restoring the
+original within-family \texttt{S07} Forecast Round 5 pass before the
+round-wide 30-test filter gives 26 of 338 (7.69\%).
 
 \needspace{18\baselineskip}
 
@@ -6060,8 +6067,8 @@ across daily, weekly, and monthly horizons already spanned by three
 linear HAR averages (Corsi 2009), so gated recurrence
 (Figure~\ref{fig-atlas-62}, Figure~\ref{fig-atlas-80}) and 300-unit
 reservoirs (Figure~\ref{fig-atlas-81}) match recent-swing benchmarks
-without delivering statistically significant crash-timing or volatility
-gains.
+without delivering statistically \index{Significant}significant
+crash-timing or volatility gains.
 
 \textbf{3. Convolutions, classic and dilated time-delay networks, and
 self-attention / patch
@@ -6104,11 +6111,14 @@ tested 2D price-image CNNs (Figure~\ref{fig-atlas-65}), volatility
 Transformers (Figure~\ref{fig-atlas-63}), five 63-day TDNN/TCN/patch
 variants (Figure~\ref{fig-atlas-94}--Figure~\ref{fig-atlas-98}), and
 \(W \times H\) multi-horizon grid encoders
-(Figure~\ref{fig-atlas-113}--Figure~\ref{fig-atlas-114}); where a
-matched linear Ridge was scored on crossing and endpoint
-\index{Area under the ROC curve (AUC)}AUC, it beat the neural model
-(\texttt{0.605} versus \texttt{0.499} in Round 16; \texttt{0.679} versus
-\texttt{0.597} in Round 18).
+(Figure~\ref{fig-atlas-113}--Figure~\ref{fig-atlas-114}). In Round 16, a
+\index{Logistic regression}logistic regression on swing inputs ranked
+large swings better than the network (0.605 versus 0.499). In Round 18,
+the matched linear Ridge for the endpoint led on the endpoint
+\index{Area under the ROC curve (AUC)}AUC (0.679 versus 0.597). On the
+path-excursion AUC, the network was ahead of a second Ridge that was
+fitted to this target (0.520 versus 0.435, not significant), but behind
+the first one (0.538).
 
 \textbf{4. Graph message-passing networks.} Graph Convolutional Networks
 (\texttt{GCN}, Kipf and Welling (2017)) propagate node embeddings across
@@ -6195,7 +6205,7 @@ Figure~\ref{fig-atlas-92}--Figure~\ref{fig-atlas-93},
 Figure~\ref{fig-atlas-117},
 Figure~\ref{fig-atlas-119}--Figure~\ref{fig-atlas-120}) fragments sample
 power across experts or overfits tail spline knots, failing cross-coin
-and out-of-sample primary gates (\texttt{6-coin\ AUC\ 0.396} for
+and historical-period primary gates (\texttt{6-coin\ AUC\ 0.396} for
 \texttt{MODULAR\_SPLIT} in Round 15).
 
 \textbf{7. Direct differentiable portfolio policies and cost-aware value
@@ -7587,22 +7597,26 @@ control.}\index{Divisive normalization} In sensory neuroscience, Heeger
 (1992) and Carandini and Heeger (2012) established divisive
 normalization---dividing a neuron's rectified drive by a constant plus
 pooled neighborhood activity---as a canonical neural computation that
-stabilizes gain across orders of magnitude of input contrast. That
-additive constant in the denominator is mathematically decisive for
-discrete-time cyclic settling. Pure constant-sum normalization
+stabilizes gain across orders of magnitude of input contrast. Pure
+constant-sum normalization
 \(h_i = A\,u_i / (\varepsilon_{\text{norm}} + S)\) removes the baseline
 constant; as pooled drive \(S \to 0^+\) near a balanced market
 \index{Regime}regime, its effective population gain
 \(g(S) = A/(\varepsilon_{\text{norm}} + S)\) diverges toward
 \(A/\varepsilon_{\text{norm}} = 2.4 \times 10^9\)
-(Figure~\ref{fig-coupled-settling} a). Any small perturbation around low
-drive is violently amplified onto the simplex boundary, breaking
-Lipschitz contraction and producing period-2 oscillations or slow
-relaxation. Restoring the canonical saturating denominator
-\(h_i = u_i / (1 + S/A)\) keeps the effective gain
-\(g(S) = 1/(1 + S/A)\) strictly smooth and contractive in \((0, 1]\)
-near the origin while smoothly capping total population activity below
-\(A\) at large drive.
+(Figure~\ref{fig-coupled-settling} a). As an untested explanation of
+slower relaxation near low drive (no \index{Ablation}ablation isolates
+this jump from other factors, no tested variant oscillated in
+\texttt{ablation20.json}, and the unnormalized variant was at least as
+slow), small perturbations around low drive may be amplified toward the
+simplex boundary rather than damped locally, whereas the canonical
+saturating denominator \(h_i = u_i / (1 + S/A)\) keeps the effective
+gain \(g(S) = 1/(1 + S/A)\) smooth in \((0, 1]\) near the origin while
+capping total population activity below \(A\) at large drive. With the
+32-tick cap, every tested variant settles on every test day. Among all
+four settling variants, including the one without normalization,
+saturating divisive normalization settles faster, because it needs the
+fewest ticks.
 
 \textbf{3. Constructive, sparse-rewiring, and cache-resident
 topologies.}\index{Rewiring (dynamic sparse training)} Rather than
@@ -7754,25 +7768,25 @@ Passive \texttt{BTC} / \texttt{MA200} / \texttt{URTH} / \texttt{BIL} &
 \textbf{Failure 1: Initial four-tick constant-sum non-settling
 (\texttt{0.0\%} \(\to\) \texttt{100.0\%} repaired).} The prototype never
 settled within four ticks, so the \texttt{HOLD} guard fired every day
-(\texttt{0} switches, \$121,084.98 in \texttt{BIL}). With purged
-out-of-fold (OOF) coupling and a 32-tick cap, both \texttt{NN1} and
-\texttt{NN2} settled on \texttt{100.0\%} of the \texttt{1,754} test days
-in all three seeds under saturating
-\index{Divisive normalization}divisive normalization, constant-sum
-normalization, row-\(L_1\) contraction and no normalization. None showed
-period-2 cycles or unsettled fallbacks. The comparison thus shows a
-speed advantage, not that changing normalization was necessary for
-settling. Mean ticks for \texttt{NN1} / \texttt{NN2} were
-\texttt{4.00\ /\ 4.00} with saturating divisive normalization,
-\texttt{7.32\ /\ 5.65} with \texttt{constant\_sum} and
-\texttt{8.00\ /\ 7.08} with \texttt{row\_l1\_contraction}
-(Figure~\ref{fig-coupled-settling} b). The independent audit
-(\texttt{recalc20.py}) also clarified why \texttt{row\_l1\_contraction}
-and \texttt{unnormalized} yielded identical terminal wealths (\$51,551,
-\$281,542, and \$183,065): the \texttt{0.85} row cap applies only to
-hidden-source recurrent weights while both share unit activation
-scaling, so \texttt{NN2} score vectors differed on every test day by
-\(2.0\)--\(4.7 \times 10^{-6}\) without flipping any chosen asset.
+(\texttt{0} switches, \$121,084.98 in \texttt{BIL}). With the 32-tick
+cap, every tested variant settles on every test day. Among all four
+settling variants, including the one without normalization, saturating
+\index{Divisive normalization}divisive normalization settles faster,
+because it needs the fewest ticks. All four settling variants and
+\texttt{no\_oof} settled on \texttt{100.0\%} of the \texttt{1,754} test
+days in all three seeds without period-2 cycles or unsettled fallbacks
+(\texttt{ablation20.json}), and mean ticks for \texttt{NN1} /
+\texttt{NN2} were \texttt{4.00\ /\ 4.00} with saturating divisive
+normalization, \texttt{7.32\ /\ 5.65} with \texttt{constant\_sum},
+\texttt{8.00\ /\ 7.08} with \texttt{row\_l1\_contraction}, and
+\texttt{8.00\ /\ 7.09} unnormalized (Figure~\ref{fig-coupled-settling}
+b). The independent audit (\texttt{recalc20.py}) also clarified why
+\texttt{row\_l1\_contraction} and \texttt{unnormalized} yielded
+identical terminal wealths (\$51,551, \$281,542, and \$183,065): the
+\texttt{0.85} row cap applies only to hidden-source recurrent weights
+while both share unit activation scaling, so \texttt{NN2} score vectors
+differed on every test day by \(2.0\)--\(4.7 \times 10^{-6}\) without
+flipping any chosen asset.
 
 \begin{figure}[H]
 
@@ -7794,8 +7808,8 @@ permuted \index{Gradient descent, training}training targets and
 mask+age+source-ID-only networks, far below passive Bitcoin and the
 200-session \index{Moving average}moving average. (b) Structured
 engineering mapping from observed failure modes
-(\texttt{F1}--\texttt{F4}) through their mechanistic root causes to the
-next-generation fixes (\texttt{R1}--\texttt{R4}).}
+(\texttt{F1}--\texttt{F4}) through their suspected causes (untested) to
+the next-generation fixes (\texttt{R1}--\texttt{R4}).}
 
 \end{figure}%
 
@@ -7922,12 +7936,10 @@ internal learning pathologies compounded the data bottleneck:
 \textbf{Checks for leakage and accounting errors.} Truncation and
 post-cutoff corruption showed no dependence on observations after each
 tested cutoff. At the December 31, 2019 training boundary, the committed
-multi-cutoff prefix test (\texttt{coupled\_nn\_learning.rs}) verifies
-\$0.00 prefix delta and unchanged pre-test model SHA-256 on the
-synthetic series when removing holdout observations or applying a
-\(100\times\) post-cutoff shock (using one constant placeholder to
-satisfy the test-partition requirement and measuring the hash before the
-first evaluation); the harness also accepts the empirical
+test verifies an unchanged pre-test model SHA-256 on the synthetic
+series. At the 2021 and 2022 cutoffs, it verifies identical daily
+records on the same series. The harness
+(\texttt{coupled\_nn\_learning.rs}) also accepts the empirical
 \texttt{standard.csv} and \texttt{proxy.csv} panels when supplied
 locally, while runs on the unpublished empirical panels across the three
 seeds are not archived as repository receipts. At December 31, 2021
@@ -11455,7 +11467,7 @@ and Exchange Commission (2025); Schmeling et al. (2026); Merton
 \texttt{P08} Randomized QMC \& Sobol indices & 109 & Sobol sensitivity
 suite & Sobol (2001); Owen (1997); Burley (2020); Kucherenko et al.
 (2012); Owen (2014); Jansen (1999) \\
-\texttt{P09} Scoring rules \& tail backtesting & 117 & Out-of-sample
+\texttt{P09} Scoring rules \& tail backtesting & 117 & Historical-replay
 backtest & Gneiting and Raftery (2007); Fissler and Ziegel (2016);
 Acerbi and Szekely (2014); Diebold and Mariano (1995); Giacomini and
 White (2006); Kupiec (1995); Christoffersen (1998) \\
@@ -12262,11 +12274,10 @@ With the corrected switched-off counterfactuals, \texttt{powsec-cli}
 report seals \texttt{d229702778bd} (\texttt{table3-scorecard.json}),
 \texttt{a2d01af3656e} (\texttt{engine-ablation-shapley.json}), and
 \texttt{8d8a08847cd4} (\texttt{early-warning-indicators.json}). The
-Round 14 simulation repairs and Round 20 coupled
-\index{Neural network}neural network experiments also require this
-version. The directory \texttt{paper/figures/inputs} holds the frozen
-scorecard and the CSV files; the program writes the other reports. The
-file \texttt{collapse-causes.json} in the same directory records the
+stored Round 14 and Round 20 experiments used \texttt{2.2.0-alpha.1}.
+The directory \texttt{paper/figures/inputs} holds the frozen scorecard
+and the CSV files; the program writes the other reports. The file
+\texttt{collapse-causes.json} in the same directory records the
 settings, random seeds and results of the additional runs in
 Section~\ref{sec-causes}.
 
@@ -12274,13 +12285,13 @@ The \texttt{v2.1.0} simulation and backtest qualification (commit
 \texttt{2071fa2}) passed 788 automated tests. Of 7,737 errors
 deliberately inserted into that clean tree, 7,063 were detected and 674
 did not compile; none went unnoticed. That qualification predates the
-Round 14 repair extensions and Round 20 coupled neural network modules
-in \texttt{2.2.0-alpha.1} and does not cover them; the active
-\texttt{powsec-core} and \texttt{powsec-cli} \texttt{2.2.0-alpha.1}
-workspace passes over 835 automated Rust tests covering the five coupled
-engines, backtest seals, release metadata parity, and coupled neural
-modules. These checks concern the correctness of the program, not the
-validity of the model.
+Round 14 repair extensions and Round 20 coupled
+\index{Neural network}neural network modules in \texttt{2.2.0-alpha.1}
+and does not cover them; the active \texttt{powsec-core} and
+\texttt{powsec-cli} \texttt{2.2.0-alpha.1} workspace passes over 835
+automated Rust tests covering the five coupled engines, backtest seals,
+release metadata parity, and coupled neural modules. These checks
+concern the correctness of the program, not the validity of the model.
 
 Table~\ref{tbl-repro-rounds} maps every research round through Round 20,
 the live strategy record, the independent second-program audits, the
@@ -12303,13 +12314,12 @@ second-program audits, research provenance
 coupled backtest. For Rounds 15 and 18--20,
 \protect\texttt{shasum\ -a\ 256\ -c\ HASHES.txt} runs inside the listed
 folder alongside
-\protect\texttt{python3.14\ -B\ research/run.py\ verify}. Run each
-backtest from the repository root with a fresh output directory and the
-listed binary on the search path. Build \protect\texttt{2.1.0} at tag
-\protect\texttt{v2.1.0} (\protect\texttt{paper/README.md}) and
-\protect\texttt{2.2.0-alpha.1} from this workspace. The report seals are
-in scorecard, attribution, and early-warning
-order.}\label{tbl-repro-rounds}\tabularnewline
+\protect\texttt{python3.14\ -B\ research/run.py\ verify}. Build and run
+\protect\texttt{2.1.0} in a checkout of the tag \protect\texttt{v2.1.0};
+build and run the active version in this workspace. Run from each
+checkout's root with a fresh output directory and its binary on the
+search path. The report seals are in scorecard, attribution, and
+early-warning order.}\label{tbl-repro-rounds}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Round / Artifact
@@ -12440,15 +12450,15 @@ Live record & \texttt{research/strategy-live} & Python 3.14 &
 (\texttt{HASHES.txt}, 19 files) \\
 Checks & \texttt{research/checks} & Python 3.14, \texttt{powsec-cli}
 \texttt{2.2.0-alpha.1} &
-\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{2232ebeffbd4}
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{547cdfc93fed}
 (\texttt{provenance.csv}, 211 files) \\
 Provenance & \texttt{research/provenance.csv} & Python 3.14 &
-\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{2232ebeffbd4}
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{547cdfc93fed}
 (852 files, 32 plans) \\
 Catalog & \texttt{supplementary} & Python 3.14, openpyxl 3.1.5 &
 \texttt{cd\ supplementary\ \&\&\ python3.14\ -B\ build\_supplementary.py\ -\/-verify}
-& \texttt{8eea90027e07} (\texttt{supplementary-manifest.json};
-\texttt{.xlsx} \texttt{edacd4f0e259}, 2,487 rows) \\
+& \texttt{14a8fcdf29d2} (\texttt{supplementary-manifest.json};
+\texttt{.xlsx} \texttt{cc31549e7b21}, 2,487 rows) \\
 Backtest & \texttt{programs/rust} & \texttt{powsec-cli} \texttt{2.1.0} &
 \texttt{powsec-cli\ backtest\ -\/-backtest-policy\ configuration/backtest-policy.json\ -\/-output-dir\ scratch/backtest-baseline}
 & \texttt{a8cd8c00ce5d}, \texttt{3f1cbf4c1e49}, \texttt{0e0e9e54b7d6}
@@ -12461,6 +12471,10 @@ Backtest & \texttt{programs/rust} & \texttt{powsec-cli}
 \end{longtable}
 
 \endgroup
+
+A report seal is the \texttt{report\_sha256} field inside the JSON
+report. The manifest digest is the SHA-256 of the
+\texttt{backtest-manifest.json} file.
 
 \needspace{26\baselineskip}
 

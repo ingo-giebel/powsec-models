@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.11.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "literature/CHANGELOG.md"
+breaking: false
+```
+
+Clarifies `CHG-20261228-001` (`4770f56..5402649`): that revision reconciled author names, author lists, and venue-versus-publisher metadata across `281` individual `reference-record` files and corrected the `P/E` and `D/P` valuation-ratio summary in `campbell-1998-valuation-ratios.md` (`282` record files in total); no retracted project phrasing, `literature/README.md` content, or screening total changed in `literature/` during that range.
 
 ## CHG-20261229-002
 

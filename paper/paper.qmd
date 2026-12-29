@@ -6,7 +6,7 @@ author:
     affiliations:
       - name: Independent Researcher
     orcid: 0009-0005-4238-000X
-date: "2026-12-27"
+date: "2026-12-29"
 abstract: |
   **Buy, sell or hold?** This is the question of everybody who owns bitcoin. In 2026, we built a computer simulation of miners, mining pools, fees, investment funds and leveraged traders. It let the price collapse to \$10,340 by December 6; the market closed at \$46,391. This paper explains why that approach failed and proposes a better one.
 

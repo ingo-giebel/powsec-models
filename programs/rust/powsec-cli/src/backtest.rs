@@ -857,7 +857,7 @@ pub fn publish_backtest_bundle_atomic(
 
 /// Re-verifies every artifact listed in `output_dir/backtest-manifest.json` against its exact
 /// on-disk byte length and SHA-256 digest (used after standalone `--output` writes to guarantee
-/// zero clobbering of the published 12-file bundle).
+/// zero clobbering of the published 13-file bundle).
 pub fn verify_published_bundle(output_dir: &Path) -> Result<(), CliError> {
     let manifest_path = output_dir.join(BACKTEST_MANIFEST_FILE);
     let manifest_bytes = fs::read(&manifest_path).map_err(|err| CliError::OutputIo {
