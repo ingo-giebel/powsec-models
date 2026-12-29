@@ -3276,7 +3276,7 @@ def learning(s):
         va="bottom",
     )
     for x0, y0, w, text, color in [
-        (26, 72, 50, "Stress above average?", BLUE),
+        (23, 72, 56, "Stress above average?", BLUE),
         (2, 38, 42, "Price above its\n200-day average?", BLUE),
         (62, 38, 30, "−4%", RED),
         (0, 4, 22, "+3%", TEAL),
@@ -4241,7 +4241,7 @@ def macro(s):
 
 
 def regimes(s):
-    """Strategy test 9: US validation decades, out-of-sample panels, and 8 retrospective peak diagnostics."""
+    """Strategy test 9: US validation decades, historical holdout panels, and 8 retrospective peak diagnostics."""
     val = r13("val13")["models"]
     tst = r13("test13")
     lat = r13("later13")["coins"]["detection"]
@@ -4313,7 +4313,7 @@ def regimes(s):
     a2.set_ylim(-0.6, len(panels) - 0.4)
     a2.set_xlim(0.46, 0.725)
     a2.set_xticks([0.5, 0.55, 0.6, 0.65, 0.7])
-    a2.set_xlabel("Out-of-sample AUC (1990–2026)", size=8)
+    a2.set_xlabel("Historical holdout AUC (1990–2026)", size=8)
     a2.set_title("Post-1989 panels", size=8.6, loc="left", weight="bold")
     a2.grid(axis="x", color=GRID, lw=0.5)
     a2.legend(

@@ -18,9 +18,12 @@ import numpy as np
 import pytest
 from fontTools.misc.transform import Transform
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
 from fontTools.svgLib.path import parse_path
+from matplotlib.font_manager import FontProperties
 from matplotlib.path import Path as MplPath
 from matplotlib.text import Text
+from matplotlib.textpath import TextPath, TextToPath
 from matplotlib.transforms import Bbox
 
 import figures as f
@@ -173,9 +176,16 @@ def _svg_transform(element):
     # Matplotlib embeds glyphs as paths, positioned with nested transforms.
     transform = Transform()
     for op, args in re.findall(r"(\w+)\(([^)]+)\)", element.get("transform", "")):
-        params = list(map(float, args.split()))
+        params = list(map(float, args.replace(",", " ").split()))
         if op == "rotate":
-            transform = transform.rotate(math.radians(params[0]))
+            x, y = params[1:] or (0, 0)
+            transform = (
+                transform.translate(x, y)
+                .rotate(math.radians(params[0]))
+                .translate(-x, -y)
+            )
+        elif op == "matrix":
+            transform = transform.transform(Transform(*params))
         elif op == "translate":
             transform = transform.translate(*params)
         else:
@@ -214,6 +224,15 @@ def _svg_texts(root):
                 )
 
 
+def _svg_style(el):
+    style = dict(el.attrib)
+    for declaration in el.get("style", "").split(";"):
+        if ":" in declaration:
+            key, value = declaration.split(":", 1)
+            style[key.strip()] = value.strip()
+    return style
+
+
 def _svg_paths(root):
     """Read Matplotlib strokes and patches, not the glyphs inside <defs>."""
     for g in root.findall(".//{*}g"):
@@ -225,8 +244,7 @@ def _svg_paths(root):
             if cmd not in {"MQ", "MLL", "MLLz", "ML", "MLLLz", "MLQLQLQLQz", "MLLLLL"}:
                 continue
             nums = map(float, re.findall(r"[-.0-9]+", d))
-            style = dict(p.split(": ") for p in el.get("style", "").split("; ") if p)
-            yield cmd, list(zip(nums, nums)), style, el
+            yield cmd, list(zip(nums, nums)), _svg_style(el), el
 
 
 def _read_svg(data):
@@ -235,8 +253,79 @@ def _read_svg(data):
     )
 
 
+def _svg_paint(el, inherited=None, transform=None):
+    """Resolve inline presentation attributes in paint order, skipping definitions."""
+    if el.tag == ET.Comment:
+        return
+    tag = el.tag.split("}")[-1]
+    if tag not in {"svg", "g", "text", "rect", "polygon", "path", "circle", "ellipse"}:
+        return
+    # Group opacity multiplies; fill and fill-opacity are inherited unless overridden.
+    parent = inherited or {}
+    style = _svg_style(el)
+    opacity = float(parent.get("opacity", 1)) * float(style.get("opacity", 1))
+    style = {**parent, **style, "opacity": opacity}
+    tr = (transform or Transform()).transform(_svg_transform(el))
+    if tag in {"svg", "g"}:
+        for child in el:
+            yield from _svg_paint(child, style, tr)
+    else:
+        yield tag, el, style, tr
+
+
+def _native_text(el, style, tr):
+    """The four backtest SVGs use native text, not Matplotlib glyph paths."""
+    label = "".join(el.itertext())
+    font = FontProperties(
+        size=float(style.get("font-size", 12)),
+        weight=style.get("font-weight", "normal"),
+    )
+    width = TextToPath().get_text_width_height_descent(label, font, False)[0]
+    anchor = {"start": 0, "middle": 0.5, "end": 1}[style.get("text-anchor", "start")]
+    x, y = float(el.get("x", 0)) - anchor * width, float(el.get("y", 0))
+    ink = TextPath((0, 0), label, prop=font).get_extents()
+    points = (
+        tr.translate(x, y)
+        .scale(1, -1)
+        .transformPoints(itertools.product(ink.intervalx, ink.intervaly))
+    )
+    xs, ys = zip(*points)
+    return label, Bbox.from_extents(min(xs), min(ys), max(xs), max(ys)), el
+
+
+def _fill_path(tag, el, tr):
+    """Keep the actual outline: a polygon's bounding box can cover empty space."""
+    if tag == "rect":
+        x, y, w, h = (float(el.get(k, 0)) for k in ("x", "y", "width", "height"))
+        path = MplPath.unit_rectangle()
+        tr = tr.translate(x, y).scale(w, h)
+    elif tag in {"circle", "ellipse"}:
+        x, y = (float(el.get(k, 0)) for k in ("cx", "cy"))
+        rx, ry = (float(el.get(k, el.get("r", 0))) for k in ("rx", "ry"))
+        path = MplPath.unit_circle()
+        tr = tr.translate(x, y).scale(rx, ry)
+    else:
+        d = "M" + el.get("points") + "z" if tag == "polygon" else el.get("d", "")
+        if not d.rstrip().lower().endswith("z"):
+            return None
+        pen = RecordingPen()
+        parse_path(d, pen)
+        codes = {
+            "moveTo": MplPath.MOVETO,
+            "lineTo": MplPath.LINETO,
+            "qCurveTo": MplPath.CURVE3,
+            "curveTo": MplPath.CURVE4,
+        }
+        # parse_path emits a final line to the contour's origin before closePath.
+        vertices = [(pt, codes[op]) for op, pts in pen.value for pt in pts]
+        if len(vertices) < 3:
+            return None
+        path = MplPath(*zip(*vertices))
+    return MplPath(tr.transformPoints(path.vertices), path.codes)
+
+
 def _check_svg_clearance(root):
-    """Check visible arrows, references and container edges in SVG point units."""
+    """Check arrows, references, container edges and later fills against text ink."""
     order = {el: index for index, el in enumerate(root.iter())}
     grids = {
         p
@@ -252,7 +341,30 @@ def _check_svg_clearance(root):
     }
     canvas = Bbox.from_bounds(*map(float, root.get("viewBox").split()))
     labels = list(_svg_texts(root))
+    fills = {}
+    for tag, el, style, tr in _svg_paint(root):
+        if tag == "text":
+            labels.append(_native_text(el, style, tr))
+        elif (
+            style.get("fill", "black") != "none"
+            and style["opacity"] * float(style.get("fill-opacity", 1)) >= 0.8
+        ):
+            path = _fill_path(tag, el, tr)
+            if path is not None:
+                fills[el] = (path, clips.get(style.get("clip-path", "")[5:-1]))
     assert labels
+    for el, (path, clip) in fills.items():
+        for label, ink, text in labels:
+            if order[el] <= order[text]:
+                continue
+            visible = ink if clip is None else Bbox.intersection(ink, clip)
+            if visible is not None:
+                assert not path.intersects_bbox(visible, filled=True), (
+                    "fill covers label",
+                    label,
+                    ink,
+                    el.attrib,
+                )
     lines, boxes = [], []
     for cmd, xy, style, el in _svg_paths(root):
         clip = clips.get(el.get("clip-path", "")[5:-1])
@@ -294,7 +406,7 @@ def _check_svg_clearance(root):
     for label, ink, text in labels:
         background = -1
         for box, style, el in boxes:
-            if not box.overlaps(ink):
+            if order[el] > order[text] or not box.overlaps(ink):
                 continue
             if "stroke" not in style and not box.contains(
                 *ink.get_points().mean(axis=0)
@@ -307,11 +419,7 @@ def _check_svg_clearance(root):
                 assert horizontal > 2, (label, ink, box)
             # A label backplate or framed legend drawn *after* a reference
             # interrupts it. Bare labels always use the full geometric path.
-            if (
-                style.get("fill", "none") != "none"
-                and float(style.get("opacity", 1)) >= 0.8
-                and order[el] < order[text]
-            ):
+            if el in fills:
                 background = max(background, order[el])
         for path, el, clip, radius in lines:
             if order[el] > background and (clip is None or clip.overlaps(ink)):
@@ -327,11 +435,61 @@ def test_svg_line_and_box_clearances():
     stems = [name for name, _ in f.all_plots() + list(fc.PLOTS)] + [
         p["file_stem"] for p in atlas
     ]
-    for name in stems:
+    plates = sorted(f.PAPER.glob("*.svg"))
+    assert set(stems) <= {path.stem for path in plates}
+    for path in plates:
         try:
-            _check_svg_clearance(_read_svg((f.PAPER / f"{name}.svg").read_bytes()))
+            _check_svg_clearance(_read_svg(path.read_bytes()))
         except AssertionError as exc:
-            raise AssertionError(f"{name}: {exc}") from exc
+            raise AssertionError(f"{path.stem}: {exc}") from exc
+
+
+@pytest.mark.parametrize("stroke", ["#000000", "none"])
+@pytest.mark.parametrize(
+    "shape",
+    [
+        'rect x="9" y="10" width="80" height="16"',
+        'path d="M9 10 H89 V26 H9 Z"',
+        'polygon points="9,10 89,10 89,26 9,26"',
+    ],
+)
+def test_svg_rejects_late_fill_over_text(stroke, shape):
+    text = '<text x="10" y="22" font-size="10">Label</text>'
+    cover = (
+        '<g fill="#ffffff" opacity="0.9"><g style="fill-opacity: 0.9">'
+        f'<{shape} stroke="{stroke}"/></g></g>'
+    )
+
+    def check(content):
+        _check_svg_clearance(_read_svg(f'<svg viewBox="0 0 100 40">{content}</svg>'))
+
+    check(cover + text)
+    check(text + cover.replace("0.9", "0.8"))  # 0.8 x 0.8 is below threshold.
+    check(text + cover.replace("#ffffff", "none"))
+    with pytest.raises(AssertionError, match="fill covers label"):
+        check(text + cover)
+
+
+@pytest.mark.parametrize("stroke", ["#000000", "none"])
+def test_svg_rejects_partial_cover_at_threshold(stroke):
+    root = _read_svg((f.PAPER / "study-50-learning.svg").read_bytes())
+    ink = next(
+        ink for label, ink, _ in _svg_texts(root) if label == "Stress above average?"
+    )
+    # Cover only the initial letter, not the center of the label.
+    ET.SubElement(
+        root,
+        "rect",
+        x=str(ink.x0),
+        y=str(ink.y0),
+        width="4",
+        height=str(ink.height),
+        fill="white",
+        opacity="0.8",
+        stroke=stroke,
+    )
+    with pytest.raises(AssertionError, match="fill covers label"):
+        _check_svg_clearance(root)
 
 
 def _check_delay_ticks(root, curve):

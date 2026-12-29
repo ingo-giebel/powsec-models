@@ -1163,28 +1163,17 @@ ALLOWED_PHRASES = {
         "Campbell’s Law Explains the Replication Crisis: Pre-Registration Badges Are History Repeating",
         r"Campbell\u2019s Law Explains the Replication Crisis: Pre-Registration Badges Are History Repeating",
     ),
-    "paper/figures/README.md": ("out-of-sample test metrics",),
     "paper/paper.qmd": (
         "lowered out-of-sample accuracy on 12 untouched countries",
         "only out-of-sample prices can confirm this",
-        "post-1989 AUC across all five out-of-sample panels",
         "while its out-of-sample error blows up",
         "**Test out of sample, including delisted assets.**",
         "**Out of sample.** Tested on data that played no part in building the model.",
-        "`(c)` **Out-of-sample test** reports the quantitative comparison planned before the run",
         "not blind out-of-sample evidence",
         "strictly on sequential out-of-sample predictive surprise",
         "To test out-of-sample generalization without retuning any post-February parameter",
     ),
     "research/checks/round-13-second-program/README.md": ("lowers out-of-sample AUC",),
-    "research/round-18-horizons/README.md": (
-        "historical out-of-sample backtest",
-        "collapsed out-of-sample AUCs",
-        "Out-of-sample `2020–2026` holdout",
-        "`7 x 6` out-of-sample holdout matrix",
-        "shifts out-of-sample relative",
-        "Out-of-sample 3-pair AUCs",
-    ),
     "research/round-20-coupled-rust/README.md": ("not blind out-of-sample evidence",),
 }
 FIGURE_2 = "paper/figures/fig2-table3-scorecard-comparison.svg"
@@ -1234,6 +1223,32 @@ def retracted_words(name, text):
     return RETRACTED.findall(text)
 
 
+def _retracted_svg_words(name, data):
+    """Read native text (including tspans) and Matplotlib's outlined text labels."""
+    from html import unescape
+    from xml.etree import ElementTree as ET
+
+    root = ET.fromstring(
+        data, parser=ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+    )
+    labels = ["".join(el.itertext()).strip() for el in root.findall(".//{*}text")]
+    labels.extend(
+        unescape(child.text.strip())
+        for group in root.findall(".//{*}g")
+        if group.get("id", "").startswith("text_")
+        for child in group
+        if child.tag == ET.Comment
+    )
+    assert labels, name
+    # The methods map pairs this general rule with "Other markets, failed coins".
+    if (
+        name == "paper/figures/study-45-atlas.svg"
+        and "out-of-sample & delisted" in labels
+    ):
+        labels.remove("out-of-sample & delisted")
+    return retracted_words(name, "\n".join(labels))
+
+
 def test_retracted_words_are_absent_from_active_pages():
     names = [*active_pages(), FIGURE_2, "paper/.zenodo.json"]
     assert {
@@ -1258,8 +1273,19 @@ def test_retracted_words_are_absent_from_active_pages():
         for name in names
         if (words := retracted_words(name, (ROOT / name).read_text(encoding="utf-8")))
     }
+    for path in sorted((ROOT / "paper/figures").glob("*.svg")):
+        name = path.relative_to(ROOT).as_posix()
+        if words := _retracted_svg_words(name, path.read_bytes()):
+            found[name] = words
     assert not found
     assert retracted_words("paper/.zenodo.json", '{"description": "Pre-registered"}')
+    for label in (
+        "<text>(c) Out-of-<tspan>sample</tspan> test</text>",
+        '<g id="text_1"><!-- (c) Out-of-sample test --></g>',
+    ):
+        assert _retracted_svg_words(
+            "paper/figures/study-62-atlas.svg", f"<svg>{label}</svg>"
+        ) == ["Out-of-sample"]
 
     with tempfile.TemporaryDirectory() as tmp:
         sim = Path(tmp)

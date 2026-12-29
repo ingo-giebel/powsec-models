@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.38.0"
+version: "0.38.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,28 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261229-004
+
+```yaml
+id: "CHG-20261229-004"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures/README.md"
+  - "paper/figures/build_atlas.py"
+  - "paper/figures/study-*-atlas.svg"
+  - "paper/figures/study-*-atlas.pdf"
+  - "paper/figures/atlas-r16.pdf"
+  - "paper/figures/study-50-learning.svg"
+  - "paper/figures/study-50-learning.pdf"
+  - "paper/figures/study-59-regimes.svg"
+  - "paper/figures/study-59-regimes.pdf"
+breaking: false
+```
+
+Names the known test years in panel `(c)` of all 56 Field Guide plates and the two-up reading copy. The headings span `1990–2026` for Rounds 12, 13 and 15, `2019–2026` for Round 11, and `2020–2026` otherwise. The plotted results and `atlas-specs.json` are unchanged. The figure index and the AUC axis on `study-59-regimes` describe historical holdouts. The wider decision box on `study-50-learning` separates the first and last characters from the blue border.
 
 ## CHG-20261229-003
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.5"
+version: "0.43.6"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-011
+
+```yaml
+id: "CHG-20261229-011"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/figures.py"
+  - "programs/python/test_figures.py"
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Widens the first decision box on `study-50-learning` and describes the historical holdout on `study-59-regimes`. Checks native SVG text and outlined Matplotlib labels as well as active pages for retracted wording. The clearance test rejects fills painted over earlier labels at an effective opacity of at least `0.8`, including inherited paint settings. Regression cases cover rectangles, paths and polygons with and without borders.
 
 ## CHG-20261229-010
 

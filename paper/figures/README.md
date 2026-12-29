@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.26.1"
+version: "0.26.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -170,7 +170,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-123-scorecard.pdf](study-123-scorecard.pdf) | Study plate 123: paper-sized replay scorecard (PDF) |
 | [study-123-scorecard.svg](study-123-scorecard.svg) | Study plate 123: paper-sized replay scorecard (SVG) |
 | [atlas-starts.npz](inputs/atlas-starts.npz) | Untrained starting arrays and parameter counts for the field guide (Section 6) |
-| [atlas-specs.json](atlas-specs.json) | Machine-readable five-column Architecture Passport, initial/trained panel evidence, and out-of-sample test metrics for all 56 Field Guide plates (`study-62-atlas`–`study-103-atlas`, `study-109-atlas`–`study-122-atlas`) |
+| [atlas-specs.json](atlas-specs.json) | Machine-readable five-column Architecture Passport, initial/trained panel evidence, and historical holdout test metrics for all 56 Field Guide plates (`study-62-atlas`–`study-103-atlas`, `study-109-atlas`–`study-122-atlas`) |
 | [coupled-nn-snapshots.json](coupled-nn-snapshots.json) | Safe-Rust `Cycle 0`, `Cycle 4`, and post-2026 architecture snapshot receipt for `NN1` and `NN2` emitted by `powsec-cli coupled-nn --snapshots-out` |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 

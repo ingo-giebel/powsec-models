@@ -57,6 +57,14 @@ HEIGHT_PT = 288.0
 Y_BASE = -5.0  # drawing coordinates run from -5 to 283
 MIN_FONT_PT = 6.55  # >= 6.02pt printed at width=92% of 6.5 in textwidth
 
+# Span both cohorts for Round 11 (coins from 2019, Bitcoin from 2020)
+# and Round 15 (equities from 1990, coins from 2020).
+TEST_PERIODS = {
+    **dict.fromkeys(("4", "5", "7", "9", "16", "17", "18", "19"), "2020–2026"),
+    "11": "2019–2026",
+    **dict.fromkeys(("12", "13", "15"), "1990–2026"),
+}
+
 NAVY = "#142F48"
 BLUE = "#24639A"
 TEAL = "#006C65"
@@ -4386,7 +4394,7 @@ def draw_arch_diagram(
 
 
 def draw_test_panel(c: PlateCanvas, px: float, pw: float, m: dict[str, Any]) -> None:
-    """Draw Panel (c) Out-of-sample test chart + headline KPI callouts."""
+    """Draw the historical holdout chart and headline KPIs in panel (c)."""
     c.txt(
         px + pw / 2,
         177.5,
@@ -4880,13 +4888,13 @@ def draw_plate(ax: mpl.axes.Axes, spec: dict[str, Any]) -> PlateCanvas:
     # Panel (c)
     c.rbox(318, 44.5, 144, 155.5, PANEL_BG, BORDER_BLUE, lw=0.8, r=4)
     c.rbox(318, 185, 144, 15, "#E8EFF6", BORDER_BLUE, lw=0.7, r=3)
+    period = TEST_PERIODS[spec["round"]]
     c.txt(
         323,
         192.5,
-        "(c) Out-of-sample test",
+        f"(c) Test on the known years {period}",
         size=6.6,
         color=NAVY,
-        bold=True,
         bounds=(319, 185.5, 461, 199.5),
     )
     draw_test_panel(c, 318, 144, spec["metrics"])
