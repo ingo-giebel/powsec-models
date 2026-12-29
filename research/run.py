@@ -1,6 +1,6 @@
 """Check the published research programs and run them again.
 
-    run.py verify                          compare every file with the hashes in provenance.csv
+    run.py verify                          compare every file with the hashes in provenance.csv (growing live files: frozen part)
     run.py start                           show that every program starts without any data
     run.py prepare WORK [--inputs DIR] [--results]
                                            lay out programs and downloaded data as they were,
@@ -439,6 +439,11 @@ SEALS = (
     ("round-20-coupled-rust/PLAN.txt", None, "43a9f3ca568a65b007c6a45039faecbb7f477e178bfdb4ede5f4f048688adda0"),
 )  # fmt: skip
 # Live-record files grow only at the end after their frozen prefix.
+LIVE_SCRATCH = (
+    "strategy-live/root/",
+    "strategy-live/work.pkl",
+    "strategy-live/replay.pkl",
+)
 LIVE_PREFIXES = {
     "strategy-live/log.jsonl": 8305,
     "strategy-live/receipts.jsonl": 415,
@@ -563,6 +568,7 @@ def verify():
             path.is_file()
             and path.suffix not in (".md", ".pyc")
             and name not in known | own
+            and not name.startswith(LIVE_SCRATCH)
         ):
             bad.append(f"{name}: not listed in provenance.csv")
     for name, size, seal in SEALS:

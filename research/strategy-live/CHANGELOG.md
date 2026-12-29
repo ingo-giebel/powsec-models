@@ -2,7 +2,7 @@
 title: "PoW Security Models live record of the strategies changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.7.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models live record of the strategies changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/strategy-live/log.jsonl"
+  - "research/strategy-live/receipts.jsonl"
+  - "research/strategy-live/test_live.py"
+  - "research/strategy-live/reproduce_from_github.py"
+  - "research/strategy-live/README.md"
+breaking: false
+```
+
+Publishes the December 28, 2026 decision line and hash-chained storage receipt (`6a6b8708ea15…`, stored `2026-12-29T06:14:55+00:00` before the December 29 US market close) while preserving the frozen `8,305`-byte and `415`-byte pre-trade prefixes byte-for-byte. Truncates shadow copies of `log.jsonl`, `receipts.jsonl`, and `AMENDMENTS.txt` to their frozen prefixes in `test_live.py` before appending synthetic days so growing-record checks remain invariant as the live record grows, hashes only the frozen `6,466`-byte prefix of `AMENDMENTS.txt` and downloads hourly Bitstamp prices through the current UTC hour in `reproduce_from_github.py`, documents partial `log.jsonl` decision-line repair and frozen `test_books.py` limits in `README.md` (`0.7.1`), and adds offline regression tests for already-extended records, ignored live scratch paths, sixth-amendment hash checks, partial decision lines, and post-December-2026 hourly Bitstamp fetches.
 
 ## CHG-20261229-001
 

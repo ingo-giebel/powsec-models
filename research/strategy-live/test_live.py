@@ -9,16 +9,25 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime
+import urllib.parse
+from datetime import UTC, datetime
 from pathlib import Path
+from unittest import mock
 from zoneinfo import ZoneInfo
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import reproduce_from_github
+
 REPO_ROOT = HERE.parents[1]
 NY_TZ = ZoneInfo("America/New_York")
 
 FROZEN_LOG_BYTES = 8305
 FROZEN_RECEIPTS_BYTES = 415
+FROZEN_AMENDMENTS_BYTES = 6466
 FROZEN_LOG_SHA256 = "59939d6c48c568600af83602f9d110b054343b8a6764ed4b9155871674b1d327"
 FROZEN_RECEIPTS_SHA256 = (
     "b97208134e7c07caf94d6c5c6a8e1a5843226fcb4580a90e9939be5b0791fee7"
@@ -120,6 +129,13 @@ class LiveRecord(unittest.TestCase):
 
     def stub_decide_code(self, *days):
         days_literal = repr(list(days))
+        frozen_line2 = (
+            (HERE / "log.jsonl")
+            .read_bytes()[:FROZEN_LOG_BYTES]
+            .decode("utf-8")
+            .splitlines()[-1]
+        )
+        models_literal = repr(list(json.loads(frozen_line2)["decision"]))
         return f"""
 import numpy as np
 sys.modules['e'] = sys.modules['engine']
@@ -132,7 +148,7 @@ p_df = pd.DataFrame({{
     'TBILL': [100.0 + 0.01 * i for i in range(n)],
 }}, index=idx)
 f_df = pd.DataFrame({{'feat': [1.0 + 0.1 * i for i in range(n)]}}, index=idx)
-models_names = list(json.loads(open('log.jsonl', encoding='utf-8').read().splitlines()[-1])['decision'])
+models_names = {models_literal}
 out_stub = {{
     k: (
         None if k in ('Gelernter Rhythmus', 'Eine Warnung genügt') else np.array([0.02, 0.01]),
@@ -166,30 +182,51 @@ live.decide = lambda day: (p_df, f_df, dict(out_stub), {{2026: 120}})
             handle.write(receipt + "\n")
         return raw_line
 
-    def make_research_shadow(self):
+    def make_research_shadow(self, source_research=None):
         shadow = Path(self.enterContext(tempfile.TemporaryDirectory())) / "research"
-        source_research = REPO_ROOT / "research"
+        if source_research is None:
+            source_research = REPO_ROOT / "research"
         copied = {
             "run.py",
             "strategy-live/log.jsonl",
             "strategy-live/receipts.jsonl",
             "strategy-live/AMENDMENTS.txt",
             "strategy-live/live.py",
+            "strategy-live/reproduce_from_github.py",
             "strategy-live/test_live.py",
         }
+        scratch_prefixes = (
+            "strategy-live/root/",
+            "strategy-live/work.pkl",
+            "strategy-live/replay.pkl",
+        )
         for path in source_research.rglob("*"):
             if "__pycache__" in path.parts or path.suffix == ".pyc":
                 continue
             rel = path.relative_to(source_research).as_posix()
+            if rel == "strategy-live/root" or rel.startswith(scratch_prefixes):
+                continue
             target = shadow / rel
-            if path.is_dir():
+            if path.is_dir() and not path.is_symlink():
                 target.mkdir(parents=True, exist_ok=True)
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             if rel in copied:
                 shutil.copyfile(path, target)
             else:
-                target.symlink_to(path)
+                target.symlink_to(path.resolve() if path.is_symlink() else path)
+        # Start from the frozen prefixes so days or operational notes that the real
+        # record gains over time never repeat synthetic test additions.
+        shadow_live = shadow / "strategy-live"
+        for rel_name, prefix_len in (
+            ("log.jsonl", FROZEN_LOG_BYTES),
+            ("receipts.jsonl", FROZEN_RECEIPTS_BYTES),
+            ("AMENDMENTS.txt", FROZEN_AMENDMENTS_BYTES),
+        ):
+            target = shadow_live / rel_name
+            raw = target.read_bytes()
+            self.assertGreaterEqual(len(raw), prefix_len, rel_name)
+            target.write_bytes(raw[:prefix_len])
         return shadow
 
     def run_live(self, *failures, now_utc=None, extra_code=""):
@@ -678,6 +715,237 @@ assert live.nyse_holiday('2022-12-26')
         )
         assert_verify_fails("different line counts (5 and 4)")
         shadow_rec.write_bytes(good_rec)
+
+        # 4. Making a fresh shadow from an already-extended 4-line or 5-line source tree
+        #    truncates back to the frozen prefixes and yields identical growing-record checks.
+        nested_shadow = self.make_research_shadow(source_research=shadow)
+        nested_live = nested_shadow / "strategy-live"
+        nested_log = nested_live / "log.jsonl"
+        nested_rec = nested_live / "receipts.jsonl"
+        self.assertEqual(len(nested_log.read_bytes()), FROZEN_LOG_BYTES)
+        self.assertEqual(len(nested_rec.read_bytes()), FROZEN_RECEIPTS_BYTES)
+        self.assertEqual(
+            len((nested_live / "AMENDMENTS.txt").read_bytes()), FROZEN_AMENDMENTS_BYTES
+        )
+        for day, on_disk in (
+            ("2026-12-28", "2026-12-28T23:31:00+00:00"),
+            ("2026-12-29", "2026-12-29T23:31:00+00:00"),
+            ("2026-12-30", "2026-12-30T23:31:00+00:00"),
+        ):
+            self.append_valid_record_line(nested_log, nested_rec, day, on_disk)
+        nested_days = [
+            json.loads(line)["day"]
+            for line in nested_log.read_text(encoding="utf-8")[:-1].split("\n")
+        ]
+        self.assertEqual(
+            nested_days,
+            ["2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30"],
+        )
+        nested_verify = subprocess.run(
+            [sys.executable, "-B", str(nested_shadow / "run.py"), "verify"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            nested_verify.returncode, 0, nested_verify.stdout + nested_verify.stderr
+        )
+
+    def test_verify_ignores_live_scratch_and_rejects_unlisted_file(self):
+        shadow = self.make_research_shadow()
+        shadow_live = shadow / "strategy-live"
+        dummy = shadow_live / "root/dummy"
+        dummy.parent.mkdir(parents=True, exist_ok=True)
+        dummy.write_text("scratch\n", encoding="utf-8")
+        (shadow_live / "work.pkl").write_bytes(b"work")
+        (shadow_live / "replay.pkl").write_bytes(b"replay")
+
+        ok = subprocess.run(
+            [sys.executable, "-B", str(shadow / "run.py"), "verify"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        self.assertIn(
+            "852 files agree with provenance.csv, 32 plan hashes agree", ok.stdout
+        )
+
+        unlisted = shadow_live / "unlisted.txt"
+        unlisted.write_text("unexpected\n", encoding="utf-8")
+        failed = subprocess.run(
+            [sys.executable, "-B", str(shadow / "run.py"), "verify"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn(
+            "strategy-live/unlisted.txt: not listed in provenance.csv", failed.stdout
+        )
+
+    def test_reproduce_check_code_hashes_accepts_sixth_amendment_and_rejects_prefix_mutation(
+        self,
+    ):
+        shadow = self.make_research_shadow()
+        shadow_live = shadow / "strategy-live"
+        shadow_amend = shadow_live / "AMENDMENTS.txt"
+        with shadow_amend.open("a", encoding="utf-8") as handle:
+            handle.write("6. 2026-12-30, operational note appended after freeze.\n")
+        good_amend = shadow_amend.read_bytes()
+        self.assertGreater(len(good_amend), FROZEN_AMENDMENTS_BYTES)
+
+        ok = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(shadow_live / "reproduce_from_github.py"),
+                "--check-code-hashes",
+            ],
+            cwd=shadow_live,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        self.assertIn("[CHANGE-OK]   AMENDMENTS.md", ok.stdout)
+        self.assertIn("failures=0", ok.stdout)
+
+        # Materialized strategy-live/root/ from reproduce_from_github.py stays clean under verify.
+        verify_ok = subprocess.run(
+            [sys.executable, "-B", str(shadow / "run.py"), "verify"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(verify_ok.returncode, 0, verify_ok.stdout + verify_ok.stderr)
+
+        for index in (10, 5000):
+            with self.subTest(mutated_byte_index=index):
+                mutated = bytearray(good_amend)
+                mutated[index] = ord("X") if mutated[index] != ord("X") else ord("Y")
+                shadow_amend.write_bytes(bytes(mutated))
+                bad = subprocess.run(
+                    [
+                        sys.executable,
+                        "-B",
+                        str(shadow_live / "reproduce_from_github.py"),
+                        "--check-code-hashes",
+                    ],
+                    cwd=shadow_live,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(bad.returncode, 0)
+                self.assertIn("[FAIL]        AMENDMENTS.md", bad.stdout)
+        shadow_amend.write_bytes(good_amend)
+
+    def test_partial_log_decision_line_stops_and_recovers_after_trim(self):
+        good_log = self.log.read_bytes()
+        good_rec = self.receipts.read_bytes()
+        self.write_spy_days("2026-12-24", "2026-12-28")
+        stub = self.stub_decide_code("2026-12-23", "2026-12-24", "2026-12-28")
+        now_1830_ny = "2026-12-28T23:30:00+00:00"
+
+        for fragment, expected_err in (
+            (
+                b'{"day": "2026-12-28", "written": "2026-12-29',
+                "log.jsonl: malformed JSON at line 3",
+            ),
+            (
+                b'{"day": "2026-12-28", "decision": {"B\xc3',
+                "log.jsonl: invalid UTF-8",
+            ),
+        ):
+            with self.subTest(expected_err=expected_err):
+                self.log.write_bytes(good_log + fragment)
+                log_before = self.log.read_bytes()
+                stopped = self.run_live(now_utc=now_1830_ny, extra_code=stub)
+                self.assertNotEqual(stopped.returncode, 0)
+                self.assertIn(expected_err, stopped.stderr)
+                self.assertNotIn("Traceback", stopped.stderr)
+                self.assertEqual(self.log.read_bytes(), log_before)
+                self.assertEqual(self.receipts.read_bytes(), good_rec)
+
+        # Documented repair: remove only the incomplete trailing fragment back to previous '\n'.
+        raw_log = self.log.read_bytes()
+        trimmed = raw_log[: raw_log.rfind(b"\n") + 1]
+        self.assertEqual(trimmed, good_log)
+        self.log.write_bytes(trimmed)
+
+        recovered = self.run_live(now_utc=now_1830_ny, extra_code=stub)
+        self.assertEqual(recovered.returncode, 0, recovered.stderr)
+        self.assertIn("LOGGED 2026-12-28", recovered.stdout)
+        self.assertEqual(len(self.log.read_text(encoding="utf-8")[:-1].split("\n")), 3)
+        self.assertEqual(
+            len(self.receipts.read_text(encoding="utf-8")[:-1].split("\n")), 3
+        )
+
+    def test_fetch_bitstamp_hourly_extends_past_december_2026_to_current_utc_hour(self):
+        march_2027 = datetime(2027, 3, 15, 12, 34, 56, tzinfo=UTC)
+        expected_end_ts = int(march_2027.timestamp()) // 3600 * 3600
+        default_end_ts = int(reproduce_from_github.CONFIG["default_end_utc_epoch"])
+        self.assertGreater(expected_end_ts, default_end_ts)
+
+        root = self.work / "repro-root"
+        (root / "round4/shared-data").mkdir(parents=True, exist_ok=True)
+        requested_starts: list[int] = []
+
+        def fake_http_get_json(url, timeout, tries, base_wait):
+            params = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            start = int(params["start"][0])
+            step = int(params["step"][0])
+            limit = int(params["limit"][0])
+            requested_starts.append(start)
+            return {
+                "data": {
+                    "ohlc": [
+                        {
+                            "timestamp": str(start + step * idx),
+                            "open": "95000.0",
+                            "high": "95100.0",
+                            "low": "94900.0",
+                            "close": "95050.0",
+                            "volume": "12.5",
+                        }
+                        for idx in range(limit)
+                    ]
+                }
+            }
+
+        with (
+            mock.patch.dict(
+                reproduce_from_github.CONFIG, {"bitstamp_hourly_coins": {"btc": 2026}}
+            ),
+            mock.patch.object(
+                reproduce_from_github.time,
+                "time",
+                return_value=march_2027.timestamp(),
+            ),
+            mock.patch.object(reproduce_from_github.time, "sleep"),
+            mock.patch.object(
+                reproduce_from_github, "http_get_json", side_effect=fake_http_get_json
+            ),
+        ):
+            reproduce_from_github.fetch_bitstamp_hourly(
+                root, timeout=5, tries=1, base_wait=0.0
+            )
+
+        self.assertTrue(requested_starts)
+        self.assertGreater(requested_starts[-1], default_end_ts)
+        self.assertGreaterEqual(requested_starts[-1] + 1000 * 3600, expected_end_ts)
+        with np.load(root / "round4/shared-data/btc-1h.npz") as archive:
+            ts = archive["ts"]
+        start_2026 = int(datetime(2026, 1, 1, tzinfo=UTC).timestamp())
+        self.assertEqual(int(ts[0]), start_2026)
+        self.assertEqual(int(ts[-1]), expected_end_ts - 3600)
+        self.assertEqual(set(np.diff(ts).tolist()), {3600})
+        self.assertIn(default_end_ts, set(ts.tolist()))
 
     def assert_stopped(self, reason):
         result = self.run_live()

@@ -155,6 +155,7 @@ PROVENANCE_KEYS: dict[str, str] = {
     "live.py": "strategy-live/live.py",
     "root/round5/strategy/models.py": "strategy-live/models.py",
 }
+LIVE_PREFIX_BYTES: dict[str, int] = {"AMENDMENTS.md": 6466}
 
 
 def sha256_file(path: Path) -> str:
@@ -287,7 +288,8 @@ def check_code_hashes(workdir: Path) -> int:
             print(f"[FAIL]        {rel_path}: missing")
             continue
 
-        actual = sha256_file(target)
+        frozen = target.read_bytes()[: LIVE_PREFIX_BYTES.get(rel_path)]
+        actual = hashlib.sha256(frozen).hexdigest()
         if actual == expected:
             print(f"[OK]          {rel_path}")
             exact_ok += 1
@@ -333,7 +335,7 @@ def fetch_bitstamp_hourly(root: Path, timeout: int, tries: int, base_wait: float
     import numpy as np
 
     out_dir = root / "round4/shared-data"
-    end_ts = int(CONFIG["default_end_utc_epoch"])
+    end_ts = int(time.time()) // 3600 * 3600
     step = 3600
     for coin, start_year in CONFIG["bitstamp_hourly_coins"].items():
         target = out_dir / f"{coin}-1h.npz"

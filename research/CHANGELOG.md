@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.1"
+version: "0.24.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261229-005
+
+```yaml
+id: "CHG-20261229-005"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/run.py"
+  - "research/provenance.csv"
+  - "research/strategy-live"
+breaking: false
+```
+
+Publishes the December 28, 2026 live decision line and receipt in `strategy-live/log.jsonl` and `strategy-live/receipts.jsonl` (`2026-12-29T06:14:55+00:00`), excludes gitignored live scratch paths (`strategy-live/root/`, `strategy-live/work.pkl`, `strategy-live/replay.pkl`) from unlisted-file errors in `research/run.py verify`, isolates `strategy-live/test_live.py` shadow trees to the frozen byte prefixes across any record length, updates `strategy-live/reproduce_from_github.py` to hash the frozen `6,466`-byte `AMENDMENTS.txt` prefix and fetch hourly Bitstamp candles through the current UTC hour, documents partial `log.jsonl` fragment repair and frozen `test_books.py` limits in `strategy-live/README.md`, and updates `provenance.csv` (`a5fbeb29e654`) while keeping all 32 plan seals and frozen prefixes unchanged.
 
 ## CHG-20261229-004
 
