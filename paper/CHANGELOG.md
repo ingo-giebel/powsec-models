@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.55.0"
+version: "0.55.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/paper.pdf"
+breaking: false
+```
+
+Renders the `183`-page `2.2.0-alpha.1` working paper (`paper.pdf` and `paper.tex`, dated `2026-12-29`, `837` accepted index marks) from all `review-20261229-01` corrections (`AP-02`, `AP-05`, `AP-06`, and `AP-07`: updated `research/provenance.csv` digest `a5fbeb29e654` and `453`-file `in-place` row breakdown, printed figure references `Figures 46--119` across `@tbl-nn-lineage`, empirical Round 20 settling and switch-advantage wording without untested causal claims, corrected Round 19 delayed-holding and 28-feature panel numbers, historical holdout terminology on all `56` neural field-guide plates and `study-59-regimes` plus widened `study-50-learning` decision-tree box margins, and release-invariant active workspace qualification wording).
 
 ## CHG-20261229-002
 

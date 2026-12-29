@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.1"
+version: "0.45.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261229-004
+
+```yaml
+id: "CHG-20261229-004"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_data.rs"
+  - "programs/rust/powsec-core/tests/m34_backtest_properties.rs"
+breaking: false
+```
+
+Adds a trading-active Round 20 prefix-invariance test with missing cutoff-adjacent volumes and asymmetric post-cutoff shocks plus a daily wealth ledger asset-matching test in `coupled_nn_learning.rs`, aligns both protected-path tie-breaking comments and adds a multi-edge protected-path pruning test in `coupled_nn_graph.rs`, verifies morning-mark versus open separation in `coupled_nn_data.rs`, and emits an explicit `SKIPPED` notice with subprocess regression coverage in `m34_backtest_properties.rs` when `v2.0.0` or `cargo-mutants` is absent.
 
 ## CHG-20261229-003
 
