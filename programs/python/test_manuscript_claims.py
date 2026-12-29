@@ -1476,7 +1476,8 @@ _R20_DISPROVED_CAUSE_PATTERNS = (
         + _R20_GAP
         + r"\b(?:raised|raises|brought|brings|lifted|lifts|restored|restores|drove|drives|"
         r"pushed|pushes|increased|increases|caused|causes|enabled|enables|achieved|achieves|"
-        r"yielded|yields|produced|produces|settled|settles|"
+        r"yielded|yields|produced|produces|settled|settles|made|makes|forced|forces|ensured|ensures|"
+        r"guaranteed|guarantees|allowed|allows|let|lets|"
         r"(?:was|is|were|are)\s+(?:the\s+cause|necessary|required|needed|mathematically\s+decisive))\b"
         + _R20_GAP
         + r"\b(?:settling|settled|settle|100(?:\.0)?\s*%)",
@@ -1734,3 +1735,402 @@ def test_assessed_5402649_git_artifacts_fail_round20_checks():
         assert blob is not None
         with pytest.raises(AssertionError, match="disproved/untested cause"):
             _verify_round20_settling_svg(stem, blob.decode("utf-8"))
+
+
+_POSIX_AND_BASE_RUNNER_COMMANDS = {
+    "!",
+    "[",
+    "cd",
+    "command",
+    "cut",
+    "dirname",
+    "elif",
+    "else",
+    "exit",
+    "export",
+    "fi",
+    "for",
+    "git",
+    "if",
+    "mkdir",
+    "mktemp",
+    "mv",
+    "printf",
+    "pwd",
+    "python3",
+    "rm",
+    "rustup",
+    "sed",
+    "set",
+    "then",
+    "trap",
+    "true",
+    "xargs",
+}
+
+_HOSTED_OMITTED_CHECK_MARKERS = (
+    "project-scaffolder offline structure and pin self-check",
+    "Poppler (pdftotext, pdftohtml, pdfinfo) and local XeLaTeX PDF text, bold-index destination, overfull-box, and PDF seal assertions",
+    "aarch64-apple-darwin reference-target fresh powsec-cli backtest seal and SVG footer byte-identity replay",
+    "check-full.sh-only local gates",
+)
+
+
+def _extract_fast_lane_validation_tools(fast_script: str) -> tuple[set[str], set[str]]:
+    # Strip embedded Python heredocs and inline python3 -c '...' scripts,
+    # preserving ${PROJECT_SCAFFOLDER} invocations before stripping double-quoted text.
+    without_heredocs = re.sub(r"<<'PY'\n.*?\nPY\b", "", fast_script, flags=re.DOTALL)
+    without_py_c = re.sub(
+        r"python3\s+-c\s+'[^']*'", "python3 -c ''", without_heredocs, flags=re.DOTALL
+    )
+    preserved_scaffolder = re.sub(
+        r'"\$\{PROJECT_SCAFFOLDER[^"]*\}"', "project-scaffolder", without_py_c
+    )
+    without_quotes = re.sub(r'"[^"]*"|\'[^\']*\'', '""', preserved_scaffolder)
+    local_functions = set(
+        re.findall(
+            r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(\)\s*\{",
+            without_quotes,
+            re.MULTILINE,
+        )
+    )
+    invoked: set[str] = set()
+    rust_components: set[str] = set()
+    lines = without_quotes.splitlines()
+    normalized_lines: list[str] = []
+    buf = ""
+    for raw in lines:
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.endswith("\\"):
+            buf += stripped[:-1] + " "
+            continue
+        normalized_lines.append(buf + stripped)
+        buf = ""
+    if buf:
+        normalized_lines.append(buf)
+
+    for line in normalized_lines:
+        if "cargo fmt" in line:
+            rust_components.add("rustfmt-preview")
+        if "cargo clippy" in line:
+            rust_components.add("clippy-preview")
+        for clause in re.split(r"(?:\|\||&&|\||;|\$\(|\()", line):
+            tokens = clause.strip().rstrip(")").split()
+            while tokens and (
+                tokens[0] in {"if", "elif", "then", "else", "!"}
+                or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tokens[0])
+            ):
+                tokens.pop(0)
+            if tokens[:2] == ["xargs", "-0"]:
+                tokens = tokens[2:]
+            if not tokens:
+                continue
+            cmd = tokens[0].strip("\"'")
+            if (
+                cmd in _POSIX_AND_BASE_RUNNER_COMMANDS
+                or cmd in local_functions
+                or cmd.startswith(("{", "}", "$script_dir", "$test_tmp"))
+                or cmd in {"do", "done", "esac", "in"}
+            ):
+                continue
+            if "PROJECT_SCAFFOLDER" in cmd:
+                invoked.add("project-scaffolder")
+            elif re.fullmatch(r"[a-z][a-z0-9_-]*", cmd):
+                invoked.add(cmd)
+    if {"rustc", "cargo"} & invoked:
+        rust_components.update({"rustc", "cargo"})
+    return invoked, rust_components
+
+
+def _verify_fast_lane_workflow_pins_and_omitted_checks(
+    fast_script: str,
+    workflow_yaml: str,
+    rust_toolchain_toml: str,
+    status_md: str | None = None,
+) -> None:
+    invoked, required_rust_components = _extract_fast_lane_validation_tools(fast_script)
+    assert invoked == {
+        "cargo",
+        "gitleaks",
+        "project-scaffolder",
+        "rustc",
+        "shellcheck",
+        "taplo",
+        "typos",
+        "uv",
+    }, f"unexpected fast-lane tool set: {sorted(invoked)}"
+    assert required_rust_components == {
+        "cargo",
+        "clippy-preview",
+        "rustc",
+        "rustfmt-preview",
+    }
+
+    # Private project-scaffolder must be explicitly reported as skipped_hosted_unavailable.
+    assert (
+        'if [ "${GITHUB_ACTIONS:-}" = true ] && ! command -v "${PROJECT_SCAFFOLDER:-project-scaffolder}"'
+        in fast_script
+    )
+    assert "skipped_hosted_unavailable" in workflow_yaml
+
+    # Every fetch call in check.yml must verify an immutable 64-hex SHA-256 digest via sha256sum -c.
+    assert 'printf \'%s  %s\\n\' "$3" "$2" | sha256sum -c -' in workflow_yaml
+    collapsed = re.sub(r"\\\n\s*", " ", workflow_yaml)
+    fetches = re.findall(
+        r"\bfetch\s+(\"?https://\S+?\"?)\s+(\S+)\s+([0-9a-f]{64})\b",
+        collapsed,
+    )
+    assert fetches, "no SHA-256-verified fetch downloads found in check.yml"
+
+    pinned_rustc = re.search(
+        r'^channel\s*=\s*"([^"]+)"', rust_toolchain_toml, re.MULTILINE
+    )
+    assert pinned_rustc, "missing channel in rust-toolchain.toml"
+    expected_rust_ver = pinned_rustc.group(1)
+
+    pinned_tools: set[str] = set()
+    pinned_versions: dict[str, str] = {}
+    for raw_url, archive, digest in fetches:
+        url = raw_url.strip('"')
+        assert "latest" not in url.lower(), f"unpinned moving URL: {url}"
+        assert len(digest) == 64
+        if "$rust.tar.xz" in url:
+            rust_var = re.search(
+                r'rust="rust-([0-9]+\.[0-9]+\.[0-9]+)-x86_64-unknown-linux-gnu"',
+                workflow_yaml,
+            )
+            assert rust_var and rust_var.group(1) == expected_rust_ver
+            comp_match = re.search(r"--components=([A-Za-z0-9_,-]+)", collapsed)
+            assert comp_match
+            installed_components = set(comp_match.group(1).split(","))
+            assert required_rust_components <= installed_components
+            pinned_tools.update({"rustc", "cargo"})
+            pinned_versions["rust"] = rust_var.group(1)
+        elif "/gitleaks/releases/download/" in url:
+            m = re.search(r"/download/v([0-9.]+)/gitleaks_\1_linux_x64\.tar\.gz$", url)
+            assert m and archive == "gitleaks.tar.gz"
+            assert "tar -xzf gitleaks.tar.gz -C bin gitleaks" in workflow_yaml
+            pinned_tools.add("gitleaks")
+            pinned_versions["gitleaks"] = m.group(1)
+        elif "/typos/releases/download/" in url:
+            m = re.search(
+                r"/download/v([0-9.]+)/typos-v\1-x86_64-unknown-linux-musl\.tar\.gz$",
+                url,
+            )
+            assert m and archive == "typos.tar.gz"
+            assert "tar -xzf typos.tar.gz -C bin ./typos" in workflow_yaml
+            pinned_tools.add("typos")
+            pinned_versions["typos"] = m.group(1)
+        elif "/shellcheck/releases/download/" in url:
+            m = re.search(
+                r"/download/v([0-9.]+)/shellcheck-v\1\.linux\.x86_64\.tar\.xz$", url
+            )
+            assert m and m.group(1) == "0.12.0" and archive == "shellcheck.tar.xz"
+            assert (
+                digest
+                == "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754"
+            )
+            assert (
+                f"tar -xJf shellcheck.tar.xz -C bin --strip-components=1 shellcheck-v{m.group(1)}/shellcheck"
+                in workflow_yaml
+            )
+            pinned_tools.add("shellcheck")
+            pinned_versions["shellcheck"] = m.group(1)
+        elif "/taplo/releases/download/" in url:
+            m = re.search(r"/download/([0-9.]+)/taplo-linux-x86_64\.gz$", url)
+            assert m and archive == "taplo.gz"
+            assert "gzip -dc taplo.gz > bin/taplo" in workflow_yaml
+            assert "chmod +x bin/taplo" in workflow_yaml
+            pinned_tools.add("taplo")
+            pinned_versions["taplo"] = m.group(1)
+        elif "/uv/releases/download/" in url:
+            m = re.search(
+                r"/download/([0-9.]+)/uv-x86_64-unknown-linux-gnu\.tar\.gz$", url
+            )
+            assert m and archive == "uv.tar.gz"
+            assert (
+                "tar -xzf uv.tar.gz -C bin --strip-components=1 uv-x86_64-unknown-linux-gnu/uv"
+                in workflow_yaml
+            )
+            pinned_tools.add("uv")
+            pinned_versions["uv"] = m.group(1)
+
+    assert (
+        '"$RUNNER_TEMP/rust/bin" "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"' in workflow_yaml
+    )
+    required_hosted_tools = invoked - {"project-scaffolder"}
+    unpinned = required_hosted_tools - pinned_tools
+    assert not unpinned, f"unpinned fast-lane tool(s): {sorted(unpinned)}"
+
+    for marker in _HOSTED_OMITTED_CHECK_MARKERS:
+        assert marker in workflow_yaml, (
+            f"check.yml missing omitted-check notice: {marker}"
+        )
+        assert marker in fast_script, (
+            f"check-fast.sh missing omitted-check log line: {marker}"
+        )
+
+    if status_md is not None:
+        assert "awaits workflow enablement" not in status_md
+        assert "once the owner enables the workflow" not in status_md
+        for tool_key, ver in pinned_versions.items():
+            assert f"`{tool_key} {ver}`" in status_md, (tool_key, ver)
+
+
+def test_fast_lane_workflow_pins_every_validation_tool_and_logs_omitted_checks():
+    fast_script = (ROOT / "programs/shell/check-fast.sh").read_text(encoding="utf-8")
+    workflow_yaml = (ROOT / ".github/workflows/check.yml").read_text(encoding="utf-8")
+    rust_toolchain = (ROOT / "programs/rust/rust-toolchain.toml").read_text(
+        encoding="utf-8"
+    )
+    status_md = (ROOT / "docs/PROJECT-STATUS.md").read_text(encoding="utf-8")
+    _verify_fast_lane_workflow_pins_and_omitted_checks(
+        fast_script, workflow_yaml, rust_toolchain, status_md
+    )
+
+    # Negative probe 1: assessed revision 5402649 fails because shellcheck is unpinned.
+    if _has_git_commit("5402649"):
+        old_workflow = _git_blob_bytes("5402649", ".github/workflows/check.yml")
+        assert old_workflow is not None
+        with pytest.raises(
+            AssertionError, match=r"unpinned fast-lane tool\(s\): \['shellcheck'\]"
+        ):
+            _verify_fast_lane_workflow_pins_and_omitted_checks(
+                fast_script, old_workflow.decode("utf-8"), rust_toolchain
+            )
+
+    # Negative probe 2: omitting any hosted-skipped-check marker from check.yml or check-fast.sh fails.
+    with pytest.raises(AssertionError, match="missing omitted-check notice"):
+        _verify_fast_lane_workflow_pins_and_omitted_checks(
+            fast_script,
+            workflow_yaml.replace(_HOSTED_OMITTED_CHECK_MARKERS[1], ""),
+            rust_toolchain,
+        )
+
+
+def _round18_matched_ridge_surfaces() -> dict[str, str]:
+    return {
+        "paper/paper.qmd": PAPER,
+        "research/README.md": (ROOT / "research/README.md").read_text(encoding="utf-8"),
+        "docs/PROJECT-STATUS.md": (ROOT / "docs/PROJECT-STATUS.md").read_text(
+            encoding="utf-8"
+        ),
+        "research/round-18-horizons/README.md": (
+            ROOT / "research/round-18-horizons/README.md"
+        ).read_text(encoding="utf-8"),
+        "supplementary/executive-summary.csv": (
+            SUPP / "executive-summary.csv"
+        ).read_text(encoding="utf-8"),
+        "supplementary/all-models-master.csv": (
+            SUPP / "all-models-master.csv"
+        ).read_text(encoding="utf-8"),
+    }
+
+
+def _verify_round18_matched_ridge_wealth(
+    surfaces: dict[str, str], expected_mean_0_5d: float
+) -> None:
+    formatted = f"{expected_mean_0_5d:,.0f}"
+    assert formatted == "600,168"
+    for name, content in surfaces.items():
+        assert "600,247" not in content, f"{name} contains unsupported $600,247"
+        if name == "paper/paper.qmd":
+            assert rf"\${formatted} 0–5-delay mean for matched linear Ridge" in content
+        elif name == "research/round-18-horizons/README.md":
+            assert re.search(
+                rf"^\| `RIDGE_RELATIVE_MATCHED_WH` \|.*\| {re.escape(formatted)} \|",
+                content,
+                re.MULTILINE,
+            ), name
+        else:
+            assert f"${formatted} matched Ridge" in content.replace("`", ""), name
+
+
+def test_round18_matched_ridge_wealth_across_active_surfaces():
+    test18 = load(ROOT / "research/round-18-horizons/test18.json")
+    expected = test18["models_holdout"]["RIDGE_RELATIVE_MATCHED_WH"]["portfolio"][
+        "mean_0_5d_final"
+    ]
+    surfaces = _round18_matched_ridge_surfaces()
+    _verify_round18_matched_ridge_wealth(surfaces, expected)
+    for page in active_pages():
+        assert "600,247" not in (ROOT / page).read_text(encoding="utf-8"), page
+
+    # Negative probe: $600,247 returning in research/README.md fails (both replacing and alongside).
+    bad_research = surfaces["research/README.md"].replace("$600,168", "$600,247")
+    assert bad_research != surfaces["research/README.md"]
+    with pytest.raises(
+        AssertionError, match=r"research/README\.md contains unsupported \$600,247"
+    ):
+        _verify_round18_matched_ridge_wealth(
+            {**surfaces, "research/README.md": bad_research}, expected
+        )
+    with pytest.raises(
+        AssertionError, match=r"research/README\.md contains unsupported \$600,247"
+    ):
+        _verify_round18_matched_ridge_wealth(
+            {
+                **surfaces,
+                "research/README.md": surfaces["research/README.md"] + "\n$600,247\n",
+            },
+            expected,
+        )
+
+
+def _verify_switched_off_64_path_counts(
+    pages: dict[str, str], expected_collapsed: int
+) -> None:
+    assert expected_collapsed == 61
+    for name, raw in pages.items():
+        cleaned = raw.replace("`", "").replace("92.2% (59/64) in frozen v2.1.0", "")
+        for match in re.finditer(r"\b(\d+)\s*(?:/|of)\s*64\b", cleaned):
+            # Allow architectural/channel/Sobol dimensions that do not count 64 paths,
+            # while rejecting any wrong switched-off path count (in particular 59 of 64).
+            found = int(match.group(1))
+            window = cleaned[max(0, match.start() - 120) : match.end() + 60].lower()
+            if (
+                found == 59
+                or "path" in window
+                or "switched off" in window
+                or "links off" in window
+            ):
+                assert found == expected_collapsed, (
+                    f"{name} has retracted switched-off count {match.group(0)!r}"
+                )
+    assert f"in {expected_collapsed} of 64 simulated paths" in pages["VISION.html"], (
+        "VISION.html missing switched-off simulated-paths count"
+    )
+
+
+def test_retracted_59_of_64_rejected_across_vision_readme_and_active_pages():
+    rows = read_csv(ROOT / "paper/figures/inputs/engine-ablation-coalitions.csv")
+    (off,) = (r for r in rows if r["coalition_mask"] == "0")
+    expected = round(
+        float(off["hashrate_survival_exceedance"]) * int(off["paths_executed"])
+    )
+    pages = {
+        "VISION.html": (ROOT / "VISION.html").read_text(encoding="utf-8"),
+        "README.md": (ROOT / "README.md").read_text(encoding="utf-8"),
+        "paper/paper.qmd": PAPER,
+    }
+    for rel in active_pages():
+        pages.setdefault(rel, (ROOT / rel).read_text(encoding="utf-8"))
+    _verify_switched_off_64_path_counts(pages, expected)
+
+    # Negative probes: "59 of 64" in VISION.html or root README.md must fail.
+    bad_vision = pages["VISION.html"].replace("61 of 64", "59 of 64")
+    assert bad_vision != pages["VISION.html"]
+    with pytest.raises(AssertionError, match="VISION.html"):
+        _verify_switched_off_64_path_counts(
+            {**pages, "VISION.html": bad_vision}, expected
+        )
+    with pytest.raises(AssertionError, match="README.md"):
+        _verify_switched_off_64_path_counts(
+            {
+                **pages,
+                "README.md": pages["README.md"] + "\nCollapsed in 59 of 64 paths.\n",
+            },
+            expected,
+        )

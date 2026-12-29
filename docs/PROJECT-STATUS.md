@@ -2,7 +2,7 @@
 title: "PoW Security Models project status"
 document_type: "operations-guide"
 status: "current"
-version: "0.123.2"
+version: "0.123.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -57,7 +57,7 @@ The current milestone is `M5` (*Exogenous macro-credit structural networks and p
 The remediation of [review-20261227-01](../reviews/review-20261227-01.md) (`023583c` → `4770f56`) was independently re-audited in [review-20261228-01](../reviews/review-20261228-01.md). The [review-20261228-01-action-plan](../reviews/review-20261228-01-action-plan.md) addresses `32` findings across `AP-01`–`AP-09`. The earlier review records remain closed, but their status does not establish that every acceptance criterion holds. Two external checks remain:
 
 - **Release verification.** The three tag-dependent criteria from the [review-20261227-01-action-plan](../reviews/review-20261227-01-action-plan.md) (`AP-10` / `D-08`) are deferred to Milestone `M6` ([MILESTONES](MILESTONES.md) §2.8). A clean clone of `v2.2.0` must contain the cited folders and exact deposit PDF, reproduce the listed results, and pass both the full lane and release seal gate.
-- **Hosted validation.** Local `check-fast.sh` and `check-full.sh` pass. The [Linux fast lane](../.github/workflows/check.yml) (`F-03` / `D-02`, Option A) still awaits workflow enablement by the repository owner on GitHub and a successful hosted run.
+- **Hosted validation.** Local `check-fast.sh` and `check-full.sh` pass. The workflow is enabled. Its runs have failed so far, and no hosted run has passed. The [Linux fast lane](../.github/workflows/check.yml) (`F-03` / `D-02`, Option A) pins `rust 1.100.1`, `gitleaks 8.30.1`, `typos 1.53.0`, `shellcheck 0.12.0`, `taplo 0.10.0`, and `uv 0.14.0` with SHA-256 verification and logs the checks omitted on the Linux x86-64 hosted runner (`project-scaffolder`, Poppler `pdftotext`/`pdftohtml`/`pdfinfo` and local `xelatex` PDF assertions, `aarch64-apple-darwin` reference backtest and SVG footer replay, and `check-full.sh`-only local gates).
 
 **Earlier release reviews.** Both independent exact-revision architectural and mathematical/schema third delta reviews of `M2` approved reviewed implementation [`668909e`](https://github.com/ingo-giebel/powsec-models/commit/668909e2b453d2eae5eb422bac3cb59566eb7771) and showcase bundle [`f10ff00`](https://github.com/ingo-giebel/powsec-models/commit/f10ff00aa16c6f2363c09e574be905e3df1c4592) on December 16, 2026 with zero open `P0`, `P1`, `P2`, or `P3` findings, closing `M2` and authorizing `v2.0.0`. Earlier exact-revision reviews of [`44a3598`](https://github.com/ingo-giebel/powsec-models/commit/44a3598cdeef8a159e702a8c96cb58ec8faaed3f) and bundle [`6ca80a7`](https://github.com/ingo-giebel/powsec-models/commit/6ca80a715bca7d64a457f741eac3478bf41bf2c6) approved the pre-revision draft on December 23, 2026 (`P0 0 / P1 0 / P2 0 / P3 0`; five nonblocking notes tracked in [OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](../open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md)), after which the design authority declined acceptance on December 23, 2026 and ordered a twelve-round revision. Following completion of that revision at implementation [`2071fa2`](https://github.com/ingo-giebel/powsec-models/commit/2071fa255fde02072ea629f71e33d463006f8831) and showcase bundle [`0175dfd`](https://github.com/ingo-giebel/powsec-models/commit/0175dfd4e86398006b413b69a73eff2ec0376aeb), both independent Scoped Delta-2 exact-revision architectural and mathematical/statistical peer reviews returned `APPROVE` on December 25, 2026 with zero open `P0`, `P1`, `P2`, or `P3` findings across all rounds. Design authority Ingo Giebel formally accepted `M3` and `M4` on December 25, 2026 ([acceptance.json](showcase/acceptance.json)), authorized annotated tag and canonical GitHub Release `v2.1.0`, and activated Milestone `M5` toward `v2.2.0`; external preprint deposit and submission remain decoupled into provisional Milestone `M6`.
 
@@ -83,7 +83,7 @@ Table 1 gives the status of every milestone of [MILESTONES](MILESTONES.md).
 
 The immediate priorities follow in dependency order:
 
-1. Audit the eleven daily [forecasts](../forecasts/README.md) and thirteen frozen [strategy-live](../research/strategy-live/README.md) models from December 28, 2026 (`M5.3`). Verify the `183`-page working paper and remediation against `review-20261228-01`. Confirm the Linux fast lane on GitHub once the owner enables the workflow.
+1. Audit the eleven daily [forecasts](../forecasts/README.md) and thirteen frozen [strategy-live](../research/strategy-live/README.md) models from December 28, 2026 (`M5.3`). Verify the `183`-page working paper and remediation against `review-20261228-01`. Confirm the pinned Linux x86-64 fast lane on GitHub.
 2. Complete change-scoped `cargo-mutants` and workspace qualification on `powsec-core` and `powsec-cli` `2.2.0-alpha.1`, draft showcase `M5.html`, run independent peer reviews, and seek design-authority acceptance toward `v2.2.0`.
 3. After `v2.2.0`, complete the `M6` clean-clone checks before authorized preprint deposit and submission. Then prepare the two-part technical community report series (`M7` and `M8`).
 

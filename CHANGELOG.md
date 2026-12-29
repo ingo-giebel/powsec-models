@@ -2,17 +2,31 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.127.0"
+version: "0.127.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - ".github/workflows/check.yml"
+breaking: false
+```
+
+Pins ShellCheck `0.12.0` (`shellcheck-v0.12.0.linux.x86_64.tar.xz`) with SHA-256 verification alongside the other Linux x86-64 fast-lane tools in `.github/workflows/check.yml` and documents the four local/reference-platform checks omitted on the hosted runner beside the workflow steps.
 
 ## CHG-20261228-003
 

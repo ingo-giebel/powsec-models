@@ -7138,17 +7138,18 @@ def network_decisions():
             allow_multigate_fail=True,
         )
 
+    r20_res = load_json("research/round-20-coupled-rust/results20.json")
+    r20_ablation = load_json("research/round-20-coupled-rust/ablation20.json")
+    r20_ctl = load_json("research/round-20-coupled-rust/controls20.json")
+    r20_named = derive_round20_named_figures(r20_res, r20_ablation, r20_ctl)
     stage(
         "S23",
         "Round 20: safe-Rust coupled cyclic dual-NN policies",
         "2020–2026; Bitcoin, world equities and bills",
         "round-20-coupled-rust",
-        "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). With the 32-tick cap, every tested variant settles on every test day. Among all four settling variants, including the one without normalization, saturating divisive normalization settles faster, because it needs the fewest ticks. All seeds beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
+        r20_named["s23_diagnosis"],
         FT_DILUTION,
     )
-    r20_res = load_json("research/round-20-coupled-rust/results20.json")
-    r20_ablation = load_json("research/round-20-coupled-rust/ablation20.json")
-    r20_ctl = load_json("research/round-20-coupled-rust/controls20.json")
     assert not r20_res["passed"] and r20_ctl["primary_holm_family_size"] == 9
     for seed in ("01", "02", "03"):
         full_s = r20_res["full"][seed]
@@ -8072,11 +8073,213 @@ def collect_result_values(sheets: list[list[dict[str, Any]]]) -> list[float]:
     return sorted(v for v in values if math.isfinite(v))
 
 
-def verify_diagnosis_dollar_values(
-    rows: list[dict[str, Any]], result_values: list[float]
+APPROVED_R20_SETTLING_SENTENCES = (
+    "With the 32-tick cap, every tested variant settles on every test day. "
+    "Among all four settling variants, including the one without normalization, "
+    "saturating divisive normalization settles faster, because it needs the fewest ticks."
+)
+
+
+def derive_round20_named_figures(
+    r20_res: dict[str, Any] | None = None,
+    r20_ablation: dict[str, Any] | None = None,
+    r20_ctl: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Derive Round 20 dollar figures and ranges directly from named fields in results20.json, ablation20.json, and controls20.json."""
+    res = (
+        r20_res
+        if r20_res is not None
+        else load_json("research/round-20-coupled-rust/results20.json")
+    )
+    ablation = (
+        r20_ablation
+        if r20_ablation is not None
+        else load_json("research/round-20-coupled-rust/ablation20.json")
+    )
+    ctl = (
+        r20_ctl
+        if r20_ctl is not None
+        else load_json("research/round-20-coupled-rust/controls20.json")
+    )
+    seeds = ("01", "02", "03")
+    family_size = int(ctl["primary_holm_family_size"])
+    holm_ps = [
+        float(ctl["by_seed"][s][key]["holm_p"])
+        for s in seeds
+        for key in (
+            "shift_vs_naive",
+            "block_bootstrap_L21_vs_fixed_random_cyclic",
+            "random_traders",
+        )
+    ]
+    btc_end = float(res["passive"]["BTC"]["end"])
+    ma200_end = float(res["ma200"]["end"])
+    full_ends = [float(res["full"][s]["end"]) for s in seeds]
+    naive_ends: list[float] = []
+    fixed_random_ends: list[float] = []
+    for idx, s in enumerate(seeds):
+        if abs(full_ends[idx] - float(ablation[s]["full"]["end"])) > 1e-6:
+            raise ValueError(f"Seed {s} full wealth mismatch between results20 and ablation20")
+        log_gain = float(ctl["by_seed"][s]["shift_vs_naive"]["log_gain"])
+        naive_from_ctl = full_ends[idx] * math.exp(-log_gain)
+        naive_end = float(ablation[s]["naive"]["end"])
+        if abs(naive_from_ctl - naive_end) > 1e-4:
+            raise ValueError(
+                f"Seed {s} naive wealth mismatch against controls20 shift_vs_naive.log_gain"
+            )
+        naive_ends.append(naive_end)
+        obs_log_diff = float(
+            ctl["by_seed"][s]["block_bootstrap_L21_vs_fixed_random_cyclic"]["obs_log_diff"]
+        )
+        rand_from_ctl = full_ends[idx] * math.exp(-obs_log_diff)
+        rand_end = float(ablation[s]["fixed_random_cyclic"]["end"])
+        if abs(rand_from_ctl - rand_end) > 1e-4:
+            raise ValueError(
+                f"Seed {s} fixed_random_cyclic mismatch against controls20 obs_log_diff"
+            )
+        fixed_random_ends.append(rand_end)
+
+    permuted_ends = [float(ablation[s]["permuted_targets"]["end"]) for s in seeds]
+    mask_only_ends = [float(ablation[s]["mask_only_2015"]["end"]) for s in seeds]
+
+    if res["passed"] or any(p <= 0.05 for p in holm_ps):
+        raise ValueError("Round 20 primary pass status contradicts Holm p-values")
+    if not all(f > n for f, n in zip(full_ends, naive_ends, strict=True)):
+        raise ValueError("Round 20 full policies did not beat NN1-only on all seeds")
+    if not all(f < btc_end and f < ma200_end for f in full_ends):
+        raise ValueError("Round 20 full policies did not trail passive BTC and MA200")
+    if not (min(permuted_ends) <= max(full_ends) and max(permuted_ends) >= min(full_ends)):
+        raise ValueError("Round 20 permuted-target range does not overlap primary policies")
+    if not (max(mask_only_ends) >= max(full_ends)):
+        raise ValueError("Round 20 mask-only control does not match/exceed primary policies")
+
+    btc_k = f"${btc_end / 1e3:.1f}k"
+    btc_usd = f"${btc_end:,.0f}"
+    ma200_k = f"${ma200_end / 1e3:.1f}k"
+    ma200_usd = f"${ma200_end:,.0f}"
+    s23_diagnosis = (
+        f"No primary win (0/{family_size} across {len(seeds)} seeds, "
+        f"Holm p = {min(holm_ps):.4f}–{max(holm_ps):.4f}). "
+        f"{APPROVED_R20_SETTLING_SENTENCES} "
+        f"All seeds beat NN1-only argmax, yet trailed passive Bitcoin ({btc_k}) "
+        f"and MA200 ({ma200_k}) and matched permuted-target and mask-only controls."
+    )
+    return {
+        "btc_end": btc_end,
+        "btc_k": btc_k,
+        "btc_usd": btc_usd,
+        "ma200_end": ma200_end,
+        "ma200_k": ma200_k,
+        "ma200_usd": ma200_usd,
+        "full_ends": full_ends,
+        "full_k": " / ".join(f"${v / 1e3:.1f}k" for v in full_ends),
+        "full_usd": [f"${v:,.0f}" for v in full_ends],
+        "naive_ends": naive_ends,
+        "naive_k": " / ".join(f"${v / 1e3:.1f}k" for v in naive_ends),
+        "naive_range_k": f"${min(naive_ends) / 1e3:.1f}k–${max(naive_ends) / 1e3:.1f}k",
+        "naive_usd": [f"${v:,.0f}" for v in naive_ends],
+        "fixed_random_ends": fixed_random_ends,
+        "permuted_ends": permuted_ends,
+        "permuted_range_k": f"${min(permuted_ends) / 1e3:.1f}k–${max(permuted_ends) / 1e3:.1f}k",
+        "permuted_range_usd": (f"${min(permuted_ends):,.0f}", f"${max(permuted_ends):,.0f}"),
+        "mask_only_ends": mask_only_ends,
+        "mask_only_range_k": f"${min(mask_only_ends) / 1e3:.1f}k–${max(mask_only_ends) / 1e3:.1f}k",
+        "mask_only_range_usd": (f"${min(mask_only_ends):,.0f}", f"${max(mask_only_ends):,.0f}"),
+        "s23_diagnosis": s23_diagnosis,
+    }
+
+
+def _verify_s23_row_named_dollars(
+    row: dict[str, Any], r20_named: dict[str, Any]
 ) -> None:
-    """Reject a dollar amount in a diagnosis that equals no result at its printed precision."""
+    label = str(row.get("entry_id") or row.get("stage_id") or "S23")
+    for column in (*DIAGNOSIS_COLUMNS, "secondary_metrics"):
+        text = row.get(column)
+        if not isinstance(text, str) or "$" not in text:
+            continue
+        found = [m.group(0) for m in _DOLLAR_RE.finditer(text)]
+        if column in ("detailed_diagnosis", "headline_outcome"):
+            expected_pair = [r20_named["btc_k"], r20_named["ma200_k"]]
+            if (
+                found != expected_pair
+                or f"passive Bitcoin ({r20_named['btc_k']})" not in text
+                or f"MA200 ({r20_named['ma200_k']})" not in text
+            ):
+                raise ValueError(
+                    f"{label} {column}: Round 20 dollar figures {found} do not match named passive BTC ({r20_named['btc_k']}) and MA200 ({r20_named['ma200_k']})"
+                )
+        elif column == "secondary_metrics":
+            if found != [r20_named["btc_usd"]] or f"passive BTC={r20_named['btc_usd']}" not in text:
+                raise ValueError(
+                    f"{label} secondary_metrics: {found} does not match named passive BTC={r20_named['btc_usd']}"
+                )
+        else:
+            raise ValueError(f"{label} {column}: unexpected dollar figure {found} in S23")
+
+
+def verify_round20_summary_passage(
+    surface_name: str, text: str, r20_named: dict[str, Any] | None = None
+) -> None:
+    """Verify Round 20 summary dollar figures and ranges directly against named Round 20 JSON fields."""
+    named = r20_named if r20_named is not None else derive_round20_named_figures()
+    plain = text.replace("`", "").replace("\\$", "$")
+    if surface_name == "research/README.md":
+        required = (
+            f"({named['full_k']} vs. {named['naive_k']})",
+            f"passive Bitcoin ({named['btc_k']})",
+            f"MA200 ({named['ma200_k']})",
+            f"permuted-target ({named['permuted_range_k']})",
+            f"mask+age+source-ID-only ({named['mask_only_range_k']})",
+        )
+    elif surface_name == "docs/PROJECT-STATUS.md":
+        full_slash = " / ".join(named["full_usd"])
+        required = (
+            f"{full_slash} beating NN1-only {named['naive_range_k']}",
+            f"passive Bitcoin ({named['btc_usd']})",
+            f"MA200 ({named['ma200_usd']})",
+            f"permuted-target ({named['permuted_range_k']})",
+            f"mask+age+source-ID-only ({named['mask_only_range_k']})",
+        )
+    elif surface_name == "paper/paper.qmd":
+        f0, f1, f2 = named["full_usd"]
+        n0, n1, n2 = named["naive_usd"]
+        p_lo, p_hi = named["permuted_range_usd"]
+        m_lo, m_hi = named["mask_only_range_usd"]
+        required = (
+            f"ended at {f0}, {f1}, and {f2}",
+            f"NN1-only argmax baseline ({n0}, {n1}, and {n2})",
+            f"passive Bitcoin ({named['btc_usd']} at 9:30 a.m. fills",
+            f"200-session moving-average rule ({named['ma200_usd']} at 9:30 a.m. fills)",
+            f"permuted training targets ({p_lo} to {p_hi})",
+            f"mask+age+source-ID-only controls ({m_lo} to {m_hi})",
+        )
+    else:
+        raise ValueError(f"Unknown Round 20 summary surface: {surface_name}")
+
+    for phrase in required:
+        if phrase not in plain:
+            raise ValueError(
+                f"{surface_name} missing named Round 20 figure phrase: {phrase!r}"
+            )
+
+
+def verify_diagnosis_dollar_values(
+    rows: list[dict[str, Any]],
+    result_values: list[float],
+    *,
+    r20_named: dict[str, Any] | None = None,
+) -> None:
+    """Reject a dollar amount in a diagnosis that equals no result at its printed precision (and bind S23 directly to named Round 20 fields)."""
+    named_r20: dict[str, Any] | None = r20_named
     for row in rows:
+        is_s23 = row.get("stage_id") == "S23" or str(
+            row.get("entry_id") or ""
+        ).startswith("S23")
+        if is_s23:
+            if named_r20 is None:
+                named_r20 = derive_round20_named_figures()
+            _verify_s23_row_named_dollars(row, named_r20)
+            continue
         for column in DIAGNOSIS_COLUMNS:
             text = row.get(column)
             if not isinstance(text, str):
@@ -8209,10 +8412,35 @@ def run_unit_tests(
     # F-35: Round 7 run7.py need=3 missing-subperiod selection rule.
     verify_round7_reliable_need3_rule()
 
-    # F-24 (review-20261228-01): Round 20 settling diagnosis vs. four-variant ablation + negative cases.
-    s23_master_diagnoses = [
-        str(r["detailed_diagnosis"]) for r in master_rows if r.get("stage_id") == "S23"
-    ]
+    # F-24 (review-20261228-01) & F-16 (review-20261228-02): Round 20 exact settling sentence & named-field dollar amounts.
+    r20_named = derive_round20_named_figures()
+    s23_rows = [r for r in master_rows if r.get("stage_id") == "S23"]
+    if len(s23_rows) != 9:
+        raise ValueError(f"Expected 9 S23 primary rows, found {len(s23_rows)}")
+    for idx, s23_row in enumerate(s23_rows):
+        seed_idx = idx // 3
+        test_kind = idx % 3
+        exp_full = r20_named["full_ends"][seed_idx]
+        if abs(float(s23_row["model_metric_value"]) - exp_full) > 1e-6:
+            raise ValueError(f"{s23_row['entry_id']} model_metric_value != named full[{seed_idx}]")
+        exp_bench = (
+            r20_named["naive_ends"][seed_idx]
+            if test_kind == 0
+            else r20_named["fixed_random_ends"][seed_idx]
+            if test_kind == 1
+            else r20_named["btc_end"]
+        )
+        if abs(float(s23_row["benchmark_metric_value"]) - exp_bench) > 1e-6:
+            raise ValueError(f"{s23_row['entry_id']} benchmark_metric_value mismatch")
+
+    for rel_surface in ("research/README.md", "docs/PROJECT-STATUS.md", "paper/paper.qmd"):
+        surf_path = REPO_ROOT / rel_surface
+        if surf_path.is_file():
+            verify_round20_summary_passage(
+                rel_surface, surf_path.read_text("utf-8"), r20_named
+            )
+
+    s23_master_diagnoses = [str(r["detailed_diagnosis"]) for r in s23_rows]
     verify_round20_settling_diagnosis(s23_master_diagnoses)
     for bad_s23_diag in (
         "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). Wave-2 saturating divisive normalization raised settling to 100% and beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
@@ -8221,6 +8449,12 @@ def run_unit_tests(
         "100% settling was achieved via pre-activation LayerNorm across all four variants (without normalization), settling faster under the 32-tick iteration limit.",
         "Constant-sum normalization enabled 100% settled test days across all four variants (including unnormalized) and settled faster.",
         "The Wave-2 32-tick iteration limit settled on 100% of test days, while saturating divisive normalization settled faster.",
+        "Normalization made every run settle.",
+        r20_named["s23_diagnosis"].replace(
+            APPROVED_R20_SETTLING_SENTENCES,
+            "Normalization made every run settle.",
+        ),
+        f"{r20_named['s23_diagnosis']} Normalization made every run settle.",
     ):
         try:
             verify_round20_settling_diagnosis([bad_s23_diag])
@@ -8228,8 +8462,48 @@ def run_unit_tests(
             pass
         else:
             raise AssertionError(
-                f"F-24/F-08 negative test failed: misattributed Round 20 settling diagnosis did not raise ValueError: {bad_s23_diag!r}"
+                f"F-24/F-16 negative test failed: misattributed Round 20 settling diagnosis did not raise ValueError: {bad_s23_diag!r}"
             )
+
+    # F-16 negative cases: changing passive Bitcoin and MA200 in Round 20 text from $660.7k and $626.9k to $650.0k and $700.0k must fail.
+    bad_s23_dollars = {
+        **s23_rows[0],
+        "detailed_diagnosis": (
+            s23_rows[0]["detailed_diagnosis"]
+            .replace("$660.7k", "$650.0k")
+            .replace("$626.9k", "$700.0k")
+        ),
+    }
+    try:
+        verify_diagnosis_dollar_values([bad_s23_dollars], result_values, r20_named=r20_named)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError(
+            "F-16 negative test failed: $650.0k and $700.0k in S23 diagnosis were accepted"
+        )
+    if (REPO_ROOT / "research/README.md").is_file():
+        research_readme = (REPO_ROOT / "research/README.md").read_text("utf-8")
+        for old_tok, wrong_tok in (
+            ("$660.7k", "$650.0k"),
+            ("$626.9k", "$700.0k"),
+            ("$135.6k", "$140.0k"),
+            ("$45.6k", "$50.0k"),
+            ("$113.6k–$228.5k", "$110.0k–$228.5k"),
+            ("$123.1k–$279.6k", "$120.0k–$279.6k"),
+        ):
+            try:
+                verify_round20_summary_passage(
+                    "research/README.md",
+                    research_readme.replace(old_tok, wrong_tok),
+                    r20_named,
+                )
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(
+                    f"F-16 negative test failed on research/README.md mutation {old_tok} -> {wrong_tok}"
+                )
 
     return rule_counts
 
@@ -8246,7 +8520,8 @@ _R20_DISPROVED_SETTLE_CAUSE_SUBJECT_RE = re.compile(
     + _R20_GAP
     + r"\b(?:raised|raises|brought|brings|lifted|lifts|restored|restores|drove|drives|"
     r"pushed|pushes|increased|increases|caused|causes|enabled|enables|achieved|achieves|"
-    r"yielded|yields|produced|produces|settled|settles|"
+    r"yielded|yields|produced|produces|settled|settles|made|makes|forced|forces|ensured|ensures|"
+    r"guaranteed|guarantees|allowed|allows|let|lets|"
     r"(?:was|is|were|are)\s+(?:the\s+cause|necessary|required|needed|mathematically\s+decisive))\b"
     + _R20_GAP
     + r"\b(?:settling|settled|settle|100(?:\.0)?\s*%)",
@@ -8267,7 +8542,7 @@ _R20_DISPROVED_SETTLE_CAUSE_PASSIVE_RE = re.compile(
 def verify_round20_settling_diagnosis(
     s23_diagnoses: list[str], *, ablation: dict[str, Any] | None = None
 ) -> None:
-    """Reject any S23 diagnosis crediting normalization or OOF coupling as causing 100% settling when all variants (including unnormalized and no_oof) settle 100%."""
+    """Require the exact approved Round 20 settling sentences and reject any S23 diagnosis crediting normalization or OOF coupling as causing 100% settling."""
     if not s23_diagnoses:
         raise ValueError(
             "Expected at least one S23 Round 20 diagnosis string to validate"
@@ -8303,19 +8578,10 @@ def verify_round20_settling_diagnosis(
                 "Round 20 settling diagnosis falsely credits normalization or OOF coupling as causing 100% settling "
                 f"although every variant (including unnormalized and no_oof) settles 100%: {norm!r}"
             )
-        low = norm.lower()
-        if not (
-            "all four" in low
-            and ("without normalization" in low or "unnormalized" in low)
-        ):
+        if APPROVED_R20_SETTLING_SENTENCES not in norm:
             raise ValueError(
-                "Round 20 settling diagnosis must disclose that all four settling variants (including without normalization) settled: "
-                f"{norm!r}"
-            )
-        if not (("32-tick" in low or "iteration limit" in low) and "faster" in low):
-            raise ValueError(
-                "Round 20 settling diagnosis must name the 32-tick cap and call saturating divisive normalization faster: "
-                f"{norm!r}"
+                "Round 20 settling diagnosis must carry the exact approved settling sentences "
+                f"{APPROVED_R20_SETTLING_SENTENCES!r}, got {norm!r}"
             )
 
 
@@ -8485,7 +8751,7 @@ def main() -> int:
 
     if args.test:
         print(
-            "All supplementary unit tests (F-03, F-09, F-11, F-14, F-24, F-34, F-35) passed."
+            "All supplementary unit tests (F-03, F-09, F-11, F-14, F-16, F-24, F-34, F-35) passed."
         )
         print_rule_counts(manifest_obj)
         return 0

@@ -2844,4 +2844,109 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn multiple_protected_inputs_each_retain_live_readout_path_while_redundant_synapses_prune()
+    -> Result<(), String> {
+        let mut p = policy()?;
+        p.propagation_mode = PropagationMode::Unnormalized;
+        p.initial_bias = 0.0;
+        p.leak_alpha = 1.0;
+        p.min_propagation_ticks = 3;
+        p.max_propagation_ticks = 6;
+        p.grace_cycles = 0;
+        p.synapse_prune_fraction = 1.0;
+        p.min_synapse_utility = 0.0;
+
+        // 4 inputs (0, 2, 3 protected; 1 unprotected) and 9 hidden units (node IDs 4..=12):
+        //   h0(4)  <- in0(0, w=0.15), in2(2, w=0.10)              readout = 1.0 (weaker 1-hop)
+        //   h1(5)  <- in0(0, w=0.85)                              readout = 0.0
+        //   h2(6)  <- h1(5, w=0.80), in3(3, w=0.05)               readout = 1.0 (best 2-hop for in0)
+        //   h3(7)  <- in2(2, w=0.70)                              readout = 0.0
+        //   h4(8)  <- h3(7, w=0.75)                               readout = 1.0 (best 2-hop for in2)
+        //   h5(9)  <- in3(3, w=0.60)                              readout = 1.0 (best 1-hop for in3)
+        //   h6(10) <- in1(1, w=0.50), h7(11, w=0.40), h8(12, w=0.40) readout = 1.0 (unprotected clique)
+        //   h7(11) <- h6(10, w=0.40), h8(12, w=0.40)              readout = 1.0
+        //   h8(12) <- h6(10, w=0.40), h7(11, w=0.40)              readout = 1.0
+        let mut base = Graph::new(&p, 4, 9, 81, 1, 1, 0)?;
+        base.incoming = Incoming {
+            start: vec![0, 2, 3, 5, 6, 7, 8, 11, 13, 15],
+            source: vec![0, 2, 0, 5, 3, 2, 7, 3, 1, 11, 12, 10, 12, 10, 11],
+            weight: vec![
+                0.15, 0.10, 0.85, 0.80, 0.05, 0.70, 0.75, 0.60, 0.50, 0.40, 0.40, 0.40, 0.40, 0.40,
+                0.40,
+            ],
+        };
+        base.theta = vec![0.0; 9];
+        base.readout = vec![1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0];
+        // Protected inputs 0, 2, 3 have zero historical activity so unconstrained pruning drops them.
+        base.activity_sum = vec![
+            0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+        ];
+        base.samples = 1;
+        assert_eq!(base.incoming.source.len(), 15);
+
+        // Unconstrained pruning removes all 15 sparse synapses and all 9 hidden units (24 edges).
+        let mut unprot = base.clone();
+        let unprot_stats = unprot.prune(&p);
+        assert_eq!(unprot.theta.len(), 0);
+        assert_eq!(
+            (unprot_stats.isolated_deaths, unprot_stats.pruned_edges),
+            (9, 24)
+        );
+
+        // Protecting only input 0 preserves only 0 -> h1 -> h2 and drops inputs 1, 2, and 3.
+        let mut single_prot = base.clone();
+        let single_stats = single_prot.prune_with_constraints(
+            &p,
+            PruneConstraints {
+                protected_inputs: &[0],
+                enforce_input_reachability: false,
+            },
+        );
+        assert_eq!(single_prot.neuron_ids, vec![1, 2]);
+        assert_eq!(single_prot.incoming.source, vec![0, 4]);
+        assert_eq!(
+            (single_stats.isolated_deaths, single_stats.pruned_edges),
+            (7, 20)
+        );
+
+        // Protecting inputs [0, 2, 3] simultaneously (including a duplicate entry) preserves
+        // the widest-bottleneck readout path for every protected input (0 -> h1 -> h2,
+        // 2 -> h3 -> h4, 3 -> h5) while pruning redundant protected edges and the unprotected clique.
+        for enforce_reach in [false, true] {
+            let mut multi = base.clone();
+            let stats = multi.prune_with_constraints(
+                &p,
+                PruneConstraints {
+                    protected_inputs: &[0, 2, 3, 0],
+                    enforce_input_reachability: enforce_reach,
+                },
+            );
+            assert_eq!(
+                multi.neuron_ids,
+                vec![1, 2, 3, 4, 5],
+                "surviving hidden units mismatch (enforce_reach={enforce_reach})"
+            );
+            // Remapped hidden nodes are h1->4, h2->5, h3->6, h4->7, h5->8.
+            assert_eq!(multi.incoming.source, vec![0, 4, 2, 6, 3]);
+            assert_eq!(multi.incoming.weight, vec![0.85, 0.80, 0.70, 0.75, 0.60]);
+            assert_eq!((stats.isolated_deaths, stats.pruned_edges), (4, 14));
+            let st = multi.stats();
+            assert_eq!(
+                (st.hidden, st.input_reachable, st.output_reachable),
+                (5, 5, 5)
+            );
+
+            let out_0 = multi.settle(&p, &[1.0, 0.0, 0.0, 0.0], false)?.output[0];
+            let out_1 = multi.settle(&p, &[0.0, 1.0, 0.0, 0.0], false)?.output[0];
+            let out_2 = multi.settle(&p, &[0.0, 0.0, 1.0, 0.0], false)?.output[0];
+            let out_3 = multi.settle(&p, &[0.0, 0.0, 0.0, 1.0], false)?.output[0];
+            assert!((out_0 - 0.85 * 0.80).abs() < 1e-6, "out_0={out_0}");
+            assert_eq!(out_1, 0.0, "unprotected input 1 must be pruned");
+            assert!((out_2 - 0.70 * 0.75).abs() < 1e-6, "out_2={out_2}");
+            assert!((out_3 - 0.60).abs() < 1e-6, "out_3={out_3}");
+        }
+        Ok(())
+    }
 }

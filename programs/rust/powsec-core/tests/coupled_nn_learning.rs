@@ -566,3 +566,700 @@ fn end_to_end_training_strictly_reduces_error_for_both_networks() -> Result<()> 
     );
     Ok(())
 }
+
+fn regime_panel() -> Result<String> {
+    let mut panel = format!("{}\n", CSV.lines().next().ok_or("missing header")?);
+    let dates = [
+        // 4 warmup sessions
+        "2014-12-24",
+        "2014-12-26",
+        "2014-12-29",
+        "2014-12-31",
+        // 32 training sessions across 2015..2019 with alternating asset winners & overnight gaps
+        "2015-01-02",
+        "2015-03-02",
+        "2015-05-04",
+        "2015-07-01",
+        "2015-09-01",
+        "2015-11-02",
+        "2015-12-31",
+        "2016-03-01",
+        "2016-05-02",
+        "2016-07-01",
+        "2016-09-01",
+        "2016-11-01",
+        "2016-12-30",
+        "2017-03-01",
+        "2017-05-01",
+        "2017-07-03",
+        "2017-09-01",
+        "2017-11-01",
+        "2017-12-29",
+        "2018-03-01",
+        "2018-05-01",
+        "2018-07-02",
+        "2018-09-04",
+        "2018-11-01",
+        "2018-12-31",
+        "2019-02-15",
+        "2019-04-15",
+        "2019-06-17",
+        "2019-08-15",
+        "2019-10-15",
+        "2019-11-29",
+        BOUNDARY,
+        // 8 evaluation sessions
+        "2020-01-02",
+        "2020-01-03",
+        "2020-01-06",
+        "2020-01-07",
+        "2020-01-08",
+        "2020-01-09",
+        "2020-01-10",
+        END,
+    ];
+    let mut btc_prev_close = 100.0_f64;
+    let mut msci_prev_close = 200.0_f64;
+    for (i, date) in dates.iter().enumerate() {
+        let t = parse_utc_civil_day(date).ok_or("invalid date")? * 86400;
+        let (btc_on, btc_intra, msci_on, msci_intra, vix) = match i % 4 {
+            0 => (1.02, 1.07, 0.99, 0.97, 16.0),
+            1 => (1.01, 1.05, 1.00, 0.99, 18.0),
+            2 => (0.98, 0.93, 1.01, 1.06, 26.0),
+            _ => (0.97, 0.94, 0.99, 0.95, 34.0),
+        };
+        let btc_m = btc_prev_close * btc_on;
+        let btc_e = btc_m * btc_intra;
+        let btc_h = btc_m.max(btc_e) * 1.01;
+        let btc_l = btc_m.min(btc_e) * 0.99;
+        btc_prev_close = btc_e;
+
+        let msci_m = msci_prev_close * msci_on;
+        let msci_e = msci_m * msci_intra;
+        let msci_h = msci_m.max(msci_e) * 1.005;
+        let msci_l = msci_m.min(msci_e) * 0.995;
+        msci_prev_close = msci_e;
+
+        let bil_m = 100.0 + 0.02 * i as f64;
+        let bil_e = bil_m * 1.0004;
+        let vol = 10 + (i % 7) * 3;
+        let macro_val = 1.0 + (i % 5) as f64 * 0.5;
+        writeln!(
+            panel,
+            "{date},{t},{},{},{},{btc_m:.6},{btc_e:.6},{btc_m:.6},{btc_h:.6},{btc_l:.6},{vol},{msci_m:.6},{msci_e:.6},{msci_m:.6},{msci_h:.6},{msci_l:.6},50,{bil_m:.6},{bil_e:.6},{bil_m:.6},{bil_e:.6},{bil_m:.6},{vix},{macro_val}",
+            t + 1,
+            t + 2,
+            t + 3
+        )?;
+    }
+    Ok(panel)
+}
+
+#[test]
+fn bellman_teacher_and_discount_pin_deterministic_states() -> Result<()> {
+    let panel = regime_panel()?;
+    let oof_single = small_oof();
+    let oof_bellman = oof_single.replace(
+        "\"teacher_mode\": \"single_day\"",
+        "\"teacher_mode\": \"bellman_dp\"",
+    );
+    let joint_single = oof_single
+        .replace("\"oof_folds\": 2", "\"oof_folds\": 0")
+        .replace("\"oof_embargo_sessions\": 1", "\"oof_embargo_sessions\": 0");
+    let joint_bellman = joint_single.replace(
+        "\"teacher_mode\": \"single_day\"",
+        "\"teacher_mode\": \"bellman_dp\"",
+    );
+
+    let d_oof_single = state_digests(&oof_single, &panel)?;
+    let d_oof_bellman = state_digests(&oof_bellman, &panel)?;
+    let d_joint_single = state_digests(&joint_single, &panel)?;
+    let d_joint_bellman = state_digests(&joint_bellman, &panel)?;
+
+    assert_eq!(
+        d_oof_bellman,
+        [
+            "2adf38b4914dd629b0d3bdc7368338fa7c86287476b3a764b31e1481b311acb8",
+            "8d643869032acbc82b42dcda7c60500bed075cecd89ee47ec96364d178dd9415",
+            "6c956bcf118a4852e03c2883aa93fb66c8e77c4e984699251bfa8cf00b19af6b",
+            "1ceb84d76de0cb2c780323ef3e4774b0131d7f1a668223ea24134a15b2f283e3",
+        ]
+    );
+    assert_eq!(
+        d_joint_bellman,
+        [
+            "68a5f5b6000cdfbeefc0fa70e1c6d8c7f806c07890402da1fcc317bf8ba19972",
+            "4cb6e19660c44389e248f4edba4d16611cb5792cbde1f9f548a1ad9c2e0839d2",
+            "0e4bc8388444c82161bca5e517ce0328c127f25c01718687502ecd33bf01e402",
+            "98aebe5535a0985e89b28126ea30a7a81ab08196226e81453b1c239b9d29ded6",
+        ]
+    );
+
+    // NN1 trains strictly on market forecast targets in OOF mode; NN2 trains on Bellman Q targets.
+    assert_eq!(d_oof_bellman[0], d_oof_single[0]);
+    for idx in 1..4 {
+        assert_ne!(
+            d_oof_bellman[idx], d_oof_single[idx],
+            "OOF Bellman digest[{idx}] matched single_day"
+        );
+        assert_ne!(
+            d_joint_bellman[idx], d_joint_single[idx],
+            "Joint Bellman digest[{idx}] matched single_day"
+        );
+    }
+
+    // Discount factor and multi-day horizon must both actively shape Bellman Q targets.
+    for (label, mutated) in [
+        (
+            "oof_discount_0.5",
+            oof_bellman.replace("\"bellman_discount\": 0.95", "\"bellman_discount\": 0.5"),
+        ),
+        (
+            "oof_discount_1.0",
+            oof_bellman.replace("\"bellman_discount\": 0.95", "\"bellman_discount\": 1.0"),
+        ),
+        (
+            "oof_discount_0.0",
+            oof_bellman.replace("\"bellman_discount\": 0.95", "\"bellman_discount\": 0.0"),
+        ),
+        (
+            "oof_horizon_1",
+            oof_bellman.replace(
+                "\"bellman_horizon_sessions\": 5",
+                "\"bellman_horizon_sessions\": 1",
+            ),
+        ),
+        (
+            "joint_discount_0.5",
+            joint_bellman.replace("\"bellman_discount\": 0.95", "\"bellman_discount\": 0.5"),
+        ),
+        (
+            "joint_horizon_1",
+            joint_bellman.replace(
+                "\"bellman_horizon_sessions\": 5",
+                "\"bellman_horizon_sessions\": 1",
+            ),
+        ),
+    ] {
+        let base = if label.starts_with("oof_") {
+            &d_oof_bellman
+        } else {
+            &d_joint_bellman
+        };
+        let d_mut = state_digests(&mutated, &panel)?;
+        assert_ne!(
+            d_mut[1], base[1],
+            "{label} failed to alter NN2 trained Bellman state"
+        );
+        assert_ne!(d_mut[2], base[2], "{label} failed to alter pre-test state");
+    }
+    Ok(())
+}
+
+#[test]
+fn per_network_target_permutation_is_verified_for_nn1_and_nn2_separately() -> Result<()> {
+    let panel = regime_panel()?;
+    let oof_base = small_oof();
+    let oof_perm = oof_base.replace("\"permute_targets\": false", "\"permute_targets\": true");
+    let oof_bellman_base = oof_base.replace(
+        "\"teacher_mode\": \"single_day\"",
+        "\"teacher_mode\": \"bellman_dp\"",
+    );
+    let oof_bellman_perm =
+        oof_bellman_base.replace("\"permute_targets\": false", "\"permute_targets\": true");
+    let joint_base = oof_base
+        .replace("\"oof_folds\": 2", "\"oof_folds\": 0")
+        .replace("\"oof_embargo_sessions\": 1", "\"oof_embargo_sessions\": 0");
+    let joint_perm = joint_base.replace("\"permute_targets\": false", "\"permute_targets\": true");
+
+    let d_oof_perm = state_digests(&oof_perm, &panel)?;
+    let d_oof_bellman_perm = state_digests(&oof_bellman_perm, &panel)?;
+    let d_joint_perm = state_digests(&joint_perm, &panel)?;
+    assert_eq!(
+        d_oof_perm,
+        [
+            "678c5e7a0439a05c9dda1e63de0455fa5943fa67c1c44d15f3d3cc31d7ba7fa5",
+            "bca42532d8af08f034d2badb35a84199494dd5c783d490034eaf25b7720e3605",
+            "4dd3c8eb8b5fad19fc4c547d5f42491dcdf67926bdce1de43e432e12793ec008",
+            "ce150f6b78f7ec3b3f835beb681914603adafe022ee1b19019f58e60278f2ec1",
+        ]
+    );
+    assert_eq!(
+        d_oof_bellman_perm,
+        [
+            "678c5e7a0439a05c9dda1e63de0455fa5943fa67c1c44d15f3d3cc31d7ba7fa5",
+            "8b856fdcd8430a4141f006aac5dbef619772727df517ddd1b2604b35185f736e",
+            "37ae0a4ce7534db6872e698782b3d5c61d21ae2977e5a695dbe08bd1dc0114c4",
+            "5966bf63434c19d626771928ae3f4368a62dda0e740d5acc9413fe6a5ce5d461",
+        ]
+    );
+    assert_eq!(
+        d_joint_perm,
+        [
+            "36f934bcb9ce995cc15e5666aa852a09915fda935137cb44357a6535b07368cf",
+            "42cbf9f02bcfc5b834737f4a35ffebad273040670ad73b76f4a605321bf9ed0c",
+            "28733abe195a198794a5f29e46c76e21e3d60a1775f96590ec6e1b1378b5ce47",
+            "d31d283e4a8562887a752f50244df64a6b3c42935a7617eb4ebd69b7b221e92f",
+        ]
+    );
+
+    // 1. Isolate NN1 target permutation alone (NN2 frozen at sub-ULP 1e-12 learning rate).
+    let nn1_only_base = oof_base
+        .replace("\"static_reservoir\": false", "\"static_reservoir\": true")
+        .replace(
+            "\"initial_weight_scale\": 0.025",
+            "\"initial_weight_scale\": 0.5",
+        )
+        .replace(
+            "\"nn1_learning_rate\": 0.004",
+            "\"nn1_learning_rate\": 0.25",
+        )
+        .replace(
+            "\"nn2_learning_rate\": 0.02",
+            "\"nn2_learning_rate\": 1e-12",
+        )
+        .replace(
+            "\"online_test_learning_scale\": 0.1",
+            "\"online_test_learning_scale\": 0.0",
+        );
+    let nn1_only_perm =
+        nn1_only_base.replace("\"permute_targets\": false", "\"permute_targets\": true");
+    let d_nn1_base = state_digests(&nn1_only_base, &panel)?;
+    let d_nn1_perm = state_digests(&nn1_only_perm, &panel)?;
+    assert_ne!(
+        d_nn1_base[0], d_nn1_perm[0],
+        "NN1 target permutation alone must alter NN1 state"
+    );
+    assert_eq!(
+        d_nn1_base[1], d_nn1_perm[1],
+        "frozen NN2 must stay bit-identical when only NN1 learns"
+    );
+
+    // 2. Isolate NN2 target permutation alone (NN1 frozen bit-identically across OOF & Joint,
+    //    so OOF signals into NN2 are identical and any NN2 state change comes strictly from NN2's
+    //    own permuted targets, tested for both single_day and bellman_dp teachers).
+    for (mode_label, base_template) in [
+        ("oof_single", oof_base.as_str()),
+        ("oof_bellman", oof_bellman_base.as_str()),
+        ("joint_single", joint_base.as_str()),
+    ] {
+        let nn2_only_base = base_template
+            .replace("\"static_reservoir\": false", "\"static_reservoir\": true")
+            .replace(
+                "\"initial_weight_scale\": 0.025",
+                "\"initial_weight_scale\": 0.5",
+            )
+            .replace(
+                "\"nn1_learning_rate\": 0.004",
+                "\"nn1_learning_rate\": 1e-12",
+            )
+            .replace("\"nn2_learning_rate\": 0.02", "\"nn2_learning_rate\": 0.25")
+            .replace(
+                "\"online_test_learning_scale\": 0.1",
+                "\"online_test_learning_scale\": 0.0",
+            );
+        let nn2_only_perm =
+            nn2_only_base.replace("\"permute_targets\": false", "\"permute_targets\": true");
+        let d2_base = state_digests(&nn2_only_base, &panel)?;
+        let d2_perm = state_digests(&nn2_only_perm, &panel)?;
+        assert_eq!(
+            d2_base[0], d2_perm[0],
+            "{mode_label}: frozen NN1 must remain bit-identical so NN2 permutation is isolated"
+        );
+        assert_ne!(
+            d2_base[1], d2_perm[1],
+            "{mode_label}: NN2 target permutation alone failed to alter NN2 state"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn row_l1_contraction_pins_final_states_and_recurrent_contraction_bound() -> Result<()> {
+    let panel = regime_panel()?;
+    let row_l1_cfg = small_oof()
+        .replace(
+            "\"propagation_mode\": \"saturating_divisive\"",
+            "\"propagation_mode\": \"row_l1_contraction\"",
+        )
+        .replace("\"contraction_rho\": 0.85", "\"contraction_rho\": 0.25")
+        .replace(
+            "\"initial_weight_scale\": 0.025",
+            "\"initial_weight_scale\": 0.5",
+        )
+        .replace("\"feedback_scale\": 0.02", "\"feedback_scale\": 0.5")
+        .replace("\"nn1_learning_rate\": 0.004", "\"nn1_learning_rate\": 0.1")
+        .replace("\"nn2_learning_rate\": 0.02", "\"nn2_learning_rate\": 0.1")
+        .replace(
+            "\"online_feedback_mode\": \"relative_hold_regret\"",
+            "\"online_feedback_mode\": \"loss_only\"",
+        )
+        .replace(
+            "\"online_test_learning_scale\": 0.1",
+            "\"online_test_learning_scale\": 0.5",
+        );
+
+    let d_row_l1 = state_digests(&row_l1_cfg, &panel)?;
+    assert_eq!(
+        d_row_l1,
+        [
+            "a3b2c11fadd3793dcab2179b43ad76d5845e2451e44ec7150f688cb49d22f799",
+            "acdb358bb5f5a7184670ba3dd79edac18314d380997c09f4c9eac4580aafc10e",
+            "43ff1ee18a23a76c0e5dd8f7960e384bd39759c6efc86582bddade488000d671",
+            "a1efa21c78e4436528cd072c2e3687bc4547cb7e99f097e8eac2c01e56d2dcc4",
+        ]
+    );
+    assert_ne!(d_row_l1[2], d_row_l1[3], "online updates must run");
+
+    // Without row-L1 contraction, the identical initial_weight_scale=0.5 configuration
+    // overflows recurrent drive; changing contraction_rho or disabling clamping at a finite
+    // weight scale changes every network digest.
+    assert!(
+        run(
+            &row_l1_cfg.replace(
+                "\"propagation_mode\": \"row_l1_contraction\"",
+                "\"propagation_mode\": \"unnormalized\"",
+            ),
+            &panel,
+        )
+        .is_err()
+    );
+    let d_rho_020 = state_digests(
+        &row_l1_cfg.replace("\"contraction_rho\": 0.25", "\"contraction_rho\": 0.2"),
+        &panel,
+    )?;
+    let mild_row_l1 = small_oof()
+        .replace(
+            "\"propagation_mode\": \"saturating_divisive\"",
+            "\"propagation_mode\": \"row_l1_contraction\"",
+        )
+        .replace(
+            "\"max_propagation_ticks\": 24",
+            "\"max_propagation_ticks\": 4",
+        )
+        .replace("\"contraction_rho\": 0.85", "\"contraction_rho\": 0.01");
+    let d_mild_row_l1 = state_digests(&mild_row_l1, &panel)?;
+    let d_mild_unnorm = state_digests(
+        &mild_row_l1.replace(
+            "\"propagation_mode\": \"row_l1_contraction\"",
+            "\"propagation_mode\": \"unnormalized\"",
+        ),
+        &panel,
+    )?;
+    for idx in 0..4 {
+        assert_ne!(d_row_l1[idx], d_rho_020[idx], "rho sensitivity[{idx}]");
+        assert_ne!(
+            d_mild_row_l1[idx], d_mild_unnorm[idx],
+            "unnormalized parity[{idx}]"
+        );
+    }
+
+    let (receipt_raw, snap_raw) = run_with_architecture_snapshot(&row_l1_cfg, &panel)?;
+    let rec = parse_wire_json(&receipt_raw, 32)?;
+    for day in rec.as_object()?["daily"].as_array()? {
+        let d = day.as_object()?;
+        let settled = d["settled"].as_array()?;
+        assert!(settled[0].as_bool()? && settled[1].as_bool()?);
+        for r in d["residual"].as_array()? {
+            assert!(r.as_f64_finite()? <= 1e-4);
+        }
+    }
+
+    // Verify recurrent hidden-to-hidden weights obey row-L1 contraction (max_abs_weight <= 0.25
+    // and abs_weight_sum <= hidden * 0.25) across initial, trained_pre_test, and post_test_online
+    // snapshots while input_to_hidden weights remain unclamped.
+    let snap = parse_wire_json(&snap_raw, 32)?;
+    let snap_obj = snap.as_object()?;
+    for stage in ["initial", "trained_pre_test", "post_test_online"] {
+        for net in ["nn1", "nn2"] {
+            let net_obj = snap_obj[stage].as_object()?[net].as_object()?;
+            let hidden = net_obj["hidden"].as_u64_exact()? as f64;
+            let syn = net_obj["synapses"].as_object()?;
+            let rec_syn = syn["recurrent_hidden_to_hidden"].as_object()?;
+            let rec_max = rec_syn["max_abs_weight"].as_f64_finite()?;
+            let rec_sum = rec_syn["abs_weight_sum"].as_f64_finite()?;
+            let inp_max = syn["input_to_hidden"].as_object()?["max_abs_weight"].as_f64_finite()?;
+            assert!(
+                rec_max <= 0.25 + 1e-6,
+                "{stage}.{net} recurrent max_abs_weight {rec_max} exceeded contraction_rho 0.25"
+            );
+            assert!(
+                rec_sum <= hidden * 0.25 + 1e-4,
+                "{stage}.{net} recurrent abs_weight_sum {rec_sum} exceeded hidden*rho {}",
+                hidden * 0.25
+            );
+            assert!(
+                inp_max > 0.25,
+                "{stage}.{net} input max_abs_weight {inp_max} was unexpectedly clamped by recurrent rho"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn settling_tolerances_unsettled_hold_fallback_and_min_ticks_are_enforced() -> Result<()> {
+    let panel = regime_panel()?;
+
+    // 1. min_propagation_ticks enforcement even at exact zero residual (with stability_epsilon = 0).
+    let zero_drive_min5 = small_oof()
+        .replace(
+            "\"propagation_mode\": \"saturating_divisive\"",
+            "\"propagation_mode\": \"unnormalized\"",
+        )
+        .replace("\"initial_bias\": 0.01", "\"initial_bias\": 0.0")
+        .replace(
+            "\"initial_weight_scale\": 0.025",
+            "\"initial_weight_scale\": 1e-12",
+        )
+        .replace("\"leak_alpha\": 0.7", "\"leak_alpha\": 1.0")
+        .replace(
+            "\"min_propagation_ticks\": 2",
+            "\"min_propagation_ticks\": 5",
+        )
+        .replace(
+            "\"max_propagation_ticks\": 24",
+            "\"max_propagation_ticks\": 12",
+        )
+        .replace(
+            "\"stability_epsilon\": 0.0001",
+            "\"stability_epsilon\": 0.0",
+        )
+        .replace(
+            "\"online_test_learning_scale\": 0.1",
+            "\"online_test_learning_scale\": 0.0",
+        );
+    let min_rec = parse_wire_json(&run(&zero_drive_min5, &panel)?, 32)?;
+    let min_obj = min_rec.as_object()?;
+    assert_eq!(
+        min_obj["test"].as_object()?["unsettled_hold_fallbacks"].as_u64_exact()?,
+        0
+    );
+    for day in min_obj["daily"].as_array()? {
+        let d = day.as_object()?;
+        let ticks = d["ticks"].as_array()?;
+        let settled = d["settled"].as_array()?;
+        let osc = d["oscillating"].as_array()?;
+        let res = d["residual"].as_array()?;
+        let hres = d["hidden_residual"].as_array()?;
+        assert_eq!(
+            [ticks[0].as_u64_exact()?, ticks[1].as_u64_exact()?],
+            [5, 5],
+            "must run at least min_propagation_ticks=5 even at zero residual"
+        );
+        assert_eq!([settled[0].as_bool()?, settled[1].as_bool()?], [true, true]);
+        assert_eq!([osc[0].as_bool()?, osc[1].as_bool()?], [false, false]);
+        assert_eq!(
+            [res[0].as_f64_finite()?, res[1].as_f64_finite()?],
+            [0.0, 0.0]
+        );
+        assert_eq!(
+            [hres[0].as_f64_finite()?, hres[1].as_f64_finite()?],
+            [0.0, 0.0]
+        );
+    }
+
+    // 2. Settling tolerance rules: BOTH output_residual <= eps AND hidden_residual <= eps must hold.
+    //    (a) Small readout weights give tiny output_residual (< 0.05) while hidden_residual > 0.05.
+    let hidden_unsettled_cfg = small_oof()
+        .replace(
+            "\"propagation_mode\": \"saturating_divisive\"",
+            "\"propagation_mode\": \"unnormalized\"",
+        )
+        .replace("\"static_reservoir\": false", "\"static_reservoir\": true")
+        .replace(
+            "\"initial_weight_scale\": 0.025",
+            "\"initial_weight_scale\": 0.0001",
+        )
+        .replace("\"initial_bias\": 0.01", "\"initial_bias\": 1.0")
+        .replace("\"leak_alpha\": 0.7", "\"leak_alpha\": 0.5")
+        .replace(
+            "\"nn1_learning_rate\": 0.004",
+            "\"nn1_learning_rate\": 1e-12",
+        )
+        .replace(
+            "\"nn2_learning_rate\": 0.02",
+            "\"nn2_learning_rate\": 1e-12",
+        )
+        .replace(
+            "\"max_propagation_ticks\": 24",
+            "\"max_propagation_ticks\": 2",
+        )
+        .replace(
+            "\"stability_epsilon\": 0.0001",
+            "\"stability_epsilon\": 0.05",
+        )
+        .replace(
+            "\"online_test_learning_scale\": 0.1",
+            "\"online_test_learning_scale\": 0.0",
+        );
+    let hu_rec = parse_wire_json(&run(&hidden_unsettled_cfg, &panel)?, 32)?;
+    for day in hu_rec.as_object()?["daily"].as_array()? {
+        let d = day.as_object()?;
+        let settled = d["settled"].as_array()?;
+        let hres = d["hidden_residual"].as_array()?;
+        assert!(hres[0].as_f64_finite()? > 0.05 && hres[1].as_f64_finite()? > 0.05);
+        assert_eq!(
+            [settled[0].as_bool()?, settled[1].as_bool()?],
+            [false, false]
+        );
+    }
+    let hu_relaxed = parse_wire_json(
+        &run(
+            &hidden_unsettled_cfg
+                .replace("\"stability_epsilon\": 0.05", "\"stability_epsilon\": 0.5"),
+            &panel,
+        )?,
+        32,
+    )?;
+    for day in hu_relaxed.as_object()?["daily"].as_array()? {
+        let settled = day.as_object()?["settled"].as_array()?;
+        assert_eq!([settled[0].as_bool()?, settled[1].as_bool()?], [true, true]);
+    }
+
+    //    (b) Large readout scale gives hidden_residual < output_residual, so an intermediate
+    //        stability_epsilon rejects settling even though hidden_residual <= stability_epsilon.
+    let output_probe_cfg = small_oof()
+        .replace("\"static_reservoir\": false", "\"static_reservoir\": true")
+        .replace(
+            "\"nn1_initial_neurons\": 32",
+            "\"nn1_initial_neurons\": 200",
+        )
+        .replace(
+            "\"nn1_initial_synapses\": 600",
+            "\"nn1_initial_synapses\": 1800",
+        )
+        .replace(
+            "\"nn2_initial_neurons\": 24",
+            "\"nn2_initial_neurons\": 200",
+        )
+        .replace(
+            "\"nn2_initial_synapses\": 384",
+            "\"nn2_initial_synapses\": 1000",
+        )
+        .replace(
+            "\"initial_weight_scale\": 0.025",
+            "\"initial_weight_scale\": 10.0",
+        )
+        .replace("\"initial_bias\": 0.01", "\"initial_bias\": 1.0")
+        .replace("\"leak_alpha\": 0.7", "\"leak_alpha\": 0.5")
+        .replace(
+            "\"target_total_activation\": 2.0",
+            "\"target_total_activation\": 1.0",
+        )
+        .replace(
+            "\"nn2_target_total_activation\": 1.5",
+            "\"nn2_target_total_activation\": 1.0",
+        )
+        .replace(
+            "\"nn1_learning_rate\": 0.004",
+            "\"nn1_learning_rate\": 1e-12",
+        )
+        .replace(
+            "\"nn2_learning_rate\": 0.02",
+            "\"nn2_learning_rate\": 1e-12",
+        )
+        .replace(
+            "\"max_propagation_ticks\": 24",
+            "\"max_propagation_ticks\": 2",
+        )
+        .replace(
+            "\"stability_epsilon\": 0.0001",
+            "\"stability_epsilon\": 0.0",
+        )
+        .replace(
+            "\"online_test_learning_scale\": 0.1",
+            "\"online_test_learning_scale\": 0.0",
+        );
+    let probe_rec = parse_wire_json(&run(&output_probe_cfg, &panel)?, 32)?;
+    let day0 = probe_rec.as_object()?["daily"].as_array()?[0].as_object()?;
+    let h0 = day0["hidden_residual"].as_array()?[0].as_f64_finite()?;
+    let r0 = day0["residual"].as_array()?[0].as_f64_finite()?;
+    assert!(
+        h0 > 0.0 && r0 > h0 * 2.0,
+        "expected output residual > 2 * hidden residual on day 0, got h0={h0}, r0={r0}"
+    );
+    let mid_eps = 0.5 * (h0 + r0);
+    let ou_cfg = output_probe_cfg.replace(
+        "\"stability_epsilon\": 0.0",
+        &format!("\"stability_epsilon\": {mid_eps:.8}"),
+    );
+    let ou_rec = parse_wire_json(&run(&ou_cfg, &panel)?, 32)?;
+    let ou_day0 = ou_rec.as_object()?["daily"].as_array()?[0].as_object()?;
+    assert!(ou_day0["hidden_residual"].as_array()?[0].as_f64_finite()? <= mid_eps);
+    assert!(ou_day0["residual"].as_array()?[0].as_f64_finite()? > mid_eps);
+    assert!(!ou_day0["settled"].as_array()?[0].as_bool()?);
+
+    // 3. Unsettled HOLD fallback tested separately when NN1 alone fails to settle ([false, true])
+    //    and when NN2 alone fails to settle ([true, false]), comparing hold_on_unsettled true vs false.
+    let trend_panel = learnable_panel()?;
+    for (label, a1, a2, expected_settled) in [
+        ("nn1_unsettled_only", "1000.0", "0.05", [false, true]),
+        ("nn2_unsettled_only", "0.05", "1000.0", [true, false]),
+    ] {
+        let hold_cfg = small_oof()
+            .replace("\"initial_bias\": 0.01", "\"initial_bias\": 1.0")
+            .replace("\"leak_alpha\": 0.7", "\"leak_alpha\": 0.5")
+            .replace(
+                "\"target_total_activation\": 2.0",
+                &format!("\"target_total_activation\": {a1}"),
+            )
+            .replace(
+                "\"nn2_target_total_activation\": 1.5",
+                &format!("\"nn2_target_total_activation\": {a2}"),
+            )
+            .replace(
+                "\"max_propagation_ticks\": 24",
+                "\"max_propagation_ticks\": 2",
+            )
+            .replace(
+                "\"stability_epsilon\": 0.0001",
+                "\"stability_epsilon\": 0.05",
+            )
+            .replace("\"signal_margin_bps\": 2.0", "\"signal_margin_bps\": 0.0")
+            .replace("\"nn2_learning_rate\": 0.02", "\"nn2_learning_rate\": 0.2");
+        let no_hold_cfg = hold_cfg.replace(
+            "\"hold_on_unsettled\": true",
+            "\"hold_on_unsettled\": false",
+        );
+
+        let hold_rec = parse_wire_json(&run(&hold_cfg, &trend_panel)?, 32)?;
+        let no_hold_rec = parse_wire_json(&run(&no_hold_cfg, &trend_panel)?, 32)?;
+        let hold_days = hold_rec.as_object()?["daily"].as_array()?;
+        let no_hold_days = no_hold_rec.as_object()?["daily"].as_array()?;
+        assert_eq!(
+            hold_rec.as_object()?["test"].as_object()?["unsettled_hold_fallbacks"]
+                .as_u64_exact()?,
+            hold_days.len() as u64,
+            "{label}: expected every unsettled test day to trigger hold fallback"
+        );
+        assert_eq!(
+            no_hold_rec.as_object()?["test"].as_object()?["unsettled_hold_fallbacks"]
+                .as_u64_exact()?,
+            0,
+            "{label}: hold_on_unsettled=false must record 0 fallbacks"
+        );
+        let mut saw_non_hold_without_fallback = false;
+        for (hd, nhd) in hold_days.iter().zip(no_hold_days) {
+            let h_settled = hd.as_object()?["settled"].as_array()?;
+            assert_eq!(
+                [h_settled[0].as_bool()?, h_settled[1].as_bool()?],
+                expected_settled,
+                "{label}"
+            );
+            assert_eq!(
+                hd.as_object()?["target"].as_u64_exact()?,
+                2,
+                "{label}: unsettled hold fallback must hold default TBILL anchor (2)"
+            );
+            if nhd.as_object()?["target"].as_u64_exact()? != 2 {
+                saw_non_hold_without_fallback = true;
+            }
+        }
+        assert!(
+            saw_non_hold_without_fallback,
+            "{label}: without hold_on_unsettled fallback, policy must take a non-hold action"
+        );
+    }
+    Ok(())
+}

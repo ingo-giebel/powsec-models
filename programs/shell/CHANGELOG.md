@@ -2,17 +2,31 @@
 title: "PoW Security Models Shell root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.7.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Shell root changelog
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/shell/check-fast.sh"
+breaking: false
+```
+
+Logs the four local and reference-platform checks omitted on the hosted Linux x86-64 runner (`project-scaffolder`, `pdftotext` PDF assertions, `aarch64-apple-darwin` fresh backtest and SVG footer replay, and `check-full.sh`-only gates) at the start of `programs/shell/check-fast.sh` when `GITHUB_ACTIONS=true`.
 
 ## CHG-20261228-001
 

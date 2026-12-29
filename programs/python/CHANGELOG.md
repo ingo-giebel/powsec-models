@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.0"
+version: "0.43.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-006
+
+```yaml
+id: "CHG-20261229-006"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_figures.py"
+  - "programs/python/test_layout_and_public_pages.py"
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Adds fast-lane workflow tool-pin and omitted-check parity tests (with a negative check against unpinned ShellCheck at `5402649`), extends Round 18 matched-Ridge `$600,168` / `$600,247` and retracted `"59 of 64"` guards across `research/README.md`, `VISION.html`, root `README.md`, and active pages in `test_manuscript_claims.py`, scans the complete `paper/paper.qmd` for cited ancestor commits in `test_figures.py`, and derives the latest `KNOWN-ISSUES.md` entry number dynamically in `test_layout_and_public_pages.py`.
 
 ## CHG-20261229-005
 

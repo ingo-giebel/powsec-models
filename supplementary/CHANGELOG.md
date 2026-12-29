@@ -2,7 +2,7 @@
 title: "PoW Security Models supplementary material changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.6.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models supplementary material changelog
 
 This changelog records intentional changes in `supplementary/` and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "supplementary/build_supplementary.py"
+breaking: false
+```
+
+Derives the `S23` Round 20 catalog diagnosis and verifies Round 20 dollar figures and ranges directly from named fields in `results20.json`, `ablation20.json`, and `controls20.json`, requires the exact approved two-sentence Round 20 settling summary in `verify_round20_settling_diagnosis`, and adds negative `--test` cases for `"Normalization made every run settle."` and `$650.0k` / `$700.0k` passive Bitcoin and `MA200` substitutions without altering any generated catalog byte.
 
 ## CHG-20261229-002
 

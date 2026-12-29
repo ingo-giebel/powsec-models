@@ -502,9 +502,19 @@ def test_status_off_by_one_is_rejected(status_counts, delta):
                 )
 
 
+def _latest_known_issue() -> int:
+    issues = (ROOT / "research/KNOWN-ISSUES.md").read_text(encoding="utf-8")
+    return max(map(int, re.findall(r"^\| (\d+) \|", issues, re.MULTILINE)))
+
+
 @pytest.mark.parametrize(
     "right,wrong",
-    [("95.3%", "92.2%"), ("21.9%", "15.6%"), ("1.399x", "1.400x"), ("1–167", "1–166")],
+    [
+        ("95.3%", "92.2%"),
+        ("21.9%", "15.6%"),
+        ("1.399x", "1.400x"),
+        (f"1–{_latest_known_issue()}", f"1–{_latest_known_issue() - 1}"),
+    ],
 )
 def test_superseded_status_is_rejected(status_counts, right, wrong):
     changed = STATUS.replace("`", "").replace(right, wrong)
@@ -535,3 +545,21 @@ def test_changed_directories_have_changelog_entries(base):
         assert owner / "CHANGELOG.md" in changed, (
             f"No changelog for {path.relative_to(ROOT)} since {base}"
         )
+
+
+def test_known_issues_growth_is_accepted_when_status_matches(
+    status_counts, tmp_path, monkeypatch
+):
+    last = _latest_known_issue()
+    issues_text = (ROOT / "research/KNOWN-ISSUES.md").read_text(encoding="utf-8")
+    (tmp_path / "research").mkdir()
+    (tmp_path / "research/KNOWN-ISSUES.md").write_text(
+        f"{issues_text.rstrip()}\n| {last + 1} | Synthetic follow-up entry |\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    updated_status = STATUS.replace(f"`1`–`{last}`", f"`1`–`{last + 1}`")
+    assert updated_status != STATUS
+    assert_current_milestone(updated_status, status_counts, ROUND14)
+    with pytest.raises(AssertionError):
+        assert_current_milestone(STATUS, status_counts, ROUND14)

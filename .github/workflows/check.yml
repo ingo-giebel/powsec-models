@@ -58,6 +58,9 @@ jobs:
           fetch https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz typos.tar.gz \
             e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681
           tar -xzf typos.tar.gz -C bin ./typos
+          fetch https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz shellcheck.tar.xz \
+            28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+          tar -xJf shellcheck.tar.xz -C bin --strip-components=1 shellcheck-v0.12.0/shellcheck
           fetch https://github.com/tamasfe/taplo/releases/download/0.10.0/taplo-linux-x86_64.gz taplo.gz \
             8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156
           gzip -dc taplo.gz > bin/taplo
@@ -67,6 +70,11 @@ jobs:
           tar -xzf uv.tar.gz -C bin --strip-components=1 uv-x86_64-unknown-linux-gnu/uv
           printf '%s\n' "$RUNNER_TEMP/rust/bin" "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
+      # Checks omitted by the hosted Linux x86-64 fast lane (also printed in the workflow log):
+      # 1. project-scaffolder offline structure and pin self-check (private binary not distributed to hosted runners);
+      # 2. Poppler (pdftotext, pdftohtml, pdfinfo) and local XeLaTeX PDF text, bold-index destination, overfull-box, and PDF seal assertions (test_layout_and_public_pages.py and release_seal_gate.rs when those local tools are absent);
+      # 3. aarch64-apple-darwin reference-target fresh powsec-cli backtest seal and SVG footer byte-identity replay (release_seal_gate.rs and test_reproduction_table.py);
+      # 4. check-full.sh-only local gates (pytest --cov, osv-scanner, isolated-venv supplementary/build_supplementary.py --verify, cargo deny check, and cargo llvm-cov).
       - name: Run the fast lane
         run: programs/shell/check-fast.sh
 

@@ -654,10 +654,11 @@ def assessed_manuscript():
 
 
 def _assert_run_commits_published(text):
-    # Match revision citations and commands, not truncated SHA-256 file digests.
+    # Match revision citations, commands, and commit URLs across the full document,
+    # not truncated SHA-256 file digests.
     commits = set(
         re.findall(
-            r"\b(?:commit|git\s+(?:checkout|show))\s+[`\"']?([0-9a-f]{7,40})\b",
+            r"(?:\b(?:commit|git\s+(?:checkout|show))\s+[`\"']?|github\.com/ingo-giebel/powsec-models/commit/)([0-9a-f]{7,40})\b",
             text,
             re.IGNORECASE,
         )
@@ -677,16 +678,20 @@ def _assert_run_commits_published(text):
 
 
 def test_round14_run_commits_are_published(assessed_manuscript):
-    lines = (f.ROOT / "paper/paper.qmd").read_text().splitlines()
+    full_manuscript = (f.ROOT / "paper/paper.qmd").read_text(encoding="utf-8")
     for text in (
-        "\n".join(lines[2059:2570]),
-        (f.ROOT / "research/KNOWN-ISSUES.md").read_text(),
-        (f.ROUND_14 / "README.md").read_text(),
-        (f.ROUND_14 / "AMENDMENTS.txt").read_text(),
+        full_manuscript,
+        (f.ROOT / "research/KNOWN-ISSUES.md").read_text(encoding="utf-8"),
+        (f.ROUND_14 / "README.md").read_text(encoding="utf-8"),
+        (f.ROUND_14 / "AMENDMENTS.txt").read_text(encoding="utf-8"),
     ):
         _assert_run_commits_published(text)
     with pytest.raises(AssertionError, match="80f46f5 is not an ancestor"):
-        _assert_run_commits_published("\n".join(assessed_manuscript[2059:2570]))
+        _assert_run_commits_published("\n".join(assessed_manuscript))
+    with pytest.raises(AssertionError, match="deadbee is not an ancestor"):
+        _assert_run_commits_published(
+            f"{full_manuscript}\nAppendix check at commit `deadbee`.\n"
+        )
 
 
 def test_round14_replay_digests_match_sealed_tables():

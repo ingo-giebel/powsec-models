@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.0"
+version: "0.45.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+breaking: false
+```
+
+Pins deterministic states and invariants in `coupled_nn_learning.rs` for Bellman Q-target and discount/horizon training, isolated `NN1` and `NN2` target permutation, `row_l1_contraction` recurrent weight bounds, output and hidden settling tolerances, `min_propagation_ticks` enforcement at zero residual, and per-network unsettled `HOLD` fallback, and adds a simultaneous multi-protected-input pruning unit test in `coupled_nn_graph.rs`.
 
 ## CHG-20261229-002
 

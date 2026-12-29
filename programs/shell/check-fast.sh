@@ -178,6 +178,15 @@ elif mode == "verify":
 PY
 }
 
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+    step "Hosted Linux x86-64 fast-lane scope: omitted checks"
+    printf '%s\n' \
+        "  1. project-scaffolder offline structure and pin self-check (private binary not distributed to hosted runners);" \
+        "  2. Poppler (pdftotext, pdftohtml, pdfinfo) and local XeLaTeX PDF text, bold-index destination, overfull-box, and PDF seal assertions (test_layout_and_public_pages.py and release_seal_gate.rs when those local tools are absent);" \
+        "  3. aarch64-apple-darwin reference-target fresh powsec-cli backtest seal and SVG footer byte-identity replay (release_seal_gate.rs and test_reproduction_table.py);" \
+        "  4. check-full.sh-only local gates (pytest --cov, osv-scanner, isolated-venv supplementary/build_supplementary.py --verify, cargo deny check, and cargo llvm-cov)."
+fi
+
 step "gitleaks"
 gitleaks dir --no-banner --redact --config "$project_root/.gitleaks.toml" "$project_root"
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.0"
+version: "0.111.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Replaces the stale workflow-enablement note in `docs/PROJECT-STATUS.md` (`0.123.3`) with the active GitHub Actions status, the six SHA-256-verified Linux x86-64 tool pins (`rust 1.100.1`, `gitleaks 8.30.1`, `typos 1.53.0`, `shellcheck 0.12.0`, `taplo 0.10.0`, and `uv 0.14.0`), and the checks omitted on the hosted runner.
 
 ## CHG-20261229-002
 
