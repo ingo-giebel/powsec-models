@@ -203,9 +203,9 @@ acceptance_criteria:
   - "A receipt written only in part and a missing final line break each stop the program with a named message before it writes, and after the described steps the next run stores its decision."
   - "Negative case: the tests of the assessed commit fail with one new line, and a changed cutoff, a removed holiday, or an unfinished session that is no longer excluded makes a test fail."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Commit 68764ee isolated test_live.py calendar fixtures to the frozen 2026-12-24 prefix, added frozen byte-prefix plus appended hash-chain and receipt continuity checks in research/run.py and research/provenance.csv (updating paper/paper.qmd provenance digests to 547cdfc93fed), and added Operational Amendment 5 companion-price freshness (URTH, BIL, 16:00 New York hourly BTC) and trailing-newline/JSON-line guards in research/strategy-live/live.py with updated AMENDMENTS.txt, README.md, and CHANGELOGs."
+verification_log: "passed: on 54c9228, test_live.py (17/17), research/run.py verify (852 files, 32 plans), reproduce_from_github.py --check-code-hashes, and test_reproduction_table.py (11/11) passed with appended 2026-12-28..30 lines and 18:30 New York unfinished-daily-BTC runs, while frozen-prefix byte edits, broken chains, missing receipts, partial/unterminated lines, stale companion prices, assessed 5402649 with one appended line, and all seven holiday/cutoff mutations failed."
+status: "done"
 ~~~
 
 ### 3.2 AP-02 — The paper and the metadata state only what the files show
@@ -387,9 +387,9 @@ acceptance_criteria:
   - "Each bar and each reference line on the plates study-114-atlas to study-122-atlas equals the stored value that its heading or label names, and each axis label differs from the position of its line by less than $0.01 million."
   - "Negative case: the four plates of the assessed commit fail the overlap check."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Commit 54c9228 cleared line and arrow crossings across study-40-joint, study-43-survivors, study-50-learning, study-52-honesty, and study-58-macro, widened the router boxes on study-120-atlas, printed two-decimal delay-axis labels ($1.25m) on study-100-atlas, unified 0-5d delay mean bars and Bitcoin reference lines across study-114..122-atlas with updated Kohonen text in atlas-cards.txt and regenerated atlas-specs.json and atlas-r16.pdf, and added all-plate geometry, axis-precision, and bar-measure assertions in programs/python/test_figures.py."
+verification_log: "passed: on 54c9228, test_figures.py (67/67), full Python suite (247/247), Rust suite (847/847), PyTorch-free atlas replay (113/113 byte-identical), visual rendered-PNG-image checks across all nine modified plates, and project-scaffolder check (2,779 files, 0 errors, 0 warnings) passed, while all 16 negative probes on assessed 5402649 SVGs and 9 shifted reference-line probes failed."
+status: "done"
 ~~~
 
 ### 3.6 AP-06 — The release commit passes with true texts only
