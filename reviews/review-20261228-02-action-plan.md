@@ -2,7 +2,7 @@
 title: "Action plan for review 2026-12-28-02"
 document_type: "operations-guide"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Claude"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ design_authority: "Ingo Giebel"
 assessed_commit: "54026498d51ef05a7e14ee6c9aa47e5ab1a66334"
 planning_baseline: "54026498d51ef05a7e14ee6c9aa47e5ab1a66334"
 target_release: "v2.2.0"
-plan_status: "in-progress"
+plan_status: "done"
 ~~~
 
 **Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
@@ -427,9 +427,9 @@ acceptance_criteria:
   - "The schema rejects a threshold of 52,561 blocks and an interval of 1 block."
   - "Negative case: paper/README.md of the assessed commit fails."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 80b92fea4e7c7d2e49b016b7e87b841122087fe3: separated stored producer versions (Round 14 manifests, Round 20 topology20.json receipts, and research/checks/README.md at 2.2.0-alpha.1) from the active workspace version in programs/python/test_reproduction_table.py and programs/python/test_layout_and_public_pages.py (F-03); documented the seven-step 2.2.0 release checklist in docs/MILESTONES.md (F-03); updated paper/README.md and paper/paper.qmd with the active 2.2.0-alpha.1 backtest-manifest.json SHA-256 (1779586dd68a...), all three JSON report_sha256 seals (d229702778bd, a2d01af3656e, 8d8a08847cd4), seal-versus-file-hash explanations, and v2.1.0 tag-checkout caption guidance (F-07); bounded bip110_lock_in_threshold_blocks (<= 52560) and retarget_interval_blocks (>= 2) in configuration/backtest-policy.schema.json with field-named errors in programs/rust/powsec-core/src/consensus.rs (F-14); and required version-matched annotated tags, non-prerelease PDF release seals, removed the obsolete paper.tex exception, and logged named SKIPPED checks in programs/rust/powsec-cli/tests/release_seal_gate.rs and Python tests (F-17)."
+verification_log: "passed: disposable 2.2.0 release rehearsal in an isolated clone with rebuilt figures, seals, texts, and PDF while keeping stored rows at 2.2.0-alpha.1 passed programs/shell/check-full.sh (292/292 Python tests at 97.82% coverage, 853/853 Rust tests at 97.12% line coverage, project-scaffolder check 2,780 files: 0 errors, 0 warnings); at 80b92fea4e7c7d2e49b016b7e87b841122087fe3, cargo test --locked -p powsec-cli --test release_seal_gate (14/14, including lightweight-tag, wrong-version-tag, stale-alpha-PDF, and assessed 54026498d51ef05a7e14ee6c9aa47e5ab1a66334 paper/README.md failures), cargo test --locked -p powsec-cli --test cli_integration (26/26, rejecting threshold 52561 and interval 1), and uv run --locked pytest test_reproduction_table.py test_layout_and_public_pages.py passed."
+status: "done"
 ~~~
 
 ### 3.7 AP-07 — One hosted run passes, and the tests protect the corrections
@@ -470,9 +470,9 @@ acceptance_criteria:
   - "Each change listed in the finding on tests makes at least one test fail, and a new entry in the register of known issues with a correct status page passes."
   - "The checks that the hosted lane leaves out are listed beside the workflow and printed in its log."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 9f0c880c9b3fa59dc4f76a90a0d96e582cd88d40: pinned and SHA-256-verified ShellCheck 0.12.0 x86-64 Linux in .github/workflows/check.yml alongside all other fast-lane tools, listed the four omitted Linux x86-64 checks in .github/workflows/check.yml and printed them from programs/shell/check-fast.sh under GITHUB_ACTIONS=true, updated docs/PROJECT-STATUS.md section 1.3, and added workflow tool-pin parity in programs/python/test_layout_and_public_pages.py (F-02); extended $600,247, 59-of-64, full-paper commit-ancestor, Round 20 catalog settling and named-field dollar, and dynamic KNOWN-ISSUES.md guards across Python tests and supplementary/build_supplementary.py, and added deterministic Bellman, per-network target-permutation, row_l1_contraction, settling, unsettled-hold, min-ticks, and multi-protected-input pruning tests in programs/rust/powsec-core (F-16)."
+verification_log: "passed: GitHub Actions run https://github.com/ingo-giebel/powsec-models/actions/runs/52505002056 succeeded on unchanged main commit 9f0c880c9b3fa59dc4f76a90a0d96e582cd88d40 (290 passed and 6 skipped Python tests with named SKIPPED lines, 858/858 Rust tests on Linux x86-64), negative-probe GitHub Actions run https://github.com/ingo-giebel/powsec-models/actions/runs/52505423465 failed as expected on deliberate-typo branch commit 93f844e (typos exit code 2), assessed commit 54026498d51ef05a7e14ee6c9aa47e5ab1a66334 failed tool-pin parity, all listed F-16 defect reintroductions failed, synthetic KNOWN-ISSUES.md entry 168 with matching PROJECT-STATUS.md passed, and supplementary/build_supplementary.py --verify confirmed 5/5 byte-identical files."
+status: "done"
 ~~~
 
 ### 3.8 AP-08 — The final edition and its records agree
@@ -518,9 +518,9 @@ acceptance_criteria:
   - "A package is marked as done only if each criterion was checked on the committed state."
   - "The full lane passes on the final commit, and the log names this commit."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 7150bb1431ae3ac5db11c83c9f503dd02205a1b7: added corrective entries naming only actual changes across CHANGELOG.md, concept/CHANGELOG.md, literature/CHANGELOG.md, research/CHANGELOG.md, research/checks/round-13-second-program/CHANGELOG.md, research/round-17-policy/CHANGELOG.md, supplementary/CHANGELOG.md, and forecasts/CHANGELOG.md without modifying closed review records; updated the two 13-file backtest bundle comments in programs/rust/powsec-cli/src/backtest.rs and programs/rust/powsec-cli/tests/cli_integration.rs; synchronized the 2026-12-29 final edition build date across paper/paper.qmd, paper/.zenodo.json, paper/README.md (0.20.2), paper/CHANGELOG.md, and docs/PROJECT-STATUS.md (0.123.4) with test_edition_date_matches_newest_paper_changelog_entry in programs/python/test_layout_and_public_pages.py; pruned gitignored local directories from active_pages() in programs/python/test_manuscript_claims.py; and rendered the final 183-page paper/paper.pdf and paper/paper.tex (837 accepted index marks)."
+verification_log: "passed: independent read-only changelog review approved 7150bb1431ae3ac5db11c83c9f503dd02205a1b7 across all 47 entries in 21 changelogs since 54026498d51ef05a7e14ee6c9aa47e5ab1a66334 (zero unmade changes claimed), assessed commit 54026498d51ef05a7e14ee6c9aa47e5ab1a66334 failed test_edition_date_matches_newest_paper_changelog_entry, rendered paper/paper.pdf pages 1 and 183 were visually verified, all AP-01 through AP-08 criteria were checked on committed revisions, and programs/shell/check-full.sh passed on clean committed revision 7150bb1431ae3ac5db11c83c9f503dd02205a1b7 (17/17 test_live.py, share-matched-null.py --test, build_supplementary.py --test and --verify 5/5 byte-identical, 298/298 Python tests at 97.82% coverage across 3,898 statements, osv-scanner 0 vulnerabilities, research/run.py verify 852 files and 32 plans, cargo deny ok, 858/858 Rust tests at 97.14% line coverage across 75,631 lines plus 47 doctests, gitleaks 0, typos 0, project-scaffolder check 2,780 files against 174 rules: 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ## 4. Completion rules
