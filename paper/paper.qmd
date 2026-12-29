@@ -3007,8 +3007,8 @@ The `v2.1.0` simulation and backtest qualification (commit `2071fa2`) passed 788
 | Round 19 | `research/round-19-selforg` | Python 3.14, PyTorch | `shasum -a 256 -c HASHES.txt` | `62f32c17764b` (`HASHES.txt`, 17 files) |
 | Round 20 | `research/round-20-coupled-rust` | `powsec-cli` `2.2.0-alpha.1`, Python 3.14 | `shasum -a 256 -c HASHES.txt` | `e8ae85ad7c5a` (`HASHES.txt`, 11 files) |
 | Live record | `research/strategy-live` | Python 3.14 | `python3.14 -B research/run.py verify` | `a2d9c9c91934` (`HASHES.txt`, 19 files) |
-| Checks | `research/checks` | Python 3.14, `powsec-cli` `2.2.0-alpha.1` | `python3.14 -B research/run.py verify` | `2232ebeffbd4` (`provenance.csv`, 211 files) |
-| Provenance | `research/provenance.csv` | Python 3.14 | `python3.14 -B research/run.py verify` | `2232ebeffbd4` (852 files, 32 plans) |
+| Checks | `research/checks` | Python 3.14, `powsec-cli` `2.2.0-alpha.1` | `python3.14 -B research/run.py verify` | `547cdfc93fed` (`provenance.csv`, 211 files) |
+| Provenance | `research/provenance.csv` | Python 3.14 | `python3.14 -B research/run.py verify` | `547cdfc93fed` (852 files, 32 plans) |
 | Catalog | `supplementary` | Python 3.14, openpyxl 3.1.5 | `cd supplementary && python3.14 -B build_supplementary.py --verify` | `8eea90027e07` (`supplementary-manifest.json`; `.xlsx` `edacd4f0e259`, 2,487 rows) |
 | Backtest | `programs/rust` | `powsec-cli` `2.1.0` | `powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest-baseline` | `a8cd8c00ce5d`, `3f1cbf4c1e49`, `0e0e9e54b7d6` (manifest `d93d43a90491`) |
 | Backtest | `programs/rust` | `powsec-cli` `2.2.0-alpha.1` | `powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest-replay` | `d229702778bd`, `a2d01af3656e`, `8d8a08847cd4` (manifest `1779586dd68a`) |

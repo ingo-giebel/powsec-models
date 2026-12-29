@@ -2,17 +2,33 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.21.0"
+version: "0.22.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/run.py"
+  - "research/provenance.csv"
+  - "research/strategy-live"
+breaking: false
+```
+
+Verifies frozen byte prefixes (`8,305` bytes of `strategy-live/log.jsonl`, `415` bytes of `strategy-live/receipts.jsonl`, and `4,055` / `6,466` bytes of `strategy-live/AMENDMENTS.txt`) together with full hash-chain and receipt continuity across all appended lines in `research/run.py verify`, records Operational Amendment 5 in `strategy-live` (trailing-newline and JSON line checks, companion `y_URTH.json`/`y_BIL.json`/`16:00`-New-York-`btc-1h-tail.json` price freshness, partial-receipt recovery, unplanned NYSE closures, and frozen-prefix test isolation with expanded calendar/cutoff checks), and updates `provenance.csv` while keeping all 32 plan seals and all frozen models and stored lines unchanged.
 
 ## CHG-20261228-001
 

@@ -438,6 +438,17 @@ SEALS = (
     ("round-19-selforg/AMENDMENTS.txt", None, "e2744a7e05dd172a21becc945d9d26caa30d0df1a9e821631669ca3067f98a7c"),
     ("round-20-coupled-rust/PLAN.txt", None, "43a9f3ca568a65b007c6a45039faecbb7f477e178bfdb4ede5f4f048688adda0"),
 )  # fmt: skip
+# Live-record files grow only at the end after their frozen prefix.
+LIVE_PREFIXES = {
+    "strategy-live/log.jsonl": 8305,
+    "strategy-live/receipts.jsonl": 415,
+    "strategy-live/AMENDMENTS.txt": 6466,
+}
+LIVE_PRE_TRADE_AMENDMENTS = (
+    "strategy-live/AMENDMENTS.txt",
+    4055,
+    "e2c85c061342030acdd95081c6d4e84f2396d74d87b2f6774a7aa014ba114353",
+)
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 
 
@@ -450,12 +461,78 @@ def table(name):
         return list(csv.DictReader(file))
 
 
+def parse_live_jsonl(rel_name, bad):
+    data = (HERE / rel_name).read_bytes()
+    if not data:
+        bad.append(f"{rel_name}: empty file")
+        return [], [], False
+    if not data.endswith(b"\n"):
+        bad.append(f"{rel_name}: missing final line break")
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        bad.append(f"{rel_name}: invalid UTF-8")
+        return [], [], False
+    raw_lines = text[:-1].split("\n") if text.endswith("\n") else text.split("\n")
+    parsed = []
+    ok = True
+    for index, raw in enumerate(raw_lines, 1):
+        if not raw:
+            bad.append(f"{rel_name}: blank line at line {index}")
+            ok = False
+            continue
+        try:
+            entry = json.loads(raw)
+        except json.JSONDecodeError:
+            bad.append(f"{rel_name}: malformed JSON at line {index}")
+            ok = False
+            continue
+        if not isinstance(entry, dict):
+            bad.append(f"{rel_name}: expected JSON object at line {index}")
+            ok = False
+            continue
+        parsed.append(entry)
+    return raw_lines, parsed, ok
+
+
+def verify_live_record(bad):
+    """Verify trailing newlines, line parity, JSON validity, hash chain, and receipts."""
+    log_raw, log_entries, log_ok = parse_live_jsonl("strategy-live/log.jsonl", bad)
+    rec_raw, rec_entries, rec_ok = parse_live_jsonl("strategy-live/receipts.jsonl", bad)
+    if len(log_raw) != len(rec_raw):
+        bad.append(
+            "strategy-live/log.jsonl and strategy-live/receipts.jsonl: "
+            f"different line counts ({len(log_raw)} and {len(rec_raw)})"
+        )
+    if not (log_ok and rec_ok) or len(log_entries) != len(rec_entries):
+        return
+    for index, (raw, entry, receipt) in enumerate(
+        zip(log_raw, log_entries, rec_entries, strict=True)
+    ):
+        expected_prev = digest(log_raw[index - 1].encode("utf-8")) if index else None
+        if entry.get("previous", "__missing__") != expected_prev:
+            bad.append(f"strategy-live/log.jsonl: chain broken at line {index + 1}")
+        on_disk = receipt.get("on_disk")
+        if (
+            "day" not in entry
+            or receipt.get("day") != entry.get("day")
+            or receipt.get("sha256") != digest(raw.encode("utf-8"))
+            or not isinstance(on_disk, str)
+            or not on_disk
+        ):
+            bad.append(f"strategy-live/log.jsonl: receipt mismatch at line {index + 1}")
+
+
 def verify():
     """Published bytes, and the original bytes where only the JSON indentation changed."""
     bad, rows = [], table("provenance.csv")
     for row in rows:
         data = (HERE / row["file"]).read_bytes()
-        if digest(data) != row["published_sha256"]:
+        prefix = LIVE_PREFIXES.get(row["file"])
+        checked = data if prefix is None else data[:prefix]
+        if (prefix is not None and len(data) < prefix) or (
+            digest(checked) != row["published_sha256"]
+        ):
             bad.append(f"{row['file']}: differs from provenance.csv")
         if (
             row["change"] == "none"
@@ -493,6 +570,13 @@ def verify():
             bad.append(
                 f"{name}: the first {size or 'all'} bytes do not match the hash in PLANS.md"
             )
+    amend_name, amend_size, amend_seal = LIVE_PRE_TRADE_AMENDMENTS
+    amend_bytes = (HERE / amend_name).read_bytes()
+    if len(amend_bytes) < amend_size or digest(amend_bytes[:amend_size]) != amend_seal:
+        bad.append(
+            f"{amend_name}: the first {amend_size} bytes do not match the pre-trade amendments"
+        )
+    verify_live_record(bad)
     print(
         "\n".join(bad)
         or f"{len(rows)} files agree with provenance.csv, {len(SEALS)} plan hashes agree"

@@ -2,17 +2,31 @@
 title: "PoW Security Models live record of the strategies changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live record of the strategies changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/strategy-live"
+breaking: false
+```
+
+Records Operational Amendment 5 (`AMENDMENTS.txt`, keeping the pre-trade 4,055-byte prefix unchanged and leaving all frozen models, settings, and stored log and receipt lines unchanged): requires trailing newlines and valid JSON object lines in `log.jsonl` and `receipts.jsonl` before writing, requires current-session `y_URTH.json` and `y_BIL.json` prices plus the `16:00` New York hourly Bitcoin close in `btc-1h-tail.json` (without requiring the daily UTC Bitcoin candle), and documents partial-receipt recovery and unplanned NYSE closures in `README.md`. Isolates `test_live.py` calendar fixtures to the frozen `2026-12-24` byte prefix while validating the full real record in `test_original_record`, and expands offline tests for growing records, companion price freshness, missing newlines, partial JSON receipts, the `18:00` New York cutoff, and NYSE Rule 7.2 holidays.
 
 ## CHG-20261228-001
 

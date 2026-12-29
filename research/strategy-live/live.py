@@ -73,21 +73,89 @@ def close_hour(u):
     return 13 if u == friday or ((u.month, u.day) in ((12, 24), (7, 3)) and u.weekday() < 4) else 16
 def cutoff(u): return (pd.Timestamp(u) + pd.Timedelta(hours=close_hour(u))).tz_localize("America/New_York")
 def sha(t): return hashlib.sha256(t.encode()).hexdigest()
+def read_jsonl(path, label):
+    if not path.exists() or path.stat().st_size == 0:
+        return [], []
+    raw_bytes = path.read_bytes()
+    try:
+        text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise AssertionError(f"{label}: invalid UTF-8") from exc
+    has_newline = raw_bytes.endswith(b"\n")
+    raw_lines = text[:-1].split("\n") if has_newline else text.split("\n")
+    parsed = []
+    for idx, raw in enumerate(raw_lines, 1):
+        try:
+            obj = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            raise AssertionError(f"{label}: malformed JSON at line {idx}") from exc
+        if not isinstance(obj, dict):
+            raise AssertionError(f"{label}: malformed JSON at line {idx}")
+        parsed.append(obj)
+    if not has_newline:
+        raise AssertionError(f"{label}: missing final line break")
+    return raw_lines, parsed
 def lines():
-    """Check the chain and the matching receipt for every decision, including the last."""
-    T = LOG.read_text().splitlines() if LOG.exists() else []
-    R = [json.loads(r) for r in RECEIPTS.read_text().splitlines() if r.strip()] if RECEIPTS.exists() else []
+    """Check trailing line breaks, valid JSON lines, the hash chain, and matching receipts."""
+    T, L = read_jsonl(LOG, "log.jsonl")
+    _, R = read_jsonl(RECEIPTS, "receipts.jsonl")
     # Keep the original assertion contract even when Python runs with -O.
-    if len(T) != len(R):
-        raise AssertionError(f"log.jsonl and receipts.jsonl: different line counts ({len(T)} and {len(R)})")
-    L = [json.loads(t) for t in T]
+    if len(L) != len(R):
+        raise AssertionError(f"log.jsonl and receipts.jsonl: different line counts ({len(L)} and {len(R)})")
     for i, x in enumerate(L):
-        if x["previous"] != (sha(T[i - 1]) if i else None):
+        try:
+            prev = x["previous"]
+            log_day = x["day"]
+        except (KeyError, TypeError) as exc:
+            raise AssertionError(f"log.jsonl: malformed JSON at line {i + 1}") from exc
+        try:
+            rec_sha = R[i]["sha256"]
+            rec_day = R[i]["day"]
+            on_disk = R[i]["on_disk"]
+        except (KeyError, TypeError) as exc:
+            raise AssertionError(f"receipts.jsonl: malformed JSON at line {i + 1}") from exc
+        if prev != (sha(T[i - 1]) if i else None):
             raise AssertionError(f"log.jsonl: chain broken at line {i + 1}")
-        if R[i]["sha256"] != sha(T[i]) or R[i]["day"] != x["day"]:
+        if rec_sha != sha(T[i]) or rec_day != log_day:
             raise AssertionError(f"log.jsonl: receipt mismatch at line {i + 1}")
-        x["on_disk"] = R[i]["on_disk"]
+        if not isinstance(on_disk, str) or not on_disk:
+            raise AssertionError(f"receipts.jsonl: malformed JSON at line {i + 1}")
+        x["on_disk"] = on_disk
     return L
+def check_companion_prices(day):
+    """Require world shares, Treasury bills, and the 16:00 New York hourly Bitcoin bar for `day`."""
+    target = pd.Timestamp(day)
+    for name in ("y_URTH.json", "y_BIL.json"):
+        try:
+            r = json.loads((m6.S5 / "data" / name).read_text())["chart"]["result"][0]
+            ix = pd.to_datetime(r["timestamp"], unit="s", utc=True).tz_convert("America/New_York").normalize().tz_localize(None)
+        except Exception as exc:
+            sys.exit(f"stale price source {name}: unreadable for {day} ({exc})")
+        if "indicators" in r:
+            try:
+                adj = r["indicators"]["adjclose"][0]["adjclose"]
+            except (KeyError, IndexError, TypeError) as exc:
+                sys.exit(f"stale price source {name}: missing adjclose for {day} ({exc})")
+            if not isinstance(adj, list) or len(adj) != len(ix):
+                sys.exit(f"stale price source {name}: mismatched adjclose length for {day}")
+            s = pd.Series(adj, ix, dtype=float).dropna()
+            s = s[~s.index.duplicated(keep="last")]
+            s = s[np.isfinite(s) & (s > 0)]
+            have = s.index
+        else:
+            have = ix
+        if target not in set(have):
+            latest = str(have.max().date()) if len(have) else "none"
+            sys.exit(f"stale price source {name}: saved session {latest}, expected {day}")
+    need_ts = int((target + pd.Timedelta(hours=16)).tz_localize("America/New_York").tz_convert("UTC").timestamp()) - 3600
+    try:
+        ohlc = json.loads((m6.S5 / "data/btc-1h-tail.json").read_text())["data"]["ohlc"]
+        bars = {int(b["timestamp"]): float(b["close"]) for b in ohlc}
+    except Exception as exc:
+        sys.exit(f"stale price source btc-1h-tail.json: unreadable for {day} ({exc})")
+    close = bars.get(need_ts)
+    if close is None or not np.isfinite(close) or close <= 0:
+        sys.exit(f"stale price source btc-1h-tail.json: missing 16:00 New York bar for {day}")
 def append(x):
     """write, force to disk, read back, only then take the time"""
     t = json.dumps(x, ensure_ascii=False)
@@ -131,6 +199,7 @@ def main():
         sys.exit(str(error))
     day = str(last_day().date()); exp = str(expected_day().date())
     if day < exp: sys.exit(f"stale price source y_SPY.json: saved session {day}, expected {exp}")
+    check_companion_prices(day)
     if L and L[-1]["day"] >= day: print("NOTHING NEW", day); return
     p, F, out, Ts = decide(day); dec = {}; ok = list(valid(L, p.index).values()); prev = ok[-1]["decision"] if ok else {}; void = [x["day"] for x in L if not any(x is q for q in ok)]
     for k, (f, path) in out.items():
