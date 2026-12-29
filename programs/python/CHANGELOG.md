@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.41.0"
+version: "0.42.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-004
+
+```yaml
+id: "CHG-20261229-004"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/test_literature_register.py"
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Updates `test_literature_register.py` to cover all `1,112` screened `M1` records without skipping the `176` venue-less records, enforce the explicit `retained_exception` mark strictly for the five named energy-system works while rejecting rule-compliance claims for them and rejecting unjustified venue-less records, assert the updated scope-rule text in `concept/PRIOR-ART-EVALUATION.md` and `paper/paper.qmd`, add `DROPS` to the archive-as-venue denylist, and verify the type, authors, venues, publishers, and identifiers of all fourteen reconciled literature records. Extends `test_manuscript_claims.py` retracted-term checks across the complete `paper/paper.qmd` and `literature/` directory with tightly scoped named exceptions for external paper titles, statistical terms, and untouched holdouts.
 
 ## CHG-20261229-003
 

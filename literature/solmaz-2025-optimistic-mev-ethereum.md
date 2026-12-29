@@ -2,11 +2,11 @@
 title: "Optimistic MEV in Ethereum Layer 2s: Why Blockspace Is Always in Demand"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Optimistic MEV in Ethereum Layer 2s: Why Bl
 
 ## 1. Citation
 
-Solmaz, O., Heimbach, L., Vonlanthen, Y., & Wattenhofer, R. P. (2025). *Optimistic MEV in Ethereum Layer 2s: Why Blockspace Is Always in Demand*. DROPS (Schloss Dagstuhl – Leibniz Center for Informatics). Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2025.28).
+Solmaz, O., Heimbach, L., Vonlanthen, Y., & Wattenhofer, R. P. (2025). *Optimistic MEV in Ethereum Layer 2s: Why Blockspace Is Always in Demand*. In *7th Conference on Advances in Financial Technologies (AFT 2025), LIPIcs, Volume 354* (pp. 28:1-28:24). Schloss Dagstuhl – Leibniz-Zentrum für Informatik. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2025.28).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "solmaz-2025-optimistic-mev-ethereum",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Optimistic MEV in Ethereum Layer 2s: Why Blockspace Is Always in Demand",
   "author": [
     {
@@ -47,7 +47,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Wattenhofer"
     }
   ],
-  "container-title": "DROPS (Schloss Dagstuhl \u2013 Leibniz Center for Informatics)",
+  "container-title": "7th Conference on Advances in Financial Technologies (AFT 2025), LIPIcs, Volume 354",
+  "publisher": "Schloss Dagstuhl \u2013 Leibniz-Zentrum f\u00fcr Informatik",
+  "volume": "354",
+  "page": "28:1-28:24",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +76,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2025.28`, arXiv `2506.14768`, OpenAlex `W7109997224`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `16` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1556174` bytes, SHA-256 `6a47a7c62c387409c54e398d6110991ffda4231d9a33a2a8cd3344051206ac88`) and full registry metadata snapshot (SHA-256 `176dfe6358c5e5af4177e1980450d9bd6a099797d91b7d1b58a39c92f85548c7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2025.28`, arXiv `2506.14768`, OpenAlex `W7109997224`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `16` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1556174` bytes, SHA-256 `6a47a7c62c387409c54e398d6110991ffda4231d9a33a2a8cd3344051206ac88`) and full registry metadata snapshot (SHA-256 `176dfe6358c5e5af4177e1980450d9bd6a099797d91b7d1b58a39c92f85548c7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Publication type, conference proceedings title (`7th Conference on Advances in Financial Technologies (AFT 2025), LIPIcs, Volume 354`), page span (`28:1-28:24`), and publisher (`Schloss Dagstuhl – Leibniz-Zentrum für Informatik`) were reconciled on `2026-12-29` against the DataCite DOI registry.
 
 ## 4. Project use and limits
 

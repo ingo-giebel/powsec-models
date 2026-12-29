@@ -2,11 +2,11 @@
 title: "Reproducibility of simulations and High Performance Computing"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Reproducibility of simulations and High Per
 
 ## 1. Citation
 
-Hill, D. R. (2022). *Reproducibility of simulations and High Performance Computing*. HAL. Retrieved December 7, 2026, from [primary source](https://hal.uca.fr/hal-04045230).
+Hill, D. R. C. (2022). *Reproducibility of simulations and High Performance Computing*. In *ESM 2022, European Simulation and Modeling Conference* (pp. 5–9). EUROSIS-ETI. Archived on HAL (`hal-04045230`). Retrieved December 7, 2026, from [primary source](https://hal.uca.fr/hal-04045230).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "hill-2022-reproducibility-simulations-high",
-  "type": "report",
+  "type": "paper-conference",
   "title": "Reproducibility of simulations and High Performance Computing",
   "author": [
     {
@@ -35,7 +35,11 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Hill"
     }
   ],
-  "publisher": "HAL",
+  "container-title": "ESM 2022, European Simulation and Modelling Conference",
+  "publisher": "EUROSIS-ETI",
+  "page": "5-9",
+  "archive": "HAL",
+  "archive_location": "hal-04045230",
   "issued": {
     "date-parts": [
       [
@@ -60,7 +64,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W4360988997`). Inspected abstract and bibliographic scope (906 characters of registry abstract text; `12` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `4d5d3cd202579c0dca6f8de0e7cb7509754a2ba7c58925e0d58be2f300de923a`) are staged outside version control under gitignored `literature/downloads/metadata/hill-2022-reproducibility-simulations-high.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W4360988997`) and reconciled on `2026-12-29` against the HAL archival record (`hal-04045230`, document type `COMM`, `ESM 2022, European Simulation and Modelling Conference`, Porto, October 2022, pp. `5-9`, published by `EUROSIS-ETI`, with `HAL` recorded solely as open archive). Inspected abstract and bibliographic scope (906 characters of registry abstract text; `12` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `4d5d3cd202579c0dca6f8de0e7cb7509754a2ba7c58925e0d58be2f300de923a`) are staged outside version control under gitignored `literature/downloads/metadata/hill-2022-reproducibility-simulations-high.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature"
+breaking: false
+```
+
+Replaces `M3 Out-of-Sample Backtest Harness` with `M3 Historical-Replay Backtest Harness` across all `117` Pillar `P09` records, removes retracted `pre-registered` and `out-of-sample` project phrasing in nine literature notes (`mnih-2015-human-level-control-dqn`, `moody-2001-direct-reinforcement`, `ha-2017-hypernetworks`, `jacobs-1991-adaptive-mixtures-local-experts`, `ba-2016-using-fast-weights`, `fritzke-1994-growing-neural-gas`, `liu-2025-kan-kolmogorov-arnold-networks`, `nie-2023-time-series-64-words-patchtst`, and `giebel-2026-quantitative-risk-assessment`), and reconciles fourteen bibliographic records against primary registries: separates the 2014 University of Oxford doctoral dissertation from `arXiv:1102.1348` in `burgos-2014-computation-greeks-multilevel`, aligns `campbell-1998-valuation-ratios` provenance with the Winter 1998 *Journal of Portfolio Management* article (`10.3905/jpm.24.2.11`) instead of the post-2000 OpenAlex update abstract, reclassifies eleven LIPIcs records previously listing `DROPS` as conference papers with DataCite volume titles, page spans, and publisher (`Schloss Dagstuhl – Leibniz-Zentrum für Informatik`), and reclassifies `hill-2022-reproducibility-simulations-high` as an `ESM 2022` conference paper (`EUROSIS-ETI`, pages `5–9`, `HAL` recorded solely as archive). Corpus counts are unchanged (`1,186` active records; `1,112` screened `M1` records).
 
 ## CHG-20261229-001
 

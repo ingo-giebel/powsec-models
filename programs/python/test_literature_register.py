@@ -648,6 +648,15 @@ def test_prior_art_scope_rule_and_backtest_credit():
     assert "### 1.1 Topical scope rule" in text
     assert "**`D` (direct domain):**" in text
     assert "**`T` (methodological transfer):**" in text
+    assert "the criterion that the retained corpus meets" not in text
+    assert (
+        "The rule was written afterward to describe the intended criterion. "
+        "It was not applied record by record, and some retained works on energy "
+        "systems do not pass it."
+    ) in text
+    qmd = PAPER_QMD.read_text(encoding="utf-8")
+    assert "1,112 were retained" in qmd
+    assert "1,112 met our criteria" not in qmd
     assert "weak statistical power" in text
     assert not weak_power_credits_acerbi(text)
     assert weak_power_credits_acerbi(
@@ -722,7 +731,7 @@ REVIEWED_TEN_AUTHOR_RECORDS = frozenset(
 )
 
 ARCHIVE_VENUE_RE = re.compile(
-    r"\bRePEc\b|Research Papers in Economics|^arXiv|^SSRN|Zenodo|^HAL$|ResearchGate|"
+    r"\bDROPS\b|\bRePEc\b|Research Papers in Economics|^arXiv|^SSRN|Zenodo|^HAL$|ResearchGate|"
     r"Research Square|preprint|Publication Server|Institutional Repository|"
     r"Repository for Publications|Research (?:Repository|Archive|Explorer|Portal)|"
     r"Digiverse|eScholarship|OakTrust|UDSpace|MOspace|MOnAMi|reposiTUm|DSpace|"
@@ -889,6 +898,8 @@ def test_no_archive_or_aggregator_venue():
 
 def test_negative_rejects_archive_and_aggregator_venues():
     for venue in (
+        "DROPS (Schloss Dagstuhl – Leibniz Center for Informatics)",
+        "HAL",
         "RePEc: Research Papers in Economics",
         "Publication Server of Kaiserslautern University of Technology",
         "SSRN Electronic Journal",
@@ -902,7 +913,274 @@ def test_negative_rejects_archive_and_aggregator_venues():
     assert not archive_venue_errors("x", specification)
 
 
-# ---- topical scope: venues outside the core disciplines
+# ---- F-18 reconciled bibliographic records
+
+DAGSTUHL_PUBLISHER = "Schloss Dagstuhl – Leibniz-Zentrum für Informatik"
+
+F18_EXPECTED_RECORDS: dict[str, dict] = {
+    "burgos-2014-computation-greeks-multilevel": {
+        "type": "thesis",
+        "authors": [("Sylvestre", "Burgos")],
+        "year": 2014,
+        "container-title": None,
+        "publisher": "University of Oxford",
+        "genre": "Doctoral dissertation",
+        "DOI": "10.5287/ora-no8pqnad5",
+        "forbidden_csl_keys": ("number", "container-title"),
+    },
+    "campbell-1998-valuation-ratios": {
+        "type": "article-journal",
+        "authors": [("John Y.", "Campbell"), ("Robert J.", "Shiller")],
+        "year": 1998,
+        "container-title": "The Journal of Portfolio Management",
+        "volume": "24",
+        "issue": "2",
+        "page": "11-26",
+        "DOI": "10.3905/jpm.24.2.11",
+        "forbidden_text": ("inspected verbatim OpenAlex abstract",),
+        "required_text": ("Winter 1998", "1872–1997"),
+    },
+    "hill-2022-reproducibility-simulations-high": {
+        "type": "paper-conference",
+        "authors": [("David R.C.", "Hill")],
+        "year": 2022,
+        "container-title": "ESM 2022, European Simulation and Modelling Conference",
+        "publisher": "EUROSIS-ETI",
+        "page": "5-9",
+        "archive": "HAL",
+        "archive_location": "hal-04045230",
+    },
+    "keller-2023-tailstorm-secure-fair": {
+        "type": "paper-conference",
+        "authors": [
+            ("Patrik", "Keller"),
+            ("Ben", "Glickenhaus"),
+            ("George Dean", "Bissias"),
+            ("Gregory", "Griffith"),
+        ],
+        "year": 2023,
+        "container-title": "5th Conference on Advances in Financial Technologies (AFT 2023), LIPIcs, Volume 282",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "282",
+        "page": "6:1-6:26",
+        "DOI": "10.4230/lipics.aft.2023.6",
+        "forbidden_text": ("DROPS",),
+    },
+    "bahrani-2024-transaction-fee-mechanism": {
+        "type": "paper-conference",
+        "authors": [
+            ("Maryam", "Bahrani"),
+            ("Pranav", "Garimidi"),
+            ("Tim", "Roughgarden"),
+        ],
+        "year": 2024,
+        "container-title": "6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "316",
+        "page": "29:1-29:24",
+        "DOI": "10.4230/lipics.aft.2024.29",
+        "forbidden_text": ("DROPS",),
+    },
+    "bahrani-2025-selfish-mining-general": {
+        "type": "paper-conference",
+        "authors": [
+            ("Maryam", "Bahrani"),
+            ("Michael", "Neuder"),
+            ("Seth Matthew", "Weinberg"),
+        ],
+        "year": 2025,
+        "container-title": "7th Conference on Advances in Financial Technologies (AFT 2025), LIPIcs, Volume 354",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "354",
+        "page": "20:1-20:23",
+        "DOI": "10.4230/lipics.aft.2025.20",
+        "forbidden_text": ("DROPS",),
+    },
+    "fox-2023-censorship-resistance-chain": {
+        "type": "paper-conference",
+        "authors": [
+            ("Elijah", "Fox"),
+            ("Mallesh M.", "Pai"),
+            ("Max", "Resnick"),
+        ],
+        "year": 2023,
+        "container-title": "5th Conference on Advances in Financial Technologies (AFT 2023), LIPIcs, Volume 282",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "282",
+        "page": "19:1-19:20",
+        "DOI": "10.4230/lipics.aft.2023.19",
+        "forbidden_text": ("DROPS",),
+    },
+    "kiayias-2024-blockchain-space-tokenization": {
+        "type": "paper-conference",
+        "authors": [
+            ("Aggelos", "Kiayias"),
+            ("Elias", "Koutsoupias"),
+            ("Philip", "Lazos"),
+            ("Giorgos", "Panagiotakos"),
+        ],
+        "year": 2024,
+        "container-title": "6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "316",
+        "page": "9:1-9:20",
+        "DOI": "10.4230/lipics.aft.2024.9",
+        "forbidden_text": ("DROPS",),
+    },
+    "pietrzak-2019-proofs-catalytic-space": {
+        "type": "paper-conference",
+        "authors": [("Krzysztof", "Pietrzak")],
+        "year": 2019,
+        "container-title": "10th Innovations in Theoretical Computer Science Conference (ITCS 2019), LIPIcs, Volume 124",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "124",
+        "page": "59:1-59:25",
+        "DOI": "10.4230/lipics.itcs.2019.59",
+        "forbidden_text": ("DROPS",),
+    },
+    "pugatsov-2026-blockchain-execution-dilemma": {
+        "type": "paper-conference",
+        "authors": [
+            ("Artjom", "Pugatsov"),
+            ("Can Umut", "Ileri"),
+            ("Jérémie", "Decouchant"),
+        ],
+        "year": 2026,
+        "container-title": "8th Conference on Advances in Financial Technologies (AFT 2026), LIPIcs, Volume 395",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "395",
+        "page": "27:1-27:26",
+        "DOI": "10.4230/lipics.aft.2026.27",
+        "forbidden_text": ("DROPS",),
+    },
+    "sarenche-2026-towards-decentralized-mev": {
+        "type": "paper-conference",
+        "authors": [("Roozbeh", "Sarenche"), ("Yunwen", "Liu")],
+        "year": 2026,
+        "container-title": "8th Conference on Advances in Financial Technologies (AFT 2026), LIPIcs, Volume 395",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "395",
+        "page": "21:1-21:24",
+        "DOI": "10.4230/lipics.aft.2026.21",
+        "forbidden_text": ("DROPS",),
+    },
+    "solmaz-2025-optimistic-mev-ethereum": {
+        "type": "paper-conference",
+        "authors": [
+            ("Ozan", "Solmaz"),
+            ("Lioba", "Heimbach"),
+            ("Yann", "Vonlanthen"),
+            ("Roger P.", "Wattenhofer"),
+        ],
+        "year": 2025,
+        "container-title": "7th Conference on Advances in Financial Technologies (AFT 2025), LIPIcs, Volume 354",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "354",
+        "page": "28:1-28:24",
+        "DOI": "10.4230/lipics.aft.2025.28",
+        "forbidden_text": ("DROPS",),
+    },
+    "wu-2026-wait-probe-arbitrage": {
+        "type": "paper-conference",
+        "authors": [("Fei", "Wu"), ("Burak", "Öz")],
+        "year": 2026,
+        "container-title": "8th Conference on Advances in Financial Technologies (AFT 2026), LIPIcs, Volume 395",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "395",
+        "page": "24:1-24:24",
+        "DOI": "10.4230/lipics.aft.2026.24",
+        "forbidden_text": ("DROPS",),
+    },
+    "z-2024-who-wins-ethereum": {
+        "type": "paper-conference",
+        "authors": [
+            ("Burak", "Öz"),
+            ("Danning", "Sui"),
+            ("Thomas", "Thiery"),
+            ("Florian", "Matthes"),
+        ],
+        "year": 2024,
+        "container-title": "6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316",
+        "publisher": DAGSTUHL_PUBLISHER,
+        "volume": "316",
+        "page": "22:1-22:25",
+        "DOI": "10.4230/lipics.aft.2024.22",
+        "forbidden_text": ("DROPS",),
+    },
+}
+
+
+def f18_record_errors(key: str, content: str) -> list[str]:
+    spec = F18_EXPECTED_RECORDS[key]
+    csl = extract_csl_json(content)
+    errors: list[str] = []
+    errors.extend(archive_venue_errors(key, csl))
+    if csl.get("type") != spec["type"]:
+        errors.append(f"{key}: expected type {spec['type']!r}, got {csl.get('type')!r}")
+    authors = [(a.get("given"), a.get("family")) for a in contributors(csl)]
+    if authors != spec["authors"]:
+        errors.append(f"{key}: expected authors {spec['authors']!r}, got {authors!r}")
+    issued = (csl.get("issued") or {}).get("date-parts", [[None]])[0][0]
+    if issued != spec["year"]:
+        errors.append(f"{key}: expected year {spec['year']!r}, got {issued!r}")
+    for field in (
+        "container-title",
+        "publisher",
+        "genre",
+        "volume",
+        "issue",
+        "page",
+        "DOI",
+        "archive",
+        "archive_location",
+    ):
+        if field in spec and csl.get(field) != spec[field]:
+            errors.append(
+                f"{key}: expected {field}={spec[field]!r}, got {csl.get(field)!r}"
+            )
+    for forbidden_key in spec.get("forbidden_csl_keys", ()):
+        if forbidden_key in csl:
+            errors.append(f"{key}: forbidden CSL key {forbidden_key!r} present")
+    for token in spec.get("forbidden_text", ()):
+        if token in content:
+            errors.append(f"{key}: forbidden text {token!r} present")
+    for token in spec.get("required_text", ()):
+        if token not in content:
+            errors.append(f"{key}: required text {token!r} missing")
+    return errors
+
+
+def test_f18_fourteen_reconciled_records():
+    assert len(F18_EXPECTED_RECORDS) == 14
+    records = _load_literature_records()
+    errors: list[str] = []
+    for key in F18_EXPECTED_RECORDS:
+        errors.extend(f18_record_errors(key, records[f"{key}.md"]))
+    assert errors == [], "\n".join(errors)
+
+
+def test_negative_rejects_f18_defects():
+    records = _load_literature_records()
+    burgos_bad = records["burgos-2014-computation-greeks-multilevel.md"].replace(
+        '"type": "thesis"', '"type": "report"'
+    )
+    assert f18_record_errors("burgos-2014-computation-greeks-multilevel", burgos_bad)
+    campbell_bad = records["campbell-1998-valuation-ratios.md"].replace(
+        "Winter 1998", "inspected verbatim OpenAlex abstract"
+    )
+    assert f18_record_errors("campbell-1998-valuation-ratios", campbell_bad)
+    hill_bad = records["hill-2022-reproducibility-simulations-high.md"].replace(
+        '"type": "paper-conference"', '"type": "report"'
+    )
+    assert f18_record_errors("hill-2022-reproducibility-simulations-high", hill_bad)
+    keller_bad = records["keller-2023-tailstorm-secure-fair.md"].replace(
+        "5th Conference on Advances in Financial Technologies (AFT 2023), LIPIcs, Volume 282",
+        "DROPS (Schloss Dagstuhl – Leibniz Center for Informatics)",
+    )
+    assert f18_record_errors("keller-2023-tailstorm-secure-fair", keller_bad)
+
+
+# ---- topical scope: non-core venues, venue-less records, and named exceptions
 
 CORE_VENUE_RE = re.compile(
     # computing
@@ -910,7 +1188,7 @@ CORE_VENUE_RE = re.compile(
     r"blockchain|crypto|bitcoin|ledger|distributed|sec[u]r|privacy|cloud|digital|"
     r"\bdata\b|electronic|machine|neural|intelligen|learning|parallel|simulat|"
     r"numeric|quantum (?:inform|science)|protocol|specification|cipher|haskell|"
-    r"improvement proposals|bitcoin core|\barray\b|LIPIcs|DROPS|"
+    r"improvement proposals|bitcoin core|\barray\b|LIPIcs|"
     r"\b(?:ACM|IEEE|AFT|USENIX|AAAI|NDSS|CEUR)\b|"
     # economics and finance
     r"financ|econom|bank|monet|market|invest|account|business|negocios|asset|"
@@ -925,146 +1203,339 @@ CORE_VENUE_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Reviewed one-line justification under the written scope rule of
+# Named energy-system records kept in M1 under D-04 Option A despite passing
+# neither test D nor test T of the retrospective scope rule.
+RETAINED_SCOPE_EXCEPTIONS = frozenset(
+    {
+        "charbonnier-2022-coordination-resources",
+        "e-2026-generation-meteorological-data",
+        "ghobadzadeh-2026-coalition-energy-grid",
+        "ibrahimov-2026-driven-household-load",
+        "olanrewaju-2024-engineering-solutions-data",
+    }
+)
+
+# Reviewed one-line entries under the written scope rule of
 # concept/PRIOR-ART-EVALUATION.md (section 1.1): D = direct domain,
-# T = methodological transfer to P08-P10.
+# T = methodological transfer to P08-P10, and retained_exception = kept in M1
+# under D-04 Option A despite passing neither test (allowed ONLY for
+# RETAINED_SCOPE_EXCEPTIONS). Covers every screened record without a venue or
+# outside CORE_VENUE_RE, plus all RETAINED_SCOPE_EXCEPTIONS.
 CROSS_DISCIPLINARY_VENUES: dict[str, str] = {
+    "ab-2025-analytic-estimation-parameters": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
     "abbiati-2020-global-sensitivity-analysis": "T: variance-based sensitivity analysis framework for simulation models (P08).",
+    "abdo-2022-evolutionary-random-graph": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "abraham-2016-solida-blockchain-protocol": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "abram-2020-democratising-blockchain-agency": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "adadurov-2026-open-sealed-auction": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "adams-2024-layer-layer-not": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "agarwal-2018-etfs-increase-commonality": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
+    "aggarwal-2015-limits-arbitrage-case": "D: arbitrage limits, futures-spot basis, and institutional trading channels (P07).",
+    "aggarwal-2019-structural-analysis-bitcoin": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "ahmadian-2026-minimal-superior-penalties": "T: strictly proper scoring rules and probabilistic forecast evaluation (P09).",
     "akkaya-2021-evaluation-cryptocurrency": "D: transaction fees, fee-market mechanisms, or blockspace (P04).",
     "albieri-2025-effective-dimensionality-qmc": "T: randomized QMC for option Greeks (P08).",
+    "allen-2022-evaluating-forecasts-high": "T: strictly proper scoring rules and probabilistic forecast evaluation (P09).",
+    "almeida-2024-risk-premia-bitcoin": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
+    "alpos-2025-bitcoin-ipc-scaling": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "alpos-2026-censorship-resistant-sealed": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "alqithami-2026-autonomous-agents-standards": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "alsahan-2020-local-bitcoin-network": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "alves-2013-structure-resilience-european": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "alzayat-2021-modeling-coordinated-p2p": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "anchuri-2026-priority-gas-auction": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "anguiano-2025-technical-analysis-meets": "D: digital-asset financial markets and Bitcoin return predictability (P07).",
     "anon-2024-bitcoin-pricing-analysis": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "appiah-2025-game-theoretic-analysis": "D: transaction fees, fee-market mechanisms, or blockspace (P04).",
+    "aronoff-2024-targeted-nakamoto-bitcoin": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "aronoff-2026-model-estimation-bitcoin": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "ashish-2026-impact-bitcoin-etf": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
     "atzori-2017-blockchain-technology-state": "D: blockchain governance and its structure (P02).",
     "aufiero-2026-cryptocurrencies-balance": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
+    "aumayr-2025-optimal-reward-allocation": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "avarikioti-2019-bitcoin-security-temporary": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "azzini-2020-monte-carlo-estimators": "T: variance-based global sensitivity analysis and Sobol or Shapley estimators (P08).",
+    "b-2026-role-measurement-practices": "T: empirical replicability, measurement practices, or citation validity (P10).",
     "b10c-2021-miningpool-observer-template-attribution": "D: mining pools, selfish mining, or network attacks (P02).",
-    "bahagia-2025-advancements-communication": "D: power systems and flexible demand that host mining load (P03).",
+    "bach-2026-learning-probabilistic-filters": "T: strictly proper scoring rules and probabilistic forecast evaluation (P09).",
+    "bagnulo-2025-pooling-liquidity-pools": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "bahack-2013-theoretical-bitcoin-attacks": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "bahagia-2025-advancements-communication": "D: blockchain and AI technologies for decentralized renewable energy systems (P03).",
+    "bahrani-2024-resonance-transaction-fees": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "bai-2025-determining-blockchain-timing": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "bailey-2024-attack-via-difficulty": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "baldacci-2021-optimal-incentives-limit": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
     "ballester-2018-sobol-tensor-trains": "T: Sobol index estimators and surrogates (P08).",
     "ballester-2022-computing-sobol-indices": "T: Sobol index estimators and surrogates (P08).",
+    "bansal-2026-pirannn-random-feature": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
+    "bar-2025-proof-work-external": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "barakbayeva-2026-achieving-efficiency": "D: transaction fees, fee-market mechanisms, or blockspace (P04).",
+    "bartuska-2023-double-loop-randomized": "T: quasi-Monte Carlo point sets, scrambling, or variance-reduction estimators (P08).",
+    "bartuska-2026-median-randomized-quasi": "T: quasi-Monte Carlo point sets, scrambling, or variance-reduction estimators (P08).",
+    "barzykin-2019-optimal-vwap-execution": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "barzykin-2026-optimal-execution-passive": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "bayer-2014-functional-limit-theorem": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "bayer-2024-quasi-monte-carlo": "T: quasi-Monte Carlo point sets, scrambling, or variance-reduction estimators (P08).",
+    "bechler-2014-optimal-execution-dynamic": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "bellani-2021-non-average-price": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
     "ben-2026-replication-framework-research": "T: replication and research-integrity practice that protects planned tests (P10).",
+    "benedetti-2022-pow-less-bitcoin": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "bentov-2016-bitcoin-beacon": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "bernardi-2020-bayesian-econometrics": "D: Bayesian econometric methods for macro-finance and financial markets (P07).",
+    "bertrand-2026-reproducible-requires": "T: pseudorandom number generation and reproducible randomness (P10).",
+    "bettels-2022-multinomial-backtesting-risk": "T: Value-at-Risk, Expected Shortfall, and tail-risk backtesting methods (P09).",
+    "bianchetti-2015-pricing-risk-management": "T: variance-based global sensitivity analysis and Sobol or Shapley estimators (P08).",
+    "bieganowski-2026-explainable-patterns": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "bilokon-2022-quasi-monte-carlo": "T: quasi-Monte Carlo point sets, scrambling, or variance-reduction estimators (P08).",
+    "bissias-2017-bobtail-proof-work": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "bissias-2019-bonded-mining-difficulty": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "bissias-2020-pricing-security-proof": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "blair-2016-modeling-approaches-optimal": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "blake-2026-merged-bitcoin-proof": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "blondeel-2021-improving-rate-convergence": "T: rate improvement for quasi-Monte Carlo expectations (P08).",
     "bolonhez-2022-core-quota-allocation": "D: proof-of-work consensus design or security (P01).",
+    "bonneel-2026-perfectly-equidistributed": "T: quasi-Monte Carlo point sets, scrambling, or variance-reduction estimators (P08).",
+    "borras-2026-revaluation-bitcoin-miners": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
+    "bouchaud-2010-endogenous-dynamics-markets": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "boyarchenko-2019-static-semi-static": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
+    "boyarchenko-2023-alternative-models-double": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
     "br-2009-reliability-sufficiency-proper": "T: proper-score decomposition and forecast verification method (P09).",
     "brier-1950-verification-forecasts-terms": "T: proper-score decomposition and forecast verification method (P09).",
+    "brigham-2026-splitting-stability-modified": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "brugger-2014-parallel-random-number": "T: pseudorandom number generation and its statistical quality (P10).",
+    "buchholz-2022-low-variance-estimation": "T: quasi-Monte Carlo point sets, scrambling, or variance-reduction estimators (P08).",
+    "bundi-2026-optimal-block-time": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
+    "burgos-2014-computation-greeks-multilevel": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
     "cai-2026-comparison-efficient-path": "T: path generation and variance reduction with Sobol points (P08).",
+    "cai-2026-estimation-inference-joint": "T: Value-at-Risk, Expected Shortfall, and tail-risk backtesting methods (P09).",
+    "calimani-2020-simulating-fire-sales": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "camargo-2023-managing-write-access": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "capponi-2021-market-making-stochastic": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "capponi-2022-evolution-blockchain-lit": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "capponi-2023-decentralized-finance-risks": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "capponi-2026-auctioning-time-mitigate": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "capponi-2026-viability-blockchain-markets": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "carollo-2011-trading-activity-price": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "cha-2026-nest-stale-robust": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
+    "chaliasos-2025-unaligned-incentives": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "chang-2020-share-withholding-attack": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "chaouch-2026-conditional-extreme-market": "T: Value-at-Risk, Expected Shortfall, and tail-risk backtesting methods (P09).",
+    "chapp-2017-study-impact-non": "T: floating-point arithmetic accuracy and numerical reproducibility (P10).",
+    "charbonnier-2022-coordination-resources": "retained_exception: kept in M1 P03 under D-04 Option A; grid-edge distributed energy coordination taxonomy without a mining, blockchain, market, or datacenter link.",
     "charteris-2014-does-law-one": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
+    "chaudhary-2026-detection-synchronized-data": "D: computing and power infrastructure of AI datacenters or HPC systems (P03).",
     "chawla-2025-comparative-backtesting-value": "T: Value-at-Risk and Expected Shortfall backtest comparison (P09).",
     "chen-2018-efficient-method-variance": "T: Sobol index estimators and surrogates (P08).",
+    "chen-2018-pricing-cryptocurrency-options": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
     "chen-2022-volatility-movement-bitcoin": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
+    "chen-2026-diagnostic-analytics-framework": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
+    "chen-2026-diffusion-quasi-monte": "T: quasi-Monte Carlo point sets, scrambling, or variance-reduction estimators (P08).",
     "chen-2026-electricity-demand-grid": "D: computing and power infrastructure of datacenters (P03).",
+    "cheng-2018-new-hybrid-consensus": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "cimini-2016-entangling-credit-funding": "D: market microstructure, liquidity, price impact, or contagion (P06).",
     "cocco-2016-modeling-simulation-economics": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
+    "cont-2003-financial-modeling-jump": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
+    "courtois-2013-unreasonable-fundamental": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
+    "courtois-2014-subversive-miner-strategies": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "damblin-2021-adaptive-use-replicated": "T: Sobol index estimators and surrogates (P08).",
     "datcu-2020-chaos-cryptographic-pseudo": "T: pseudorandom number generation and its statistical quality (P10).",
     "deng-2020-option-pricing-two": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
-    "e-2026-generation-meteorological-data": "D: power systems and flexible demand that host mining load (P03).",
+    "detlefsen-2005-hedging-exotic-options": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
+    "dilley-2016-strong-federations-blockchain": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "dubrovsky-2019-optical-proof-work": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "dwivedi-2024-novel-classification-attacks": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "e-2026-generation-meteorological-data": "retained_exception: kept in M1 P03 under D-04 Option A; solar PV generation forecasting without a mining, blockchain, market, or datacenter link.",
     "ehre-2020-global-sensitivity-analysis": "T: Sobol index estimators and surrogates (P08).",
     "emmanuel-2025-analyzing-bitcoin-inflation": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
     "entezari-2024-quantifying-impact-risk": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
+    "eyal-2015-bitcoin-scalable-blockchain": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "farzulla-2026-asri-aggregated-systemic": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "fel-2021-look-variance-efficient": "T: variance-based global sensitivity analysis and Sobol or Shapley estimators (P08).",
+    "ferdous-2020-blockchain-consensus-survey": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "filippi-2020-blockchain-confidence-machine": "D: blockchain governance and its structure (P02).",
+    "fissler-2015-expected-shortfall-jointly": "T: Value-at-Risk, Expected Shortfall, and tail-risk backtesting methods (P09).",
     "friederichs-2012-forecast-verification": "T: verification of probabilistic and ensemble forecasts (P09).",
-    "ghobadzadeh-2026-coalition-energy-grid": "D: power systems and flexible demand that host mining load (P03).",
+    "gafni-2022-discrete-bayesian-transaction": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "ghobadzadeh-2026-coalition-energy-grid": "retained_exception: kept in M1 P03 under D-04 Option A; residential smart-home energy coalition management without a mining, blockchain, market, or datacenter link.",
+    "giebel-2026-quantitative-risk-assessment": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "ginzburg-2024-leveraging-bitcoin-mining": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
     "giungato-2017-current-trends-bitcoins": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "goessling-2018-probabilistic-verification": "T: verification of probabilistic and ensemble forecasts (P09).",
+    "gogol-2025-when-priority-fails": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "gonzalez-2021-factors-determining-maximum": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
     "greenberg-2009-how-citation-distortions": "T: publication and citation bias in evidence selection (P10).",
+    "grunspan-2018-profitability-selfish-mining": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "grunspan-2018-profitability-stubborn": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "grunspan-2018-profitability-trailing": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
     "gualdi-2016-statistically-validated-risk": "D: market microstructure, liquidity, price impact, or contagion (P06).",
+    "guo-2022-bitcoin-latency-security": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "guru-2023-survey-consensus-protocols": "D: mining pools, selfish mining, or network attacks (P02).",
     "hamadou-2026-digital-evidence-acquisition": "D: mining pools, selfish mining, or network attacks (P02).",
     "hamill-2001-interpretation-rank-histograms": "T: verification of probabilistic and ensemble forecasts (P09).",
+    "hansen-2012-choice-sample-split": "T: forecast evaluation, sample-split choice, or predictive accuracy assessment (P09).",
     "hasan-2024-unified-analytical-modeling": "D: market microstructure, liquidity, price impact, or contagion (P06).",
+    "helou-2023-physical-economic-viability": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
     "hemri-2020-how-create-operational": "T: verification of probabilistic and ensemble forecasts (P09).",
     "herrero-2017-quantum-random-number": "T: pseudorandom number generation and its statistical quality (P10).",
+    "higham-2002-accuracy-stability-numerical": "T: floating-point arithmetic accuracy and numerical reproducibility (P10).",
+    "hirsch-2026-probabilistic-forecasting-day": "T: forecast evaluation, sample-split choice, or predictive accuracy assessment (P09).",
+    "houy-2014-economics-bitcoin-transaction": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "hu-2023-novel-bribery-mining": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
     "huang-2022-predictive-performance-ensemble": "T: verification of probabilistic and ensemble forecasts (P09).",
     "huang-2022-valuation-european-style": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
     "iba-2023-bitcoin-carbon-footprint": "D: energy and carbon footprint of proof-of-work mining (P01).",
+    "ibrahimov-2026-driven-household-load": "retained_exception: kept in M1 P03 under D-04 Option A; household electricity load forecasting survey without a mining, blockchain, market, or datacenter link.",
     "ioannidis-2005-why-most-published": "T: replication and research-integrity practice that protects planned tests (P10).",
     "jab-2023-energy-cost-efficiency": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
+    "jordan-2016-scoringrules-scoring-rules": "T: strictly proper scoring rules and probabilistic forecast evaluation (P09).",
     "jumbe-2022-credit-risk-assessment": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
     "jun-2020-vectorization-random-number": "T: pseudorandom number generation and its statistical quality (P10).",
     "jung-2024-proof-work-random": "D: proof-of-work consensus design or security (P01).",
+    "kaiser-2018-looming-threat-china": "D: concentration, energy footprint, and economics of Bitcoin mining (P03).",
+    "kamronnaher-2024-estimating-value-risk": "T: Value-at-Risk, Expected Shortfall, and tail-risk backtesting methods (P09).",
     "kelechi-2020-artificial-intelligence-tool": "D: computing and power infrastructure of datacenters (P03).",
     "klonsky-2024-campbell-law-explains": "T: replication and research-integrity practice that protects planned tests (P10).",
+    "kokoris-2016-enhancing-bitcoin-security": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "konakli-2016-global-sensitivity-analysis": "T: Sobol index estimators and surrogates (P08).",
     "kong-2026-spot-bitcoin-etf": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
-    "kontani-2024-integrating-variable-energy": "D: power systems and flexible demand that host mining load (P03).",
+    "kontani-2024-integrating-variable-energy": "D: renewable power purchase agreements and flexible supply for data centers (P03).",
     "korbmacher-2023-replication-crisis-has": "T: replication and research-integrity practice that protects planned tests (P10).",
     "kri-2015-what-are-main": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "kucherenko-2017-different-numerical-main": "T: Sobol index estimators and surrogates (P08).",
     "kucherenko-2017-sobol-indices-problems": "T: Sobol index estimators and surrogates (P08).",
     "kucherenko-2018-quantile-global-measures": "T: Sobol index estimators and surrogates (P08).",
     "kuznetsov-2025-machine-learning-analytics": "D: market microstructure, liquidity, price impact, or contagion (P06).",
+    "lang-2026-sensitivity-machine-learned": "T: strictly proper scoring rules and probabilistic forecast evaluation (P09).",
     "lange-2019-estimating-contingent-credit": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
     "law-2015-simulation-modeling-analysis": "T: discrete-event simulation methodology (P10).",
     "lee-2020-dynamics-aggressive-order": "D: market microstructure, liquidity, price impact, or contagion (P06).",
     "lee-2025-hybrid-hydropower-mining": "D: power systems and flexible demand that host mining load (P03).",
+    "lee-2026-bitcoin-after-block": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "lee-2026-liquidity-volatility-etf": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
+    "lehar-2020-miner-collusion-bitcoin": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
     "lewenberg-2015-bitcoin-mining-pools-cooperative": "D: mining pools, selfish mining, or network attacks (P02).",
+    "lewis-2023-permissionless-consensus": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "li-2018-blockchain-queueing-theory": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
     "li-2021-new-theoretical-framework": "D: mining pools, selfish mining, or network attacks (P02).",
+    "li-2024-prediction-enhanced-monte": "T: unbiased Monte Carlo simulation variance reduction via control variates (P10).",
     "li-2025-bribery-stubborn-mining": "D: mining pools, selfish mining, or network attacks (P02).",
     "lin-2023-proof-work-proof": "D: proof-of-work consensus design or security (P01).",
     "liu-2019-option-pricing-jump": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
+    "liu-2019-survey-applications-game": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
     "liu-2021-research-advances-powered": "D: computing and power infrastructure of datacenters (P03).",
     "liu-2023-there-more-bitcoin": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "lockhart-2025-betting-everything": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
     "lvarez-2022-improving-statistical-pseudo": "T: pseudorandom number generation and its statistical quality (P10).",
+    "macpherson-2023-adversarial-blockchain": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
     "majumder-2025-econometric-analysis-large": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
+    "majumder-2026-hashprice-moderates-demand": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
+    "mancino-2026-sok-evolution-maximal": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
     "mardiansyah-2022-simblock-simulator-level": "D: proof-of-work consensus design or security (P01).",
     "mason-2008-understanding-forecast": "T: proper-score decomposition and forecast verification method (P09).",
+    "mazorra-2026-timing-games-probabilistic": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "mohan-2024-blockchains-mev-knapsack": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "morgan-2021-spacefillr-space-filling": "T: quasi-Monte Carlo point sets, scrambling, or variance-reduction estimators (P08).",
+    "moroz-2020-double-spend-counterattacks": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
     "mostafa-2020-bitcoin-blockchain-peer": "D: mining pools, selfish mining, or network attacks (P02).",
+    "motepalli-2023-sok-decentralized-rollups": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
     "n-2025-predictors-citation-rates": "T: publication and citation bias in evidence selection (P10).",
+    "oecd-2024-global-debt-report": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
+    "okonkwo-2026-beyond-value-risk": "T: Value-at-Risk, Expected Shortfall, and tail-risk backtesting methods (P09).",
     "okorie-2024-electricity-cryptocurrency": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
-    "olanrewaju-2024-engineering-solutions-data": "D: power systems and flexible demand that host mining load (P03).",
+    "olanrewaju-2024-engineering-solutions-data": "retained_exception: kept in M1 P03 under D-04 Option A; clean-energy data analytics review without a mining, blockchain, market, or datacenter link.",
     "page-2021-prisma-2020-statement": "T: systematic-review reporting standard used for this corpus (P10).",
+    "pagnotta-2018-equilibrium-valuation-bitcoin": "D: equilibrium valuation and economics of Bitcoin and proof-of-work mining (P03).",
+    "pahari-2026-there-will-spam": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "pan-2017-etf-arbitrage-liquidity": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
+    "papadopoulos-2018-truth-web-mining": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
+    "parvin-2025-blockchain-technology": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "paschoalin-2026-multi-memory-approach": "T: pseudorandom number generation and its statistical quality (P10).",
     "pasupuleti-2026-physics-informed-learning": "D: market microstructure, liquidity, price impact, or contagion (P06).",
+    "piet-2022-extracting-godl-sic": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
     "pinto-2025-high-frequency-dynamics": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
+    "pircher-2025-repowering-hydro-improving": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
     "polcumpally-2024-blockchain-governance": "D: blockchain governance and its structure (P02).",
     "pontiggia-2026-pathwise-roughness-bitcoin": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
     "pop-2018-blockchain-decentralized-demand": "D: power systems and flexible demand that host mining load (P03).",
     "razavi-2016-new-framework-comprehensive": "T: global sensitivity analysis method tested on environmental models (P08).",
+    "reddy-2026-xwind-cross-site": "D: computing and power infrastructure of AI datacenters or HPC systems (P03).",
     "reijers-2018-now-code-runs": "D: blockchain governance and its structure (P02).",
     "rico-2023-models-used-characterise": "D: transaction fees, fee-market mechanisms, or blockspace (P04).",
     "rodarmor-2024-ordinals-runes-protocol-spec": "D: transaction fees, fee-market mechanisms, or blockspace (P04).",
+    "romiti-2019-deep-dive-bitcoin": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "rosenfeld-2011-analysis-bitcoin-pooled": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "rosenfeld-2014-analysis-hashrate-double": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "rosolem-2012-fully-multiple-criteria": "T: global sensitivity analysis method tested on environmental models (P08).",
+    "roughgarden-2020-transaction-fee-mechanism": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "rozental-2026-essays-exchange-traded": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
+    "rudd-2022-100-important-questions": "D: economics, energy use, or demand response of cryptocurrency mining (P03).",
     "rudd-2023-bitcoin-its-energy": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "rukhiran-2024-sustainable-optimizing-proof": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "s-2025-fast-pick-freeze": "T: Sobol index estimators and surrogates (P08).",
+    "sahoo-2026-crypto-derivatives-markets": "D: price, volatility, jump-diffusion, or derivatives modeling of financial and crypto markets (P05).",
+    "sakurai-2025-fiberpool-leveraging-multiple": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
     "sarkodie-2023-assessment-bitcoin-carbon": "D: energy and carbon footprint of proof-of-work mining (P01).",
     "sayeed-2019-assessing-blockchain-consensus": "D: mining pools, selfish mining, or network attacks (P02).",
     "scheuerer-2015-variogram-proper-scoring": "T: verification of probabilistic and ensemble forecasts (P09).",
     "scoleri-2021-application-quasi-monte": "T: randomized QMC for option Greeks (P08).",
+    "sevim-2026-signals-spoils-speculative": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "shao-2026-pricing-settlement-priority": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
+    "sharma-2019-high-performance-computing": "D: computing and power infrastructure of AI datacenters or HPC systems (P03).",
     "sharma-2026-decoding-market-voices": "D: market microstructure, liquidity, price impact, or contagion (P06).",
     "siddiqui-2020-bitcoinf-achieving-fairness": "D: transaction fees, fee-market mechanisms, or blockspace (P04).",
+    "solat-2016-zeroblock-timestamp-free": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "sompolinsky-2016-bitcoin-security-model": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
     "spurr-2020-challenging-practical-features": "D: blockchain governance and its structure (P02).",
     "stepanova-2024-current-analysis-mining": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "strehle-2021-exclusive-mining-blockchain": "D: proof-of-work consensus design or security (P01).",
     "su-2020-dynamic-sentiment-spillovers": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
     "sun-2022-spatial-analysis-global": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "sun-2026-towards-robust-blockchain": "D: proof-of-work consensus design or security (P01).",
+    "surineni-2017-performance-accuracy-trade": "T: floating-point arithmetic accuracy and numerical reproducibility (P10).",
     "sz-2017-when-null-hypothesis": "T: replication and research-integrity practice that protects planned tests (P10).",
+    "sza-2019-strongchain-transparent-proof": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
     "t-2011-anomalous-price-impact": "D: market microstructure, liquidity, price impact, or contagion (P06).",
     "tang-2026-structural-impact-bitcoin": "D: market microstructure, liquidity, price impact, or contagion (P06).",
     "tao-2026-beyond-energy-semiconductor": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
+    "tas-2022-babylon-reusing-bitcoin": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "teerachannarong-2019-does-introduction": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
     "tripathi-2022-empirical-analysis-potential": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
     "valastro-2024-did-superbowl-curse": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
+    "veiga-2021-kernel-anova-decomposition": "T: variance-based global sensitivity analysis and Sobol or Shapley estimators (P08).",
     "velick-2023-renewable-energy-transition": "D: economics, energy use, or emissions of cryptocurrency mining (P03).",
     "venkatesan-2024-blockchain-security-hybrid": "D: proof-of-work consensus design or security (P01).",
+    "vogginger-2024-neuromorphic-hardware-data": "D: computing and power infrastructure of AI datacenters or HPC systems (P03).",
     "vranken-2017-sustainability-bitcoin": "D: energy and carbon footprint of proof-of-work mining (P01).",
     "vrugt-2024-distribution-model-evaluation": "T: elicitability and proper scoring rules applied to hydrographs (P09).",
+    "vyzovitis-2020-gossipsub-attack-resilient": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "wang-2007-three-essays-corporate": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
+    "webster-2023-handbook-price-impact": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
     "wessel-2025-improving-probabilistic-wind": "T: verification of probabilistic and ensemble forecasts (P09).",
     "westland-2021-trade-informativeness": "D: market microstructure, liquidity, price impact, or contagion (P06).",
+    "wijewardhana-2024-examining-attacks-proof": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
+    "williams-2026-power-flexible-data": "D: computing and power infrastructure of AI datacenters or HPC systems (P03).",
+    "wong-2026-pricing-corporate-debt": "D: ETFs, corporate debt, credit risk, or institutional financial channels (P07).",
     "wright-2026-pool-operator-concentration": "D: mining pools, selfish mining, or network attacks (P02).",
+    "xin-2026-limit-order-book": "D: market microstructure, price impact, fire-sale liquidation, or systemic risk (P06).",
+    "xu-2026-ghostcite-large-scale": "T: empirical replicability, measurement practices, or citation validity (P10).",
     "yang-2026-valuation-engines-market": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
+    "yao-2018-incentive-analysis-some": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
     "yarandi-2026-uncertainty-aware-transactive": "D: power systems and flexible demand that host mining load (P03).",
     "yeboah-2026-cryptocurrency-integration": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
     "yemi-2026-assessing-itcoin-viability": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
     "yi-2023-market-efficiency-cryptocurrency": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
+    "yiu-2021-overview-forks-coordination": "D: mining pools, selfish or bribery mining, or blockchain network attacks (P02).",
     "yli-2016-where-current-research": "D: blockchain governance and its structure (P02).",
+    "yu-2018-design-implementation-evaluation": "D: blockchain-enabled multi-energy transaction infrastructure (P03).",
     "yue-2023-event-analysis-bitcoin": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
+    "zeng-2019-seele-new-anti": "D: proof-of-work consensus, difficulty adjustment, or mining security (P01).",
+    "zhang-2022-sok-blockchain-decentralization": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
     "zhang-2023-examining-green-finance": "D: institutional channels, treasuries, funds, credit, or their regulation (P07).",
     "zhang-2023-option-pricing-fractional": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
     "zhang-2023-survey-deep-learning": "D: proof-of-work consensus design or security (P01).",
+    "zhang-2023-understand-waiting-time": "D: blockchain transaction fees, mempool queues, rollups, or MEV auctions (P04).",
     "zhang-2024-forward-starting-option": "D: price, volatility, and jump-diffusion models of traded assets (P05).",
+    "zhang-2026-carbon-aware-compute": "D: computing and power infrastructure of AI datacenters or HPC systems (P03).",
     "zouari-2026-landauer-economic-temperature": "D: transaction fees, fee-market mechanisms, or blockspace (P04).",
 }
 
@@ -1076,9 +1547,8 @@ def _screened_venues() -> dict[str, str]:
             continue
         if 'last_verified: "2026-12-27"' in content:
             continue
-        venue = extract_csl_json(content).get("container-title")
-        if venue:
-            venues[name.removesuffix(".md")] = venue
+        venue = (extract_csl_json(content).get("container-title") or "").strip()
+        venues[name.removesuffix(".md")] = venue
     return venues
 
 
@@ -1090,22 +1560,79 @@ def unjustified_venues(venues: dict[str, str], justified: dict[str, str]) -> lis
     )
 
 
+def scope_justification_errors(
+    venues: dict[str, str],
+    justified: dict[str, str],
+    retained_exceptions: frozenset[str] = RETAINED_SCOPE_EXCEPTIONS,
+) -> list[str]:
+    errors: list[str] = []
+    for key in unjustified_venues(venues, justified):
+        errors.append(f"{key}: missing scope justification (venue={venues[key]!r})")
+    for key in sorted(retained_exceptions):
+        if key not in venues:
+            errors.append(f"{key}: retained exception missing from screened corpus")
+            continue
+        reason = justified.get(key)
+        if reason is None:
+            errors.append(f"{key}: retained exception missing from justification map")
+        elif not re.fullmatch(r"retained_exception: .{20,}\.", reason):
+            errors.append(
+                f"{key}: retained exception must carry 'retained_exception:' mark, not {reason!r}"
+            )
+    for key, reason in sorted(justified.items()):
+        if key not in venues:
+            errors.append(f"{key}: stale entry not in screened corpus")
+            continue
+        if key in retained_exceptions:
+            continue
+        if reason.startswith("retained_exception:"):
+            errors.append(
+                f"{key}: 'retained_exception:' mark is allowed only for RETAINED_SCOPE_EXCEPTIONS"
+            )
+        elif CORE_VENUE_RE.search(venues[key]):
+            errors.append(f"{key}: stale justification for core venue {venues[key]!r}")
+        elif not re.fullmatch(r"[DT]: .{20,}\.", reason):
+            errors.append(f"{key}: invalid justification format {reason!r}")
+    return errors
+
+
 def test_venues_outside_core_disciplines_are_justified():
     venues = _screened_venues()
-    assert unjustified_venues(venues, CROSS_DISCIPLINARY_VENUES) == []
-    stale = sorted(
-        key
-        for key in CROSS_DISCIPLINARY_VENUES
-        if key not in venues or CORE_VENUE_RE.search(venues[key])
-    )
-    assert stale == [], f"Remove stale justifications: {stale}"
-    for key, reason in CROSS_DISCIPLINARY_VENUES.items():
-        assert re.fullmatch(r"[DT]: .{20,}\.", reason), key
+    assert len(venues) == 1112
+    assert sum(1 for venue in venues.values() if not venue) == 176
+    errors = scope_justification_errors(venues, CROSS_DISCIPLINARY_VENUES)
+    assert errors == [], "\n".join(errors)
 
 
 def test_negative_rejects_unjustified_off_domain_venue():
-    venues = {"new-record": "Journal of Marine Mammal Science"}
-    assert unjustified_venues(venues, CROSS_DISCIPLINARY_VENUES) == ["new-record"]
+    venues = {
+        "new-record": "Journal of Marine Mammal Science",
+        "new-venueless": "",
+    }
+    assert unjustified_venues(venues, CROSS_DISCIPLINARY_VENUES) == [
+        "new-record",
+        "new-venueless",
+    ]
+
+
+def test_negative_rejects_misjustified_or_unauthorized_scope_exceptions():
+    venues = _screened_venues()
+    for key in sorted(RETAINED_SCOPE_EXCEPTIONS):
+        claimed_pass = {
+            **CROSS_DISCIPLINARY_VENUES,
+            key: "D: power systems and flexible demand that host mining load (P03).",
+        }
+        assert scope_justification_errors(venues, claimed_pass), key
+        omitted = {k: v for k, v in CROSS_DISCIPLINARY_VENUES.items() if k != key}
+        assert scope_justification_errors(venues, omitted), key
+
+    unauthorized = {
+        **CROSS_DISCIPLINARY_VENUES,
+        "abbiati-2020-global-sensitivity-analysis": (
+            "retained_exception: unauthorized exception mark on a non-listed work."
+        ),
+    }
+    assert scope_justification_errors(venues, unauthorized)
 
 
 # ---- reviewed author lists: record key and digest of its names

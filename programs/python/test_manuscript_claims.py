@@ -1087,9 +1087,9 @@ def test_blanket_plan_hash_statement_is_rejected(old):
     assert not plan_hash_statement_is_qualified(old + disclosure, disclosure)
 
 
-# Retracted words on active pages. Left out: review records, change logs, the issue
-# record, frozen acceptance pages, bibliography records (other authors' titles),
-# scratch data, and every file that a HASHES*.txt log seals.
+# Retracted words on active pages, including the complete manuscript and
+# literature/. Left out: review records, change logs, the issue record, frozen
+# acceptance pages, scratch data, and every file that a HASHES*.txt log seals.
 RETRACTED = re.compile(
     r"pre[-‑ ]?(?:register|registration)|out[-‑ ]of[-‑ ]sample", re.IGNORECASE
 )
@@ -1099,19 +1099,60 @@ SKIPPED_DIRS = {
     ".ruff_cache",
     ".venv",
     "__pycache__",
-    "literature",
     "node_modules",
     "reviews",
     "scratch",
     "target",
 }
 SKIPPED_FILES = {"CHANGELOG.md", "KNOWN-ISSUES.md"}
-# Phrases in a statistical sense, not about the period after February 2026.
+# Tightly scoped phrases in a statistical sense, verbatim external paper titles,
+# or untouched post-M3 / international holdout references.
 ALLOWED_PHRASES = {
     "concept/CONCEPT.md": ("prospective out-of-sample claims",),
     "concept/PRIOR-ART-EVALUATION.md": ("independent out-of-sample realizations",),
     "docs/MILESTONES.md": ("fresh out-of-sample discipline",),
+    "literature/README.md": (
+        "The anatomy of out-of-sample forecasting accuracy",
+        "Out-of-sample comparison of copula specifications in multivariate density forecasts",
+        "Choice of Sample Split in Out-of-Sample Forecast Evaluation",
+        "Equivalence Between Out-of-Sample Forecast Comparisons and Wald Statistics",
+        "Campbell’s Law Explains the Replication Crisis: Pre-Registration Badges Are History Repeating",
+    ),
+    "literature/borup-2022-anatomy-out-sample.md": (
+        "The anatomy of out-of-sample forecasting accuracy",
+    ),
+    "literature/diebold-1995-comparing-predictive-accuracy.md": (
+        "asymptotic test for comparing out-of-sample predictive accuracy",
+    ),
+    "literature/diks-2010-out-sample-comparison.md": (
+        "Out-of-sample comparison of copula specifications in multivariate density forecasts",
+    ),
+    "literature/giacomini-2006-tests-conditional-predictive.md": (
+        "point-in-time out-of-sample forecast comparison under finite estimation windows",
+    ),
+    "literature/hansen-2012-choice-sample-split.md": (
+        "Choice of Sample Split in Out-of-Sample Forecast Evaluation",
+    ),
+    "literature/hansen-2015-equivalence-out-sample.md": (
+        "Equivalence Between Out-of-Sample Forecast Comparisons and Wald Statistics",
+    ),
+    "literature/klonsky-2024-campbell-law-explains.md": (
+        "Campbell’s Law Explains the Replication Crisis: Pre-Registration Badges Are History Repeating",
+        r"Campbell\u2019s Law Explains the Replication Crisis: Pre-Registration Badges Are History Repeating",
+    ),
     "paper/figures/README.md": ("out-of-sample test metrics",),
+    "paper/paper.qmd": (
+        "lowered out-of-sample accuracy on 12 untouched countries",
+        "only out-of-sample prices can confirm this",
+        "post-1989 AUC across all five out-of-sample panels",
+        "while its out-of-sample error blows up",
+        "**Test out of sample, including delisted assets.**",
+        "**Out of sample.** Tested on data that played no part in building the model.",
+        "`(c)` **Out-of-sample test** reports the quantitative comparison planned before the run",
+        "not blind out-of-sample evidence",
+        "strictly on sequential out-of-sample predictive surprise",
+        "To test out-of-sample generalization without retuning any post-February parameter",
+    ),
     "research/checks/round-13-second-program/README.md": ("lowers out-of-sample AUC",),
     "research/round-18-horizons/README.md": (
         "historical out-of-sample backtest",
@@ -1144,7 +1185,7 @@ def active_pages():
             path = Path(directory) / file
             name = path.relative_to(ROOT).as_posix()
             if (
-                path.suffix in (".md", ".html")
+                path.suffix in (".md", ".html", ".qmd")
                 and file not in SKIPPED_FILES
                 and not (name.startswith("docs/showcase/") and path.suffix == ".html")
                 and path.resolve() not in sealed
@@ -1165,6 +1206,10 @@ def test_retracted_words_are_absent_from_active_pages():
         "VISION.html",
         "docs/MILESTONES.md",
         "docs/PROJECT-STATUS.md",
+        "literature/README.md",
+        "literature/mnih-2015-human-level-control-dqn.md",
+        "literature/gneiting-2007-strictly-proper-scoring.md",
+        "paper/paper.qmd",
         "research/round-14-simrepair/README.md",
         "research/round-19-selforg/README.md",
     } <= set(names)
@@ -1184,6 +1229,51 @@ def test_retracted_words_are_absent_from_active_pages():
         ("docs/MILESTONES.md", "All pre-registered exogenous-signal network studies"),
         ("docs/PROJECT-STATUS.md", "Table 3 out-of-sample backtest scorecard engine"),
         ("docs/PROJECT-STATUS.md", "`34` out-of-sample filings across `9` tickers"),
+        (
+            "paper/paper.qmd",
+            "| `P09` Scoring rules & tail backtesting | 117 | Out-of-sample backtest |",
+        ),
+        ("paper/paper.qmd", "failing cross-coin and out-of-sample primary gates"),
+        (
+            "literature/gneiting-2007-strictly-proper-scoring.md",
+            "supporting **M3 Out-of-Sample Backtest Harness & Early-Warning Scorecard**",
+        ),
+        (
+            "literature/mnih-2015-human-level-control-dqn.md",
+            "replay buffers mix incompatible macro regimes and fail pre-registered out-of-sample timing tests",
+        ),
+        (
+            "literature/moody-2001-direct-reinforcement.md",
+            "hysteresis smoothing cannot create out-of-sample directional timing significance",
+        ),
+        (
+            "literature/ha-2017-hypernetworks.md",
+            "context-conditioned weights overfit historical crisis signatures and fail out-of-sample validation",
+        ),
+        (
+            "literature/jacobs-1991-adaptive-mixtures-local-experts.md",
+            "gating networks overfit historical regime labels and collapse out of sample",
+        ),
+        (
+            "literature/ba-2016-using-fast-weights.md",
+            "without improving out-of-sample drawdown or timing",
+        ),
+        (
+            "literature/fritzke-1994-growing-neural-gas.md",
+            "causing prototype proliferation without out-of-sample timing gains",
+        ),
+        (
+            "literature/liu-2025-kan-kolmogorov-arnold-networks.md",
+            "yield zero out-of-sample gain over fixed-activation twins",
+        ),
+        (
+            "literature/nie-2023-time-series-64-words-patchtst.md",
+            "patched encoders fail to beat penalized linear projections out of sample.",
+        ),
+        (
+            "literature/giebel-2026-quantitative-risk-assessment.md",
+            "require out-of-sample scoring against the coupled v2.0.0 Rust engine in Milestone M3.",
+        ),
         ("research/round-14-simrepair/README.md", "Pre-registered Round 14 study plan"),
         ("research/round-17-policy/README.md", "Neither pre-registered primary beat"),
         ("research/round-18-horizons/README.md", "six pre-registered primary tests"),

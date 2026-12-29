@@ -2,11 +2,11 @@
 title: "A Growing Neural Gas Network Learns Topologies"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -68,4 +68,4 @@ Verified on `2026-12-27` via `OpenAlex` (OpenAlex `W2138754805`). Inspected verb
 
 Assigned evaluation status **Tier S** (composite score `88/100`: methodological rigor `23/25`, coupled-model relevance `21/25`, citation authority `24/25`, openness and reproducibility `20/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting Round 19 Self-Organizing Allocation Suite (`GROWING_NEURAL_GAS_POLICY`) and Round 20 Neurogenesis across **M3, M5**.
 
-Introduces incremental competitive Hebbian topology learning that inserts new prototype units near maximum accumulated local error and prunes stale topological edges via an explicit edge-aging schedule. Specific anchor note: Directly governs the `GROWING_NEURAL_GAS_POLICY` architecture tested against its frozen-graph static twin in Round 19 (`study-116-atlas.pdf`) and informs constructive node-birth and synapse-pruning mechanics in Round 20. Source-specific methodological boundary: Online error-driven node insertion assumes a stationary underlying data manifold; on low-SNR financial feature spaces, accumulated error concentrates on transient tail outliers, causing prototype proliferation without out-of-sample timing gains (`p_Holm >= 0.701`).
+Introduces incremental competitive Hebbian topology learning that inserts new prototype units near maximum accumulated local error and prunes stale topological edges via an explicit edge-aging schedule. Specific anchor note: Directly governs the `GROWING_NEURAL_GAS_POLICY` architecture tested against its frozen-graph static twin in Round 19 (`study-116-atlas.pdf`) and informs constructive node-birth and synapse-pruning mechanics in Round 20. Source-specific methodological boundary: Online error-driven node insertion assumes a stationary underlying data manifold; on low-SNR financial feature spaces, accumulated error concentrates on transient tail outliers, causing prototype proliferation without timing gains on the known historical period (`p_Holm >= 0.701`).

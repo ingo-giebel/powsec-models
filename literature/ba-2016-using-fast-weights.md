@@ -2,11 +2,11 @@
 title: "Using Fast Weights to Attend to the Recent Past"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -85,4 +85,4 @@ Verified on `2026-12-27` via `OpenAlex and arXiv` (DOI `10.48550/arxiv.1610.0625
 
 Assigned evaluation status **Tier S** (composite score `90/100`: methodological rigor `23/25`, coupled-model relevance `21/25`, citation authority `22/25`, openness and reproducibility `24/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting Rounds 15 & 19 Fast-Weight Associative Memory Networks (`#fig-atlas-90`, `#fig-atlas-117`) across **M3, M5**.
 
-Augments slow gradient-trained neural weights with rapidly decaying outer-product fast-weight matrices that store recent hidden-state associations without separate slot addressing. Specific anchor note: Directly governs the fast-weight associative trace architectures evaluated on century-scale equity crash detection in Round 15 (`study-90-atlas.pdf`) and dynamic multi-asset allocation in Round 19 (`study-117-atlas.pdf`). Source-specific methodological boundary: Fast outer-product memory excels on synthetic associative recall tasks with clean token identities, whereas on noisy daily return streams short-term Hebbian traces amplify recent volatility bursts without improving out-of-sample drawdown or timing (`p_Holm >= 0.701`).
+Augments slow gradient-trained neural weights with rapidly decaying outer-product fast-weight matrices that store recent hidden-state associations without separate slot addressing. Specific anchor note: Directly governs the fast-weight associative trace architectures evaluated on century-scale equity crash detection in Round 15 (`study-90-atlas.pdf`) and dynamic multi-asset allocation in Round 19 (`study-117-atlas.pdf`). Source-specific methodological boundary: Fast outer-product memory excels on synthetic associative recall tasks with clean token identities, whereas on noisy daily return streams short-term Hebbian traces amplify recent volatility bursts without improving drawdown or timing on the known historical period (`p_Holm >= 0.701`).

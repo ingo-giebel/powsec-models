@@ -2,11 +2,11 @@
 title: "Blockchain Space Tokenization"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Blockchain Space Tokenization* within the M
 
 ## 1. Citation
 
-Kiayias, A., Koutsoupias, E., Lazos, P., & Panagiotakos, G. (2024). *Blockchain Space Tokenization*. DROPS (Schloss Dagstuhl – Leibniz Center for Informatics). Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2024.9).
+Kiayias, A., Koutsoupias, E., Lazos, P., & Panagiotakos, G. (2024). *Blockchain Space Tokenization*. In *6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316* (pp. 9:1-9:20). Schloss Dagstuhl – Leibniz-Zentrum für Informatik. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2024.9).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "kiayias-2024-blockchain-space-tokenization",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Blockchain Space Tokenization",
   "author": [
     {
@@ -47,7 +47,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Panagiotakos"
     }
   ],
-  "container-title": "DROPS (Schloss Dagstuhl \u2013 Leibniz Center for Informatics)",
+  "container-title": "6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316",
+  "publisher": "Schloss Dagstuhl \u2013 Leibniz-Zentrum f\u00fcr Informatik",
+  "volume": "316",
+  "page": "9:1-9:20",
   "issued": {
     "date-parts": [
       [
@@ -73,7 +76,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2024.9`, OpenAlex `W7154632280`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1227328` bytes, SHA-256 `d33ecf8e7465f579c0c090132fd2c2ecf23f0121f539f283404a227d0f806166`) and full registry metadata snapshot (SHA-256 `15efa195a365c8bacba615fb6dc87dfcd97753e0f0e68371491fb8d65d822068`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2024.9`, OpenAlex `W7154632280`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1227328` bytes, SHA-256 `d33ecf8e7465f579c0c090132fd2c2ecf23f0121f539f283404a227d0f806166`) and full registry metadata snapshot (SHA-256 `15efa195a365c8bacba615fb6dc87dfcd97753e0f0e68371491fb8d65d822068`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Publication type, conference proceedings title (`6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316`), page span (`9:1-9:20`), and publisher (`Schloss Dagstuhl – Leibniz-Zentrum für Informatik`) were reconciled on `2026-12-29` against the DataCite DOI registry.
 
 ## 4. Project use and limits
 

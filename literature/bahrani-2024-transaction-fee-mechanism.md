@@ -2,11 +2,11 @@
 title: "Transaction Fee Mechanism Design in a Post-MEV World"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Transaction Fee Mechanism Design in a Post-
 
 ## 1. Citation
 
-Bahrani, M., Garimidi, P., & Roughgarden, T. (2024). *Transaction Fee Mechanism Design in a Post-MEV World*. DROPS (Schloss Dagstuhl – Leibniz Center for Informatics). Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2024.29).
+Bahrani, M., Garimidi, P., & Roughgarden, T. (2024). *Transaction Fee Mechanism Design in a Post-MEV World*. In *6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316* (pp. 29:1-29:24). Schloss Dagstuhl – Leibniz-Zentrum für Informatik. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2024.29).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "bahrani-2024-transaction-fee-mechanism",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Transaction Fee Mechanism Design in a Post-MEV World",
   "author": [
     {
@@ -43,7 +43,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Roughgarden"
     }
   ],
-  "container-title": "DROPS (Schloss Dagstuhl \u2013 Leibniz Center for Informatics)",
+  "container-title": "6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316",
+  "publisher": "Schloss Dagstuhl \u2013 Leibniz-Zentrum f\u00fcr Informatik",
+  "volume": "316",
+  "page": "29:1-29:24",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +72,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2024.29`, OpenAlex `W7223752433`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `51` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `786717` bytes, SHA-256 `8b9cbc57e58773b246dcc1320a66f4d99b162dd56b18ac72c16b6606822c31d2`) and full registry metadata snapshot (SHA-256 `ba793d70074f1a1cc0023f37a3141f4be02fa5954a97720f0e75f5acd6424d6a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2024.29`, OpenAlex `W7223752433`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `51` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `786717` bytes, SHA-256 `8b9cbc57e58773b246dcc1320a66f4d99b162dd56b18ac72c16b6606822c31d2`) and full registry metadata snapshot (SHA-256 `ba793d70074f1a1cc0023f37a3141f4be02fa5954a97720f0e75f5acd6424d6a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Publication type, conference proceedings title (`6th Conference on Advances in Financial Technologies (AFT 2024), LIPIcs, Volume 316`), page span (`29:1-29:24`), and publisher (`Schloss Dagstuhl – Leibniz-Zentrum für Informatik`) were reconciled on `2026-12-29` against the DataCite DOI registry.
 
 ## 4. Project use and limits
 

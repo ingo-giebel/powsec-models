@@ -2,11 +2,11 @@
 title: "KAN: Kolmogorov-Arnold Networks"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -96,4 +96,4 @@ Verified on `2026-12-27` via `OpenAlex and arXiv` (DOI `10.48550/arxiv.2404.1975
 
 Assigned evaluation status **Tier S** (composite score `92/100`: methodological rigor `23/25`, coupled-model relevance `21/25`, citation authority `24/25`, openness and reproducibility `24/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting Rounds 15 & 19 Learnable Basis-Activation Networks (`MORPHACT_BASIS`, `MORPHACT_BASIS_POLICY`, `#fig-atlas-92`, `#fig-atlas-119`) across **M3, M5**.
 
-Replaces fixed node activation functions with learnable univariate spline or basis functions parameterized on edges, motivated by the Kolmogorov-Arnold representation theorem for compact symbolic and PDE approximation. Specific anchor note: Directly motivates the learnable basis-morphing activation architectures tested on century equity crash detection in Round 15 (`study-92-atlas.pdf`) and direct multi-asset allocation in Round 19 (`study-119-atlas.pdf`). Source-specific methodological boundary: Learnable edge/node basis expansions excel on noiseless low-dimensional physical laws (`SNR -> infinity`), whereas on heteroskedastic financial features localized spline/basis coefficients fit tail quirks in training windows and yield zero out-of-sample gain over fixed-activation twins (`p_Holm >= 0.701`).
+Replaces fixed node activation functions with learnable univariate spline or basis functions parameterized on edges, motivated by the Kolmogorov-Arnold representation theorem for compact symbolic and PDE approximation. Specific anchor note: Directly motivates the learnable basis-morphing activation architectures tested on century equity crash detection in Round 15 (`study-92-atlas.pdf`) and direct multi-asset allocation in Round 19 (`study-119-atlas.pdf`). Source-specific methodological boundary: Learnable edge/node basis expansions excel on noiseless low-dimensional physical laws (`SNR -> infinity`), whereas on heteroskedastic financial features localized spline/basis coefficients fit tail quirks in training windows and yield zero gain on the known historical period over fixed-activation twins (`p_Holm >= 0.701`).

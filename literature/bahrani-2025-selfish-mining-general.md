@@ -2,11 +2,11 @@
 title: "Selfish Mining Under General Stochastic Rewards"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Selfish Mining Under General Stochastic Rew
 
 ## 1. Citation
 
-Bahrani, M., Neuder, M., & Weinberg, S. M. (2025). *Selfish Mining Under General Stochastic Rewards*. DROPS (Schloss Dagstuhl – Leibniz Center for Informatics). Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2025.20).
+Bahrani, M., Neuder, M., & Weinberg, S. M. (2025). *Selfish Mining Under General Stochastic Rewards*. In *7th Conference on Advances in Financial Technologies (AFT 2025), LIPIcs, Volume 354* (pp. 20:1-20:23). Schloss Dagstuhl – Leibniz-Zentrum für Informatik. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2025.20).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "bahrani-2025-selfish-mining-general",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Selfish Mining Under General Stochastic Rewards",
   "author": [
     {
@@ -43,7 +43,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Weinberg"
     }
   ],
-  "container-title": "DROPS (Schloss Dagstuhl \u2013 Leibniz Center for Informatics)",
+  "container-title": "7th Conference on Advances in Financial Technologies (AFT 2025), LIPIcs, Volume 354",
+  "publisher": "Schloss Dagstuhl \u2013 Leibniz-Zentrum f\u00fcr Informatik",
+  "volume": "354",
+  "page": "20:1-20:23",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +72,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2025.20`, arXiv `2502.20360`, OpenAlex `W7110230378`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1297155` bytes, SHA-256 `f7d82f07f6e2f24e8e81fe95c341af61ffe4adb064379ae2580120c6284f8137`) and full registry metadata snapshot (SHA-256 `ad460c71193599f68fd7189c8b1af357dee28c70ecef0da49e2b0f67716be022`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2025.20`, arXiv `2502.20360`, OpenAlex `W7110230378`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1297155` bytes, SHA-256 `f7d82f07f6e2f24e8e81fe95c341af61ffe4adb064379ae2580120c6284f8137`) and full registry metadata snapshot (SHA-256 `ad460c71193599f68fd7189c8b1af357dee28c70ecef0da49e2b0f67716be022`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Publication type, conference proceedings title (`7th Conference on Advances in Financial Technologies (AFT 2025), LIPIcs, Volume 354`), page span (`20:1-20:23`), and publisher (`Schloss Dagstuhl – Leibniz-Zentrum für Informatik`) were reconciled on `2026-12-29` against the DataCite DOI registry.
 
 ## 4. Project use and limits
 

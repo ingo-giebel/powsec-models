@@ -2,11 +2,11 @@
 title: "Censorship Resistance in On-Chain Auctions"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Censorship Resistance in On-Chain Auctions*
 
 ## 1. Citation
 
-Fox, E., Pai, M. M., & Resnick, M. (2023). *Censorship Resistance in On-Chain Auctions*. DROPS (Schloss Dagstuhl – Leibniz Center for Informatics). Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2023.19).
+Fox, E., Pai, M. M., & Resnick, M. (2023). *Censorship Resistance in On-Chain Auctions*. In *5th Conference on Advances in Financial Technologies (AFT 2023), LIPIcs, Volume 282* (pp. 19:1-19:20). Schloss Dagstuhl – Leibniz-Zentrum für Informatik. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2023.19).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "fox-2023-censorship-resistance-chain",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Censorship Resistance in On-Chain Auctions",
   "author": [
     {
@@ -43,7 +43,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Resnick"
     }
   ],
-  "container-title": "DROPS (Schloss Dagstuhl \u2013 Leibniz Center for Informatics)",
+  "container-title": "5th Conference on Advances in Financial Technologies (AFT 2023), LIPIcs, Volume 282",
+  "publisher": "Schloss Dagstuhl \u2013 Leibniz-Zentrum f\u00fcr Informatik",
+  "volume": "282",
+  "page": "19:1-19:20",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +72,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2023.19`, arXiv `2301.13321`, OpenAlex `W4318903378`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `33` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `983953` bytes, SHA-256 `2ec4f1defb15877eadad72e240743a7a308b1c88ca6a153f8dae6040be238636`) and full registry metadata snapshot (SHA-256 `8d0f6b76b7e38db5f20a898f9f5c327616843c77461754065a38e156bd50c558`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2023.19`, arXiv `2301.13321`, OpenAlex `W4318903378`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `33` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `983953` bytes, SHA-256 `2ec4f1defb15877eadad72e240743a7a308b1c88ca6a153f8dae6040be238636`) and full registry metadata snapshot (SHA-256 `8d0f6b76b7e38db5f20a898f9f5c327616843c77461754065a38e156bd50c558`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Publication type, conference proceedings title (`5th Conference on Advances in Financial Technologies (AFT 2023), LIPIcs, Volume 282`), page span (`19:1-19:20`), and publisher (`Schloss Dagstuhl – Leibniz-Zentrum für Informatik`) were reconciled on `2026-12-29` against the DataCite DOI registry.
 
 ## 4. Project use and limits
 

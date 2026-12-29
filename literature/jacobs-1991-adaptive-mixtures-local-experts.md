@@ -2,11 +2,11 @@
 title: "Adaptive Mixtures of Local Experts"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -82,4 +82,4 @@ Verified on `2026-12-27` via `Crossref and OpenAlex` (DOI `10.1162/neco.1991.3.1
 
 Assigned evaluation status **Tier S** (composite score `88/100`: methodological rigor `24/25`, coupled-model relevance `21/25`, citation authority `25/25`, openness and reproducibility `18/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting Rounds 5, 7, 15 & 19 Gated Model Weighting & Specialist Routers (`#fig-atlas-67`, `#fig-atlas-75`, `#fig-atlas-93`, `#fig-atlas-120`) across **M3, M5**.
 
-Formulates competitive modular learning via a softmax gating network trained jointly with specialized local expert networks under a mixture likelihood objective so individual experts partition distinct input regimes without mutual interference. Specific anchor note: Directly underpins our learned volatility/return model mixers (`#fig-atlas-67`, `#fig-atlas-75`) and the modular split-and-prune specialist routers in Rounds 15 and 19 (`#fig-atlas-93`, `#fig-atlas-120`). Source-specific methodological boundary: Input-conditioned expert routing requires stationary regime boundaries with abundant examples per expert; on scarce financial crisis transitions, gating networks overfit historical regime labels and collapse out of sample (`6-coin AUC 0.396` vs `0.505` baseline in Round 15).
+Formulates competitive modular learning via a softmax gating network trained jointly with specialized local expert networks under a mixture likelihood objective so individual experts partition distinct input regimes without mutual interference. Specific anchor note: Directly underpins our learned volatility/return model mixers (`#fig-atlas-67`, `#fig-atlas-75`) and the modular split-and-prune specialist routers in Rounds 15 and 19 (`#fig-atlas-93`, `#fig-atlas-120`). Source-specific methodological boundary: Input-conditioned expert routing requires stationary regime boundaries with abundant examples per expert; on scarce financial crisis transitions, gating networks overfit historical regime labels and collapse on the known historical period (`6-coin AUC 0.396` vs `0.505` baseline in Round 15).

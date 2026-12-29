@@ -2,17 +2,31 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.25.0"
+version: "0.26.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+breaking: false
+```
+
+States truthfully in [PRIOR-ART-EVALUATION](PRIOR-ART-EVALUATION.md) (`0.8.2`) that the written topical scope rule was formulated afterward to describe the intended criterion without record-by-record application and that some retained energy-system works do not pass it (`D-04` Option A, `1,112` screened `M1` records unchanged); documents complete screened coverage including venue-less records and the explicit `retained_exception` mark for the five named energy-system works; and records the `2026-12-29` DataCite, Crossref, and HAL reconciliation of fourteen remaining records alongside adding `DROPS` to the archive-as-venue denylist.
 
 ## CHG-20261228-001
 

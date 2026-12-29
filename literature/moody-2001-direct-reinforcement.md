@@ -2,11 +2,11 @@
 title: "Learning to trade via direct reinforcement"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -74,4 +74,4 @@ Verified on `2026-12-27` via `Crossref and OpenAlex` (DOI `10.1109/72.935097`, O
 
 Assigned evaluation status **Tier S** (composite score `87/100`: methodological rigor `23/25`, coupled-model relevance `24/25`, citation authority `23/25`, openness and reproducibility `17/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P06`** (*Market Microstructure, Portfolio Execution, and Fire-Sale Impact*), supporting Rounds 17-20 Direct Stateful Portfolio Policies (`STATEFUL_HYSTERESIS_NET`, `NN2`) across **M3, M5**.
 
-Introduces recurrent direct reinforcement for financial trading, feeding the previous portfolio allocation back into a differentiable policy optimized directly on transaction-cost-adjusted wealth or differential Sharpe utility rather than point return forecasts. Specific anchor note: Forms the direct theoretical precursor to `STATEFUL_HYSTERESIS_NET` (`study-100-atlas.pdf`, cutting annual turnover from `12.4x` to `4.7x`) and to `NN2`'s holding-state inputs and cost-aware switching gate in Rounds 17-20. Source-specific methodological boundary: Direct utility optimization reliably suppresses costly whipsaw turnover, but on macro daily asset allocation (`BTC`/`MSCI`/`BIL`) hysteresis smoothing cannot create out-of-sample directional timing significance when underlying return predictability is weak (`p_Holm >= 0.1535`).
+Introduces recurrent direct reinforcement for financial trading, feeding the previous portfolio allocation back into a differentiable policy optimized directly on transaction-cost-adjusted wealth or differential Sharpe utility rather than point return forecasts. Specific anchor note: Forms the direct theoretical precursor to `STATEFUL_HYSTERESIS_NET` (`study-100-atlas.pdf`, cutting annual turnover from `12.4x` to `4.7x`) and to `NN2`'s holding-state inputs and cost-aware switching gate in Rounds 17-20. Source-specific methodological boundary: Direct utility optimization reliably suppresses costly whipsaw turnover, but on macro daily asset allocation (`BTC`/`MSCI`/`BIL`) hysteresis smoothing cannot create directional timing significance on the known historical period when underlying return predictability is weak (`p_Holm >= 0.1535`).

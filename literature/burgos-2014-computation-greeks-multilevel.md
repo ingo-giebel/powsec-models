@@ -2,11 +2,11 @@
 title: "The computation of Greeks with multilevel Monte Carlo"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The computation of Greeks with multilevel M
 
 ## 1. Citation
 
-Burgos, S. (2014). *The computation of Greeks with multilevel Monte Carlo*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5287/ora-no8pqnad5).
+Burgos, S. (2014). *The computation of Greeks with multilevel Monte Carlo* [Doctoral dissertation, University of Oxford]. Retrieved December 7, 2026, from [primary source](https://doi.org/10.5287/ora-no8pqnad5).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "burgos-2014-computation-greeks-multilevel",
-  "type": "report",
+  "type": "thesis",
   "title": "The computation of Greeks with multilevel Monte Carlo",
   "author": [
     {
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Burgos"
     }
   ],
-  "publisher": "arXiv",
-  "number": "arXiv:1102.1348",
+  "publisher": "University of Oxford",
+  "genre": "Doctoral dissertation",
   "issued": {
     "date-parts": [
       [
@@ -62,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5287/ora-no8pqnad5`, arXiv `1102.1348`, OpenAlex `W3121662808`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `280848` bytes, SHA-256 `5b4ea808d2593a308d56facccb04a9693a4fa5b595a9ae84db0ca45d2f8709b9`) and full registry metadata snapshot (SHA-256 `24871780dbb8893d468332767ff5f7784d90fbe85f1bb2863be37abef476c37e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Author or venue metadata was corrected on `2026-12-28` against the DOI registry record, arXiv listing, or staged title page.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5287/ora-no8pqnad5`, OpenAlex `W3121662808`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A full registry metadata snapshot for the 2014 Oxford doctoral dissertation (SHA-256 `24871780dbb8893d468332767ff5f7784d90fbe85f1bb2863be37abef476c37e`) is staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion; the staged local PDF (`application/pdf`, `280848` bytes, SHA-256 `5b4ea808d2593a308d56facccb04a9693a4fa5b595a9ae84db0ca45d2f8709b9`) belongs to the separate 2011 two-author technical report (`arXiv:1102.1348`, Burgos & Giles, Oxford-Man Institute of Quantitative Finance) rather than the 2014 thesis. Metadata was reconciled on `2026-12-29` against DataCite DOI `10.5287/ora-no8pqnad5` (University of Oxford ORA) so that this record describes solely the single-author 2014 Oxford doctoral dissertation and removes the conflated `arXiv:1102.1348` identifier.
 
 ## 4. Project use and limits
 

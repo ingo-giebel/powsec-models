@@ -2,11 +2,11 @@
 title: "Human-level control through deep reinforcement learning"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -142,4 +142,4 @@ Verified on `2026-12-27` via `Crossref and OpenAlex` (DOI `10.1038/nature14236`,
 
 Assigned evaluation status **Tier S** (composite score `89/100`: methodological rigor `24/25`, coupled-model relevance `20/25`, citation authority `25/25`, openness and reproducibility `20/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P06`** (*Market Microstructure, Portfolio Execution, and Fire-Sale Impact*), supporting Round 17 Cost-Aware Deep Q-Network Portfolio Policy (`#fig-atlas-102`) across **M3, M5**.
 
-Stabilizes nonlinear neural Q-learning via experience replay buffers and periodically updated target networks to learn discrete control policies directly from high-dimensional state streams. Specific anchor note: Directly informs the replay- and target-stabilized `Cost-aware Q policy` evaluated on friction-penalized discrete asset switching (`BTC`/`MSCI`/`BIL`) in Round 17 (`study-102-atlas.pdf`). Source-specific methodological boundary: Deep Q-Networks require millions of stationary simulator transitions with deterministic reward rules; on `~2,000` non-stationary historical trading days, replay buffers mix incompatible macro regimes and fail pre-registered out-of-sample timing tests (`0/9` Round 17 primaries passed).
+Stabilizes nonlinear neural Q-learning via experience replay buffers and periodically updated target networks to learn discrete control policies directly from high-dimensional state streams. Specific anchor note: Directly informs the replay- and target-stabilized `Cost-aware Q policy` evaluated on friction-penalized discrete asset switching (`BTC`/`MSCI`/`BIL`) in Round 17 (`study-102-atlas.pdf`). Source-specific methodological boundary: Deep Q-Networks require millions of stationary simulator transitions with deterministic reward rules; on `~2,000` non-stationary historical trading days, replay buffers mixed incompatible macro regimes and failed the timing tests planned before the run on the known 2020–2026 path (`0/9` Round 17 primaries passed).
