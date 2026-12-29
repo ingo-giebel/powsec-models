@@ -2,17 +2,31 @@
 title: "PoW Security Models Round 20 coupled networks changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.1"
+version: "0.2.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Round 20 coupled networks changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/round-20-coupled-rust/README.md"
+breaking: false
+```
+
+Replaces the Round 20 settling-cause summary in [README.md](README.md) with the empirical 32-tick settling and saturating-divisive-normalization speed result across all tested variants in [ablation20.json](ablation20.json) while leaving all sealed files in [HASHES.txt](HASHES.txt) unchanged.
 
 ## CHG-20261227-002
 

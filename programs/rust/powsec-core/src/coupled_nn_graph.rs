@@ -9,7 +9,40 @@ use crate::rng::{NeuralStreamRole, neural_role_stream};
 use crate::sha256::sha256_hex;
 use rand_chacha::ChaCha20Rng;
 use rand_chacha::rand_core::Rng;
-use std::collections::VecDeque;
+use std::cmp::Ordering;
+use std::collections::{BinaryHeap, VecDeque};
+
+#[derive(Clone, Copy)]
+struct WidestPathState {
+    bot: f32,
+    dist: usize,
+    edge: usize,
+    node: usize,
+}
+
+impl PartialEq for WidestPathState {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for WidestPathState {}
+
+impl PartialOrd for WidestPathState {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for WidestPathState {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.bot
+            .total_cmp(&other.bot)
+            .then_with(|| other.dist.cmp(&self.dist))
+            .then_with(|| other.edge.cmp(&self.edge))
+            .then_with(|| other.node.cmp(&self.node))
+    }
+}
 
 /// The two hot CSR arrays cost `6` bytes per sparse synapse (`u16` source + `f32` weight).
 /// Sources index a single activation buffer (inputs first); rows index hidden cells only.
@@ -150,6 +183,8 @@ pub(crate) struct PruneStats {
 pub(crate) struct PruneConstraints<'a> {
     /// Input channel indices (`< self.inputs`) that must retain at least one
     /// outgoing synapse to a surviving hidden neuron whenever one exists before pruning.
+    /// Their widest-bottleneck output-reaching paths (shortest hop length, then lowest
+    /// edge index, only for ties) are locked before synapse ranking.
     pub(crate) protected_inputs: &'a [usize],
     /// When `true`, pruning rejects candidate edge deletions that would disconnect
     /// any surviving hidden neuron from all input channels and peels any pre-existing
@@ -1029,105 +1064,137 @@ impl Graph {
         live
     }
 
-    /// Restore the highest-magnitude shortest output-reaching path (or direct outgoing
-    /// synapse when the input initially had no output-reaching path) for any protected
-    /// input whose sole paths lacked a downstream hidden cycle.
-    fn restore_protected_input_path(
+    /// Lock the widest-bottleneck output-reaching path (largest smallest `|weight|`,
+    /// using shortest hop length and then lowest edge index only for ties; or the
+    /// largest-`|weight|` direct outgoing synapse when an input initially has no
+    /// output-reaching path) for each protected input before synapse ranking.
+    /// Locked synapses are kept and hidden units on locked paths are exempted from
+    /// isolated-unit removal in every subsequent check, just as grace-period units are.
+    fn lock_protected_input_paths(
         &self,
-        keep: &mut [bool],
-        live: &mut [bool],
-        input_idx: usize,
-        need_output_path: bool,
-    ) {
+        protected_inputs: &[usize],
+        locked_edge: &mut [bool],
+        shielded_hidden: &mut [bool],
+    ) -> Vec<(usize, bool)> {
         let hidden = self.theta.len();
-        if !need_output_path {
-            let mut best: Option<(f32, usize, usize)> = None;
-            for post in 0..hidden {
+        let mut active_protected = Vec::new();
+        if protected_inputs.is_empty() || hidden == 0 {
+            return active_protected;
+        }
+
+        let mut rev_adj: Vec<Vec<(usize, usize, f32)>> = vec![Vec::new(); hidden];
+        for (post, rev_post) in rev_adj.iter_mut().enumerate() {
+            for e in self.incoming.row(post) {
+                let src = usize::from(self.incoming.source[e]);
+                if src >= self.inputs {
+                    rev_post.push((src - self.inputs, e, self.incoming.weight[e].abs()));
+                }
+            }
+        }
+
+        let mut best_to_out: Vec<Option<(f32, usize, usize)>> = vec![None; hidden];
+        let mut next_hop: Vec<Option<(usize, usize)>> = vec![None; hidden];
+        let mut heap = BinaryHeap::new();
+        for (i, slot) in best_to_out.iter_mut().enumerate() {
+            let has_direct_readout = self.readout[i * self.outputs..(i + 1) * self.outputs]
+                .iter()
+                .any(|&w| w != 0.0);
+            if has_direct_readout {
+                *slot = Some((f32::INFINITY, 0, 0));
+                heap.push(WidestPathState {
+                    bot: f32::INFINITY,
+                    dist: 0,
+                    edge: 0,
+                    node: i,
+                });
+            }
+        }
+
+        while let Some(cur) = heap.pop() {
+            if best_to_out[cur.node] != Some((cur.bot, cur.dist, cur.edge)) {
+                continue;
+            }
+            let cand_dist = cur.dist.saturating_add(1);
+            for &(pre, e, w) in &rev_adj[cur.node] {
+                let cand_bot = cur.bot.min(w);
+                let better = best_to_out[pre].is_none_or(|(b_bot, b_dist, b_e)| {
+                    cand_bot
+                        .total_cmp(&b_bot)
+                        .then(b_dist.cmp(&cand_dist))
+                        .then(b_e.cmp(&e))
+                        .is_gt()
+                });
+                if better {
+                    best_to_out[pre] = Some((cand_bot, cand_dist, e));
+                    next_hop[pre] = Some((e, cur.node));
+                    heap.push(WidestPathState {
+                        bot: cand_bot,
+                        dist: cand_dist,
+                        edge: e,
+                        node: pre,
+                    });
+                }
+            }
+        }
+
+        for &inp in protected_inputs {
+            if inp >= self.inputs || active_protected.iter().any(|&(seen, _)| seen == inp) {
+                continue;
+            }
+            let mut best_out: Option<(f32, usize, usize, usize)> = None;
+            for (post, &to_out) in best_to_out.iter().enumerate() {
+                let Some((post_bot, post_dist, _)) = to_out else {
+                    continue;
+                };
                 for e in self.incoming.row(post) {
-                    if usize::from(self.incoming.source[e]) == input_idx {
-                        let w = self.incoming.weight[e].abs();
-                        let take = best
-                            .is_none_or(|(bw, be, _)| w.total_cmp(&bw).then(be.cmp(&e)).is_gt());
+                    if usize::from(self.incoming.source[e]) == inp {
+                        let path_bot = post_bot.min(self.incoming.weight[e].abs());
+                        let take = best_out.is_none_or(|(b_bot, b_dist, b_e, _)| {
+                            path_bot
+                                .total_cmp(&b_bot)
+                                .then(b_dist.cmp(&post_dist))
+                                .then(b_e.cmp(&e))
+                                .is_gt()
+                        });
                         if take {
-                            best = Some((w, e, post));
+                            best_out = Some((path_bot, post_dist, e, post));
                         }
                     }
                 }
             }
-            if let Some((_, e, post)) = best {
-                keep[e] = true;
-                live[post] = true;
-            }
-            return;
-        }
-
-        let out_live = self.output_reachable_on_live(keep, live);
-        let mut dist = vec![usize::MAX; hidden];
-        let mut bottleneck = vec![-1.0_f32; hidden];
-        let mut next_hop: Vec<Option<(usize, usize)>> = vec![None; hidden];
-        let mut queue = VecDeque::new();
-        for i in 0..hidden {
-            let has_direct_readout = self.readout[i * self.outputs..(i + 1) * self.outputs]
-                .iter()
-                .any(|&w| w != 0.0);
-            if (live[i] && out_live[i]) || has_direct_readout {
-                dist[i] = 0;
-                bottleneck[i] = f32::INFINITY;
-                queue.push_back(i);
-            }
-        }
-        while let Some(post) = queue.pop_front() {
-            let cand_dist = dist[post].saturating_add(1);
-            for e in self.incoming.row(post) {
-                let src = usize::from(self.incoming.source[e]);
-                if src >= self.inputs {
-                    let pre = src - self.inputs;
-                    let cand_bot = bottleneck[post].min(self.incoming.weight[e].abs());
-                    if cand_dist < dist[pre] {
-                        dist[pre] = cand_dist;
-                        bottleneck[pre] = cand_bot;
-                        next_hop[pre] = Some((e, post));
-                        queue.push_back(pre);
-                    } else if cand_dist == dist[pre] && cand_bot > bottleneck[pre] {
-                        bottleneck[pre] = cand_bot;
-                        next_hop[pre] = Some((e, post));
-                    }
+            if let Some((_, _, e0, start_post)) = best_out {
+                locked_edge[e0] = true;
+                shielded_hidden[start_post] = true;
+                let mut cur = start_post;
+                while let Some((edge_next, succ)) = next_hop[cur] {
+                    locked_edge[edge_next] = true;
+                    shielded_hidden[succ] = true;
+                    cur = succ;
                 }
-            }
-        }
-
-        let mut best: Option<(f32, usize, usize, usize)> = None;
-        for post in 0..hidden {
-            if dist[post] == usize::MAX {
+                active_protected.push((inp, true));
                 continue;
             }
-            for e in self.incoming.row(post) {
-                if usize::from(self.incoming.source[e]) == input_idx {
-                    let path_bot = bottleneck[post].min(self.incoming.weight[e].abs());
-                    let d = dist[post];
-                    let take = best.is_none_or(|(b_bot, b_dist, b_e, _)| {
-                        path_bot
-                            .total_cmp(&b_bot)
-                            .then(b_dist.cmp(&d))
-                            .then(b_e.cmp(&e))
-                            .is_gt()
-                    });
-                    if take {
-                        best = Some((path_bot, d, e, post));
+
+            let mut best_direct: Option<(f32, usize, usize)> = None;
+            for post in 0..hidden {
+                for e in self.incoming.row(post) {
+                    if usize::from(self.incoming.source[e]) == inp {
+                        let w = self.incoming.weight[e].abs();
+                        let take = best_direct
+                            .is_none_or(|(bw, be, _)| w.total_cmp(&bw).then(be.cmp(&e)).is_gt());
+                        if take {
+                            best_direct = Some((w, e, post));
+                        }
                     }
                 }
             }
-        }
-        if let Some((_, _, e0, start_post)) = best {
-            keep[e0] = true;
-            live[start_post] = true;
-            let mut cur = start_post;
-            while let Some((edge_next, succ)) = next_hop[cur] {
-                keep[edge_next] = true;
-                live[succ] = true;
-                cur = succ;
+            if let Some((_, e0, post)) = best_direct {
+                locked_edge[e0] = true;
+                shielded_hidden[post] = true;
+                active_protected.push((inp, false));
             }
         }
+        active_protected
     }
 
     /// Rank non-grace sparse edges by `|w| * mean_activity(pre)` and prune a quota of
@@ -1206,21 +1273,15 @@ impl Graph {
                 .map(|(in_core, &in_grace)| in_core || in_grace)
                 .collect()
         } else {
+            let mut locked_edge = vec![false; count];
+            let mut shielded = grace.clone();
+            let active_protected = self.lock_protected_input_paths(
+                constraints.protected_inputs,
+                &mut locked_edge,
+                &mut shielded,
+            );
             let all_hidden = vec![true; hidden];
-            let out_pre = self.output_reachable_on_live(&keep, &all_hidden);
-            let mut active_protected: Vec<(usize, bool)> = Vec::new();
-            for &inp in constraints.protected_inputs {
-                if inp < self.inputs && !active_protected.iter().any(|&(seen, _)| seen == inp) {
-                    let has_out_path =
-                        self.protected_input_satisfied(&keep, &all_hidden, &out_pre, inp, true);
-                    let has_any = has_out_path
-                        || self.protected_input_satisfied(&keep, &all_hidden, &out_pre, inp, false);
-                    if has_any {
-                        active_protected.push((inp, has_out_path));
-                    }
-                }
-            }
-            let live_init = self.peel_constrained_live(&keep, &all_hidden, &grace, constraints);
+            let live_init = self.peel_constrained_live(&keep, &all_hidden, &shielded, constraints);
             let reach_init = if constraints.enforce_input_reachability {
                 self.input_reachable_on_live(&keep, &live_init)
             } else {
@@ -1240,7 +1301,7 @@ impl Graph {
                         }
                         let edge_in_grace =
                             grace[post] || (src >= self.inputs && grace[src - self.inputs]);
-                        if edge_in_grace {
+                        if edge_in_grace || locked_edge[e] {
                             continue;
                         }
                         let utility =
@@ -1258,7 +1319,7 @@ impl Graph {
                     }
                     keep[e] = false;
                     let live_after =
-                        self.constrained_core_on_allowed(&keep, &live_init, &grace, constraints);
+                        self.constrained_core_on_allowed(&keep, &live_init, &shielded, constraints);
                     let out_after = self.output_reachable_on_live(&keep, &live_after);
                     let protected_ok = active_protected.iter().all(|&(inp, need_out)| {
                         self.protected_input_satisfied(
@@ -1282,15 +1343,12 @@ impl Graph {
                     }
                 }
             }
-            let mut live_final =
-                self.constrained_core_on_allowed(&keep, &live_init, &grace, constraints);
-            let mut out_final = self.output_reachable_on_live(&keep, &live_final);
-            for &(inp, need_out) in &active_protected {
-                if !self.protected_input_satisfied(&keep, &live_final, &out_final, inp, need_out) {
-                    self.restore_protected_input_path(&mut keep, &mut live_final, inp, need_out);
-                    out_final = self.output_reachable_on_live(&keep, &live_final);
-                }
-            }
+            let live_final =
+                self.constrained_core_on_allowed(&keep, &live_init, &shielded, constraints);
+            let out_final = self.output_reachable_on_live(&keep, &live_final);
+            debug_assert!(active_protected.iter().all(|&(inp, need_out)| {
+                self.protected_input_satisfied(&keep, &live_final, &out_final, inp, need_out)
+            }));
             live_final
         };
         let mut remap: Vec<_> = (0..self.inputs).collect();
@@ -2615,8 +2673,9 @@ mod tests {
         assert_eq!(default_g.stats().input_reachable, 3);
 
         // With protected_inputs=[0] and enforce_input_reachability=true, the 2 unreachable units
-        // (h3, h4) are peeled while input 0 retains its output-reaching synapse via h0 -> h1 <-> h2.
-        for (frac, min_util) in [(0.0, 0.0), (0.5, 0.5)] {
+        // (h3, h4) are peeled while input 0 retains its locked output-reaching synapse 0 -> h0,
+        // and the active h1 <-> h2 cycle survives utility-threshold pruning (0.0, 0.5).
+        for (frac, min_util) in [(0.0, 0.0), (0.0, 0.5)] {
             p.synapse_prune_fraction = frac;
             p.min_synapse_utility = min_util;
             let mut constrained_g = base.clone();
@@ -2647,11 +2706,30 @@ mod tests {
             assert!(st.cyclic);
             assert_eq!((pr.isolated_deaths, pr.pruned_edges), (2, 5));
         }
+
+        // Under a 50% synapse quota (quota = 4), locking 0 -> h0 does not block quota pruning
+        // of the non-protected h1 <-> h2 synapses, leaving h0 reachable and output-connected.
+        p.synapse_prune_fraction = 0.5;
+        p.min_synapse_utility = 0.5;
+        let mut quota_g = base.clone();
+        let quota_pr = quota_g.prune_with_constraints(
+            &p,
+            PruneConstraints {
+                protected_inputs: &[0],
+                enforce_input_reachability: true,
+            },
+        );
+        let quota_st = quota_g.stats();
+        assert_eq!(count_input_outgoing(&quota_g, 0), 1);
+        assert_eq!(quota_st.hidden, 1);
+        assert_eq!(quota_st.input_reachable, 1);
+        assert_eq!(quota_st.output_reachable, 1);
+        assert_eq!((quota_pr.isolated_deaths, quota_pr.pruned_edges), (4, 10));
         Ok(())
     }
 
     #[test]
-    fn constrained_pruning_restores_best_output_path_and_shields_reachable_grace_unit()
+    fn constrained_pruning_locks_best_output_path_and_shields_reachable_grace_unit()
     -> Result<(), String> {
         let mut p = policy()?;
         p.grace_cycles = 1;
@@ -2685,8 +2763,8 @@ mod tests {
         let st = g.stats();
         assert_eq!(st.input_reachable, st.hidden);
         assert_eq!(st.output_reachable, st.hidden);
-        // Stronger bottleneck path 0 -> h1 -> h2 (bottleneck 0.8 > 0.2) is restored for input 0,
-        // and grace unit h4 (original neuron_id 4) survives despite zero activity.
+        // Wider bottleneck path 0 -> h1 -> h2 (bottleneck 0.8 > 0.2) is locked for input 0 before
+        // ranking, and grace unit h4 (original neuron_id 4) survives despite zero activity.
         let kept_in0_weights: Vec<f32> = g
             .incoming
             .source
@@ -2697,6 +2775,73 @@ mod tests {
             .collect();
         assert_eq!(kept_in0_weights, vec![0.9]);
         assert!(g.neuron_ids.contains(&4), "grace neuron must survive");
+        Ok(())
+    }
+
+    #[test]
+    fn protected_input_locks_path_before_ranking_without_blocking_other_pruning()
+    -> Result<(), String> {
+        let mut p = policy()?;
+        p.grace_cycles = 0;
+        p.synapse_prune_fraction = 1.0;
+        p.min_synapse_utility = 0.0;
+
+        // 1 input (0) and 4 hidden units (nodes 1..=4):
+        //   h0(1) <- input0(0)
+        //   h1(2) <- h2(3), h3(4)
+        //   h2(3) <- h1(2), h3(4)
+        //   h3(4) <- h1(2), h2(3)
+        // All 4 hidden units have nonzero readouts; total sparse synapses = 7.
+        let mut base = Graph::new(&p, 1, 4, 11, 1, 1, 0)?;
+        base.incoming = Incoming {
+            start: vec![0, 1, 3, 5, 7],
+            source: vec![0, 3, 4, 2, 4, 2, 3],
+            weight: vec![0.5, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4],
+        };
+        base.readout = vec![1.0, 1.0, 1.0, 1.0];
+        base.activity_sum = vec![1.0, 1.0, 1.0, 1.0, 1.0];
+        base.samples = 1;
+        assert_eq!(base.incoming.source.len(), 7);
+
+        // Without protection, all 7 sparse synapses (and all 4 isolated units) are deleted,
+        // and prune_with_constraints(unconstrained) matches published default prune() identically.
+        let mut unprot_default = base.clone();
+        let default_stats = unprot_default.prune(&p);
+        let mut unprot_constrained = base.clone();
+        let unconstrained_stats =
+            unprot_constrained.prune_with_constraints(&p, PruneConstraints::unconstrained());
+        assert_eq!(default_stats, unconstrained_stats);
+        assert_eq!(
+            unprot_default.state_sha256(),
+            unprot_constrained.state_sha256()
+        );
+        assert_eq!(unprot_default.incoming.source.len(), 0);
+        assert_eq!(
+            (default_stats.isolated_deaths, default_stats.pruned_edges),
+            (4, 11)
+        );
+
+        // With input 0 protected, all 6 synapses among units 1..3 are deleted while the
+        // single synapse from input 0 to unit 0 remains.
+        for enforce_reach in [false, true] {
+            let mut prot = base.clone();
+            let stats = prot.prune_with_constraints(
+                &p,
+                PruneConstraints {
+                    protected_inputs: &[0],
+                    enforce_input_reachability: enforce_reach,
+                },
+            );
+            assert_eq!(
+                prot.incoming.source,
+                vec![0],
+                "expected only input 0 synapse to remain (enforce_reach={enforce_reach}), got {:?}",
+                prot.incoming.source
+            );
+            assert_eq!(prot.theta.len(), 1);
+            assert_eq!(prot.neuron_ids, vec![0]);
+            assert_eq!((stats.isolated_deaths, stats.pruned_edges), (3, 9));
+        }
         Ok(())
     }
 }

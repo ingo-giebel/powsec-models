@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.37.0"
+version: "0.38.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures/study-105-coupled-settling.svg"
+  - "paper/figures/study-105-coupled-settling.pdf"
+  - "paper/figures/study-106-coupled-diagnostics.svg"
+  - "paper/figures/study-106-coupled-diagnostics.pdf"
+breaking: false
+```
+
+Regenerates `study-105-coupled-settling` and `study-106-coupled-diagnostics` (.svg and .pdf) with the constant-sum low-drive jump marked as an untested slow-settling explanation and the diagnostic table heading relabeled to `SUSPECTED CAUSE (UNTESTED)`.
 
 ## CHG-20261229-002
 

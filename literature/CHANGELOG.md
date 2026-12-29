@@ -2,17 +2,31 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/carandini-2012-normalization.md"
+breaking: false
+```
+
+Updates the Round 20 project-use note in `carandini-2012-normalization.md` to state the empirical 32-tick settling and saturating-divisive-normalization speed comparison from `ablation20.json` without crediting normalization for 100% settling.
 
 ## CHG-20261228-001
 

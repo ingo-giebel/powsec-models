@@ -1112,3 +1112,36 @@ def test_printed_type_including_math_scripts():
         assert minimum >= 6 - 1e-6, (match[1], minimum)
         checked += 1
     assert checked == 123
+
+
+def test_round_20_plates_qualify_untested_causes():
+    f._apply_rc()
+    data = f.CoupledData()
+
+    fig105 = f.plot_105_settling(data)
+    try:
+        texts105 = "\n".join(t.get_text() for t in fig105.findobj(Text))
+        assert "Jump at S→0+ (g→A/ε);\nslow settling (untested)" in texts105
+        assert "⇒ 0% 4-tick settle" not in texts105
+    finally:
+        plt.close(fig105)
+
+    fig106 = f.plot_106_diagnostics(data)
+    try:
+        texts106 = "\n".join(t.get_text() for t in fig106.findobj(Text))
+        assert "SUSPECTED CAUSE (UNTESTED)" in texts106
+        assert "MECHANISTIC ROOT CAUSE" not in texts106
+    finally:
+        plt.close(fig106)
+
+    svg105 = (study.PAPER / "study-105-coupled-settling.svg").read_text(
+        encoding="utf-8"
+    )
+    assert "<!-- slow settling (untested) -->" in svg105
+    assert "0% 4-tick settle" not in svg105
+
+    svg106 = (study.PAPER / "study-106-coupled-diagnostics.svg").read_text(
+        encoding="utf-8"
+    )
+    assert "<!-- SUSPECTED CAUSE (UNTESTED) -->" in svg106
+    assert "MECHANISTIC ROOT CAUSE" not in svg106

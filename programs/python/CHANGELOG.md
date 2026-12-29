@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.40.0"
+version: "0.41.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/figures_coupled_nn.py"
+  - "programs/python/test_figures_coupled_nn.py"
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Relabels the middle diagnostic column of `study-106-coupled-diagnostics` to `SUSPECTED CAUSE (UNTESTED)` and marks the low-drive constant-sum jump annotation on `study-105-coupled-settling` as an untested slow-settling explanation. Adds regression checks in `test_figures_coupled_nn.py` and `test_manuscript_claims.py` covering the Round 20 prefix-test description, `recalc20.py` pinned Rust source digests against Git history, and empirical Round 20 settling statements across text and SVG files. The settling and prefix negative probes read the verbatim assessed-revision (`5402649`) texts and SVGs from Git and must fail on the disproved claim itself, and the cause patterns no longer let a period inside a file name or value (such as `AMENDMENTS.txt` or `0.0%`) hide a clause.
 
 ## CHG-20261229-002
 

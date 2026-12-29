@@ -792,10 +792,10 @@ def plot_105_settling(data: CoupledData) -> plt.Figure:
         arrowprops={"arrowstyle": "->", "color": TEAL, "lw": 0.8},
     )
     ax_gain.annotate(
-        "Jump at S→0+ (g→A/ε)\n⇒ 0% 4-tick settle",
+        "Jump at S→0+ (g→A/ε);\nslow settling (untested)",
         xy=(1.5, A),
-        xytext=(34.0, 29.8),
-        fontsize=6.4,
+        xytext=(37.0, 29.8),
+        fontsize=6.2,
         color=RED,
         ha="left",
         va="center",
@@ -1243,7 +1243,7 @@ def plot_106_diagnostics(data: CoupledData) -> plt.Figure:
     )
     col_defs = [
         (1.4, 29.0, "OBSERVED FAILURE (ROUND 20)", RED),
-        (33.2, 31.4, "MECHANISTIC ROOT CAUSE", GRAY),
+        (33.2, 31.4, "SUSPECTED CAUSE (UNTESTED)", GRAY),
         (67.4, 31.2, "FOLLOW-UP REDESIGN (NEXT PAPER)", TEAL),
     ]
     for x0, _w, hdr, col in col_defs:

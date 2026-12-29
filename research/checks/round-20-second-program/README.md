@@ -2,11 +2,11 @@
 title: "PoW Security Models second program for Round 20 coupled cyclic neural policies"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -18,16 +18,20 @@ This independent counter-read targets [Round 20](../../round-20-coupled-rust/REA
 
 ## 1. Reproduction
 
-From the repository root, use Python 3.14 and NumPy. Both offline invocations check the nine original seals, policy, fixture bytes, reviewed Rust sources, 63 stored receipts, statistical arithmetic, mathematical examples and published verdict. They do not read a data-root variable or run Cargo.
+`recalc20.py` pins the exact SHA-256 digests of the five safe-Rust source files (`coupled_nn.rs`, `coupled_nn_config.rs`, `coupled_nn_data.rs`, `coupled_nn_graph.rs`, and `rng.rs`) reviewed at commit `6258ac0` (`6258ac0cf210e7ddbfb82d5c655d1217211b6b77`). Later revisions changed `coupled_nn.rs` and `coupled_nn_graph.rs` (architecture-snapshot extraction, opt-in pruning constraints and further tests), so their digests at the current revision no longer match the pins, while the sealed recalculation and its [HASHES.txt](HASHES.txt) are unchanged. Run `recalc20.py` therefore in a clean clone checked out at `6258ac0` with Python 3.14 and NumPy. Both offline invocations check the nine original seals, policy, fixture bytes, reviewed Rust sources, 63 stored receipts, statistical arithmetic, mathematical examples and published verdict. They do not read a data-root variable or run Cargo.
 
 ```sh
+set -e
+git clone https://github.com/ingo-giebel/powsec-models.git replay-r20
+cd replay-r20
+git checkout 6258ac0
 check=research/checks/round-20-second-program
 env -u POWSEC_DATA_ROOT python3.14 "$check/recalc20.py"
 python3.14 "$check/recalc20.py" --check
 (cd "$check" && shasum -a 256 -c HASHES.txt)
 ```
 
-For raw replay, set `DATA` to the authorized local archive containing the 18 files listed under `sources.inputs_sha256` in [results20.json](../../round-20-coupled-rust/results20.json). Use NumPy 2.5.5, pandas 3.1.2 and the locked Rust workspace. The dated Round 7 pickle is checked against an independent pinned digest before decoding. No prices or daily calls are redistributed here.
+For raw replay in that `6258ac0` checkout, set `DATA` to the authorized local archive containing the 18 files listed under `sources.inputs_sha256` in [results20.json](../../round-20-coupled-rust/results20.json). Use NumPy 2.5.5, pandas 3.1.2 and the locked Rust workspace. The dated Round 7 pickle is checked against an independent pinned digest before decoding. No prices or daily calls are redistributed here.
 
 ```sh
 work=$(mktemp -d)
@@ -81,7 +85,7 @@ The smallest adjusted probability is 0.7895526118470383 (seed 03, block 21); the
 
 ## 4. Code against plan
 
-The reference is [PLAN.txt](../../round-20-coupled-rust/PLAN.txt), the [policy](../../../configuration/coupled-nn-policy.json) and the reviewed [Rust core](../../../programs/rust/powsec-core/src/coupled_nn.rs). Source pins deliberately require renewed review on changes.
+The reference is [PLAN.txt](../../round-20-coupled-rust/PLAN.txt), the [policy](../../../configuration/coupled-nn-policy.json) and the [Rust core](../../../programs/rust/powsec-core/src/coupled_nn.rs) reviewed at commit `6258ac0` (`6258ac0cf210e7ddbfb82d5c655d1217211b6b77`). Source pins deliberately require running the sealed script at `6258ac0` (section 1) unless a renewed review updates the seals.
 
 ### Coupling and teachers
 

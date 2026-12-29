@@ -185,6 +185,7 @@ fn check_boundary(cfg: &str, panel: &str) -> Result<()> {
     let full = pre_test(cfg, panel)?;
     assert_eq!(pre_test(&cfg.replace(END, "2020-01-02"), &prefix)?, full);
     assert_eq!(pre_test(cfg, &corrupt)?, full);
+    multi_cutoff_complete_daily_records(cfg, panel)?;
     Ok(())
 }
 
@@ -196,23 +197,60 @@ fn small_oof() -> String {
         .replace("\"oof_embargo_sessions\": 0", "\"oof_embargo_sessions\": 1")
 }
 
-fn multi_cutoff_zero_prefix_delta(cfg: &str, panel: &str) -> Result<()> {
+fn multi_cutoff_complete_daily_records(cfg: &str, panel: &str) -> Result<()> {
     let full_val = parse_wire_json(&run(cfg, panel)?, 32)?;
-    let full_daily = full_val.as_object()?["daily"].as_array()?;
+    let full_obj = full_val.as_object()?;
+    let full_pre_sha = full_obj["test"].as_object()?["model_state_sha256_pre_test"].as_str()?;
+    let full_daily = full_obj["daily"].as_array()?;
     for cut in ["2021-12-31", "2022-12-30"] {
         let (prefix, corrupt) = variants(panel, cut)?;
         let trunc_val = parse_wire_json(&run(&cfg.replace(END, cut), &prefix)?, 32)?;
         let corrupt_val = parse_wire_json(&run(cfg, &corrupt)?, 32)?;
-        let trunc_daily = trunc_val.as_object()?["daily"].as_array()?;
-        let corrupt_daily = corrupt_val.as_object()?["daily"].as_array()?;
+        let trunc_obj = trunc_val.as_object()?;
+        let corrupt_obj = corrupt_val.as_object()?;
+        assert_eq!(
+            trunc_obj["cycles"], full_obj["cycles"],
+            "cycles diverged at {cut}"
+        );
+        assert_eq!(
+            corrupt_obj["cycles"], full_obj["cycles"],
+            "corrupt cycles diverged at {cut}"
+        );
+        assert_eq!(
+            trunc_obj["test"].as_object()?["model_state_sha256_pre_test"].as_str()?,
+            full_pre_sha,
+            "trunc pre-test SHA-256 diverged at {cut}"
+        );
+        assert_eq!(
+            corrupt_obj["test"].as_object()?["model_state_sha256_pre_test"].as_str()?,
+            full_pre_sha,
+            "corrupt pre-test SHA-256 diverged at {cut}"
+        );
+        let trunc_daily = trunc_obj["daily"].as_array()?;
+        let corrupt_daily = corrupt_obj["daily"].as_array()?;
         assert!(!trunc_daily.is_empty() && trunc_daily.len() < full_daily.len());
         for i in 0..trunc_daily.len() {
-            let full_w = full_daily[i].as_object()?["wealth"].as_f64_finite()?;
-            let trunc_w = trunc_daily[i].as_object()?["wealth"].as_f64_finite()?;
-            let corrupt_w = corrupt_daily[i].as_object()?["wealth"].as_f64_finite()?;
-            assert_eq!((full_w - trunc_w).abs(), 0.0);
-            assert_eq!((full_w - corrupt_w).abs(), 0.0);
+            let rec = full_daily[i].as_object()?;
+            for required_key in ["forecast", "policy", "target", "wealth", "mistake"] {
+                assert!(
+                    rec.contains_key(required_key),
+                    "missing daily record field {required_key} at {cut}[{i}]"
+                );
+            }
+            assert_eq!(
+                trunc_daily[i], full_daily[i],
+                "truncated daily record diverged at cutoff {cut} session {i}"
+            );
+            assert_eq!(
+                corrupt_daily[i], full_daily[i],
+                "post-cutoff corrupted daily record diverged at cutoff {cut} session {i}"
+            );
         }
+        assert_ne!(
+            &corrupt_daily[trunc_daily.len()..],
+            &full_daily[trunc_daily.len()..],
+            "post-cutoff corruption did not change post-cutoff records after {cut}"
+        );
     }
     Ok(())
 }
@@ -222,7 +260,6 @@ fn pre_test_state_is_independent_of_every_holdout_observation() -> Result<()> {
     let panel = synthetic_panel()?;
     let cfg = small_oof();
     check_boundary(&cfg, &panel)?;
-    multi_cutoff_zero_prefix_delta(&cfg, &panel)?;
     if let Some(dir) = std::env::var_os("POWSEC_ROUND20_PANELS") {
         let results = parse_wire_json(
             include_str!("../../../../research/round-20-coupled-rust/results20.json"),

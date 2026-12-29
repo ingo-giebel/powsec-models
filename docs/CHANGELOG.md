@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.109.0"
+version: "0.110.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates the Round 20 summary in `docs/PROJECT-STATUS.md` to report the empirical 32-tick settling and saturating-divisive-normalization speed result across all tested variants.
 
 ## CHG-20261228-003
 

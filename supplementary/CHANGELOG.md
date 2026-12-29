@@ -2,7 +2,7 @@
 title: "PoW Security Models supplementary material changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models supplementary material changelog
 
 This changelog records intentional changes in `supplementary/` and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "supplementary/build_supplementary.py"
+  - "supplementary/all-models-master.csv"
+  - "supplementary/executive-summary.csv"
+  - "supplementary/model-outcomes-overview.xlsx"
+  - "supplementary/supplementary-manifest.json"
+breaking: false
+```
+
+Replaces the `S23` Round 20 settling summary with the empirical 32-tick settling and saturating-divisive-normalization speed statement, removes `"coupling"` from the required words of `verify_round20_settling_diagnosis` while rejecting diagnoses that credit normalization or out-of-fold coupling for 100% settling across all `ablation20.json` variants (the cause pattern tolerates a period inside a file name or value within a clause, in parity with `test_manuscript_claims.py`), and regenerates the CSV tables, workbook, and manifest.
 
 ## CHG-20261229-001
 

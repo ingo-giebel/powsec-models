@@ -2,17 +2,17 @@
 title: "PoW Security Models Round 20 coupled networks"
 document_type: "readme"
 status: "current"
-version: "0.2.1"
+version: "0.2.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models Round 20 coupled networks
 
-**The coupled cyclic dual-NN policy did not pass.** Fixing Wave-1's 4-tick constant-sum non-settling defect with saturating divisive normalization (`u / (1 + sum / A)`), a 32-tick cap, purged expanding walk-forward out-of-fold (OOF) NN1-to-NN2 coupling, and regularized capacity fixed prior to the holdout run (see [AMENDMENTS.txt](AMENDMENTS.txt) for pre-2020 selection scope and scale-run overrides) raised test-time settling from `0.0%` to `100.0%` across all three normalization regimes (`0` limit-cycle oscillations, `0` unsettled `HOLD` fallbacks) and enabled active switching (`165`, `568`, and `143` switches across seeds `01`, `02`, and `03`). On the **known historical evaluation path** (`2020-01-02` through `2026-12-23`, previously examined in Rounds 1–17 and therefore not blind out-of-sample evidence), `$100,000` ended at `$135,603`, `$108,686`, and `$236,440` (`-40.17%`, `-50.22%`, and `-30.90%` maximum drawdown). Although all three seeds beat NN1-only argmax (`$45,639`, `$91,300`, `$129,807`), all finished far below passive Bitcoin (`$660,731`) and the 200-session BTC/BIL moving-average rule (`$626,864`), none cleared joint Holm significance across the pre-specified 9-test family (`Holm p = 0.7896–1.0000`), and both permuted training targets (`$113,605`, `$200,345`, `$228,511`) and mask+age+source-ID-only runs (`$145,121`, `$123,054`, `$279,566`) achieved comparable wealth. These are historical simulations, not blind evidence or investment advice.
+**The coupled cyclic dual-NN policy did not pass.** Relative to Wave-1's 4-tick constant-sum prototype (`0.0%` settled), the Wave-2 specification applied saturating divisive normalization (`u / (1 + sum / A)`), a 32-tick cap, purged expanding walk-forward out-of-fold (OOF) NN1-to-NN2 coupling, and regularized capacity fixed prior to the holdout run (see [AMENDMENTS.txt](AMENDMENTS.txt) for pre-2020 selection scope and scale-run overrides). With the 32-tick cap, every tested variant settles on every test day. Among all four settling variants, including the one without normalization, saturating divisive normalization settles faster, because it needs the fewest ticks. Across all tested variants there were `0` limit-cycle oscillations and `0` unsettled `HOLD` fallbacks, and mistake-gated online updates enabled `165`, `568`, and `143` switches across seeds `01`, `02`, and `03`. On the **known historical evaluation path** (`2020-01-02` through `2026-12-23`, previously examined in Rounds 1–17 and therefore not blind out-of-sample evidence), `$100,000` ended at `$135,603`, `$108,686`, and `$236,440` (`-40.17%`, `-50.22%`, and `-30.90%` maximum drawdown). Although all three seeds beat NN1-only argmax (`$45,639`, `$91,300`, `$129,807`), all finished far below passive Bitcoin (`$660,731`) and the 200-session BTC/BIL moving-average rule (`$626,864`), none cleared joint Holm significance across the pre-specified 9-test family (`Holm p = 0.7896–1.0000`), and both permuted training targets (`$113,605`, `$200,345`, `$228,511`) and mask+age+source-ID-only runs (`$145,121`, `$123,054`, `$279,566`) achieved comparable wealth. These are historical simulations, not blind evidence or investment advice.
 
 ## 1. Per-Seed Results Across Variants and Mandatory Baselines
 

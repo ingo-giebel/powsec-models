@@ -90,16 +90,16 @@
   },
   "artifacts": {
     "model-outcomes-overview.xlsx": {
-      "bytes": 1000022,
-      "sha256": "edacd4f0e259a243c7deffef43b66f8b9524b3d6b94b4423c7a3b47636c7cb3c"
+      "bytes": 1000006,
+      "sha256": "cc31549e7b215201da23fb8ffcc77cc0404bc4a3f59f69ff2d4422637fb76dad"
     },
     "executive-summary.csv": {
-      "bytes": 13749,
-      "sha256": "29975f3a540911edec329246dca765ca2463c1c1fc7fc087bb01cc66611766b3"
+      "bytes": 13758,
+      "sha256": "b9e0e2fb7009f2898756e55d29057262c41139e552e39efb2a95953940b0e11b"
     },
     "all-models-master.csv": {
-      "bytes": 2078766,
-      "sha256": "b368af021c244ec5118caff405840a26236308ccc8853e193258737ccd28ebcf"
+      "bytes": 2078847,
+      "sha256": "335b96157ae1ac1731e906f8fe6d9213aee84ee24e5737c17de2afba2dcb6dfe"
     },
     "failure-taxonomy.csv": {
       "bytes": 6018,

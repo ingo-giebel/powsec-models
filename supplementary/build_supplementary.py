@@ -7143,7 +7143,7 @@ def network_decisions():
         "Round 20: safe-Rust coupled cyclic dual-NN policies",
         "2020–2026; Bitcoin, world equities and bills",
         "round-20-coupled-rust",
-        "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). The Wave-2 32-tick iteration limit and purged out-of-fold coupling settled on 100% of test days across all four settling variants (including without normalization), while saturating divisive normalization settled faster; all seeds beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
+        "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). With the 32-tick cap, every tested variant settles on every test day. Among all four settling variants, including the one without normalization, saturating divisive normalization settles faster, because it needs the fewest ticks. All seeds beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
         FT_DILUTION,
     )
     r20_res = load_json("research/round-20-coupled-rust/results20.json")
@@ -8216,10 +8216,11 @@ def run_unit_tests(
     verify_round20_settling_diagnosis(s23_master_diagnoses)
     for bad_s23_diag in (
         "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). Wave-2 saturating divisive normalization raised settling to 100% and beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
-        "The 32-tick iteration limit and coupling ran across all four variants (without normalization), and saturating divisive normalization caused 100% settling while settling faster.",
-        "100% settling was achieved via pre-activation LayerNorm across all four variants (without normalization), settling faster under the 32-tick iteration limit and coupling.",
+        "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). The Wave-2 32-tick iteration limit and purged out-of-fold coupling settled on 100% of test days across all four settling variants (including without normalization), while saturating divisive normalization settled faster; all seeds beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
+        "The 32-tick iteration limit ran across all four variants (without normalization), and saturating divisive normalization caused 100% settling while settling faster.",
+        "100% settling was achieved via pre-activation LayerNorm across all four variants (without normalization), settling faster under the 32-tick iteration limit.",
         "Constant-sum normalization enabled 100% settled test days across all four variants (including unnormalized) and settled faster.",
-        "The Wave-2 32-tick iteration limit and purged out-of-fold coupling settled on 100% of test days, while saturating divisive normalization settled faster.",
+        "The Wave-2 32-tick iteration limit settled on 100% of test days, while saturating divisive normalization settled faster.",
     ):
         try:
             verify_round20_settling_diagnosis([bad_s23_diag])
@@ -8227,27 +8228,38 @@ def run_unit_tests(
             pass
         else:
             raise AssertionError(
-                f"F-24 negative test failed: misattributed Round 20 settling diagnosis did not raise ValueError: {bad_s23_diag!r}"
+                f"F-24/F-08 negative test failed: misattributed Round 20 settling diagnosis did not raise ValueError: {bad_s23_diag!r}"
             )
 
     return rule_counts
 
 
-_R20_NORM_CAUSE_SUBJECT_RE = re.compile(
-    r"(?:normalization|layernorm|layer\s+norm|saturating\s+divisive|constant[-_\s]sum|row[-_\s]l1)"
-    r"[^.;]*?\b(?:raised|raises|brought|brings|lifted|lifts|restored|restores|drove|drives|"
+# Gap between a settling subject, its verb, and its object: anything inside one
+# sentence. A period ends the gap only before whitespace or at the end, so a file
+# name such as `AMENDMENTS.txt` or a value such as `0.0%` inside a clause does not
+# hide a claim. Kept in parity with programs/python/test_manuscript_claims.py.
+_R20_GAP = r"(?:[^.;\n]|\.(?=[A-Za-z0-9]))*?"
+
+_R20_DISPROVED_SETTLE_CAUSE_SUBJECT_RE = re.compile(
+    r"(?:normalization|layernorm|layer\s+norm|saturating\s+divisive|constant[-_\s]sum|row[-_\s]l1|"
+    r"out[-_\s]of[-_\s]fold|\boof\b|coupling)"
+    + _R20_GAP
+    + r"\b(?:raised|raises|brought|brings|lifted|lifts|restored|restores|drove|drives|"
     r"pushed|pushes|increased|increases|caused|causes|enabled|enables|achieved|achieves|"
-    r"yielded|yields|produced|produces|(?:was|is|were|are)\s+(?:the\s+cause|necessary|required|needed))\b"
-    r"[^.;]*?\b(?:settling|settled|100%)",
+    r"yielded|yields|produced|produces|settled|settles|"
+    r"(?:was|is|were|are)\s+(?:the\s+cause|necessary|required|needed|mathematically\s+decisive))\b"
+    + _R20_GAP
+    + r"\b(?:settling|settled|settle|100(?:\.0)?\s*%)",
     re.IGNORECASE,
 )
 
-_R20_NORM_CAUSE_PASSIVE_RE = re.compile(
-    r"\b(?:100%\s*(?:settled|settling)?|settling(?:\s+to\s+100%)?)\b[^.;]*?"
+_R20_DISPROVED_SETTLE_CAUSE_PASSIVE_RE = re.compile(
+    r"\b(?:100%\s*(?:settled|settling)?|settling(?:\s+to\s+100%)?|settles\s+on\s+every\s+test\s+day)\b[^.;]*?"
     r"\b(?:due\s+to|because\s+of|owing\s+to|thanks\s+to|caused\s+by|"
     r"achieved\s+(?:by|via|with|through)|raised\s+(?:by|via|with|through)|"
     r"enabled\s+(?:by|via|with|through))\b[^.;]*?"
-    r"(?:normalization|layernorm|layer\s+norm|saturating\s+divisive|constant[-_\s]sum|row[-_\s]l1)",
+    r"(?:normalization|layernorm|layer\s+norm|saturating\s+divisive|constant[-_\s]sum|row[-_\s]l1|"
+    r"out[-_\s]of[-_\s]fold|\boof\b|coupling)",
     re.IGNORECASE,
 )
 
@@ -8255,7 +8267,7 @@ _R20_NORM_CAUSE_PASSIVE_RE = re.compile(
 def verify_round20_settling_diagnosis(
     s23_diagnoses: list[str], *, ablation: dict[str, Any] | None = None
 ) -> None:
-    """Reject any S23 diagnosis crediting normalization as the cause of 100% settling when all 4 variants settle 100%."""
+    """Reject any S23 diagnosis crediting normalization or OOF coupling as causing 100% settling when all variants (including unnormalized and no_oof) settle 100%."""
     if not s23_diagnoses:
         raise ValueError(
             "Expected at least one S23 Round 20 diagnosis string to validate"
@@ -8265,23 +8277,31 @@ def verify_round20_settling_diagnosis(
         if ablation is not None
         else load_json("research/round-20-coupled-rust/ablation20.json")
     )
-    variants = ("full", "constant_sum", "row_l1_contraction", "unnormalized")
+    required_variants = (
+        "full",
+        "constant_sum",
+        "row_l1_contraction",
+        "unnormalized",
+        "no_oof",
+    )
     seeds = ("01", "02", "03")
-    all_four_settle_100 = all(
+    if not all(var in r20_ab[seed] for seed in seeds for var in required_variants):
+        raise ValueError("Missing required settling variants in ablation20.json")
+    all_variants_settle_100 = all(
         r20_ab[seed][var]["settled_rate"] == [1.0, 1.0]
         for seed in seeds
-        for var in variants
+        for var in r20_ab[seed]
     )
-    if not all_four_settle_100:
+    if not all_variants_settle_100:
         return
     for raw_text in s23_diagnoses:
         norm = " ".join(raw_text.split())
-        if _R20_NORM_CAUSE_SUBJECT_RE.search(norm) or _R20_NORM_CAUSE_PASSIVE_RE.search(
+        if _R20_DISPROVED_SETTLE_CAUSE_SUBJECT_RE.search(
             norm
-        ):
+        ) or _R20_DISPROVED_SETTLE_CAUSE_PASSIVE_RE.search(norm):
             raise ValueError(
-                "Round 20 settling diagnosis falsely credits normalization as causing 100% settling "
-                f"although all four variants (including unnormalized) settle 100%: {norm!r}"
+                "Round 20 settling diagnosis falsely credits normalization or OOF coupling as causing 100% settling "
+                f"although every variant (including unnormalized and no_oof) settles 100%: {norm!r}"
             )
         low = norm.lower()
         if not (
@@ -8289,16 +8309,12 @@ def verify_round20_settling_diagnosis(
             and ("without normalization" in low or "unnormalized" in low)
         ):
             raise ValueError(
-                "Round 20 settling diagnosis must disclose that all four variants (including without normalization) settled 100%: "
+                "Round 20 settling diagnosis must disclose that all four settling variants (including without normalization) settled: "
                 f"{norm!r}"
             )
-        if not (
-            ("32-tick" in low or "iteration limit" in low)
-            and "coupling" in low
-            and "faster" in low
-        ):
+        if not (("32-tick" in low or "iteration limit" in low) and "faster" in low):
             raise ValueError(
-                "Round 20 settling diagnosis must credit the iteration limit and coupling for 100% settling and call normalization faster: "
+                "Round 20 settling diagnosis must name the 32-tick cap and call saturating divisive normalization faster: "
                 f"{norm!r}"
             )
 

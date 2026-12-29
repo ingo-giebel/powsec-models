@@ -282,12 +282,33 @@ def test_neural_audit_and_update_scope():
     assert r"If $s_j^\star = 0$, this update leaves the weight unchanged" in update
 
 
+EMPIRICAL_R20_SETTLING = (
+    "With the 32-tick cap, every tested variant settles on every test day. "
+    "Among all four settling variants, including the one without normalization, "
+    "saturating divisive normalization settles faster, because it needs the fewest ticks."
+)
+
+
 def test_round_20_settling_and_adjoint_diagnostics():
     results = load(R20 / "results20.json")
+    ablation = load(R20 / "ablation20.json")
     comparison = results["normalization_tri_comparison"]
     settling = claim("**Failure 1: Initial four-tick")
-    assert "purged out-of-fold (OOF) coupling and a 32-tick cap" in settling
+    assert EMPIRICAL_R20_SETTLING in settling
+    assert "purged out-of-fold (OOF) coupling and a 32-tick cap" not in settling
     assert f"`100.0%` of the `{results['sessions']:,}` test days" in settling
+    for seed in ("01", "02", "03"):
+        assert {
+            "full",
+            "constant_sum",
+            "row_l1_contraction",
+            "unnormalized",
+            "no_oof",
+        } <= set(ablation[seed])
+        for variant, row in ablation[seed].items():
+            assert row["settled_rate"] == [1, 1], (seed, variant)
+            assert row["oscillating"] == [0, 0], (seed, variant)
+            assert not row["unsettled_hold_fallbacks"], (seed, variant)
     for mode in ("full", "constant_sum", "row_l1_contraction", "unnormalized"):
         rows = [seed[mode] for seed in comparison.values()]
         assert len(rows) == 3 and all(row["settled_rate"] == [1, 1] for row in rows)
@@ -1216,3 +1237,410 @@ def test_two_split_histories_are_rejected():
     assert not split_statement_is_right(
         "Bitcoin and the five earlier coins, and splitting two token-swap histories),"
     )
+
+
+R20_PREFIX_SENTENCES = (
+    "At the December 31, 2019 training boundary, the committed test verifies an unchanged "
+    "pre-test model SHA-256 on the synthetic series. At the 2021 and 2022 cutoffs, it "
+    "verifies identical daily records on the same series."
+)
+
+
+def _verify_round20_prefix_claim(paper_text: str) -> None:
+    matches = [
+        line
+        for line in paper_text.splitlines()
+        if "**Checks for leakage and accounting errors.**" in line
+    ]
+    assert len(matches) == 1
+    para = matches[0]
+    # The wealth-only comparison of the assessed revision could not detect a
+    # look-ahead, so its "$0.00 prefix delta" wording must not return.
+    assert r"\$0.00 prefix delta and unchanged pre-test model SHA-256" not in para, (
+        "claims a $0.00 prefix delta that the committed test never compared"
+    )
+    assert R20_PREFIX_SENTENCES in para
+    assert "`standard.csv` and `proxy.csv`" in para
+    assert "not archived as repository receipts" in para
+
+
+def test_round_20_prefix_claim_matches_daily_record_test():
+    _verify_round20_prefix_claim(PAPER)
+    old_5402649_line = (
+        "**Checks for leakage and accounting errors.** Truncation and post-cutoff corruption "
+        "showed no dependence on observations after each tested cutoff. At the December 31, 2019 "
+        r"training boundary, the committed multi-cutoff prefix test (`coupled_nn_learning.rs`) verifies \$0.00 prefix delta and unchanged pre-test model SHA-256 on the synthetic series;"
+    )
+    with pytest.raises(AssertionError):
+        _verify_round20_prefix_claim(old_5402649_line)
+
+
+def _extract_recalc20_source_pins() -> dict[str, str]:
+    recalc_path = ROOT / "research/checks/round-20-second-program/recalc20.py"
+    tree = ast.parse(recalc_path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef) and node.name == "architecture":
+            for stmt in node.body:
+                if isinstance(stmt, ast.Assign) and any(
+                    isinstance(t, ast.Name) and t.id == "pins" for t in stmt.targets
+                ):
+                    pins = ast.literal_eval(stmt.value)
+                    assert len(pins) == 5 and all(
+                        k.endswith(".rs") and re.fullmatch(r"[0-9a-f]{64}", v)
+                        for k, v in pins.items()
+                    )
+                    return pins
+    raise AssertionError("Failed to locate pins dict in recalc20.py architecture()")
+
+
+def _git_blob_bytes(rev: str, rel_path: str) -> bytes | None:
+    proc = subprocess.run(
+        ["git", "show", f"{rev}:{rel_path}"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+    )
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def _has_git_commit(rev: str) -> bool:
+    return (
+        subprocess.run(
+            ["git", "cat-file", "-e", f"{rev}^{{commit}}"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+        ).returncode
+        == 0
+    )
+
+
+def _verify_recalc20_readme_source_pins(readme_text: str) -> None:
+    pins = _extract_recalc20_source_pins()
+    src_dir = ROOT / "programs/rust/powsec-core/src"
+    differing = [
+        name
+        for name, pinned_sha in pins.items()
+        if hashlib.sha256((src_dir / name).read_bytes()).hexdigest() != pinned_sha
+    ]
+    if not differing:
+        return
+    checkout_commits = re.findall(
+        r"\bgit\s+checkout\s+(?:--quiet\s+)?([0-9a-f]{7,40})\b", readme_text
+    )
+    assert checkout_commits, (
+        f"recalc20.py pins differ from HEAD for {differing}, "
+        "so README.md must document a clean-clone `git checkout <commit>` recipe"
+    )
+    recalc_rel = "research/checks/round-20-second-program/recalc20.py"
+    sealed_recalc_sha = hashlib.sha256((ROOT / recalc_rel).read_bytes()).hexdigest()
+    verified_commits = []
+    for commit in dict.fromkeys(checkout_commits):
+        assert _has_git_commit(commit), f"Commit {commit} not found in Git history"
+        recalc_blob = _git_blob_bytes(commit, recalc_rel)
+        if recalc_blob is None:
+            continue
+        if hashlib.sha256(recalc_blob).hexdigest() != sealed_recalc_sha:
+            continue
+        if all(
+            (blob := _git_blob_bytes(commit, f"programs/rust/powsec-core/src/{name}"))
+            is not None
+            and hashlib.sha256(blob).hexdigest() == pinned_sha
+            for name, pinned_sha in pins.items()
+        ):
+            verified_commits.append(commit)
+    assert verified_commits, (
+        f"No `git checkout <commit>` in README.md matches both sealed recalc20.py "
+        f"and all five pinned Rust source digests ({differing})"
+    )
+
+
+def test_recalc20_readme_documents_verified_commit_when_sources_differ():
+    readme_rel = "research/checks/round-20-second-program/README.md"
+    _verify_recalc20_readme_source_pins((ROOT / readme_rel).read_text(encoding="utf-8"))
+    old_5402649_readme = (
+        "This independent counter-read targets Round 20 at "
+        "`23037c500071939b6d983c46ab31c43ca7d4cc9b`.\n"
+        'check=research/checks/round-20-second-program\npython3.14 "$check/recalc20.py" --check\n'
+    )
+    with pytest.raises(AssertionError):
+        _verify_recalc20_readme_source_pins(old_5402649_readme)
+    if _has_git_commit("5402649"):
+        blob = _git_blob_bytes("5402649", readme_rel)
+        assert blob is not None
+        with pytest.raises(AssertionError):
+            _verify_recalc20_readme_source_pins(blob.decode("utf-8"))
+
+
+# Gap between a settling subject, its verb, and its object: anything inside one
+# sentence. A period counts as a sentence end unless a letter or digit follows
+# directly, so a file name such as `AMENDMENTS.txt` or a value such as `0.0%`
+# inside a clause does not hide a claim from the patterns below. The assessed
+# revision's Round 20 README stated its cause across exactly such a file name.
+_R20_GAP = r"(?:[^.;\n]|\.(?=[A-Za-z0-9]))*?"
+
+_R20_DISPROVED_CAUSE_PATTERNS = (
+    re.compile(
+        r"(?:normalization|layernorm|layer\s+norm|saturating\s+divisive|constant[-_\s]sum|row[-_\s]l1|"
+        r"out[-_\s]of[-_\s]fold|\boof\b|coupling)"
+        + _R20_GAP
+        + r"\b(?:raised|raises|brought|brings|lifted|lifts|restored|restores|drove|drives|"
+        r"pushed|pushes|increased|increases|caused|causes|enabled|enables|achieved|achieves|"
+        r"yielded|yields|produced|produces|settled|settles|"
+        r"(?:was|is|were|are)\s+(?:the\s+cause|necessary|required|needed|mathematically\s+decisive))\b"
+        + _R20_GAP
+        + r"\b(?:settling|settled|settle|100(?:\.0)?\s*%)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:with|fixing"
+        + _R20_GAP
+        + r"with)\b"
+        + _R20_GAP
+        + r"(?:normalization|saturating\s+divisive|out[-_\s]of[-_\s]fold|\boof\b|coupling)"
+        + _R20_GAP
+        + r"\b(?:settling\s+rose|raised\s+(?:test-time\s+)?settling|achieved\s+`?100(?:\.0)?%`?\s+settling|"
+        r"both\s+`?nn1`?\s+and\s+`?nn2`?\s+settled\s+on\s+`?100(?:\.0)?%`?)",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\bmathematically\s+decisive\b", re.IGNORECASE),
+    re.compile(r"\bmechanistic\s+root\s+causes?\b", re.IGNORECASE),
+    # The figure label derived the prototype's 0% four-tick settling from the
+    # constant-sum jump at zero, which no run separates from other factors.
+    re.compile(r"⇒\s*0%\s*4-tick\s+settle"),
+)
+
+
+def _verify_round20_settling_text(name: str, text: str, ablation: dict) -> None:
+    seeds = ("01", "02", "03")
+    settling_variants = (
+        "full",
+        "constant_sum",
+        "row_l1_contraction",
+        "unnormalized",
+    )
+    assert all(
+        ablation[s][v]["settled_rate"] == [1.0, 1.0]
+        and ablation[s][v]["oscillating"] == [0, 0]
+        and ablation[s][v]["unsettled_hold_fallbacks"] == 0
+        for s in seeds
+        for v in ablation[s]
+    )
+    assert all("no_oof" in ablation[s] for s in seeds)
+    full_ticks = fmean(
+        ablation[s]["full"]["mean_ticks"][i] for s in seeds for i in (0, 1)
+    )
+    for other in settling_variants[1:]:
+        other_ticks = fmean(
+            ablation[s][other]["mean_ticks"][i] for s in seeds for i in (0, 1)
+        )
+        assert full_ticks < other_ticks
+
+    norm = " ".join(text.split())
+    assert EMPIRICAL_R20_SETTLING in norm, (
+        f"{name} missing empirical Round 20 settling sentences"
+    )
+    for pattern in _R20_DISPROVED_CAUSE_PATTERNS:
+        match = pattern.search(text)
+        assert match is None, (
+            f"{name} states disproved/untested Round 20 cause: {match.group(0)!r}"
+        )
+
+    if name == "paper/paper.qmd":
+        assert text.count(EMPIRICAL_R20_SETTLING) >= 3
+        [div_para] = [
+            line
+            for line in text.splitlines()
+            if "**2. Cortical divisive normalization as competitive gain control.**"
+            in line
+        ]
+        assert "untested explanation" in div_para
+        [diag_cap] = [
+            line
+            for line in text.splitlines()
+            if "figures/study-106-coupled-diagnostics.pdf" in line
+        ]
+        assert "suspected causes (untested)" in diag_cap
+
+
+def _verify_round20_settling_svg(stem: str, svg_text: str) -> None:
+    for pattern in _R20_DISPROVED_CAUSE_PATTERNS:
+        match = pattern.search(svg_text)
+        assert match is None, f"{stem} SVG contains disproved/untested cause: {match}"
+    if stem == "study-105-coupled-settling":
+        assert "slow settling (untested)" in svg_text
+        assert "0% 4-tick settle" not in svg_text
+    elif stem == "study-106-coupled-diagnostics":
+        assert "SUSPECTED CAUSE (UNTESTED)" in svg_text
+        assert "MECHANISTIC ROOT CAUSE" not in svg_text
+    else:
+        raise AssertionError(f"Unexpected SVG stem {stem}")
+
+
+def _s23_csv_texts(csv_bytes: bytes, column: str) -> str:
+    rows = list(csv.DictReader(csv_bytes.decode("utf-8").splitlines()))
+    s23 = [r[column] for r in rows if r.get("stage_id") == "S23"]
+    assert s23
+    return "\n".join(s23)
+
+
+def test_round_20_settling_and_diagnostic_causes_across_all_surfaces():
+    ablation = load(R20 / "ablation20.json")
+    text_targets = {
+        "paper/paper.qmd": PAPER,
+        "research/README.md": (ROOT / "research/README.md").read_text(encoding="utf-8"),
+        "research/round-20-coupled-rust/README.md": (R20 / "README.md").read_text(
+            encoding="utf-8"
+        ),
+        "literature/carandini-2012-normalization.md": (
+            ROOT / "literature/carandini-2012-normalization.md"
+        ).read_text(encoding="utf-8"),
+        "docs/PROJECT-STATUS.md": (ROOT / "docs/PROJECT-STATUS.md").read_text(
+            encoding="utf-8"
+        ),
+        "supplementary/executive-summary.csv": _s23_csv_texts(
+            (SUPP / "executive-summary.csv").read_bytes(), "headline_outcome"
+        ),
+        "supplementary/all-models-master.csv": _s23_csv_texts(
+            (SUPP / "all-models-master.csv").read_bytes(), "detailed_diagnosis"
+        ),
+    }
+    for name, content in text_targets.items():
+        _verify_round20_settling_text(name, content, ablation)
+
+    for stem in ("study-105-coupled-settling", "study-106-coupled-diagnostics"):
+        svg_text = (ROOT / f"paper/figures/{stem}.svg").read_text(encoding="utf-8")
+        _verify_round20_settling_svg(stem, svg_text)
+
+
+@pytest.mark.parametrize(
+    ("name", "old_snippet"),
+    [
+        (
+            "paper/paper.qmd",
+            (
+                "saturating divisive normalization, a 32-tick cap, and purged walk-forward "
+                "out-of-fold coupling raised test-time settling from 0.0% in the initial "
+                "four-tick constant-sum prototype to 100.0% across all three normalization regimes"
+            ),
+        ),
+        (
+            "paper/paper.qmd",
+            (
+                "That additive constant in the denominator is mathematically decisive for "
+                "discrete-time cyclic settling."
+            ),
+        ),
+        (
+            "paper/paper.qmd",
+            "through their mechanistic root causes to the next-generation fixes",
+        ),
+        (
+            "research/README.md",
+            (
+                "fixing Wave-1 non-settling with saturating divisive normalization, purged "
+                'walk-forward OOF coupling, and a 32-tick cap in safe Rust (`unsafe_code = "forbid"`) '
+                "achieved `100.0%` settling"
+            ),
+        ),
+        (
+            "research/round-20-coupled-rust/README.md",
+            (
+                "Fixing Wave-1's 4-tick constant-sum non-settling defect with saturating divisive "
+                "normalization (`u / (1 + sum / A)`), a 32-tick cap, purged expanding walk-forward "
+                "out-of-fold (OOF) NN1-to-NN2 coupling, and regularized capacity fixed prior to the "
+                "holdout run (see [AMENDMENTS.txt](AMENDMENTS.txt) for pre-2020 selection scope and "
+                "scale-run overrides) raised test-time settling from `0.0%` to `100.0%`"
+            ),
+        ),
+        (
+            "literature/carandini-2012-normalization.md",
+            (
+                "that eliminated the origin gain singularity of constant-sum normalization in "
+                "Round 20 and raised test-time cyclic settling from `0.0%` to `100.0%` in `3-4` ticks."
+            ),
+        ),
+        (
+            "docs/PROJECT-STATUS.md",
+            (
+                "With the 32-tick cap and purged walk-forward out-of-fold (OOF) coupling, "
+                "test-time settling rose from `0.0%` to `100.0%` across all four variants, including "
+                "the one without normalization."
+            ),
+        ),
+        (
+            "supplementary/executive-summary.csv",
+            (
+                "The Wave-2 32-tick iteration limit and purged out-of-fold coupling settled on "
+                "100% of test days across all four settling variants (including without "
+                "normalization), while saturating divisive normalization settled faster"
+            ),
+        ),
+    ],
+)
+def test_assessed_5402649_round20_settling_claims_are_rejected(name, old_snippet):
+    ablation = load(R20 / "ablation20.json")
+    # Every snippet is a verbatim part of the assessed revision, where available.
+    if _has_git_commit("5402649"):
+        old_text = _git_blob_bytes("5402649", name)
+        assert old_text is not None
+        if name.endswith(".csv"):
+            old_text = _s23_csv_texts(old_text, "headline_outcome").encode("utf-8")
+        assert old_snippet in old_text.decode("utf-8"), (name, old_snippet)
+    assert any(p.search(old_snippet) for p in _R20_DISPROVED_CAUSE_PATTERNS), (
+        old_snippet
+    )
+    with pytest.raises(AssertionError):
+        _verify_round20_settling_text(name, old_snippet, ablation)
+    # With the corrected sentences present, the old claim still fails on its own.
+    with pytest.raises(AssertionError, match="disproved/untested Round 20 cause"):
+        _verify_round20_settling_text(
+            "research/README.md",
+            f"{old_snippet} {EMPIRICAL_R20_SETTLING}",
+            ablation,
+        )
+
+
+def test_assessed_5402649_git_artifacts_fail_round20_checks():
+    with pytest.raises(AssertionError, match="disproved/untested cause"):
+        _verify_round20_settling_svg(
+            "study-105-coupled-settling", "<!-- ⇒ 0% 4-tick settle -->"
+        )
+    with pytest.raises(AssertionError, match="disproved/untested cause"):
+        _verify_round20_settling_svg(
+            "study-106-coupled-diagnostics", "<!-- MECHANISTIC ROOT CAUSE -->"
+        )
+    if not _has_git_commit("5402649"):
+        return
+    ablation = load(R20 / "ablation20.json")
+    old_paper = _git_blob_bytes("5402649", "paper/paper.qmd").decode("utf-8")
+    with pytest.raises(AssertionError, match="prefix delta"):
+        _verify_round20_prefix_claim(old_paper)
+    # Every assessed text must fail for what it claims, not merely because the
+    # corrected sentences are absent: the empirical sentences are appended.
+    for rel_path in (
+        "paper/paper.qmd",
+        "research/README.md",
+        "research/round-20-coupled-rust/README.md",
+        "literature/carandini-2012-normalization.md",
+        "docs/PROJECT-STATUS.md",
+    ):
+        blob = _git_blob_bytes("5402649", rel_path)
+        assert blob is not None
+        old_text = f"{blob.decode('utf-8')}\n{EMPIRICAL_R20_SETTLING}"
+        with pytest.raises(AssertionError, match="disproved/untested Round 20 cause"):
+            _verify_round20_settling_text(rel_path, old_text, ablation)
+    for csv_rel, col in (
+        ("supplementary/executive-summary.csv", "headline_outcome"),
+        ("supplementary/all-models-master.csv", "detailed_diagnosis"),
+    ):
+        blob = _git_blob_bytes("5402649", csv_rel)
+        assert blob is not None
+        old_text = f"{_s23_csv_texts(blob, col)}\n{EMPIRICAL_R20_SETTLING}"
+        with pytest.raises(AssertionError, match="disproved/untested Round 20 cause"):
+            _verify_round20_settling_text(csv_rel, old_text, ablation)
+    for stem in ("study-105-coupled-settling", "study-106-coupled-diagnostics"):
+        blob = _git_blob_bytes("5402649", f"paper/figures/{stem}.svg")
+        assert blob is not None
+        with pytest.raises(AssertionError, match="disproved/untested cause"):
+            _verify_round20_settling_svg(stem, blob.decode("utf-8"))

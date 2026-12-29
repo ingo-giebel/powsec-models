@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261229-003
+
+```yaml
+id: "CHG-20261229-003"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/README.md"
+  - "research/round-20-coupled-rust/README.md"
+  - "research/checks/round-20-second-program/README.md"
+breaking: false
+```
+
+Replaces Round 20 settling-cause statements in `research/README.md` and `research/round-20-coupled-rust/README.md` with the empirical 32-tick settling and saturating-divisive-normalization speed result from `ablation20.json`, and documents the clean-clone replay commands at reviewed commit `6258ac0` in `research/checks/round-20-second-program/README.md` without modifying any sealed files.
 
 ## CHG-20261229-002
 

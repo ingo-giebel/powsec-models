@@ -2,17 +2,32 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.0"
+version: "0.44.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261229-001
+
+```yaml
+id: "CHG-20261229-001"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+breaking: false
+```
+
+Compares complete daily records (including forecasts, policies, targets, wealth, and mistake flags) across the `2021-12-31` and `2022-12-30` cutoffs in `coupled_nn_learning.rs`. Locks widest-bottleneck (shortest-length tiebreak) protected-input paths before synapse ranking in `coupled_nn_graph.rs`, exempts path units from isolated-unit removal during reachability checks so non-protected synapses still prune cleanly, corrects the path-selection doc comment, documents the locked-path rule on `PruneConstraints::protected_inputs`, renames the path test to `constrained_pruning_locks_best_output_path_and_shields_reachable_grace_unit`, and adds the 1-input 4-unit pruning regression test while keeping unconstrained Round 20 behavior unchanged.
 
 ## CHG-20261228-001
 
