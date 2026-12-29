@@ -240,9 +240,9 @@ acceptance_criteria:
   - "The seven sentences named in the review agree with their files."
   - "Negative case: the present statement on hashed plans fails the test."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Commit a17bce6 aligned all five plan-hash disclosures (paper/paper.qmd, paper/.zenodo.json, supplementary/README.md, and research/PLANS.md) with Table 1 of research/PLANS.md under D-02 Option A (naming the four plans covering 64 of 338 main tests without pre-run hash timestamp evidence and recording commit 591e2da for Round 15 and runtime-enforced plan_sha256 for Round 19), corrected all seven factual statements across forecasts/README.md, paper/paper.qmd, research/KNOWN-ISSUES.md, research/round-19-selforg/README.md, and paper/figures/README.md, and added table- and result-backed assertions in programs/python/test_manuscript_claims.py."
+verification_log: "passed: on 49fae01, test_manuscript_claims.py (78/78), full Python suite (288/288), research/run.py verify (852 files, 32 plans), and project-scaffolder check (2,780 files, 0 errors, 0 warnings) passed, while the assessed 5402649 plan-hash text and seven factual passages failed."
+status: "done"
 ~~~
 
 ### 3.3 AP-03 — The evidence for Round 20 can be checked and is described correctly
@@ -294,9 +294,9 @@ acceptance_criteria:
   - "The hashes of all files of research/round-20-coupled-rust that its HASHES.txt lists are unchanged. If D-03 is decided as Option A, those of the second program are unchanged too."
   - "Negative case: the present texts on settling fail the check."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Commit 0706aba compared complete daily records at the 2021-12-31 and 2022-12-30 cutoffs in coupled_nn_learning.rs check_boundary and updated paper/paper.qmd, documented the clean-clone replay recipe at reviewed commit 6258ac0 in research/checks/round-20-second-program/README.md under D-03 Option A while keeping all sealed files and HASHES.txt unchanged, relabeled study-106-coupled-diagnostics to SUSPECTED CAUSE (UNTESTED) and qualified constant-sum slow settling in study-105-coupled-settling and paper/paper.qmd as untested while aligning empirical Round 20 settling and speed statements across manuscript, READMEs, carandini-2012-normalization.md, docs/PROJECT-STATUS.md, and rebuilt supplementary/, and locked widest-bottleneck (shortest-tiebreak) protected-input paths before synapse ranking in coupled_nn_graph.rs."
+verification_log: "passed: on 49fae01, cargo test (848/848 including 514 powsec-core unit tests and 6/6 coupled_nn_learning), clean-clone recalc20.py replay at 6258ac0, shasum -a 256 -c HASHES.txt in both round-20-coupled-rust and round-20-second-program, supplementary/build_supplementary.py --verify (5/5 byte-identical) and --test, test_figures_coupled_nn.py (46/46), test_manuscript_claims.py (78/78), visual inspection of rendered study-105 and study-106 PNG images, and project-scaffolder check (2,780 files, 0 errors, 0 warnings) passed, while next-day input look-ahead in coupled_nn.rs and verbatim 5402649 settling texts and SVGs failed."
+status: "done"
 ~~~
 
 ### 3.4 AP-04 — The register says what was checked
@@ -329,9 +329,9 @@ acceptance_criteria:
   - "The search for retracted phrases covers the complete paper and literature/, with named exceptions."
   - "Negative case: the present table row on M3 and the eight present notes fail."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Commit 49fae01 updated concept/PRIOR-ART-EVALUATION.md and paper/paper.qmd under D-04 Option A to describe the topical scope rule truthfully without record-by-record re-screening while explicitly marking the five named energy-system exceptions and covering all 1,112 M1 records (including 176 venue-less records) in test_literature_register.py, replaced M3 Out-of-Sample Backtest Harness across 117 Pillar P09 records, paper/paper.qmd, and nine project-result literature notes while extending retracted-term checks across the complete paper/paper.qmd and literature/, and reconciled 14 bibliographic records against primary registries with DROPS added to the archive-as-venue denylist."
+verification_log: "passed: on 49fae01, test_literature_register.py (27/27), test_manuscript_claims.py (78/78), full Python suite (288/288), and project-scaffolder check (2,780 files, 0 errors, 0 warnings) passed, while assessed 5402649 failed scope-rule text, 182 scope-justification checks (5/5 energy exceptions and 177/177 skipped venue-less checks at 5402649), all retracted-term targets (paper table row + L1590, 9 notes, 117 M3 records), all 14 bibliographic checks, and all 11 DROPS venue checks."
+status: "done"
 ~~~
 
 ### 3.5 AP-05 — Labels are free, and bars show what the heading says
