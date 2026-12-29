@@ -2,11 +2,11 @@
 title: "PoW Security Models Round 18 multi-horizon neural forecasting and asset allocation"
 document_type: "readme"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -202,7 +202,7 @@ Table 6 maps every file in this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [PLAN.txt](PLAN.txt) | Experimental protocol planned before the run, sealed as line 1 of `HASHES.txt` before validation or holdout runs |
+| [PLAN.txt](PLAN.txt) | Experimental protocol planned before the run; line 1 of `HASHES.txt` records its hash without a time |
 | [HASHES.txt](HASHES.txt) | `shasum -a 256 -c`-verifiable SHA-256 chain of `PLAN.txt`, scripts, locked pre-2020 validation, and holdout/control outputs |
 | [data18.py](data18.py) | Causal data loader, 5-min bar-volume-weighted proxy, multi-tier macro features, multi-scale windows, unified step-local ledger, and overlap-aware statistical tests |
 | [models18.py](models18.py) | Nine neural network architectures, linear Ridge, static/prior-round comparators, four optimizers (including SAM), four losses, and causal rebalancing translators |

@@ -2,11 +2,11 @@
 title: "Random synaptic feedback weights support error backpropagation for deep learning"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-29"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-27"
@@ -82,4 +82,4 @@ Verified on `2026-12-27` via `Crossref and OpenAlex` (DOI `10.1038/ncomms13276`,
 
 Assigned evaluation status **Tier S** (composite score `93/100`: methodological rigor `23/25`, coupled-model relevance `22/25`, citation authority `24/25`, openness and reproducibility `24/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Deterministic Parallel PRNG, Rare-Event Simulation, and Reproducible Systems*), supporting Round 20 Local Three-Factor Synaptic Update & Falsification Audit (`powsec-core::coupled_nn_graph`) across **M3, M5**.
 
-Demonstrates that fixed random feedback matrices `B` can transmit output error signals into feedforward hidden layers without symmetric weight transport (`W^T`), nudging forward weights into partial alignment with backpropagation gradients on stationary vision tasks. Specific anchor note: Directly tested and falsified for sparse cyclic financial policies in Round 20, where our Almeida-Pineda equilibrium audit proved that `B e` yields near-zero (`+0.02` to `-0.11`) or negative (`-0.13` to `-0.27`) cosine alignment with true equilibrium gradients. Source-specific methodological boundary: Feedback alignment relies on forward weight matrices adapting across many high-SNR stationary epochs until `W` aligns with `B^T`; under sparse cyclic divisive settling and noisy daily return targets, alignment fails to emerge and motivates retiring `B` in redesign `R3`.
+Demonstrates that fixed random feedback matrices `B` can transmit output error signals into feedforward hidden layers without symmetric weight transport (`W^T`), nudging forward weights into partial alignment with backpropagation gradients on stationary vision tasks. Specific anchor note: Directly tested and falsified for sparse cyclic financial policies in Round 20, where our Almeida-Pineda equilibrium audit proved that `B e` yields near-zero (`+0.02` to `-0.11`) or negative (`-0.12` to `-0.27`) cosine alignment with true equilibrium gradients. Source-specific methodological boundary: Feedback alignment relies on forward weight matrices adapting across many high-SNR stationary epochs until `W` aligns with `B^T`; under sparse cyclic divisive settling and noisy daily return targets, alignment fails to emerge and motivates retiring `B` in redesign `R3`.

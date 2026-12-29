@@ -8,6 +8,7 @@ import math
 import os
 import re
 import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -772,8 +773,17 @@ def _check_round15_commit(digest):
         "log", "--reverse", "--format=%H", "--diff-filter=A", "--", f"{folder}/*.json"
     )
     first = added.decode().splitlines()[0]
-    assert not first.startswith(seal)
+    assert not first.startswith(seal) and first.startswith("28aa2ef")
     git("merge-base", "--is-ancestor", seal, first)
+    seal_author, seal_commit = (
+        git("show", "-s", "--format=%ai|%ci", seal).decode().strip().split("|")
+    )
+    first_author, first_commit = (
+        git("show", "-s", "--format=%ai|%ci", first).decode().strip().split("|")
+    )
+    assert "02:30:53" in seal_author and "11:49:46" in seal_commit
+    assert "02:33:25" in first_author and "11:49:46" in first_commit
+    assert seal_author < first_author and seal_commit == first_commit
 
 
 def _check_round19_seal(digest, changed):
@@ -832,7 +842,10 @@ def plan_test_counts(plans):
         digest = digest.strip("`")
         if (
             plan == "round-15-selfmod/PLAN.txt"
-            and "committed with its hash in `591e2da` before the first result" in logged
+            and "committed with its hash in `591e2da`" in logged
+            and "author time 02:30:53, before `28aa2ef` at 02:33:25" in logged
+            and "rewritten commit time 11:49:46" in logged
+            and "published history alone does not show the order" in logged
         ):
             _check_round15_commit(digest)
         elif (
@@ -2227,3 +2240,666 @@ def test_retracted_59_of_64_rejected_across_vision_readme_and_active_pages():
             },
             expected,
         )
+
+
+_UNDATED_PLAN_STUDY_PATTERNS = {
+    "first-comparison/PLAN.txt": re.compile(
+        r"\bfirst[- ]comparison\b",
+        re.IGNORECASE,
+    ),
+    "round-1/PLAN.txt": re.compile(
+        r"\b(?:development(?:\s+part)?\s+of\s+round\s*1|round[- ]1/plan\.txt)\b",
+        re.IGNORECASE,
+    ),
+    "round-18-horizons/PLAN.txt": re.compile(
+        r"\b(?:round[- ]18(?:-horizons)?)\b",
+        re.IGNORECASE,
+    ),
+    "round-20-coupled-rust/PLAN.txt": re.compile(
+        r"\b(?:round[- ]20(?:-coupled-rust)?)\b",
+        re.IGNORECASE,
+    ),
+}
+
+_PRE_RUN_SEAL_OR_HASH_RE = re.compile(
+    r"(?:"
+    r"\b(?:sealed|hashed)\b[^.\n|]*\b(?:before|prior\s+to|ahead\s+of|pre-(?:run|validation|holdout|execution))\b"
+    r"|\b(?:before|prior\s+to|ahead\s+of)\b[^.\n|]*\b(?:sealed|hashed)\b"
+    r"|\bpre-(?:run|registered)\s+(?:hash|seal)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_NEGATED_PRE_RUN_HASH_RE = re.compile(
+    r"\b(?:no\s+record\s+that\s+a\s+hash\s+existed\s+before|without\s+a\s+time|"
+    r"not\s+(?:logged|sealed|hashed)|does\s+not\s+establish\s+when\s+the\s+hash)\b",
+    re.IGNORECASE,
+)
+
+
+def _verify_undated_plan_surfaces(
+    pages: dict[str, str], undated_plans: set[str]
+) -> None:
+    assert undated_plans == set(_UNDATED_PLAN_STUDY_PATTERNS)
+
+    for plan_rel, study_re in _UNDATED_PLAN_STUDY_PATTERNS.items():
+        own_readme = f"research/{plan_rel.split('/')[0]}/README.md"
+        assert own_readme in pages, f"missing {own_readme}"
+        for raw_line in pages[own_readme].splitlines():
+            # Exclude Round 1's confirmation plan, which was logged at 19:21:54.
+            cleaned = raw_line.replace("PLAN-CONFIRMATION.txt", "")
+            mentions_plan_row = "[PLAN.txt](PLAN.txt)" in cleaned
+            mentions_plan = bool(
+                re.search(
+                    r"\b(?:PLAN\.txt|study\s+plan|protocol|plan)\b",
+                    cleaned,
+                    re.IGNORECASE,
+                )
+            )
+            if mentions_plan_row and re.search(
+                r"\b(?:sealed|hashed)\b", cleaned, re.IGNORECASE
+            ):
+                assert "without a time" in cleaned.lower(), (
+                    f"{own_readme} calls undated PLAN.txt sealed/hashed without qualification: {raw_line!r}"
+                )
+            if mentions_plan and not _NEGATED_PRE_RUN_HASH_RE.search(cleaned):
+                assert not _PRE_RUN_SEAL_OR_HASH_RE.search(cleaned), (
+                    f"{own_readme} claims undated plan was sealed/hashed before run: {raw_line!r}"
+                )
+
+        for page_name, text in pages.items():
+            for raw_line in text.splitlines():
+                for clause in re.split(r"(?<=[.!?])\s+", raw_line):
+                    if not study_re.search(clause):
+                        continue
+                    if not re.search(
+                        r"\b(?:PLAN\.txt|plans?|protocol)\b",
+                        clause,
+                        re.IGNORECASE,
+                    ):
+                        continue
+                    if _NEGATED_PRE_RUN_HASH_RE.search(clause):
+                        continue
+                    assert not _PRE_RUN_SEAL_OR_HASH_RE.search(clause), (
+                        f"{page_name} claims undated {plan_rel} was sealed/hashed before run: {clause!r}"
+                    )
+
+    research_readme = pages["research/README.md"]
+    assert (
+        "According to our log and to file dates, each plan came first"
+        not in research_readme
+    ), "research/README.md still asserts every plan came first by log and file dates"
+    assert (
+        "[PLANS](PLANS.md) gives the recorded times, one case in which they are too "
+        "close to tell, and the plans for which we have no record that a hash existed "
+        "before the run. Nobody outside can verify the order."
+    ) in research_readme
+
+
+def test_undated_plans_in_round_readmes_and_commit_time_disclosures():
+    plans_text = PLANS.read_text(encoding="utf-8")
+    missing, total = plan_test_counts(plans_text)
+    assert (sum(missing.values()), total) == (64, 338)
+
+    pages: dict[str, str] = {}
+    for path in sorted((ROOT / "research").glob("*/README.md")) + sorted(
+        (ROOT / "research/checks").glob("*/README.md")
+    ):
+        rel = path.relative_to(ROOT).as_posix()
+        pages[rel] = path.read_text(encoding="utf-8")
+    for rel in active_pages():
+        pages.setdefault(rel, (ROOT / rel).read_text(encoding="utf-8"))
+
+    _verify_undated_plan_surfaces(pages, set(missing))
+
+    # Verify PLANS.md narrative, Table 1 file-time caption, and Round 15 / 19 times.
+    assert (
+        "Round 15 has a commit with the plan and its hash, `591e2da`. By its author "
+        "time, 02:30:53, it is earlier than the commit with the first result, "
+        "`28aa2ef`, with the author time 02:33:25. Both commits were rewritten later "
+        "that day and carry the commit time 11:49:46, so the published history alone "
+        "does not show the order."
+    ) in plans_text
+    assert (
+        "The times of the first results are file times. Where no published log or note "
+        "repeats one, only our own copy of the file shows it."
+    ) in plans_text
+
+    r19_amend_log = (
+        subprocess.check_output(
+            [
+                "git",
+                "log",
+                "--reverse",
+                "--format=%ai|%ci",
+                "--diff-filter=A",
+                "--",
+                "research/round-19-selforg/AMENDMENTS.txt",
+            ],
+            cwd=ROOT,
+            encoding="utf-8",
+        )
+        .strip()
+        .splitlines()[0]
+    )
+    r19_corr_log = (
+        subprocess.check_output(
+            [
+                "git",
+                "log",
+                "--reverse",
+                "--format=%ai|%ci",
+                "--diff-filter=A",
+                "--",
+                "research/round-19-selforg/correction19.json",
+            ],
+            cwd=ROOT,
+            encoding="utf-8",
+        )
+        .strip()
+        .splitlines()[0]
+    )
+    amend_author, amend_commit = r19_amend_log.split("|")
+    corr_author, corr_commit = r19_corr_log.split("|")
+    assert "00:50:38" in amend_author and "01:44:09" in amend_commit
+    assert "01:05:50" in corr_author and "01:44:09" in corr_commit
+    assert amend_author < corr_author and amend_commit == corr_commit
+    assert (
+        "Not logged; committed before `correction19.json` by author time "
+        "(00:50:38 vs. 01:05:50); both commits carry the commit time 01:44:09"
+    ) in plans_text
+
+    # When local D-01 Option A refs/backup/* are present, verify all five original commits.
+    backup_out = subprocess.check_output(
+        ["git", "for-each-ref", "--format=%(refname) %(objectname)", "refs/backup"],
+        cwd=ROOT,
+        encoding="utf-8",
+    ).strip()
+    if backup_out:
+        found_refs = dict(line.split() for line in backup_out.splitlines())
+        expected_refs = {
+            "refs/backup/round-15-plan": "3a3601393ab0392418cab8e3817fa2cece0841e4",
+            "refs/backup/round-15-val-result": "db3a954f2d0df21e0a11686461091b8a0be3cd10",
+            "refs/backup/round-15-full-results": "3023726050c8535b3aa233891ff9189495c9dd08",
+            "refs/backup/round-19-amendments": "17eb1c018d86d0ef476b9a3e6d73c732c14e09d2",
+            "refs/backup/round-19-correction": "7022f4785f8ebc14e267369e10767265d56f65cc",
+        }
+        assert found_refs == expected_refs
+        for sha in expected_refs.values():
+            ai, ci = (
+                subprocess.check_output(
+                    ["git", "show", "-s", "--format=%ai|%ci", sha],
+                    cwd=ROOT,
+                    encoding="utf-8",
+                )
+                .strip()
+                .split("|")
+            )
+            assert ai == ci, (sha, ai, ci)
+
+    # Negative case (AP-02 criterion 7): line 205 of Round 18 README at 80d4b48 must fail.
+    assessed_r18_line = (
+        "| [PLAN.txt](PLAN.txt) | Experimental protocol planned before the run, "
+        "sealed as line 1 of `HASHES.txt` before validation or holdout runs |"
+    )
+    with pytest.raises(AssertionError, match="round-18-horizons/README.md"):
+        _verify_undated_plan_surfaces(
+            {
+                **pages,
+                "research/round-18-horizons/README.md": assessed_r18_line,
+            },
+            set(missing),
+        )
+    if _has_git_commit("80d4b48"):
+        old_r18 = _git_blob_bytes(
+            "80d4b48", "research/round-18-horizons/README.md"
+        ).decode("utf-8")
+        assert assessed_r18_line in old_r18
+        with pytest.raises(AssertionError, match="round-18-horizons/README.md"):
+            _verify_undated_plan_surfaces(
+                {**pages, "research/round-18-horizons/README.md": old_r18},
+                set(missing),
+            )
+
+    for bad_readme, bad_line in (
+        (
+            "research/first-comparison/README.md",
+            "| [PLAN.txt](PLAN.txt) | Plan, hashed before the run |",
+        ),
+        (
+            "research/round-1/README.md",
+            "| [PLAN.txt](PLAN.txt) | Plan of development, sealed before the first test |",
+        ),
+        (
+            "research/round-20-coupled-rust/README.md",
+            "| [PLAN.txt](PLAN.txt) | Wave-2 plan, sealed in `HASHES.txt` before holdout runs |",
+        ),
+    ):
+        with pytest.raises(AssertionError, match=re.escape(bad_readme)):
+            _verify_undated_plan_surfaces(
+                {**pages, bad_readme: bad_line},
+                set(missing),
+            )
+
+    with pytest.raises(AssertionError, match="research/README.md"):
+        _verify_undated_plan_surfaces(
+            {
+                **pages,
+                "research/README.md": (
+                    "According to our log and to file dates, each plan came first."
+                ),
+            },
+            set(missing),
+        )
+
+
+def _verify_round20_ticks_and_alignment_surfaces(
+    r20_readme: str,
+    lillicrap_md: str,
+    ablation20: dict,
+    results20: dict,
+) -> None:
+    seeds = ("01", "02", "03")
+
+    def tick_pair(variant: str) -> str:
+        nn1 = fmean(ablation20[s][variant]["mean_ticks"][0] for s in seeds)
+        nn2 = fmean(ablation20[s][variant]["mean_ticks"][1] for s in seeds)
+        return f"{nn1:.2f} / {nn2:.2f}"
+
+    expected_ticks_clause = (
+        f"settles in fewer ticks (mean `NN1` / `NN2` `{tick_pair('full')}`, "
+        f"or `{tick_pair('scale_10k_1m')}` at `10k/1M`, against "
+        f"`{tick_pair('constant_sum')}` for `constant_sum` and "
+        f"`{tick_pair('row_l1_contraction')}` for `row_l1_contraction`)"
+    )
+    assert expected_ticks_clause in r20_readme
+    assert "converges nearly twice as fast" not in r20_readme
+    assert "`3–4` ticks vs `6–8` ticks" not in r20_readme
+
+    tri = results20["normalization_tri_comparison"]
+    neg_cosines = [
+        tri[s][mode]["almeida_pineda"][net]["mean_cosine"]
+        for s in seeds
+        for mode in ("constant_sum", "row_l1_contraction")
+        for net in ("nn1", "nn2")
+    ]
+    div_cosines = [
+        tri[s]["full"]["almeida_pineda"][net]["mean_cosine"]
+        for s in seeds
+        for net in ("nn1", "nn2")
+    ]
+    neg_range = f"(`{max(neg_cosines):.2f}` to `{min(neg_cosines):.2f}`)"
+    div_range = f"(`{max(div_cosines):+.2f}` to `{min(div_cosines):.2f}`)"
+    assert neg_range == "(`-0.12` to `-0.27`)"
+    assert div_range == "(`+0.02` to `-0.11`)"
+
+    for label, content in (
+        ("research/round-20-coupled-rust/README.md", r20_readme),
+        ("literature/lillicrap-2016-feedback-alignment.md", lillicrap_md),
+    ):
+        assert neg_range in content, f"{label} missing {neg_range}"
+        assert "`-0.13` to `-0.27`" not in content, f"{label} still has -0.13 to -0.27"
+    assert div_range in lillicrap_md
+
+
+def test_round20_readme_ticks_alignment_and_causal_sentences():
+    ablation20 = load(R20 / "ablation20.json")
+    results20 = load(R20 / "results20.json")
+    r20_readme = (R20 / "README.md").read_text(encoding="utf-8")
+    lillicrap_md = (ROOT / "literature/lillicrap-2016-feedback-alignment.md").read_text(
+        encoding="utf-8"
+    )
+
+    _verify_round20_ticks_and_alignment_surfaces(
+        r20_readme, lillicrap_md, ablation20, results20
+    )
+
+    # Check the three corrected Round 20 causal sentences in paper/paper.qmd.
+    nn2_para = claim("**`NN2` deliberation and policy attractor evolution")
+    assert (
+        "because single-day net-of-cost switching rarely beats `HOLD`" not in nn2_para
+    )
+    assert (
+        "although a switch for a single day often beats `HOLD`, its average advantage "
+        "after costs during `2015–2019` is negative (`20/5/2` bps one-way friction); "
+        "consistent with this, `Cycle 4` learns"
+    ) in nn2_para
+
+    failure3 = claim("**Failure 3: Falsification by permuted targets")
+    assert "88-feature panel" not in failure3
+    assert "confirms that the `1,824`-channel daily representation" not in failure3
+    assert (
+        "(compared with \\$1,233,567 on Round 19's compact 28-feature panel) is "
+        "consistent with a severely ill-conditioned `1,824`-channel daily "
+        "representation on five years of history (untested; the two runs also differ "
+        "in features and fill times)."
+    ) in failure3
+
+    one_way = claim("1. *One-way staging rather than closed-loop negotiation.*")
+    assert "Purged OOF training severed `NN1` from `NN2`" not in one_way
+    assert (
+        "The staged design has no path from `NN2` back to `NN1`: `NN1` always settled "
+        "blind to"
+    ) in one_way
+
+    # Negative probes for outdated settling-tick and alignment-range prose.
+    with pytest.raises(AssertionError):
+        _verify_round20_ticks_and_alignment_surfaces(
+            r20_readme.replace("(`-0.12` to `-0.27`)", "(`-0.13` to `-0.27`)"),
+            lillicrap_md,
+            ablation20,
+            results20,
+        )
+    with pytest.raises(AssertionError):
+        _verify_round20_ticks_and_alignment_surfaces(
+            r20_readme,
+            lillicrap_md.replace("(`-0.12` to `-0.27`)", "(`-0.13` to `-0.27`)"),
+            ablation20,
+            results20,
+        )
+
+
+def _provenance_category_counts() -> tuple[dict[str, int], dict[str, int]]:
+    rows = read_csv(ROOT / "research/provenance.csv")
+    counts = {
+        "total": len(rows),
+        "unchanged": 0,
+        "indentation": 0,
+        "modified": 0,
+        "added_after_first_review": 0,
+        "recreated_without_original": 0,
+    }
+    for row in rows:
+        change = row["change"]
+        if change == "none":
+            assert row["original_sha256"] == row["published_sha256"] != ""
+            counts["unchanged"] += 1
+        elif change == "indentation only":
+            assert row["original_sha256"] != "" and (
+                row["original_sha256"] != row["published_sha256"]
+            )
+            counts["indentation"] += 1
+        elif change.startswith("added after review "):
+            counts["added_after_first_review"] += 1
+        elif row["original_sha256"] == "":
+            assert row["published_sha256"] != ""
+            counts["recreated_without_original"] += 1
+        else:
+            assert row["original_sha256"] != "" and (
+                row["original_sha256"] != row["published_sha256"]
+            )
+            counts["modified"] += 1
+
+    assert (
+        counts["unchanged"]
+        + counts["indentation"]
+        + counts["modified"]
+        + counts["added_after_first_review"]
+        + counts["recreated_without_original"]
+        == counts["total"]
+    )
+
+    run_tree = ast.parse((ROOT / "research/run.py").read_text(encoding="utf-8"))
+    live_prefixes = None
+    for node in run_tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "LIVE_PREFIXES":
+                    live_prefixes = ast.literal_eval(node.value)
+    assert isinstance(live_prefixes, dict)
+    return counts, live_prefixes
+
+
+def _verify_research_readme_provenance_paragraph(
+    readme_text: str, counts: dict[str, int], live_prefixes: dict[str, int]
+) -> None:
+    section4 = readme_text.split("## 4. Changes for publication", 1)[1].split(
+        "## 5. ", 1
+    )[0]
+    assert (
+        f"Of {counts['total']} files, {counts['unchanged']} are unchanged to the byte."
+        in section4
+    )
+    assert (
+        f"In {counts['indentation']} result files only the indentation differs;"
+        in section4
+    )
+    assert f"In {counts['modified']} others we replaced" in section4
+    assert counts["added_after_first_review"] == 1
+    assert "One file was added after the first review." in section4
+    assert (
+        f"The other {counts['recreated_without_original']} files are outputs that had not been kept;"
+        in section4
+    )
+    assert set(live_prefixes) == {
+        "strategy-live/log.jsonl",
+        "strategy-live/receipts.jsonl",
+        "strategy-live/AMENDMENTS.txt",
+    }
+    assert len(live_prefixes) == 3
+    assert (
+        "For the three files of the live record that grow, the published hash covers "
+        "the frozen first part; for `log.jsonl` and `receipts.jsonl`, `verify` also "
+        "checks the chain and the receipts of all lines."
+    ) in section4
+
+
+def test_research_readme_provenance_category_counts():
+    counts, live_prefixes = _provenance_category_counts()
+    assert counts == {
+        "total": 852,
+        "unchanged": 644,
+        "indentation": 80,
+        "modified": 110,
+        "added_after_first_review": 1,
+        "recreated_without_original": 17,
+    }
+    readme_text = (ROOT / "research/README.md").read_text(encoding="utf-8")
+    _verify_research_readme_provenance_paragraph(readme_text, counts, live_prefixes)
+
+    live_sentence = (
+        " For the three files of the live record that grow, the published hash "
+        "covers the frozen first part; for `log.jsonl` and `receipts.jsonl`, "
+        "`verify` also checks the chain and the receipts of all lines."
+    )
+    for old, bad in (
+        ("644 are unchanged", "646 are unchanged"),
+        ("In 110 others", "In 109 others"),
+        ("One file was added after the first review. ", ""),
+        (live_sentence, ""),
+    ):
+        mutated = readme_text.replace(old, bad)
+        assert mutated != readme_text
+        with pytest.raises(AssertionError):
+            _verify_research_readme_provenance_paragraph(mutated, counts, live_prefixes)
+
+
+def _figure_order_map(qmd_text: str) -> dict[str, int]:
+    code_span = re.compile(r"(`+)([^`]+)\1")
+    prose = code_span.sub("", qmd_text)
+    figs = [
+        m.group(1) or m.group(2)
+        for m in re.finditer(
+            r"(?:!\[.*?\]\([^)]*\)\{#(fig-[\w-]+)|\\label\{(fig-[\w-]+)\})",
+            prose,
+            re.DOTALL,
+        )
+    ]
+    return {fid: idx for idx, fid in enumerate(figs, 1)}
+
+
+def _verify_nn_lineage_table(
+    qmd_text: str,
+    tex_text: str | None = None,
+    pdf_path: Path | None = None,
+) -> list[list[int]]:
+    fig_num = _figure_order_map(qmd_text)
+    assert fig_num["fig-atlas-86"] == 65
+    assert fig_num["fig-atlas-112"] == 86
+
+    lines = qmd_text.splitlines()
+    header_idx = next(
+        i for i, line in enumerate(lines) if line.startswith("| Neural Family & ")
+    )
+    caption_idx = next(
+        i
+        for i in range(header_idx + 2, len(lines))
+        if lines[i].startswith(": Seven foundational neural architecture families")
+    )
+    assert "{#tbl-nn-lineage" in lines[caption_idx]
+    rows = [
+        line for line in lines[header_idx + 2 : caption_idx] if line.startswith("| ")
+    ]
+    assert len(rows) == 7
+
+    expected_printed_per_row: list[list[int]] = []
+    expected_refs_per_row: list[list[str]] = []
+    for idx, row in enumerate(rows, 1):
+        first_col = row.strip("| ").split(" | ", 1)[0]
+        assert first_col.startswith(f"**{idx}. "), first_col
+        assert not re.search(r"`\d+`", first_col), (
+            f"Row {idx} still contains backticked file number: {first_col}"
+        )
+        refs = re.findall(r"\[-@fig-atlas-(\d+)\]", first_col)
+        assert refs, f"Row {idx} lacks [-@fig-atlas-<N>] cross-references: {first_col}"
+        expected_refs_per_row.append([f"fig-atlas-{n}" for n in refs])
+
+        # Expand both single refs and contiguous [-@fig-atlas-A]–[-@fig-atlas-B] spans.
+        for a, b in re.findall(
+            r"\[-@fig-atlas-(\d+)\]–\[-@fig-atlas-(\d+)\]", first_col
+        ):
+            span_nums = []
+            for k in range(int(a), int(b) + 1):
+                fid = f"fig-atlas-{k}"
+                assert fid in fig_num, f"Undefined figure {fid} in range {a}–{b}"
+                span_nums.append(fig_num[fid])
+            assert span_nums == list(range(span_nums[0], span_nums[-1] + 1)), (
+                f"Atlas span {a}–{b} is non-contiguous in printed order: {span_nums}"
+            )
+
+        printed = []
+        for n in refs:
+            fid = f"fig-atlas-{n}"
+            assert fid in fig_num, f"Undefined figure {fid} in row {idx}"
+            printed.append(fig_num[fid])
+        expected_printed_per_row.append(printed)
+
+    # Once paper.tex is synchronized by AP-07 (contains \ref{fig-atlas-*} in tbl-nn-lineage),
+    # verify paper.tex and (when pdftotext is installed) the printed PDF numbers as well.
+    if tex_text and r"\label{tbl-nn-lineage}" in tex_text:
+        tex_table = tex_text.split(r"\label{tbl-nn-lineage}", 1)[1].split(
+            r"\end{longtable}", 1
+        )[0]
+        if r"\ref{fig-atlas-" in tex_table:
+            body = tex_table.split(r"\endlastfoot", 1)[1]
+            raw_tex_rows = [
+                chunk.strip() for chunk in body.split(r"\\") if r"\textbf{" in chunk
+            ]
+            assert len(raw_tex_rows) == 7
+            for idx, (tex_row, exp_refs) in enumerate(
+                zip(raw_tex_rows, expected_refs_per_row, strict=True), 1
+            ):
+                tex_col1 = tex_row.split("&", 1)[0]
+                assert not re.search(r"\\texttt\{\d+\}", tex_col1), (
+                    f"paper.tex row {idx} still has bare plate number: {tex_col1}"
+                )
+                found_refs = re.findall(r"\\ref\{(fig-atlas-\d+)\}", tex_col1)
+                assert found_refs == exp_refs, (idx, found_refs, exp_refs)
+
+            if pdf_path and pdf_path.is_file() and shutil.which("pdftotext"):
+                pdf_txt = subprocess.check_output(
+                    ["pdftotext", str(pdf_path), "-"],
+                    cwd=ROOT,
+                    encoding="utf-8",
+                )
+                if "4. Graph message passing (Fig. " in pdf_txt:
+                    assert (
+                        f"4. Graph message passing (Fig. {fig_num['fig-atlas-86']})"
+                        in pdf_txt
+                    )
+                    assert "4. Graph message passing (86)" not in pdf_txt
+                    assert "4. Graph message passing (Fig. 86)" not in pdf_txt
+
+    return expected_printed_per_row
+
+
+def test_nn_lineage_table_figure_references_and_f05_numbers():
+    tex_path = ROOT / "paper/paper.tex"
+    pdf_path = ROOT / "paper/paper.pdf"
+    printed_rows = _verify_nn_lineage_table(
+        PAPER,
+        tex_path.read_text(encoding="utf-8") if tex_path.is_file() else None,
+        pdf_path,
+    )
+    # Row 4 (industry graph, study-86-atlas) must map to printed Figure 65, not 86.
+    assert printed_rows[3] == [65]
+
+    # Negative probes for @tbl-nn-lineage: bare file number, missing target, or stale .tex.
+    with pytest.raises(AssertionError, match="backticked file number"):
+        _verify_nn_lineage_table(PAPER.replace("(Fig. [-@fig-atlas-86])", "(`86`)"))
+    with pytest.raises(AssertionError, match="Undefined figure fig-atlas-999"):
+        _verify_nn_lineage_table(
+            PAPER.replace("(Fig. [-@fig-atlas-86])", "(Fig. [-@fig-atlas-999])")
+        )
+    bad_sync_tex = (
+        r"\label{tbl-nn-lineage}\endlastfoot"
+        r"\textbf{1. A} (\ref{fig-atlas-64}, \ref{fig-atlas-70}--\ref{fig-atlas-79}, \ref{fig-atlas-109}--\ref{fig-atlas-112}) & x\\"
+        r"\textbf{2. B} (\ref{fig-atlas-62}, \ref{fig-atlas-80}--\ref{fig-atlas-81}) & x\\"
+        r"\textbf{3. C} (\ref{fig-atlas-63}, \ref{fig-atlas-65}, \ref{fig-atlas-94}--\ref{fig-atlas-98}, \ref{fig-atlas-113}--\ref{fig-atlas-114}) & x\\"
+        r"\textbf{4. D} (\texttt{86}) & x\\"
+        r"\textbf{5. E} (\ref{fig-atlas-82}--\ref{fig-atlas-85}, \ref{fig-atlas-91}, \ref{fig-atlas-115}--\ref{fig-atlas-116}, \ref{fig-atlas-118}, \ref{fig-atlas-121}--\ref{fig-atlas-122}) & x\\"
+        r"\textbf{6. F} (\ref{fig-atlas-67}, \ref{fig-atlas-75}, \ref{fig-atlas-89}--\ref{fig-atlas-90}, \ref{fig-atlas-92}--\ref{fig-atlas-93}, \ref{fig-atlas-117}, \ref{fig-atlas-119}--\ref{fig-atlas-120}) & x\\"
+        r"\textbf{7. G} (\ref{fig-atlas-99}--\ref{fig-atlas-103}) & x"
+        r"\end{longtable}"
+    )
+    with pytest.raises(AssertionError, match="bare plate number"):
+        _verify_nn_lineage_table(PAPER, bad_sync_tex)
+
+    # F-05 item 2: five TDNN/TCN/patch variants over windows of 21 to 126 days.
+    locked_w = load(ROOT / "research/round-16-tdnn/val16.json")[
+        "locked_windows_per_architecture"
+    ]
+    assert len(locked_w) == 5 and (min(locked_w.values()), max(locked_w.values())) == (
+        21,
+        126,
+    )
+    conv_para = claim(
+        "**3. Convolutions, classic and dilated time-delay networks, and self-attention"
+    )
+    assert "five 63-day TDNN/TCN/patch variants" not in conv_para
+    assert (
+        f"five TDNN/TCN/patch variants over windows of {min(locked_w.values())} "
+        f"to {max(locked_w.values())} days"
+    ) in conv_para
+
+    # F-05 item 3: no-delay ($2.9 vs 2.7M) vs fair-measure ($2.80 vs 2.77M) hybrid wealth.
+    hybrid_para = claim("**None was reliably better than the rhythm alone.**")
+    assert (
+        "Without delay it ends at \\$2.9 instead of 2.7 million, on the fair measure "
+        "only at \\$2.80 instead of 2.77 million. Only four of its nine runs beat the "
+        "rhythm, and we designed it after seeing the others fail."
+    ) in hybrid_para
+
+    # F-05 item 4: 53% to 75% Bitcoin holding share in both places (Joint holds 53.5%).
+    assert "54% to 75%" not in PAPER
+    assert PAPER.count("53% to 75% of days") == 2
+
+    # F-05 item 5: Round 18 ($679,308 at every delay) vs Round 19 ($618,046 on average).
+    btc18 = load(ROOT / "research/round-18-horizons/test18.json")["models_holdout"][
+        "BUY_HOLD_BTC"
+    ]["portfolio"]
+    btc19 = load(R19 / "test19.json")["strategies"]["Always Bitcoin"]
+    assert all(
+        round(v) == round(btc18["mean_0_5d_final"]) == 679308
+        for v in btc18["delay_finals"]
+    )
+    assert round(btc19["mean_later"]) == 618046
+    r19_para = claim(
+        "**Self-organizing and self-modifying allocation networks (Round 19).**"
+    )
+    assert (
+        f"The delayed values of holding Bitcoin differ between the two rounds: "
+        f"Round 18 does not delay the holding (\\${btc18['mean_0_5d_final']:,.0f} at "
+        f"every delay), while Round 19 holds Treasury bills until the delayed purchase "
+        f"(\\${btc19['mean_later']:,.0f} on average)."
+    ) in r19_para

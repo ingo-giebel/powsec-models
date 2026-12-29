@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.2"
+version: "0.11.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261229-005
+
+```yaml
+id: "CHG-20261229-005"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/lillicrap-2016-feedback-alignment.md"
+breaking: false
+```
+
+Aligns the negative feedback-alignment cosine range in `lillicrap-2016-feedback-alignment.md` (`-0.12` to `-0.27`) with `research/round-20-coupled-rust/results20.json`.
 
 ## CHG-20261229-004
 

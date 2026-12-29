@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.2"
+version: "0.24.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261229-006
+
+```yaml
+id: "CHG-20261229-006"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/README.md"
+  - "research/PLANS.md"
+  - "research/round-18-horizons/README.md"
+  - "research/round-20-coupled-rust/README.md"
+breaking: false
+```
+
+Qualifies plan-order and commit-timestamp disclosures in `research/README.md`, `research/PLANS.md` (author times and rewritten commit times for Round 15 `591e2da`/`28aa2ef` and Round 19 `AMENDMENTS.txt`/`correction19.json`, plus the Table 1 file-time caption disclosure while keeping `64 of 338` unchanged), and `research/round-18-horizons/README.md`, updates `research/README.md` provenance counts (`644` unchanged, `80` indentation-only, `110` modified, `1` added after the first review, `17` recreated outputs, plus frozen-prefix and full-chain live verification), and aligns settling-tick means and the `-0.12` to `-0.27` alignment range in `research/round-20-coupled-rust/README.md`.
 
 ## CHG-20261229-005
 

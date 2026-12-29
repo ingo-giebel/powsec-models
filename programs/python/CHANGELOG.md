@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.4"
+version: "0.43.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261229-010
+
+```yaml
+id: "CHG-20261229-010"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Extends `test_manuscript_claims.py` for `AP-02` (`F-03`, `F-04`, `F-05` under `D-01` Option A): checks round and check `README.md` files and active pages so none of the four undated plans (`first-comparison`, Round 1 development, Round 18, Round 20) can be called sealed or hashed before its run (with an explicit negative check against `80d4b48:research/round-18-horizons/README.md:205`), verifies Round 15 and Round 19 author versus rewritten commit timestamps in `research/PLANS.md` (and local `refs/backup/*` unrewritten commits when present), compares `research/round-20-coupled-rust/README.md` settling-tick means against `ablation20.json` and the `-0.12` to `-0.27` alignment range across `research/round-20-coupled-rust/README.md` and `literature/lillicrap-2016-feedback-alignment.md` against `results20.json`, checks the three Round 20 causal sentences and five `F-05` numerical/window/holding notes in `paper/paper.qmd`, compares `research/provenance.csv` category counts (`644`, `80`, `110`, `1`, `17` = `852`) and the three `LIVE_PREFIXES` files against `research/README.md`, and validates `[-@fig-atlas-*]` cross-references and printed figure-number mappings across `@tbl-nn-lineage`.
 
 ## CHG-20261229-009
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models Round 20 coupled networks changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.2"
+version: "0.2.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Round 20 coupled networks changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261229-002
+
+```yaml
+id: "CHG-20261229-002"
+date: "2026-12-29"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/round-20-coupled-rust/README.md"
+breaking: false
+```
+
+Aligns the prose summary beneath Table 2 in [README.md](README.md) with the exact mean `NN1` / `NN2` settling ticks (`4.00 / 4.00` primary, `3.00 / 3.00` at `10k/1M`, `7.32 / 5.65` for `constant_sum`, and `8.00 / 7.08` for `row_l1_contraction`) in [ablation20.json](ablation20.json) and the `-0.12` to `-0.27` cosine alignment range in [results20.json](results20.json).
 
 ## CHG-20261229-001
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.15.4"
+version: "0.15.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -40,7 +40,7 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 ## 2. What you can verify, and what not
 
-**The order of our work rests on our own records.** We did not publish the plans before the runs. According to our log and to file dates, each plan came first; [PLANS](PLANS.md) gives the times and one case in which they are too close to tell. Nobody outside can verify them.
+**The order of our work rests on our own records.** We did not publish the plans before the runs. [PLANS](PLANS.md) gives the recorded times, one case in which they are too close to tell, and the plans for which we have no record that a hash existed before the run. Nobody outside can verify the order.
 
 **The years were not new to us.** Every test uses history that everybody knows. We say in each plan what we had already seen. Only the [live forecasts](../forecasts/README.md) avoid this.
 
@@ -78,7 +78,7 @@ We repeated the three strategy tests, their audit and their correction on that d
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 852 files, 646 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 109 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, spelled out two configuration key names, updated linear-integration revision references or manifest scopes, appended post-run recalculation findings after a sealed prefix, amended the live record checks and their reproducer, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 17 files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 852 files, 644 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 110 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, spelled out two configuration key names, updated linear-integration revision references or manifest scopes, appended post-run recalculation findings after a sealed prefix, amended the live record checks and their reproducer, or removed blanks at line ends, warnings with a local path and one line with a run time. One file was added after the first review. The other 17 files are outputs that had not been kept; we wrote them again with the published programs. For the three files of the live record that grow, the published hash covers the frozen first part; for `log.jsonl` and `receipts.jsonl`, `verify` also checks the chain and the receipts of all lines.
 
 Three programs are new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) and [fetch.py](round-5-strategy/fetch.py) replace download programs that were not kept, and [reproduce_from_github.py](strategy-live/reproduce_from_github.py) materializes and replays the live strategy record from a clean repository clone.
 
