@@ -528,4 +528,61 @@ mod tests {
                 .contains("workspace")
         );
     }
+
+    #[test]
+    fn u16_hidden_growth_limit_boundary_is_exact_for_both_networks() {
+        // With exact binary32 neurogenesis_fraction = 3/32 = 0.09375 across 4 cycles:
+        // 45793 -> 50086 -> 54782 -> 59918 -> 65535 == u16::MAX, while 45794 -> 65536 > u16::MAX.
+        let with_nn1 = |h1: usize| {
+            CONFIG
+                .replace(
+                    "\"neurogenesis_fraction\": 0.02",
+                    "\"neurogenesis_fraction\": 0.09375",
+                )
+                .replace(
+                    "\"nn1_initial_neurons\": 512",
+                    &format!("\"nn1_initial_neurons\": {h1}"),
+                )
+                .replace(
+                    "\"nn1_initial_synapses\": 28672",
+                    "\"nn1_initial_synapses\": 500000",
+                )
+        };
+        let p1_ok = Policy::parse(&with_nn1(45_793)).unwrap();
+        assert_eq!(
+            p1_ok.max_hidden_after_growth(p1_ok.nn1_initial_neurons),
+            usize::from(u16::MAX)
+        );
+        assert!(
+            Policy::parse(&with_nn1(45_794))
+                .unwrap_err()
+                .contains("u16 CSR index limit")
+        );
+
+        let with_nn2 = |h2: usize| {
+            CONFIG
+                .replace(
+                    "\"neurogenesis_fraction\": 0.02",
+                    "\"neurogenesis_fraction\": 0.09375",
+                )
+                .replace(
+                    "\"nn2_initial_neurons\": 128",
+                    &format!("\"nn2_initial_neurons\": {h2}"),
+                )
+                .replace(
+                    "\"nn2_initial_synapses\": 4096",
+                    "\"nn2_initial_synapses\": 300000",
+                )
+        };
+        let p2_ok = Policy::parse(&with_nn2(45_793)).unwrap();
+        assert_eq!(
+            p2_ok.max_hidden_after_growth(p2_ok.nn2_initial_neurons),
+            usize::from(u16::MAX)
+        );
+        assert!(
+            Policy::parse(&with_nn2(45_794))
+                .unwrap_err()
+                .contains("u16 CSR index limit")
+        );
+    }
 }

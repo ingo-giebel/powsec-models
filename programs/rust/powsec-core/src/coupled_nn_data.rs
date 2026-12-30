@@ -367,6 +367,8 @@ mod tests {
         assert!(bar_volume_weighted_price_proxy(&[100.0], &[1.0, 2.0]).is_none());
         assert!(bar_volume_weighted_price_proxy(&[0.0], &[1.0]).is_none());
         assert!(bar_volume_weighted_price_proxy(&[100.0], &[-1.0]).is_none());
+        assert!(bar_volume_weighted_price_proxy(&[100.0, 200.0], &[5.0, -1.0]).is_none());
+        assert!(bar_volume_weighted_price_proxy(&[100.0, 200.0], &[1.0, f64::INFINITY]).is_none());
         assert!(bar_volume_weighted_price_proxy(&[f64::NAN], &[1.0]).is_none());
     }
 
@@ -534,5 +536,143 @@ mod tests {
                 Some(0.0)
             );
         }
+    }
+
+    #[test]
+    fn panel_header_level_volume_correlation_age_and_partition_boundaries() {
+        let p = small();
+        let header = CSV.lines().next().unwrap();
+        let first_row = CSV.lines().nth(1).unwrap();
+
+        // Width ceiling (128 ok, 129 err) and prefix check with valid width (24 cols).
+        let extra_104: String = (0..104).map(|k| format!(",aux_{k}")).collect();
+        let vals_104 = ",0".repeat(104);
+        assert!(rows(&format!("{header}{extra_104}\n{first_row}{vals_104}\n")).is_ok());
+        let extra_105: String = (0..105).map(|k| format!(",aux_{k}")).collect();
+        let vals_105 = ",0".repeat(105);
+        assert_eq!(
+            rows(&format!("{header}{extra_105}\n{first_row}{vals_105}\n")).err(),
+            Some(String::from("invalid panel header"))
+        );
+        let bad_prefix = CSV.replacen("date,latest,", "wrong,latest,", 1);
+        assert_eq!(
+            rows(&bad_prefix).err(),
+            Some(String::from("invalid panel header"))
+        );
+
+        // Non-execution asset price/volume guards (`btc_open` at field index 2, `btc_volume` at 5).
+        for bad_slice in [
+            ",0,114,94,4,",
+            ",-1,114,94,4,",
+            ",inf,114,94,4,",
+            ",104,114,94,-1,",
+        ] {
+            let mutated = CSV.replacen(",104,114,94,4,", bad_slice, 1);
+            assert!(
+                rows(&mutated)
+                    .err()
+                    .is_some_and(|e| e.contains("invalid price or volume")),
+                "expected rejection for {bad_slice}"
+            );
+            assert!(prepare(&mutated, &p).is_err());
+        }
+
+        // Auxiliary macro columns at field indices >= 18 (including index 19) permit signed <= 0 levels.
+        let mut two_aux = String::new();
+        for (idx, line) in CSV.lines().enumerate() {
+            two_aux.push_str(line);
+            if idx == 0 {
+                two_aux.push_str(",real_yield\n");
+            } else if idx % 2 == 0 {
+                two_aux.push_str(",-0.75\n");
+            } else {
+                two_aux.push_str(",0.0\n");
+            }
+        }
+        assert!(prepare(&two_aux, &p).is_ok());
+
+        // Zero-volume sessions yield None today and are excluded from the positive-volume lookback mean.
+        let zero_vol_csv = CSV
+            .replacen(",91,1,", ",91,0,", 1)
+            .replacen(",92,2,", ",92,4,", 1)
+            .replacen(",93,3,", ",93,4,", 1);
+        let zero_panel = rows(&zero_vol_csv).unwrap();
+        assert_eq!(
+            daily(&zero_panel.rows, &zero_panel.aux_is_source_id, 1, &p).volume[0],
+            None
+        );
+        let vol_day3 = daily(&zero_panel.rows, &zero_panel.aux_is_source_id, 3, &p).volume[0]
+            .expect("positive volume with positive history");
+        assert!(
+            vol_day3.abs() < 1.0e-12,
+            "zero prior volume must not dilute positive lookback mean: got {vol_day3}"
+        );
+
+        // Two-pass centered correlation preserves unit correlation under large mean offsets.
+        let shifted_days: Vec<Daily> = [0.1, 0.2, 0.4]
+            .into_iter()
+            .map(|d| Daily {
+                returns: [Some(1.0e9 + d), Some(2.0e9 + 2.0 * d), None],
+                volume: [None; 3],
+                range: [None; 3],
+                draw: [None; 3],
+                aux: Vec::new(),
+            })
+            .collect();
+        let corr = correlation(&shifted_days, 0, 1);
+        assert!((corr - 1.0).abs() < 1.0e-12, "corr={corr}");
+
+        // Trailing missingness age divides count by bucket length (1 / 2 = 0.5, distinct from * and %).
+        let age_days = vec![
+            Daily {
+                returns: [Some(0.1), Some(0.0), Some(0.0)],
+                volume: [None; 3],
+                range: [None; 3],
+                draw: [None; 3],
+                aux: vec![Some(0.2)],
+            },
+            Daily {
+                returns: [None, Some(0.0), Some(0.0)],
+                volume: [None; 3],
+                range: [None; 3],
+                draw: [None; 3],
+                aux: vec![None],
+            },
+            Daily {
+                returns: [Some(0.3), Some(0.0), Some(0.0)],
+                volume: [None; 3],
+                range: [None; 3],
+                draw: [None; 3],
+                aux: vec![Some(0.4)],
+            },
+        ];
+        let age_features = compress(&age_days, &[false], &p);
+        // Bucket 0 (`len = 1`) occupies 36 entries (`0..36`); bucket 1 (`len = 2`) starts at 36.
+        assert_eq!(age_features[36 + 9], 0.5);
+        assert_eq!(age_features[36 + 35], 0.5);
+
+        // Single-session bucket depth (`depth = 1`) slices `history[i - 1..i]` cleanly.
+        let mut p_depth1 = small();
+        p_depth1.bucket_lengths_sessions = vec![1];
+        let (tr_d1, te_d1) = prepare(CSV, &p_depth1).unwrap();
+        assert_eq!(tr_d1[0].x.len(), 36);
+        assert!(!te_d1.is_empty());
+
+        // Disjoint empty train-only and empty test-only partitions both report `"empty partition"`.
+        let mut p_empty_train = small();
+        p_empty_train.train_start_date = parse_utc_civil_day("2019-12-01").unwrap();
+        p_empty_train.train_end_date = parse_utc_civil_day("2019-12-02").unwrap();
+        assert_eq!(
+            prepare(CSV, &p_empty_train).err().as_deref(),
+            Some("empty partition")
+        );
+
+        let mut p_empty_test = small();
+        p_empty_test.test_start_date = parse_utc_civil_day("2020-02-01").unwrap();
+        p_empty_test.test_end_date = parse_utc_civil_day("2020-02-02").unwrap();
+        assert_eq!(
+            prepare(CSV, &p_empty_test).err().as_deref(),
+            Some("empty partition")
+        );
     }
 }
