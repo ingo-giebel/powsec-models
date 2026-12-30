@@ -93,11 +93,8 @@ fn retention(old: [f64; 3], target: [f64; 3], fees: [f64; 3]) -> f64 {
         let mut cost = 0.0;
         for i in 0..3 {
             let d = target[i] * scale - old[i];
-            cost += if d > 0.0 {
-                d * fees[i] / (1.0 - fees[i])
-            } else {
-                -d * fees[i]
-            };
+            // Piecewise buy/sell fee without a redundant zero-boundary comparison.
+            cost += d.max(0.0) * fees[i] / (1.0 - fees[i]) + (-d).max(0.0) * fees[i];
         }
         if scale + cost > 1.0 {
             hi = scale;
@@ -208,9 +205,7 @@ fn bellman_dp_table(p: &Policy, days: &[Session]) -> Vec<[[f64; 3]; 3]> {
                 for a in 0..3 {
                     let q_val = switch_log_ret[prev_s][a] + days[k].intraday[a].ln() + cont[a];
                     q_day[prev_s][a] = q_val;
-                    if q_val > v_curr[prev_s] {
-                        v_curr[prev_s] = q_val;
-                    }
+                    v_curr[prev_s] = v_curr[prev_s].max(q_val);
                 }
             }
             v_next = v_curr;
@@ -255,10 +250,10 @@ fn build_feedback(
     }
     let win = best(&utility);
     let margin = (p.signal_margin_bps / 10_000.0) as f32 * p.utility_scale;
-    // Symmetric relative-to-HOLD regret: missed switch upside OR costly failed switch downside.
-    let missed_upside = utility[win] - utility[chosen + 1] > margin;
-    let costly_switch = chosen != hold_idx && utility[chosen + 1] < -margin;
-    let mistake = missed_upside || costly_switch;
+    // Symmetric relative-to-HOLD regret: because `utility[0] == 0.0` represents HOLD,
+    // `utility[win] >= 0.0` always holds, so `utility[win] - utility[chosen + 1] > margin`
+    // captures both missed switch upside (`win != 0`) and costly failed switches (`utility[chosen + 1] < -margin`).
+    let mistake = utility[win] - utility[chosen + 1] > margin;
     for (e, v) in forecast.iter_mut().zip(y) {
         *e -= v;
     }
@@ -713,7 +708,8 @@ impl Pair {
                 );
             }
 
-            if p.almeida_pineda_eval_samples > 0 && i % ap_stride == 0 {
+            // Inner `< p.almeida_pineda_eval_samples` already blocks sampling when eval_samples == 0.
+            if i % ap_stride == 0 {
                 if s1.settled && ap1.samples.len() < p.almeida_pineda_eval_samples {
                     ap1.push(self.first.almeida_pineda_alignment(p, &f.forecast)?);
                 }
@@ -957,11 +953,7 @@ impl WalkDiagCollector {
         sorted_m.sort_by(f64::total_cmp);
         let m_min = sorted_m.first().copied().unwrap_or(0.0);
         let m_max = sorted_m.last().copied().unwrap_or(0.0);
-        let m_mean = if self.sessions > 0 {
-            self.best_margins.iter().sum::<f64>() / n
-        } else {
-            0.0
-        };
+        let m_mean = self.best_margins.iter().sum::<f64>() / n;
         let m_p05 = sorted_f64_quantile(&sorted_m, 5, 100);
         let m_p25 = sorted_f64_quantile(&sorted_m, 25, 100);
         let m_med = sorted_f64_quantile(&sorted_m, 50, 100);
@@ -974,11 +966,7 @@ impl WalkDiagCollector {
             sm.sort_by(f64::total_cmp);
             let amin = sm.first().copied().unwrap_or(0.0);
             let amax = sm.last().copied().unwrap_or(0.0);
-            let amean = if self.sessions > 0 {
-                self.per_asset_margins[a].iter().sum::<f64>() / n
-            } else {
-                0.0
-            };
+            let amean = self.per_asset_margins[a].iter().sum::<f64>() / n;
             let ap95 = sorted_f64_quantile(&sm, 95, 100);
             let above = self.per_asset_margins[a]
                 .iter()
@@ -1961,5 +1949,363 @@ mod tests {
         let table = [[0.0, -0.0001, 0.0]; 3];
         let f = build_feedback(&p, &ledger, &days[0], Some(&table), 1, &[0.0; 8], &[0.0; 4]);
         assert!(!f.mistake);
+    }
+
+    #[test]
+    fn retention_bisection_feedback_regret_and_choose_action_exact_boundaries() {
+        // Exact dyadic bisection hit (`scale = 0.75`, `cost = 0.25`, `scale + cost == 1.0`).
+        assert_eq!(
+            retention([0.0, 0.0, 0.0], [0.5, 0.5, 0.0], [0.25, 0.25, 0.0]),
+            0.75
+        );
+        // Mixed buy + sell fractional rebalance: s + (1 - 0.5*s)*0.2 + (0.5*s)*(0.5/0.5) = 1 => 1.4*s = 0.8 => s = 4/7.
+        let mixed = retention([1.0, 0.0, 0.0], [0.5, 0.5, 0.0], [0.2, 0.5, 0.0]);
+        assert!((mixed - 4.0 / 7.0).abs() < 1.0e-14, "mixed={mixed}");
+
+        let mut p = Policy::parse(CFG).unwrap();
+        p.signal_margin_bps = 100.0;
+        p.utility_scale = 25.0; // exact dyadic margin = 0.25
+        let (_, days) = prepare(CSV, &p).unwrap();
+        let ledger = Ledger {
+            position: Some(0),
+            ..Ledger::start(&p)
+        };
+        // Choosing the winning switch (`chosen = 2`, `+0.50` over HOLD) while action 1 loses (`-0.50`) is NOT a mistake.
+        let table_win = [[0.0, -0.02, 0.02]; 3];
+        let f_win = build_feedback(
+            &p,
+            &ledger,
+            &days[0],
+            Some(&table_win),
+            2,
+            &[0.0; 8],
+            &[0.0; 4],
+        );
+        assert!(!f_win.mistake);
+        // Choosing a costly losing switch (`chosen = 1`, `-0.50` below HOLD when HOLD is best) IS a mistake.
+        let table_loss = [[0.0, -0.02, -0.005]; 3];
+        let f_loss = build_feedback(
+            &p,
+            &ledger,
+            &days[0],
+            Some(&table_loss),
+            1,
+            &[0.0; 8],
+            &[0.0; 4],
+        );
+        assert!(f_loss.mistake);
+
+        // `choose_action` holds when `s2.output[action] - s2.output[0] == margin` (`0.25`), switches above `0.25`.
+        let s1_ok = SettleOutcome {
+            output: vec![0.0; 8],
+            ticks: 2,
+            output_residual: 0.0,
+            hidden_residual: 0.0,
+            residual: 0.0,
+            period2_residual: 0.0,
+            settled: true,
+            oscillating: false,
+        };
+        let mut s2_eq = SettleOutcome {
+            output: vec![0.5, 0.75, 0.0, 0.0],
+            ..s1_ok.clone()
+        };
+        let mut fallbacks = 0usize;
+        let hold_ledger = Ledger {
+            position: Some(2),
+            ..Ledger::start(&p)
+        };
+        assert_eq!(
+            choose_action(&p, &s1_ok, &s2_eq, &hold_ledger, &mut fallbacks),
+            2
+        );
+        s2_eq.output[1] = 0.751;
+        assert_eq!(
+            choose_action(&p, &s1_ok, &s2_eq, &hold_ledger, &mut fallbacks),
+            0
+        );
+        assert_eq!(fallbacks, 0);
+    }
+
+    #[test]
+    fn oscillating_counts_oof_bounds_walk_diag_group_map_and_csr_capacity() {
+        // 1. OOF start_idx == 0 (`n < k`) and start_idx >= n (`k == 1`) both report exact partition diagnostic.
+        let mut p_oof = Policy::parse(CFG).unwrap();
+        let (train, _) = prepare(CSV, &p_oof).unwrap();
+        let inputs = train[0].x.len();
+        p_oof.oof_folds = 3;
+        assert_eq!(
+            generate_oof_nn1_signals(&p_oof, &train[..2], inputs)
+                .err()
+                .as_deref(),
+            Some("insufficient training sessions for OOF partition")
+        );
+        p_oof.oof_folds = 1;
+        assert_eq!(
+            generate_oof_nn1_signals(&p_oof, &train[..2], inputs)
+                .err()
+                .as_deref(),
+            Some("insufficient training sessions for OOF partition")
+        );
+
+        // 2. Period-2 1-neuron constant-sum oscillator exercises oscillating counters across
+        // standalone NN1, OOF NN1, OOF NN2, joint walk, and test walk, plus `almeida_pineda_eval_samples == 0`.
+        let mut osc_seed_hex = None;
+        for byte in 0..=255_u8 {
+            let hex = format!("{byte:02x}").repeat(32);
+            let probe_cfg = CFG
+                .replace(
+                    "0101010101010101010101010101010101010101010101010101010101010101",
+                    &hex,
+                )
+                .replace("\"nn1_initial_neurons\": 32", "\"nn1_initial_neurons\": 1")
+                .replace(
+                    "\"nn1_initial_synapses\": 600",
+                    "\"nn1_initial_synapses\": 9",
+                )
+                .replace("\"nn2_initial_neurons\": 24", "\"nn2_initial_neurons\": 1")
+                .replace(
+                    "\"nn2_initial_synapses\": 384",
+                    "\"nn2_initial_synapses\": 5",
+                )
+                .replace(
+                    "\"propagation_mode\": \"saturating_divisive\"",
+                    "\"propagation_mode\": \"constant_sum\"",
+                )
+                .replace("\"leak_alpha\": 0.7", "\"leak_alpha\": 1.0")
+                .replace(
+                    "\"initial_weight_scale\": 0.025",
+                    "\"initial_weight_scale\": 10.0",
+                )
+                .replace(
+                    "\"target_total_activation\": 2.0",
+                    "\"target_total_activation\": 10.0",
+                )
+                .replace(
+                    "\"nn2_target_total_activation\": 1.5",
+                    "\"nn2_target_total_activation\": 10.0",
+                )
+                .replace("\"static_reservoir\": false", "\"static_reservoir\": true")
+                .replace("\"train_cycles\": 2", "\"train_cycles\": 1")
+                .replace(
+                    "\"almeida_pineda_eval_samples\": 4",
+                    "\"almeida_pineda_eval_samples\": 0",
+                );
+            let oof2_cfg = probe_cfg.replace("\"oof_folds\": 0", "\"oof_folds\": 2");
+            let r_oof = receipt(&oof2_cfg, CSV);
+            let o = r_oof.as_object().unwrap();
+            let oof_osc = o["oof"].as_object().unwrap()["oof_nn1_oscillating"]
+                .as_u64_exact()
+                .unwrap();
+            let cyc0 = o["cycles"].as_array().unwrap()[0].as_object().unwrap();
+            let nn1_osc = cyc0["nn1_training"].as_object().unwrap()["oscillating"]
+                .as_u64_exact()
+                .unwrap();
+            let nn2_osc = cyc0["nn2_training"].as_object().unwrap()["oscillating"]
+                .as_u64_exact()
+                .unwrap();
+            let test_osc = o["test"].as_object().unwrap()["oscillating"]
+                .as_array()
+                .unwrap();
+            let t1 = test_osc[0].as_u64_exact().unwrap();
+            let t2 = test_osc[1].as_u64_exact().unwrap();
+            if oof_osc == 2 && nn1_osc == 3 && nn2_osc == 2 && t1 == 4 && t2 == 4 {
+                let ap_obj = o["almeida_pineda"].as_object().unwrap();
+                assert_eq!(
+                    ap_obj["nn1"].as_object().unwrap()["samples"]
+                        .as_u64_exact()
+                        .unwrap(),
+                    0
+                );
+                assert_eq!(
+                    ap_obj["nn2"].as_object().unwrap()["samples"]
+                        .as_u64_exact()
+                        .unwrap(),
+                    0
+                );
+                let r_joint = receipt(&probe_cfg, CSV);
+                let j_obj = r_joint.as_object().unwrap();
+                let j_osc = j_obj["cycles"].as_array().unwrap()[0].as_object().unwrap()["training"]
+                    .as_object()
+                    .unwrap()["oscillating"]
+                    .as_array()
+                    .unwrap();
+                assert_eq!(j_osc[0].as_u64_exact().unwrap(), 3);
+                assert_eq!(j_osc[1].as_u64_exact().unwrap(), 3);
+                let jt_osc = j_obj["test"].as_object().unwrap()["oscillating"]
+                    .as_array()
+                    .unwrap();
+                assert_eq!(jt_osc[0].as_u64_exact().unwrap(), 4);
+                assert_eq!(jt_osc[1].as_u64_exact().unwrap(), 4);
+                osc_seed_hex = Some(hex);
+                break;
+            }
+        }
+        assert!(
+            osc_seed_hex.is_some(),
+            "must find a 1-neuron constant-sum period-2 oscillator seed"
+        );
+
+        // 3. `WalkDiagCollector`: empty summary, exact `switch_gate` strict `>` boundary, and `chosen >= 3` guard.
+        let mut p_diag = Policy::parse(CFG).unwrap();
+        p_diag.signal_margin_bps = 100.0;
+        p_diag.utility_scale = 25.0; // exact switch_gate = 0.25
+        let (grp, _) = build_nn1_input_group_map(CSV, &p_diag, inputs).unwrap();
+        let pair = Pair::new(&p_diag, inputs).unwrap();
+        let empty_obs = WalkDiagCollector::new(&p_diag, grp.clone(), 0);
+        let empty_json = parse_wire_json(&empty_obs.summary_json(4), 16).unwrap();
+        assert_eq!(
+            empty_json.as_object().unwrap()["nn2_decision_margin"]
+                .as_object()
+                .unwrap()["mean"]
+                .as_f64_finite()
+                .unwrap(),
+            0.0
+        );
+
+        let mut obs = WalkDiagCollector::new(&p_diag, grp, 2);
+        // Day 0: best_margin == 0.75 - 0.50 == 0.25 == switch_gate (must NOT count as above gate); chosen == 3 ignored.
+        obs.observe_day(
+            &p_diag,
+            &pair.first,
+            &pair.second,
+            "2020-01-02",
+            &[0.5, 0.75, 0.5, 0.5],
+            3,
+            false,
+            false,
+            100_000.0,
+        );
+        let diag_eq = parse_wire_json(&obs.summary_json(4), 16).unwrap();
+        let dm_eq = diag_eq.as_object().unwrap()["nn2_decision_margin"]
+            .as_object()
+            .unwrap();
+        assert_eq!(dm_eq["sessions_above_gate"].as_u64_exact().unwrap(), 0);
+        assert_eq!(
+            dm_eq["by_asset"].as_array().unwrap()[0]
+                .as_object()
+                .unwrap()["sessions_above_gate"]
+                .as_u64_exact()
+                .unwrap(),
+            0
+        );
+        assert_eq!(
+            dm_eq["windows"].as_array().unwrap()[0].as_object().unwrap()["sessions_above_gate"]
+                .as_u64_exact()
+                .unwrap(),
+            0
+        );
+        assert_eq!(
+            diag_eq.as_object().unwrap()["sessions_by_asset"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_u64_exact().unwrap())
+                .sum::<u64>(),
+            0
+        );
+
+        // 4. `build_nn1_input_group_map`: < 23 cols err, exact 23 cols ok, and [fast, med, med_max, slow, slow] split.
+        assert_eq!(
+            build_nn1_input_group_map("a,b,c\n", &p_diag, 33).err(),
+            Some(String::from("invalid panel header"))
+        );
+        let header_23: String = CSV
+            .lines()
+            .next()
+            .unwrap()
+            .split(',')
+            .take(23)
+            .collect::<Vec<_>>()
+            .join(",");
+        let mut p_b1 = Policy::parse(CFG).unwrap();
+        p_b1.bucket_lengths_sessions = vec![1];
+        let (grp_23, _) = build_nn1_input_group_map(&header_23, &p_b1, 33).unwrap();
+        assert_eq!(grp_23.len(), 33);
+
+        let mut p_split = Policy::parse(CFG).unwrap();
+        // fast_max = 21 / 4 = 5; med_max = 252 / 4 = 63.
+        p_split.bucket_lengths_sessions = vec![1, 10, 63, 84, 252];
+        let (grp_split, split_schema_raw) =
+            build_nn1_input_group_map(CSV, &p_split, 36 * 5).unwrap();
+        assert_eq!(grp_split[0], 0);
+        assert_eq!(grp_split[36], 1);
+        assert_eq!(grp_split[72], 1);
+        assert_eq!(grp_split[108], 2);
+        assert_eq!(grp_split[144], 2);
+        let split_schema = parse_wire_json(&split_schema_raw, 16).unwrap();
+        let b_split: Vec<u64> = split_schema.as_object().unwrap()["bucket_split"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_u64_exact().unwrap())
+            .collect();
+        assert_eq!(b_split, vec![1, 2, 2]);
+
+        // 5. `run_internal` u16 CSR capacity boundary (`inputs + max_h1 <= 65535` and `NN2_INPUTS + max_h2 <= 65535`).
+        // With `bucket_lengths_sessions = [1]` (`inputs = 36`), `neurogenesis_fraction = 0.0625`, `train_cycles = 5`:
+        // 48372 -> max_h1 = 65499 (`36 + 65499 == 65535` ok), 48398 -> max_h1 = 65535 (`36 + 65535 == 65571` err);
+        // 48386 -> max_h2 = 65518 (`17 + 65518 == 65535` ok), 48398 -> max_h2 = 65535 (`17 + 65535 == 65552` err).
+        let csr_cfg = |h1: usize, s1: usize, h2: usize, s2: usize| {
+            CFG.replace(
+                "\"nn1_initial_neurons\": 32",
+                &format!("\"nn1_initial_neurons\": {h1}"),
+            )
+            .replace(
+                "\"nn1_initial_synapses\": 600",
+                &format!("\"nn1_initial_synapses\": {s1}"),
+            )
+            .replace(
+                "\"nn2_initial_neurons\": 24",
+                &format!("\"nn2_initial_neurons\": {h2}"),
+            )
+            .replace(
+                "\"nn2_initial_synapses\": 384",
+                &format!("\"nn2_initial_synapses\": {s2}"),
+            )
+            .replace(
+                "\"neurogenesis_fraction\": 0.1",
+                "\"neurogenesis_fraction\": 0.0625",
+            )
+            .replace(
+                "\"growth_edges_per_direction\": 4",
+                "\"growth_edges_per_direction\": 1",
+            )
+            .replace(
+                "\"synapse_prune_fraction\": 0.025",
+                "\"synapse_prune_fraction\": 0.0",
+            )
+            .replace(
+                "\"min_propagation_ticks\": 2",
+                "\"min_propagation_ticks\": 1",
+            )
+            .replace(
+                "\"max_propagation_ticks\": 24",
+                "\"max_propagation_ticks\": 1",
+            )
+            .replace("\"train_cycles\": 2", "\"train_cycles\": 5")
+            .replace(
+                "\"bucket_lengths_sessions\": [\n    1,\n    2\n  ]",
+                "\"bucket_lengths_sessions\": [1]",
+            )
+            .replace(
+                "\"almeida_pineda_eval_samples\": 4",
+                "\"almeida_pineda_eval_samples\": 0",
+            )
+        };
+        assert_eq!(
+            run(&csr_cfg(48_398, 435_582, 24, 384), CSV)
+                .err()
+                .as_deref(),
+            Some("inputs plus max hidden neurons exceeds u16 CSR capacity")
+        );
+        assert_eq!(
+            run(&csr_cfg(32, 600, 48_398, 241_990), CSV)
+                .err()
+                .as_deref(),
+            Some("inputs plus max hidden neurons exceeds u16 CSR capacity")
+        );
+        assert!(run(&csr_cfg(48_372, 435_348, 24, 384), CSV).is_ok());
+        assert!(run(&csr_cfg(32, 600, 48_386, 241_930), CSV).is_ok());
     }
 }
