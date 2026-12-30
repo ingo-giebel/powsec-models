@@ -2,7 +2,7 @@
 title: "PoW Security Models review index"
 document_type: "readme"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -32,6 +32,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [review-20261229-01](review-20261229-01.md) | Review of commit `80d4b48` |
 | [review-20261229-01-action-plan](review-20261229-01-action-plan.md) | Action plan for review 2026-12-29-01 |
 | [review-20261230-01](review-20261230-01.md) | Review of commit `78a3e34` |
+| [review-20261230-02](review-20261230-02.md) | Review of commit `0f2f18f` |
 | [review-template](review-template.md) | Template for review documents |
 
 ## 2. Lifecycle
