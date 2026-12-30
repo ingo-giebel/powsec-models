@@ -3003,6 +3003,30 @@ def _figure_order_map(qmd_text: str) -> dict[str, int]:
     return {fid: idx for idx, fid in enumerate(figs, 1)}
 
 
+def _appendix_letter_map(qmd_text: str) -> dict[str, str]:
+    app_sections = [
+        m.group(1)
+        for line in qmd_text.split(r"\appendix", 1)[1].splitlines()
+        if (m := re.match(r"^##\s+.*\{#(sec-[\w-]+)\}$", line))
+    ]
+    return {sid: chr(ord("A") + i) for i, sid in enumerate(app_sections)}
+
+
+def _synthetic_lineage_pdf_text(qmd_text: str) -> str:
+    fig_map = _figure_order_map(qmd_text)
+    app_map = _appendix_letter_map(qmd_text)
+    rendered = re.sub(
+        r"\[-@(fig-atlas-\d+)\]",
+        lambda m: str(fig_map[m.group(1)]),
+        qmd_text.replace("**", ""),
+    )
+    return re.sub(
+        r"\[-@(sec-[\w-]+)\]",
+        lambda m: app_map.get(m.group(1), m.group(0)),
+        rendered,
+    )
+
+
 def _verify_nn_lineage_table(
     qmd_text: str,
     tex_text: str | None = None,
@@ -3090,12 +3114,7 @@ def _verify_nn_lineage_table(
         )
         # The table cells wrap, so compare without spaces and line breaks.
         compact = "".join(raw_pdf.split())
-        app_sections = [
-            m.group(1)
-            for line in qmd_text.split(r"\appendix", 1)[1].splitlines()
-            if (m := re.match(r"^##\s+.*\{#(sec-[\w-]+)\}$", line))
-        ]
-        app_letter = {sid: chr(ord("A") + i) for i, sid in enumerate(app_sections)}
+        app_letter = _appendix_letter_map(qmd_text)
         for row in rows:
             first_col = row.strip("| ").split(" | ", 1)[0].replace("**", "")
             printed_col = re.sub(
@@ -3164,13 +3183,32 @@ def test_nn_lineage_table_figure_references_and_f05_numbers(capsys, tmp_path: Pa
         assert old_tex is not None
         with pytest.raises(AssertionError, match="bare plate number"):
             _verify_nn_lineage_table(PAPER, old_tex.decode("utf-8"))
-    fig_map = _figure_order_map(PAPER)
-    synthetic_pdf = re.sub(
-        r"\[-@(fig-atlas-\d+)\]",
-        lambda m: str(fig_map[m.group(1)]),
-        PAPER.replace("[-@sec-app-coupled-nn]", "F").replace("**", ""),
-    )
+    synthetic_pdf = _synthetic_lineage_pdf_text(PAPER)
     _verify_nn_lineage_table(PAPER, pdf_text=synthetic_pdf)
+    old_app = _appendix_letter_map(PAPER)["sec-app-coupled-nn"]
+    next_app = chr(ord(old_app) + 1)
+    shifted_qmd = PAPER.replace(
+        r"\appendix",
+        "![Extra](figures/study-01.pdf){#fig-extra-before-appendix}\n\n"
+        r"\appendix"
+        "\n\n## Extra Appendix {#sec-app-extra-shift}\n",
+        1,
+    )
+    assert _appendix_letter_map(shifted_qmd)["sec-app-coupled-nn"] == next_app
+    shifted_pdf = _synthetic_lineage_pdf_text(shifted_qmd)
+    shifted_rows = _verify_nn_lineage_table(shifted_qmd, pdf_text=shifted_pdf)
+    assert shifted_rows[3] == [row4_num + 1]
+    with pytest.raises(
+        AssertionError,
+        match=rf"The PDF does not print:.*App\. {re.escape(next_app)}\)",
+    ):
+        _verify_nn_lineage_table(
+            shifted_qmd,
+            pdf_text=shifted_pdf.replace(
+                f"App. {next_app})",
+                f"App. {old_app})",
+            ),
+        )
     for old_frag, bad_frag in (
         (f"Fig. {row4_num})", f"Fig. {row4_num}0)"),
         (f"–{row7_last},", f"–{row7_last}0,"),

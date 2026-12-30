@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.9"
+version: "0.43.10"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Derives appendix letters dynamically from manuscript headings via `_appendix_letter_map` and `_synthetic_lineage_pdf_text` in `programs/python/test_manuscript_claims.py` (`F-02` of `review-20261230-01`) instead of hardcoding appendix `"F"` in the synthetic `@tbl-nn-lineage` PDF fixture, and adds an insertion regression covering simultaneous figure-number and appendix-letter shifts (`F` to `G`).
 
 ## CHG-20261230-002
 
