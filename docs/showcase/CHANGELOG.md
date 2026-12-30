@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.1"
+version: "0.42.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase/M5.html"
+breaking: false
+```
+
+Binds the untagged [M5 draft](M5.html) to the integrated implementation `2a600b2`. The milestone has not been accepted.
 
 ## CHG-20261230-002
 
