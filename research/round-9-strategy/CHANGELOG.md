@@ -2,17 +2,31 @@
 title: "PoW Security Models strategy test 5, value of the calls and the leading model changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models strategy test 5, value of the calls and the leading model changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/round-9-strategy/README.md"
+breaking: false
+```
+
+Corrects the statements named in `review-20261230-02`.
 
 ## CHG-20261227-001
 

@@ -2,11 +2,11 @@
 title: "PoW Security Models data sources of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.10.0"
+version: "0.10.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -16,7 +16,7 @@ This document names the sources of the data behind the forecast tests, says when
 
 ## 1. How we obtained the data
 
-All data are publicly available. We downloaded them on December 23, 24, and 25, 2026 (UTC) through the public interfaces of the providers, without an account or a key. The raw data are not part of this repository. It holds the programs that download them, a description of each file, and results that we computed ourselves. The result files contain a few single prices, where one day decided a result.
+All data are publicly available. We downloaded them on December 23, 24, and 25, 2026 (UTC) through the public interfaces of the providers, without an account or a key. The raw data are not part of this repository, except the 27 observation files of Round 14 (section 5). It holds the programs that download them, a description of each file, and results that we computed ourselves. The result files contain a few single prices, where one day decided a result.
 
 ## 2. Sources
 
@@ -109,5 +109,5 @@ A new download will rarely have the same hash, for these reasons:
 - Coin Metrics corrects old values.
 - Exchanges correct old prices.
 - Official publishers revise their series; the file of the current year grows every business day.
-- Yahoo Finance recalculates prices with dividends after every payout, so old values change in the last digits.
+- Yahoo Finance adjusts historical ETF closes for dividends and splits. In a one-year comparison, earlier `close` values shifted by about 1.2% for world shares and 3.7% for bills. Do not divide closes from different downloads: `money` uses prices adjusted together and remains the exact total-return account after costs.
 - The files of round 4 with prices are compressed archives; the same prices can give another hash.

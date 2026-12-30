@@ -5,11 +5,11 @@
   "previous_release_tag": "v2.1.0",
   "target_release_tag": "v2.2.0",
   "default_test_tool": "nextest",
-  "default_workers": 4,
-  "default_build_jobs": 4,
-  "default_test_threads": 4,
+  "default_workers": 6,
+  "default_build_jobs": 3,
+  "default_test_threads": 3,
   "build_timeout_seconds": 300,
-  "test_timeout_seconds": 180,
+  "test_timeout_seconds": 600,
   "scaffolder_lane": "deep",
   "test_only_source_files": [
     "programs/rust/powsec-core/src/scenario_tests.rs"
@@ -43,7 +43,7 @@
         "m33_early_warning",
         "m34_backtest_properties"
       ],
-      "timeout_seconds": 300,
+      "timeout_seconds": 600,
       "include_workspace_cli_tests": true
     },
     {
@@ -59,7 +59,7 @@
         "m31_legacy_and_calibration",
         "m34_backtest_properties"
       ],
-      "timeout_seconds": 300,
+      "timeout_seconds": 600,
       "include_workspace_cli_tests": true
     },
     {
@@ -90,7 +90,7 @@
         "m33_early_warning",
         "m34_backtest_properties"
       ],
-      "timeout_seconds": 300,
+      "timeout_seconds": 600,
       "include_workspace_cli_tests": true
     },
     {
@@ -103,6 +103,7 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
+        "coupled_nn_learning",
         "m22_coupled_pipeline",
         "m23_coupled_orchestrator",
         "m24_property_suite",
@@ -121,7 +122,7 @@
         "m33_early_warning",
         "m34_backtest_properties"
       ],
-      "timeout_seconds": 300,
+      "timeout_seconds": 600,
       "include_workspace_cli_tests": true
     },
     {
@@ -169,7 +170,7 @@
         "m33_early_warning",
         "m34_backtest_properties"
       ],
-      "timeout_seconds": 300,
+      "timeout_seconds": 600,
       "include_workspace_cli_tests": true
     },
     {
@@ -185,7 +186,7 @@
       "test_targets": [
         "m24_property_suite"
       ],
-      "timeout_seconds": 300,
+      "timeout_seconds": 600,
       "include_workspace_cli_tests": true
     },
     {
@@ -473,7 +474,7 @@
       "test_targets": [
         "coupled_nn_learning"
       ],
-      "timeout_seconds": 300,
+      "timeout_seconds": 600,
       "include_workspace_cli_tests": true
     },
     {
@@ -494,7 +495,7 @@
         "cli_integration",
         "release_seal_gate"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 600
     }
   ]
 }

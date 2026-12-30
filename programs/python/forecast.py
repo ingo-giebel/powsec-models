@@ -8,6 +8,7 @@ the tests on past years. All output goes to standard output.
 import argparse
 import hashlib
 import json
+import os
 import time
 import urllib.parse
 import urllib.request
@@ -36,6 +37,7 @@ YEAR = 365
 # Stricter rules added after the main test; they never enter its verdict.
 YEAR_RULES = ("last 365 days", "last 365 days, weekday")
 DAILY_DEADLINE = timedelta(hours=2)
+DEFAULT_DEADLINE_SECONDS = int(DAILY_DEADLINE.total_seconds())
 # Archive size only; these windows do not limit model inputs or scoring.
 TAIL_DAYS = 14
 TAIL_EPOCHS = 2
@@ -680,9 +682,31 @@ def with_added(sealed, world):
     return sealed
 
 
-def issue():
+def daily_times(issued_utc, data_through):
+    issued = datetime.fromisoformat(issued_utc)
+    close = datetime.fromtimestamp(seconds(data_through) + 86400, UTC)
+    return issued, close
+
+
+def require_window(issued_utc, data_through, deadline_seconds):
+    issued, close = daily_times(issued_utc, data_through)
+    if not 0 <= (issued - close).total_seconds() <= deadline_seconds:
+        raise SystemExit(
+            f"Outside UTC scoring window: issued_utc={issued_utc} "
+            f"data_through={data_through} close={close.isoformat()} "
+            f"deadline_seconds={deadline_seconds}"
+        )
+
+
+def issue(
+    *, require_scoring_window=False, scoring_deadline_seconds=DEFAULT_DEADLINE_SECONDS
+):
     now = datetime.now(UTC)
     last = (now.date() - timedelta(days=1)).isoformat()
+    if require_scoring_window:
+        require_window(
+            now.isoformat(timespec="seconds"), last, scoring_deadline_seconds
+        )
     world = World(last)
     m, epochs, closes = world.market, world.epochs, world.closes
     t = len(m.days) - 1
@@ -750,6 +774,11 @@ def issue():
             },
         }
     )
+    if require_scoring_window:
+        # A download can finish after the deadline. Check the exact stored time.
+        require_window(
+            sealed["issued_utc"], sealed["data_through"], scoring_deadline_seconds
+        )
     return rounded(with_added(sealed, world))
 
 
@@ -776,8 +805,7 @@ def losses(forecast, world):
     market, long = world.market, world.long
     f = forecast["for_scoring"]
     t = market.days.index(forecast["data_through"])
-    issued = datetime.fromisoformat(forecast["issued_utc"])
-    close = datetime.fromtimestamp(seconds(forecast["data_through"]) + 86400, UTC)
+    issued, close = daily_times(forecast["issued_utc"], forecast["data_through"])
     if issued - close <= DAILY_DEADLINE:
         for h in (1, 7):
             if t + h < len(market.days):
@@ -1041,13 +1069,32 @@ def evaluate():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("issue")
+    issuance = commands.add_parser("issue")
+    issuance.add_argument(
+        "--require-scoring-window",
+        action="store_true",
+        help="Fail outside the daily UTC issuance window",
+    )
+    issuance.add_argument(
+        "--scoring-deadline-seconds",
+        type=int,
+        default=os.getenv("POWSEC_FORECAST_DEADLINE_SECONDS", DEFAULT_DEADLINE_SECONDS),
+        help=f"Publication cutoff after close (POWSEC_FORECAST_DEADLINE_SECONDS, default {DEFAULT_DEADLINE_SECONDS}); scoring rules stay fixed",
+    )
     commands.add_parser("evaluate")
     commands.add_parser("score").add_argument("folder", type=Path)
     args = parser.parse_args()
-    result = (
-        score(args.folder) if args.command == "score" else globals()[args.command]()
-    )
+    if args.command == "issue":
+        if args.scoring_deadline_seconds < 0:
+            issuance.error("--scoring-deadline-seconds must be nonnegative")
+        result = issue(
+            require_scoring_window=args.require_scoring_window,
+            scoring_deadline_seconds=args.scoring_deadline_seconds,
+        )
+    elif args.command == "score":
+        result = score(args.folder)
+    else:
+        result = evaluate()
     print(json.dumps(result, indent=2))
 
 

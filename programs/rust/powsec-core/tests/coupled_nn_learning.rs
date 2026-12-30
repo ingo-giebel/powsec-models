@@ -1434,7 +1434,7 @@ fn daily_ledger_books_the_held_asset_overnight_and_the_target_intraday() -> Resu
 }
 
 #[test]
-fn a_test_decision_does_not_read_the_prices_of_its_own_session() -> Result<()> {
+fn own_row_every_value() -> Result<()> {
     let panel = trading_panel()?;
     let cfg = row_l1_config();
     let dates: Vec<_> = panel
@@ -1452,22 +1452,126 @@ fn a_test_decision_does_not_read_the_prices_of_its_own_session() -> Result<()> {
     };
     let full = run(&cfg, &panel)?;
     for (k, date) in dates.iter().enumerate() {
-        // Raise one asset's evening price on this session only, which changes the ranking.
-        for column in [6, 12, 18] {
-            let mut corrupt = String::new();
-            for row in panel.lines() {
-                let mut cols: Vec<_> = row.split(',').map(str::to_owned).collect();
-                if cols[0] == *date {
-                    cols[column] = (cols[column].parse::<f64>()? * 1.1).to_string();
+        let original = day(&full, k)?;
+        // Four clocks and a date precede the three asset bars and the macro value.
+        for column in 5..24 {
+            for factor in [0.9, 1.1] {
+                let mut corrupt = String::new();
+                for row in panel.lines() {
+                    let mut cols: Vec<_> = row.split(',').map(str::to_owned).collect();
+                    if cols[0] == *date && !cols[column].is_empty() {
+                        cols[column] = (cols[column].parse::<f64>()? * factor).to_string();
+                    }
+                    writeln!(corrupt, "{}", cols.join(","))?;
                 }
-                writeln!(corrupt, "{}", cols.join(","))?;
+                assert_eq!(
+                    day(&run(&cfg, &corrupt)?, k)?,
+                    original,
+                    "{date}: own-session column {column} scaled by {factor} changed a decision"
+                );
             }
-            assert_eq!(
-                day(&run(&cfg, &corrupt)?, k)?,
-                day(&full, k)?,
-                "{date}: a decision depends on the evening price of its own session"
-            );
         }
     }
+    Ok(())
+}
+
+/// Receipt and architecture snapshot digests of four small runs, without the two
+/// build-specific fields.
+const REPORTS: [[&str; 2]; 4] = [
+    [
+        "7d1372fa2ca6d2d8512731802cb82c5452751ce96d8cd501c3fe171ec3508c68",
+        "27d5f85f64fb1c93589aa8fbe4f6e9ece76c48f3a08349ebc94345550d6db6d6",
+    ],
+    [
+        "02ff4da90c213f5889f1603e700a95da920ed5977c5ee5c08ff75002c62c763e",
+        "c858537d9bb069c7f73d514ee226cf0fb2e5f8ab10bd2069e8671a8f86740131",
+    ],
+    [
+        "261c07c056c17b18a1846841e45d99a22ebe8934a067ac29f07b5819c385f8f2",
+        "e766552c7fd88b78872d4846b445228ea5010bf1244209b1fdcf78e232156504",
+    ],
+    [
+        "702028803e77cd8cc14cea1eb22d42c0175f670e0a83924148e28964ba60001b",
+        "d5801372890737cebfdb705ab856cd4aeb1198bfe78afe151cccec17491c9dfa",
+    ],
+];
+
+/// Pin every reported number, not only the network state.
+#[test]
+fn receipt_and_architecture_snapshot_values_are_pinned() -> Result<()> {
+    let seal = |raw: &str| -> Result<String> {
+        let mut map = parse_wire_json(raw, 32)?.as_object()?.clone();
+        for build_field in ["crate_version", "target_triple"] {
+            map.remove(build_field);
+        }
+        let text = powsec_core::wire_json::WireJsonValue::Object(map).to_pretty_json()?;
+        Ok(sha256_hex(text.as_bytes()))
+    };
+    let oof = small_oof();
+    let bellman = oof.replace("\"single_day\"", "\"bellman_dp\"");
+    let zero_bias = row_l1_config().replace("\"initial_bias\": 0.01", "\"initial_bias\": 0.0");
+    let mut got = Vec::new();
+    for (cfg, panel) in [
+        (SMALL, CSV.to_owned()),
+        (oof.as_str(), synthetic_panel()?),
+        (bellman.as_str(), trading_panel()?),
+        (zero_bias.as_str(), regime_panel()?),
+    ] {
+        let (receipt, snapshot) = run_with_architecture_snapshot(cfg, &panel)?;
+        got.push([seal(&receipt)?, seal(&snapshot)?]);
+    }
+    assert_eq!(got, REPORTS);
+    Ok(())
+}
+
+#[test]
+fn an_unreadable_configuration_reports_the_reader_error() -> Result<()> {
+    let expected = parse_wire_json("{", 32).unwrap_err().to_string();
+    assert_eq!(run("{", CSV).unwrap_err().to_string(), expected);
+    Ok(())
+}
+
+#[test]
+fn exact_retention_for_all_six_switches_and_three_initial_purchases() -> Result<()> {
+    let panel = trading_panel()?;
+    // Distinct seeds give each possible opening position and all directed switches.
+    let mut purchases = [false; 3];
+    let mut switches = [[false; 3]; 3];
+    let net = [0.998, 0.9995, 0.9998]; // 20, 5 and 2 bp, respectively
+    for seed in [1, 4, 8, 9, 14] {
+        let cfg = row_l1_config().replace(&"01".repeat(32), &format!("{seed:02x}").repeat(32));
+        let mut held: Option<usize> = None;
+        let receipt = parse_wire_json(&run(&cfg, &panel)?, 32)?;
+        for entry in receipt.as_object()?["daily"].as_array()? {
+            let rec = entry.as_object()?;
+            let to = usize::try_from(rec["target"].as_u64_exact()?)?;
+            let expected = match held {
+                Some(from) if from == to => 1.0,
+                Some(from) => {
+                    switches[from][to] = true;
+                    net[from] * net[to]
+                }
+                None => {
+                    purchases[to] = true;
+                    net[to]
+                }
+            };
+            assert_eq!(
+                rec["retention"].as_f64_finite()?,
+                expected,
+                "{held:?} -> {to}"
+            );
+            held = Some(to);
+        }
+    }
+    assert_eq!(purchases, [true; 3]);
+    assert_eq!(
+        switches,
+        [
+            [false, true, true],
+            [true, false, true],
+            [true, true, false]
+        ]
+    );
     Ok(())
 }

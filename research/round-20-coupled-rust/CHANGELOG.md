@@ -2,7 +2,7 @@
 title: "PoW Security Models Round 20 coupled networks changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.4"
+version: "0.2.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Round 20 coupled networks changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/round-20-coupled-rust/README.md"
+breaking: false
+```
+
+Corrects the statements named in `review-20261230-02`.
 
 ## CHG-20261230-001
 

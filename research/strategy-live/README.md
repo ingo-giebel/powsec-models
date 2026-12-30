@@ -2,11 +2,11 @@
 title: "PoW Security Models live record of the strategies"
 document_type: "readme"
 status: "current"
-version: "0.7.1"
+version: "0.7.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -28,7 +28,11 @@ If a crash leaves a missing final line break after a complete valid JSON line in
 
 Run `python3.14 -B research/strategy-live/test_live.py` from the repository root to check all guards and the interrupted-write recovery offline. The tests read the original record and change only temporary copies. They need no downloaded models or market data. The last check of `test_books.py` holds only while every line of the real log was stored before the close of the next weekday; a void line, or a line for the day before a holiday stored after that holiday, makes it print `BOOKS WRONG` although the record is valid. From November 26, 2027, its check of the short sessions fails for every record, because its list ends on December 24, 2026.
 
-We will judge the record after one year at the earliest. Most of the strategies trade only 0.5 to 9 times a year, so even a year says little.
+[Operational Amendment 6](AMENDMENTS.txt), dated 2026-12-30, fixes the main question: does the leading model end 2030 with more money after costs than holding Bitcoin? A model with no true lead would pass about half the time, so a pass cannot establish skill. The secondary measure is the correlation of forecast and realized 30-day return differences, first tested after 48 non-overlapping cases for each of the 11 strategies with numerical forecasts. Interim and annual reports and comparisons across the 13 strategies give descriptive ranges without p-values.
+
+The same amendment extends [fetch_live.py](fetch_live.py) to refresh nominal and real Treasury yields and New York Fed reverse repos for every year since 2026 through the current UTC year. Check for the December 31 observations after 21:30 UTC and retry if necessary. No model or stored line changes.
+
+Yahoo Finance adjusts historical ETF closes for dividends and splits. In a one-year comparison, earlier `close` values shifted by about 1.2% for world shares and 3.7% for bills. Do not divide closes from different downloads: `money` uses prices adjusted together and remains the exact total-return account after costs.
 
 ## 2. Contents
 
@@ -83,11 +87,13 @@ Table 2 lists them. The log uses German names.
 
 The last two strategies were added on December 24, 2026, after their results since 2020 were known; [AMENDMENTS.txt](AMENDMENTS.txt) says how. The networks of the leading model keep their weights of January 2026. The file with these weights is not published, because it is binary; [weights10.py](../round-10-strategy/weights10.py) writes it, and [HASHES.txt](HASHES.txt) gives its hash.
 
-The models with the halving assume that the present cycle lasts 1,461 days, until April 20, 2028. Because the frozen `HALVINGS` table in [models.py](models.py) ends on `2028-04-20`, **April 19, 2028** (`2028-04-19`) is the last operating day of the unmodified program; from April 20, 2028, onward it stops with an index error unless extended after the prospective evaluation period. For finished cycles the models use the true dates, which are known today. The error of the past tests therefore does not exist here.
+The models with the halving assume that the present cycle lasts 1,461 days, until April 20, 2028. Because the frozen `HALVINGS` table in [models.py](models.py) ends on `2028-04-20`, **April 19, 2028** (`2028-04-19`) is the last operating day of the unmodified program; from April 20, 2028, onward it stops with an index error unless extended by a documented amendment before then. For finished cycles the models use the true dates, which are known today. The error of the past tests therefore does not exist here.
 
 ## 4. What the record can prove, and what not
 
-Each line of the log carries the hash of the line before, and [receipts.jsonl](receipts.jsonl) says when it was stored. These times come from our own computer. The version history of this repository shows when we published a line. We do not publish every day, so between two uploads nobody outside can check the times.
+After `live.py` stores a decision and its receipt, run [publish-live-line.sh](../../programs/shell/publish-live-line.sh) immediately with `--live-dir DIR` or set `POWSEC_LIVE_DIR`. The publisher checks both files against `origin/main` in a temporary checkout. It rejects changed old bytes, incomplete lines, broken hashes, unmatched receipts and duplicate days. Only the first valid, timely decision for a day can count; a duplicate stops publication and `research/run.py verify` even with a matching receipt. Investigate before continuing. Never replace a published line.
+
+Each log line after the first carries the preceding line’s hash. The times in [receipts.jsonl](receipts.jsonl) and the Git commit come from the recording computer. The GitHub Actions CI run start time for that push is an external witness: the commit existed by then. It cannot prove the earlier local write time.
 
 The live record can be reproduced independently from a clean clone of this repository using [reproduce_from_github.py](reproduce_from_github.py). It materializes the `root/` layout expected by `live.py` and `fetch_live.py` directly from the tracked repository modules (including the exact compact `root/round5/strategy/config.json` matching [HASHES.txt](HASHES.txt)), verifies code and config digests against [HASHES.txt](HASHES.txt) and [provenance.csv](../provenance.csv), optionally downloads all public unauthenticated data series and deterministically rebuilds `root/round10/networks.npz`, and runs `live.py --replay <YYYY-MM-DD>`:
 

@@ -1,0 +1,692 @@
+# Result numbers of the Abstract, its Zenodo description, tbl-value, and tbl-joint of paper/paper.qmd,
+# each bound to a stored result file, and the structural counts of the description, each counted from
+# the headings of the manuscript. test_paper_bindings.py formats these values and compares them with
+# the typed text. A number of the Abstract or the description that is not bound must be listed as a
+# constant.
+#
+# A value names a source and a path (keys, list positions, or {field = "value"} selectors into a list).
+# `op` derives a value from several stored ones. `format` names a rounding rule:
+#   usd        whole US dollars                  usd3   three significant figures
+#   usd_k      nearest 1,000 dollars             usd_10k  nearest 10,000 dollars
+#   million1   millions, one decimal             million2 millions, two decimals
+#   int        whole number                      word   number as an English word
+#   pct0       percent of a fraction, no decimal pct1, pct2  one or two decimals
+#   size0      percent of the size of a fall, without sign
+#   gain       signed percent, no decimal        fall   U+2212 and the size of a fall in percent
+#   fixed1     one decimal                       fixed2 two decimals
+#   long_date  "January 2, 2020"                 text   the value as it is
+#   p          three decimals below 0.1, else two
+#   month_day  "May 30"                          day    day of the month
+#   times      "almost N": N is the next whole number, at most 0.5 above the ratio
+
+schema_version = 1
+
+[sources]
+eval9 = "research/round-9-strategy/eval9.json"
+curves9 = "research/round-9-strategy/curves9.json"
+curves10 = "research/round-10-strategy/curves10.json"
+manuscript = "paper/paper.qmd"
+calls10 = "research/round-10-strategy/calls10.csv"
+joint10 = "research/round-10-strategy/joint10.json"
+general10 = "research/round-10-strategy/general10.json"
+eval11 = "research/round-11-strategy/eval11.json"
+test12 = "research/round-12-strategy/test12-test.json"
+data13 = "research/round-13-strategy/data13.py"
+test13 = "research/round-13-strategy/test13.json"
+test13_log = "research/round-13-strategy/test13.txt"
+ablation14 = "research/round-14-simrepair/remediated_ablation14.json"
+hindcast14 = "research/round-14-simrepair/hindcast14.json"
+holdout14 = "research/round-14-simrepair/holdout14.json"
+first = "research/first-comparison/results-corrected-price.json"
+spot = "data/btc-spot-and-ai-index-daily-2023-2026-r2.json"
+summary = "supplementary/executive-summary.csv"
+plans = "research/PLANS.md"
+atlas = "paper/figures/atlas-specs.json"
+# Deterministic check program; its report is not stored, so the test runs it on the committed files.
+null = "research/checks/share-matched-null.py"
+
+[values.sim_price]
+source = "first"
+path = ["F", "coupled model", "end", 1]
+format = "usd"
+
+[values.close_price]
+source = "spot"
+path = ["daily_observations", { date_utc = "2026-12-06" }, "btc_close_usd"]
+format = "usd"
+
+[values.markets]
+source = "general10"
+path = ["markets"]
+format = "int"
+
+[values.joint_million]
+source = "joint10"
+path = ["value", "Either alarm", "final"]
+format = "million1"
+
+[values.joint_times]
+op = "ratio"
+of = [
+  { source = "joint10", path = [
+    "value",
+    "Either alarm",
+    "final",
+  ] },
+  { source = "eval9", path = [
+    "bitcoin",
+  ] },
+]
+format = "times"
+
+[values.bitcoin_usd]
+source = "eval9"
+path = ["bitcoin"]
+format = "usd_k"
+
+[values.joint_fall]
+source = "joint10"
+path = ["value", "Either alarm", "fall"]
+format = "size0"
+
+[values.bitcoin_fall]
+source = "eval9"
+path = ["value", "Bitcoin held", "fall"]
+format = "size0"
+
+[values.joint_chimps]
+source = "joint10"
+path = ["value", "Either alarm", "beats_chimps"]
+format = "pct2"
+
+[values.draws]
+source = "null"
+path = ["draws_per_model"]
+format = "usd"
+
+[values.matched_chimps]
+source = "null"
+path = ["round10_joint_model", "share_matched_beats"]
+format = "pct2"
+
+[values.leading_million]
+source = "eval9"
+path = ["value", "Rhythm + bubble network", "final"]
+format = "million1"
+
+[values.clock_million]
+source = "eval9"
+path = ["value", "Halving clock (crude rule)", "final"]
+format = "million1"
+
+[values.coins]
+source = "eval11"
+path = ["coins"]
+format = "int"
+
+[values.networks]
+op = "count_keys"
+source = "test12"
+path = ["detection"]
+without = ["SWING", "LOGIT", "COMMITTEE"]
+format = "word"
+
+[values.macro_inputs]
+op = "list_length"
+source = "data13"
+name = "MACRO_NAMES"
+format = "int"
+
+[values.fresh_countries]
+op = "length"
+source = "test13"
+path = ["fresh", "series"]
+format = "int"
+
+[values.failed_primary]
+op = "both_failed"
+source = "test13_log"
+pattern = "'detection': (True|False), 'protection': (True|False)\\}"
+format = "text"
+
+[values.retained]
+source = "hindcast14"
+path = ["cells", "both-10000", "etf_fraction"]
+format = "pct1"
+
+[values.base_day]
+source = "ablation14"
+path = [
+  "cells",
+  "baseline-1024",
+  "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+]
+format = "month_day"
+
+[values.both_earlier_low]
+op = "days_between"
+of = [
+  { source = "ablation14", path = [
+    "cells",
+    "both-10000",
+    "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+  ] },
+  { source = "ablation14", path = [
+    "cells",
+    "baseline-1024",
+    "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+  ] },
+]
+format = "int"
+
+[values.both_earlier_high]
+op = "days_between"
+of = [
+  { source = "ablation14", path = [
+    "cells",
+    "both-1024",
+    "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+  ] },
+  { source = "ablation14", path = [
+    "cells",
+    "baseline-1024",
+    "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+  ] },
+]
+format = "int"
+
+[values.both_first_day]
+source = "ablation14"
+path = [
+  "cells",
+  "both-1024",
+  "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+]
+format = "month_day"
+
+[values.both_last_day]
+source = "ablation14"
+path = [
+  "cells",
+  "both-10000",
+  "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+]
+format = "day"
+
+[values.etf_earlier]
+op = "days_between"
+of = [
+  { source = "ablation14", path = [
+    "cells",
+    "etf-only-1024",
+    "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+  ] },
+  { source = "ablation14", path = [
+    "cells",
+    "baseline-1024",
+    "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+  ] },
+]
+format = "int"
+
+[values.etf_day]
+source = "ablation14"
+path = [
+  "cells",
+  "etf-only-1024",
+  "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+]
+format = "month_day"
+
+[values.miner_later]
+op = "days_between"
+of = [
+  { source = "ablation14", path = [
+    "cells",
+    "baseline-1024",
+    "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+  ] },
+  { source = "ablation14", path = [
+    "cells",
+    "miner-only-1024",
+    "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+  ] },
+]
+format = "int"
+
+[values.miner_day]
+source = "ablation14"
+path = [
+  "cells",
+  "miner-only-1024",
+  "sealed_all_enabled_first_zero_median_hashrate_date_utc",
+]
+format = "month_day"
+
+[values.lost_channels]
+op = "count_lost"
+source = "holdout14"
+path = ["scores"]
+format = "word"
+
+[values.all_channels]
+op = "length"
+source = "holdout14"
+path = ["scores"]
+format = "word"
+
+[values.holdout_first]
+source = "holdout14"
+path = ["observations", 0, "date"]
+format = "month_day"
+
+[values.holdout_last]
+source = "holdout14"
+path = ["observations", -1, "date"]
+format = "day"
+
+[values.neural_passed]
+op = "stage_sum"
+source = "summary"
+column = "passed_count"
+stages = ["S18", "S19", "S20", "S21", "S22", "S23"]
+format = "int"
+
+[values.neural_tests]
+op = "stage_sum"
+source = "summary"
+column = "primary_tests_count"
+stages = ["S18", "S19", "S20", "S21", "S22", "S23"]
+format = "int"
+
+[values.unhashed_first]
+source = "plans"
+pattern = 'the first comparison \((\d+) main tests\)'
+format = "int"
+
+[values.unhashed_round1]
+source = "plans"
+pattern = 'the development part of Round 1 \((\d+)\)'
+format = "int"
+
+[values.unhashed_round18]
+source = "plans"
+pattern = 'Round 18 \((\d+)\)'
+format = "int"
+
+[values.unhashed_round20]
+source = "plans"
+pattern = 'and Round 20 \((\d+)\)'
+format = "int"
+
+[values.unhashed_total]
+source = "plans"
+pattern = 'together (\d+) of \d+'
+format = "int"
+
+[values.main_tests]
+source = "summary"
+row = { stage_id = "TOTAL" }
+column = "primary_tests_count"
+format = "int"
+
+[values.main_passed]
+source = "summary"
+row = { stage_id = "TOTAL" }
+column = "passed_count"
+format = "int"
+
+[values.main_rate]
+source = "summary"
+row = { stage_id = "TOTAL" }
+column = "pass_rate_pct"
+format = "fixed2"
+
+[values.s01_tests]
+source = "summary"
+row = { stage_id = "S01" }
+column = "primary_tests_count"
+format = "int"
+
+[values.stages]
+op = "stage_count"
+source = "summary"
+format = "int"
+
+[values.without_s01]
+source = "summary"
+row = { stage_id = "TOTAL" }
+column = "headline_outcome"
+pattern = '(\d+/\d+) = [\d.]+% excluding post-hoc S01'
+format = "text"
+
+[values.dual_null_s12]
+source = "summary"
+row = { stage_id = "TOTAL" }
+column = "headline_outcome"
+pattern = '(\d+/\d+) = [\d.]+% requiring dual-null S12'
+format = "text"
+
+[values.restored_s07]
+source = "summary"
+row = { stage_id = "TOTAL" }
+column = "headline_outcome"
+pattern = '(\d+/\d+) = [\d.]+% restoring the original within-family S07'
+format = "text"
+
+[values.plates]
+source = "atlas"
+path = ["plate_count"]
+format = "int"
+
+# Sentences with bound numbers. `{name}` is replaced by the formatted value of [values.name].
+# The Abstract is the prose before the title figure; the description is that of paper/.zenodo.json.
+[abstract]
+templates = [
+  'collapse to \${sim_price} by December 6; the market closed at \${close_price}',
+  'a neural network that studied {markets} markets',
+  'Since 2020, \$100,000 became \${joint_million} million, almost {joint_times} times as much as by holding bitcoin, with a largest fall of {joint_fall}% instead of {bitcoin_fall}%',
+  'It beat {joint_chimps}% of {draws} random strategies',
+  'The first part alone made \${leading_million} million, a calendar rule without any model \${clock_million} million, and on {markets} other markets the warnings did not help',
+  'on {coins} coins, it did no better than chance',
+  '{networks} kinds of networks',
+  'adding {macro_inputs} US interest-rate, yield-curve, credit-spread and valuation signals lowered post-1989 accuracy on {fresh_countries} untouched countries and failed {failed_primary} primary tests',
+  'ended fund depletion ({retained}% holdings retained)',
+  'relative to v2.1.0 ({base_day}, 2026) full coupled feedback still collapsed mining {both_earlier_low}–{both_earlier_high} days earlier with both repairs ({both_first_day}–{both_last_day}; {etf_earlier} days earlier on {etf_day} with the fund-flow repair alone, and {miner_later} days later on {miner_day} with the miner tariff-band repair alone)',
+  'lost to simple persistence on {lost_channels} of {all_channels} channels of an untouched {holdout_first}–{holdout_last}, 2026 holdout',
+]
+constants = ["In 2026,", "30 days", "From December 28, 2026", "February 17"]
+
+[description]
+templates = [
+  'collapse to ${sim_price} by December 6, 2026; the market closed at ${close_price}',
+  'a small neural network that studied {markets} other markets',
+  'From January 2020 to December 2026, it turned $100,000 into ${joint_million} million, against ${bitcoin_usd} for holding bitcoin, with a largest fall of {joint_fall}% instead of {bitcoin_fall}%, and beat {joint_chimps}% of {draws} uniform random strategies ({matched_chimps}% under empirical asset-share matching)',
+  'the first part alone made ${leading_million} million, a calendar rule without a model ${clock_million} million, and on {markets} other markets the warnings did not help',
+  'the first comparison ({unhashed_first} main tests), the development part of Round 1 ({unhashed_round1}), Round 18 ({unhashed_round18}), and Round 20 ({unhashed_round20}), together {unhashed_total} of {main_tests}',
+  'The simple rules for the {s01_tests} comparisons in S01 were fixed after the first forecast.',
+  'Across {stages} empirical stages through Round 20, {main_passed} of {main_tests} main tests [{main_rate}%] met the catalog rule, or {without_s01} excluding S01, {dual_null_s12} under dual-null S12, and {restored_s07} restoring the within-family S07 pass.',
+  'storm network on {coins} coins did no better than chance',
+  '{networks} neural architectures on a century of shares',
+  'adding {macro_inputs} macro-credit and valuation signals failed on {fresh_countries} untouched countries',
+  'ended fund depletion ({retained}% retained) yet lost to simple persistence on {lost_channels} of {all_channels} channels of an untouched {holdout_first}–{holdout_last}, 2026 holdout',
+  'passed {neural_passed} of {neural_tests} primary tests planned before each run',
+  'a {plates}-plate neural network field guide',
+  'The {appendix_count} appendices (A–{appendix_last}) contain a {textbook_sections}-section textbook',
+]
+constants = [
+  "Table 1 of research/PLANS.md",
+  "February 17",
+  "30 days",
+  "in Round 19",
+  "in Round 20",
+]
+
+# Caption of tbl-value: the sizes of the two Holm families and the recalculated end value of the
+# learned rhythm.
+[captions.tbl-value]
+templates = [
+  'the corrected $p$ allows for {holm_family} strategies (Holm), that of the joint model for {holm_family_joint}',
+  'The rhythm was recalculated with a slightly different program (\${rhythm_recalculated} million).',
+]
+
+# Caption of tbl-joint: the first and the last day of the evaluation.
+[captions.tbl-joint]
+templates = [
+  'The joint model and its two parts, {joint_first_day} to {joint_last_day}.',
+]
+
+# A Holm family holds the strategies with a corrected p of the chimpanzee test. Round 10 corrects its
+# rules together with those of Round 9 (research/round-10-strategy/joint10.py).
+[values.holm_family]
+op = "holm_family"
+of = [{ source = "eval9", path = ["value"] }]
+format = "int"
+
+[values.holm_family_joint]
+op = "holm_family"
+of = [
+  { source = "eval9", path = [
+    "value",
+  ] },
+  { source = "joint10", path = [
+    "value",
+  ] },
+]
+format = "int"
+
+[values.joint_first_day]
+source = "curves10"
+path = ["start"]
+format = "long_date"
+
+[values.joint_last_day]
+source = "curves10"
+path = ["end"]
+format = "long_date"
+
+# Counted from the headings of the manuscript.
+[values.appendix_count]
+op = "appendix_count"
+source = "manuscript"
+format = "int"
+
+[values.appendix_last]
+op = "appendix_last"
+source = "manuscript"
+format = "text"
+
+[values.textbook_sections]
+op = "subsection_count"
+source = "manuscript"
+section = "sec-app-book"
+format = "int"
+
+[values.rhythm_recalculated]
+source = "eval9"
+path = ["value", "Learned four-year rhythm", "final"]
+format = "million2"
+
+# tbl-value: the columns after the strategy name, in order. `entry` is the key in `value` of `source`.
+[tables.tbl-value]
+header = [
+  "Strategy",
+  '\$100,000 became',
+  "Doublings against holding",
+  "against itself",
+  '$p$',
+  "Beats chimpanzees",
+  'corrected $p$',
+  "Timing score",
+  '$p$',
+]
+columns = [
+  { key = "final", format = "usd3", cell = '\${}' },
+  { key = "doublings_vs_bitcoin", format = "fixed1" },
+  { key = "doublings_vs_itself", format = "fixed1" },
+  { key = "p_itself", format = "p" },
+  { key = "beats_chimps", format = "pct2", cell = "{}%" },
+  { key = "holm_chimp", format = "p", missing = "–" },
+  { key = "score", format = "fixed2" },
+  { key = "p_score", format = "p" },
+]
+
+[tables.tbl-value.rows]
+"Joint model" = { source = "joint10", entry = "Either alarm" }
+"Boosted trees, all data and halving" = { source = "eval9", entry = "Boosted trees, all data and halving" }
+"Leading model" = { source = "eval9", entry = "Rhythm + bubble network" }
+# Documented exception: the end value is that of the program of strategy test 4 (curves9), the other
+# columns are the recalculation in eval9, whose end value the caption names.
+"Learned rhythm" = { source = "eval9", entry = "Learned four-year rhythm", final = { source = "curves9", path = [
+  "final",
+  "Learned four-year rhythm",
+] } }
+"Market stress and credit" = { source = "eval9", entry = "Market stress and credit" }
+"Network trained once" = { source = "eval9", entry = "Network trained once" }
+"Average of nine models" = { source = "eval9", entry = "Average of nine models" }
+"Inputs that kept their sign" = { source = "eval9", entry = "Inputs that kept their sign" }
+"Network trained further" = { source = "eval9", entry = "Network trained further" }
+"Information pool" = { source = "eval9", entry = "Information pool" }
+"All data, without the halving" = { source = "eval9", entry = "All kinds of data, no halving" }
+"Bubble network alone" = { source = "eval9", entry = "Bubble network alone" }
+"Halving clock, no model" = { source = "eval9", entry = "Halving clock (crude rule)" }
+"200-day average, no model" = { source = "eval9", entry = "Price above its 200-day average (crude rule)" }
+
+# tbl-joint: one entry per row, one value per column (Joint, Leading, Market stress, Bitcoin).
+# "–" marks a cell without a value.
+[tables.tbl-joint]
+header = ["", "Joint model", "Leading model", "Market stress", "Bitcoin"]
+
+[tables.tbl-joint.rows]
+'\$100,000 became' = [
+  { source = "joint10", path = [
+    "value",
+    "Either alarm",
+    "final",
+  ], format = "usd_k", cell = '\${}' },
+  { source = "eval9", path = [
+    "value",
+    "Rhythm + bubble network",
+    "final",
+  ], format = "usd_k", cell = '\${}' },
+  { source = "eval9", path = [
+    "value",
+    "Market stress and credit",
+    "final",
+  ], format = "usd_k", cell = '\${}' },
+  { source = "eval9", path = [
+    "bitcoin",
+  ], format = "usd_k", cell = '\${}' },
+]
+"Average, trades 0 to 5 days late" = [
+  { source = "joint10", path = [
+    "models",
+    "Either alarm",
+    "mean_later",
+  ], format = "usd_10k", cell = '\${}' },
+  { source = "eval9", path = [
+    "new",
+    "Rhythm + bubble network",
+    "mean_later",
+  ], format = "usd_10k", cell = '\${}' },
+  "–",
+  "–",
+]
+"Largest fall" = [
+  { source = "joint10", path = [
+    "value",
+    "Either alarm",
+    "fall",
+  ], format = "fall" },
+  { source = "eval9", path = [
+    "value",
+    "Rhythm + bubble network",
+    "fall",
+  ], format = "fall" },
+  { source = "eval9", path = [
+    "value",
+    "Market stress and credit",
+    "fall",
+  ], format = "fall" },
+  { source = "eval9", path = [
+    "value",
+    "Bitcoin held",
+    "fall",
+  ], format = "fall" },
+]
+"Changes of asset" = [
+  { source = "joint10", path = [
+    "value",
+    "Either alarm",
+    "changes",
+  ], format = "int" },
+  { source = "eval9", path = [
+    "value",
+    "Rhythm + bubble network",
+    "changes",
+  ], format = "int" },
+  { source = "eval9", path = [
+    "value",
+    "Market stress and credit",
+    "changes",
+  ], format = "int" },
+  { source = "eval9", path = [
+    "value",
+    "Bitcoin held",
+    "changes",
+  ], format = "int" },
+]
+"Out before falls of 30% in a week" = [
+  { op = "days_out", source = "joint10", path = [
+    "value",
+    "Either alarm",
+    "falls",
+    "30% in 7 days",
+  ], cell = "{} days" },
+  { op = "days_out", source = "eval9", path = [
+    "value",
+    "Rhythm + bubble network",
+    "falls",
+    "30% in 7 days",
+  ] },
+  { op = "days_out", source = "eval9", path = [
+    "value",
+    "Market stress and credit",
+    "falls",
+    "30% in 7 days",
+  ] },
+  "–",
+]
+# The leading model's years are the joint model's years divided by the joint-over-leading years.
+"Gain in 2020" = [
+  { source = "joint10", path = [
+    "extra",
+    "years",
+    "2020",
+  ], format = "gain", cell = "{}%" },
+  { op = "leading_years", source = "joint10", years = [
+    "2020",
+  ], format = "gain", cell = "{}%" },
+  "–",
+  { op = "bitcoin_years", source = "calls10", years = [
+    "2020",
+  ], format = "gain", cell = "{}%" },
+]
+"Gain in 2021" = [
+  { source = "joint10", path = [
+    "extra",
+    "years",
+    "2021",
+  ], format = "gain", cell = "{}%" },
+  { op = "leading_years", source = "joint10", years = [
+    "2021",
+  ], format = "gain", cell = "{}%" },
+  "–",
+  { op = "bitcoin_years", source = "calls10", years = [
+    "2021",
+  ], format = "gain", cell = "{}%" },
+]
+"Gain from 2022 to 2026" = [
+  { op = "joint_years", source = "joint10", years = [
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026",
+  ], format = "gain", cell = "{}%" },
+  { op = "leading_years", source = "joint10", years = [
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026",
+  ], format = "gain", cell = "{}%" },
+  "–",
+  { op = "bitcoin_years", source = "calls10", years = [
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026",
+  ], format = "gain", cell = "{}%" },
+]

@@ -7,6 +7,26 @@
 # commits that have not been pushed stay unpublished.
 set -euo pipefail
 
+require_window=yes
+deadline=
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --allow-outside-scoring-window) require_window=no ;;
+        --scoring-deadline-seconds)
+            deadline=${2:?Missing --scoring-deadline-seconds value}
+            shift ;;
+        *) echo "Unknown option: $1" >&2; exit 2 ;;
+    esac
+    shift
+done
+set --
+if [ "$require_window" = yes ]; then
+    set -- --require-scoring-window
+fi
+if [ -n "$deadline" ]; then
+    set -- "$@" --scoring-deadline-seconds "$deadline"
+fi
+
 # Schedulers often start with a short search path.
 PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 
@@ -56,7 +76,7 @@ git -C "$project_root" worktree add --quiet --detach "$work/tree" origin/main
 cd "$work/tree"
 program=$(git rev-parse --short=12 HEAD)
 
-forecast issue > "$work/forecast.json"
+forecast issue "$@" > "$work/forecast.json"
 day=$(sed -n 's/^  "data_through": "\([0-9-]*\)",$/\1/p' "$work/forecast.json")
 target="forecasts/live/$day.json"
 if [ -z "$day" ] || [ -e "$target" ]; then

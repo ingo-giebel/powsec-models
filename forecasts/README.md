@@ -2,11 +2,11 @@
 title: "PoW Security Models live forecasts"
 document_type: "readme"
 status: "current"
-version: "0.8.2"
+version: "0.8.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -114,6 +114,23 @@ A version of the price range that adapts to calmer years beats all simple rules 
 
 The first file dates from December 23, 2026. It was made late in the day, so only its difficulty forecast counts.
 
+**Evaluation note, 2026-12-30.** Rule 5 is unchanged. Table 5 puts its one-day swing question in context. The 188-day periods overlap; there are only about 19 independent periods. Even a model with no advantage over the best simple rule passes Rule 5 in an estimated 21%–24% of such periods.
+
+**Table 5.** Past 188-day periods. `Prices` names the exchange and years. `Lower error` is the share in which the model beat every simple rule. `Also significant` requires lower error and `p < 0.05` against every rule.
+
+| Prices | Lower error | Also significant |
+|---|---:|---:|
+| Coinbase, 2016–2026 | 79% | 21% |
+| Bitstamp, 2016–2026 | 93% | 31% |
+
+On **2027-06-30**, report the following for each exchange, with Coinbase primary and Bitstamp the repeat:
+
+- If any rule ties or beats the model: “The model did not beat every simple rule.”
+- If the model beats them all but any comparison has `p ≥ 0.05`: “The model had lower error than every simple rule, but the evidence against at least one rule is inconclusive.”
+- If all comparisons also have `p < 0.05`: “The model had significantly lower error than every simple rule in this period.”
+
+Publish that answer as final. On **2029-12-31**, ask once more, using all eligible one-day outcomes known by the end of December 30 UTC: is the error lower with `p < 0.05` against every simple rule? With about 1,100 cases, estimated power is about 80% if the historical advantage persists. This second result cannot revise the first. There is no third date.
+
 ### 3.1 Checking the inputs offline
 
 The five files named for December 22–26, 2026 (`forecasts/live/2026-12-22.json` through `forecasts/live/2026-12-26.json`) contain `input_sha256` for the full price, difficulty, block-height and fee histories. Those for December 23–26 also contain `volume_sha256` for the full volume series. We did not archive those series. Providers can revise recent observations, for example when Coin Metrics replaces a provisional fee total calculated from individual blocks. After a revision, downloading the same dates does not recover the original inputs, so the historical hash alone cannot be reproduced. We leave those files unchanged.
@@ -124,9 +141,9 @@ To check a downloaded file without contacting a provider, pass the parsed JSON t
 
 ## 4. Contents
 
-Table 5 maps each entry of this directory to its responsibility.
+Table 6 maps each entry of this directory to its responsibility.
 
-**Table 5.** Directory contents. `Entry` links the file or directory, and `Responsibility` states what it holds.
+**Table 6.** Directory contents. `Entry` links the file or directory, and `Responsibility` states what it holds.
 
 | Entry | Responsibility |
 |---|---|

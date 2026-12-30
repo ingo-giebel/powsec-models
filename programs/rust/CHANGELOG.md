@@ -2,17 +2,48 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.50.2"
+version: "0.50.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/.config/nextest.toml"
+breaking: false
+```
+
+Skips synapse ranking in both pruning modes when the quota and minimum utility are zero. Tests verify that this preserves NaN weights and that a positive quota or minimum utility alone enables pruning. Clarifies the nextest header without changing test order.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/.config/nextest.toml"
+  - "programs/rust/powsec-core/CHANGELOG.md"
+  - "programs/rust/powsec-cli/CHANGELOG.md"
+breaking: false
+```
+
+Prioritizes core unit tests and the coupled learner in nextest, with immediate termination after one failure. Keeps the CLI integration and release seal suites enabled and schedules them after the fast tests. The mutation baseline now fetches the source history and previous release tag without changing the tested tree.
 
 ## CHG-20261229-002
 

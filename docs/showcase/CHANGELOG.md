@@ -2,17 +2,47 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.41.0"
+version: "0.42.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase/M5.html"
+  - "docs/showcase/README.md"
+  - "docs/showcase/CHANGELOG.md"
+breaking: false
+```
+
+Adds the draft [M5 showcase](M5.html) and its index entry. The draft identifies the revision assessed in `review-20261230-02` (`0f2f18f`); it does not record acceptance. The accepted pages for M0 through M4 have not changed.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+breaking: false
+```
+
+Adds section 2 "Corrections since acceptance" to the showcase index: the mining-power figures of `M3` with all five links off are now `61 of 64` paths and a mean low of `6.2%`. The accepted pages `M0` to `M4` are unchanged.
 
 ## CHG-20261225-004
 

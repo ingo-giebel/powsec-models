@@ -2,11 +2,11 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.13.2"
+version: "0.13.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -64,7 +64,7 @@ Program for the stored independent checks: `powsec-cli` `2.2.0-alpha.1`.
 
 **Simulation, cause of the collapse.** The simulation was run again with single parts switched off. Two kinds of sales cause the collapse together: withdrawals from funds and forced sales by leveraged traders. This explains the simulation, not the market. The program `channels.py` writes the settings, `no-stock-returns.patch` changes the simulation program for one variant, and `analyze.py`, `ch_table.py` and `bench.py` make the tables. They expect a copy of this repository as working directory and the output of `powsec-cli backtest`, so `run.py` does not repeat them.
 
-**Simulation, one forced sale.** After a price jump of 13.1%, the rule for leveraged traders sells about 145,000 BTC within one hour and lowers the simulated price by 52% (`impact_example.py`).
+**Simulation, one forced sale.** After a sudden fall of 13.1%, the rule for leveraged traders sells about 145,000 BTC within one hour. This lowers the simulated price by 64% within the hour; 52% is the lasting part (`impact_example.py`).
 
 **Simulation, Round 14 repair and December holdout.** A standalone [second program](round-14-second-program/README.md) (`recalc14.py`) independently verified all 149 workspace hashes, pre-cutoff calibration and temporal isolation, closed-form Engine 2 and Engine 5 equations, all 75 (`5 x 15`) diagnostic `r2` hindcast metrics, and all 27 observation files, 4 channel RMSEs, and 6 circular block-bootstrap `p`-values of the December 7–24, 2026 holdout (`0.0` maximum discrepancy), while documenting nine structural and contract limitations.
 

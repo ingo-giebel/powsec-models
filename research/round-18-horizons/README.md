@@ -2,11 +2,11 @@
 title: "PoW Security Models Round 18 multi-horizon neural forecasting and asset allocation"
 document_type: "readme"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -38,7 +38,7 @@ Table 1 reports the six planned primary tests from Section 5 of [PLAN.txt](PLAN.
 
 ## 2. Nine Neural Architectures and Comparators on the 2020–2026 Holdout
 
-Across architectures, **objective alignment and position memory mattered more than temporal convolutional complexity**. Standard feedforward and tapped-delay forecasting networks (`DENSE_MLP` `AUC 0.637`, `RESNET_TABULAR` `0.632`, `SEQ2SEQ_WINDOW_TDNN` `0.607`, `PATCH_ATTENTION_NET` `0.609`) ranked 1-year relative asset winners reasonably well (`AUC > 0.60`), yet suffered `−77%` to `−86%` drawdowns and trailed `BUY_HOLD_BTC` (`$679.3k`) once translated into turnover-bearing portfolios (`$313.9k–$649.2k`). Only **`STATEFUL_HYSTERESIS_NET`** (`$819.6k`, `0–5d` `$779.6k`, `9/9` seeds beating `BTC`), **`GRU_SEQ`** (`$715.6k`, `0–5d` `$736.6k`, `0.77x/yr` turnover), and **`DIFF_WEALTH_POLICY`** (`$728.9k` lag-0, `0–5d` `$662.5k`) beat `BUY_HOLD_BTC` at lag 0.
+Across architectures, **objective alignment and position memory mattered more than temporal convolutional complexity**. Standard feedforward and tapped-delay forecasting networks (`DENSE_MLP` `AUC 0.637`, `RESNET_TABULAR` `0.632`, `SEQ2SEQ_WINDOW_TDNN` `0.607`, `PATCH_ATTENTION_NET` `0.609`) ranked 1-year relative asset winners reasonably well (`AUC > 0.60`), yet suffered `−78%` to `−86%` drawdowns and trailed `BUY_HOLD_BTC` (`$679.3k`) once translated into turnover-bearing portfolios (`$383.4k–$649.2k`). Only **`STATEFUL_HYSTERESIS_NET`** (`$819.6k`, `0–5d` `$779.6k`, `9/9` seeds beating `BTC`), **`GRU_SEQ`** (`$715.6k`, `0–5d` `$736.6k`, `0.77x/yr` turnover), and **`DIFF_WEALTH_POLICY`** (`$728.9k` lag-0, `0–5d` `$662.5k`) beat `BUY_HOLD_BTC` at lag 0.
 
 Table 2 compares all nine neural architectures (`9`-seed ensembles at their pre-2020 locked `W, H`), linear `RIDGE_RELATIVE`, and six static or prior-round benchmarks on `$100,000` (`2020-01-02` to `2026-12-23`) through the unified step-local prefix-invariant ledger.
 
@@ -51,10 +51,10 @@ Table 2 compares all nine neural architectures (`9`-seed ensembles at their pre-
 | `GRU_SEQ` | 63, 252 | 0.632 | 0.534 | 715,630 | 736,634 | 0.75 | −72.9% | 0.77x | 681,416 | 0.3221 | 0.0822 | 6/9 |
 | `PATCH_ATTENTION_NET` | 63, 252 | 0.609 | 0.493 | 649,228 | 571,892 | 0.72 | −78.0% | 1.76x | 583,587 | 0.4556 | 0.0924 | 8/9 |
 | `DENSE_MLP` | 63, 252 | 0.637 | 0.469 | 430,558 | 471,328 | 0.61 | −85.7% | 0.95x | 405,144 | 0.8537 | 0.3264 | 0/9 |
-| `RESNET_TABULAR` | 63, 252 | 0.632 | 0.482 | 423,212 | 446,711 | 0.60 | −86.0% | 0.94x | 398,242 | 0.8592 | 0.3441 | 0/9 |
-| `SEQ2SEQ_WINDOW_TDNN` | 63, 252 | 0.607 | 0.512 | 383,421 | 425,857 | 0.58 | −79.5% | 1.54x | 350,368 | 0.8400 | 0.4222 | 1/9 |
-| `DILATED_MULTISCALE_TDNN` | 63, 252 | 0.577 | 0.495 | 352,433 | 408,422 | 0.56 | −76.6% | 2.20x | 308,292 | 0.8698 | 0.4852 | 0/9 |
-| `CLASSIC_TDNN` | 63, 252 | 0.571 | 0.488 | 313,947 | 401,302 | 0.53 | −77.0% | 2.48x | 270,200 | 0.8977 | 0.5637 | 0/9 |
+| `RESNET_TABULAR` | 63, 252 | 0.632 | 0.482 | 423,212 | 446,711 | 0.60 | −86.0% | 0.94x | 398,242 | 0.8785 | 0.3405 | 0/9 |
+| `SEQ2SEQ_WINDOW_TDNN` | 63, 252 | 0.607 | 0.512 | 383,421 | 425,857 | 0.58 | −79.5% | 1.54x | 350,368 | 0.8545 | 0.4186 | 0/9 |
+| `DILATED_MULTISCALE_TDNN` | 63, 252 | 0.577 | 0.495 | 352,433 | 408,422 | 0.56 | −76.6% | 2.20x | 308,292 | 0.8034 | 0.4791 | 1/9 |
+| `CLASSIC_TDNN` | 63, 252 | 0.571 | 0.488 | 313,947 | 401,302 | 0.53 | −77.0% | 2.48x | 270,200 | 0.8657 | 0.5501 | 0/9 |
 | `RIDGE_RELATIVE_MATCHED_WH` | 63, 252 | 0.679 | 0.538 | 652,989 | 600,168 | 0.72 | −77.4% | 0.73x | 617,889 | 0.3877 | 0.1085 | — |
 | `RIDGE_RELATIVE_LOCKED` | 5, 252 | 0.620 | 0.512 | 633,656 | 642,874 | 0.72 | −72.1% | 0.86x | 593,186 | 0.5715 | 0.1086 | — |
 | `BUY_HOLD_BTC` | static | — | — | 679,308 | 679,308 | 0.72 | −76.6% | 0.00x | 673,863 | — | — | — |
@@ -62,7 +62,7 @@ Table 2 compares all nine neural architectures (`9`-seed ensembles at their pre-
 | `BUY_HOLD_TBILL` | static | — | — | 121,072 | 121,072 | −0.38 | −0.2% | 0.00x | 120,975 | — | — | — |
 | `SIXTY_FORTY` | static | — | — | 179,918 | 179,918 | 0.56 | −20.5% | 0.07x | 179,400 | — | — | — |
 | `EQUAL_WEIGHT` | static | — | — | 425,153 | 425,153 | 0.89 | −38.7% | 0.26x | 416,840 | — | — | — |
-| `JOINT_OR_ALARM` | static | — | — | 4,542,809 | 3,281,440 | 1.43 | −36.4% | 5.61x | 3,042,096 | 0.0058 | 0.0003 | — |
+| `JOINT_OR_ALARM` | static | — | — | 4,542,809 | 3,281,440 | 1.43 | −36.4% | 5.61x | 3,042,096 | 0.0058 | 0.0004 | — |
 
 ## 3. Input Window W x Forecast Horizon H Landscape (42 Cells)
 
@@ -70,7 +70,7 @@ Evaluating all `7 x 6 = 42` combinations of input memory `W in {5, 21, 63, 126, 
 
 1. **Next-day (`H = 1d`) forecasting fails uniformly (`AUC 0.514–0.527`):** Across every input window from `1w` (`W = 5`) to `3y` (`W = 756`), 1-day relative return ranking hovered near coin-flip chance and lost money relative to `BUY_HOLD_BTC` (`0–5d` mean `$413k–$599k` vs. `$679k`) due to fee drag and short-horizon noise.
 2. **Weekly-to-monthly (`H = 5d..21d`) momentum peaks at short-to-medium lookbacks (`W = 21d..63d`):** At `(W = 21d, H = 21d)`, `STATEFUL_HYSTERESIS_NET` reached **`$1,002k` `0–5d` delay-mean wealth** (`AUC 0.549`), decaying when fed stale `1y–3y` windows (`$540k–$575k` at `W = 252d, 756d`).
-3. **Multi-quarter (`H = 63d..252d`) relative performance benefits from 2-year macro-cycle memory (`W = 504d`), but 3-year (`W = 756d`) over-smoothing degrades:** At `W = 504d` (`2y`), holdout 3-pair AUC rose monotonically with horizon from `0.527` (`1d`) to `0.603` (`63d`), `0.663` (`126d`, `$979k` `0–5d` wealth), and `0.861` (`252d`, `$853k` `0–5d` wealth), before dropping back to `0.526` (`$383k`) at `W = 756d`. Because strict pre-2020 validation (`t + H <= 2019-12-31`) had limited post-warmup 2-year macro cycles prior to 2019, pre-2020 validation locked `W* = 63d, H* = 252d` (`$780k` `0–5d` wealth) rather than the ex-post `(21, 21)` or `(504, 126)` maxima—illustrating why pre-2020 locking is essential to avoid hindsight grid selection.
+3. **Multi-quarter (`H = 63d..252d`) relative performance benefits from 2-year macro-cycle memory (`W = 504d`), but 3-year (`W = 756d`) over-smoothing degrades:** At `W = 504d` (`2y`), holdout 3-pair AUC rose with horizon from `0.527` (`1d`), with a small dip at `21d` (`0.536`), to `0.603` (`63d`), `0.663` (`126d`, `$979k` `0–5d` wealth), and `0.861` (`252d`, `$853k` `0–5d` wealth), before dropping back to `0.526` (`$383k`) at `W = 756d`. Because strict pre-2020 validation (`t + H <= 2019-12-31`) had limited post-warmup 2-year macro cycles prior to 2019, pre-2020 validation locked `W* = 63d, H* = 252d` (`$780k` `0–5d` wealth) rather than the ex-post `(21, 21)` or `(504, 126)` maxima—illustrating why pre-2020 locking is essential to avoid hindsight grid selection.
 
 Table 3 presents the complete `7 x 6` historical holdout matrix for `STATEFUL_HYSTERESIS_NET`.
 
@@ -95,9 +95,9 @@ Controlled single-factor ablations (`39` configurations x `5` seeds on both pre-
 - **Preprocessing, Optimizers, Losses, Capacity, Epochs, and Rebalancing:**
   - *Preprocessing:* `EWMA Detrended` (`AUC 0.637`, `$1,335.8k`, `0–5d` `$1,260.9k`, `−58.5%` DD) and `Rolling 252d Rank` (`$1,240.1k`, `−55.3%` DD) improved 2020–2026 regime stationarity over `Vol-Norm` (`$869.4k`), though both scored lower pre-2020.
   - *Optimizers & Losses:* `AdamW` (`$869.4k`, `0–5d` `$795.1k`) and Sharpness-Aware Minimization `SAM` (`pre-2020 +0.2897`, `$822.8k`, `0–5d` `$771.3k`, lower turnover `0.97x`) outperformed `RMSprop` (`$743.5k`) and `SGD+Nesterov` (`$401.9k`). `Pairwise Margin Ranking` achieved the highest 3-pair ranking AUC (`0.720`) and `3-Way Cross-Entropy` achieved the highest path-excursion AUC (`0.618`), whereas `Direct Cost-Aware Relative Log-Utility` maximized net portfolio wealth (`$869.4k`).
-  - *Capacity & Epochs:* Compact `2x64` networks (`$869.4k`) trained for `25` epochs beat wider/deeper models (`3x128` `$654.2k`, `4x256` `$706.0k`) and longer `60–150` epoch schedules (`$624.0k`, `$605.5k`), where extra capacity doubled turnover (`1.01x -> 2.29x`) and deepened drawdowns (`−65.6% -> −80.4%`).
+  - *Capacity & Epochs:* Compact `2x64` networks (`$869.4k`) trained for `25` epochs beat wider/deeper models (`3x128` `$654.2k`, `4x256` `$706.0k`) and longer `60–150` epoch schedules (`$624.0k`, `$605.5k`), where longer training (`150` epochs) doubled turnover (`1.01x -> 2.29x`) and deepened drawdowns (`−65.6% -> −80.4%`); larger networks reached up to `2.19x` and `−78.8%`.
   - *Target & Rebalancing Rule:* Periodic **`Rolling H-Day` rebalancing** (`0.15x/yr` turnover) lifted endpoint wealth from `$869.4k` to **`$1,075,109`** (`0–5d` mean **`$1,065,951`**, `−60.5%` DD, `$1,057,317` at `5x` fees). Training on **Within-Horizon Path Excursion** lifted excursion AUC (`0.510 -> 0.547`) and compressed maximum drawdown to **`−55.5%`** (`excursion__rolling_H`, `$761.5k`).
-- **Six-Coin Crypto Basket (`BTC, ETH, LTC, XRP, BCH, XLM`) vs. `BTC`-Only:** Replacing `BTC` with the strictly causal equal-weight available 6-coin basket yielded `$872,024` lag-0 wealth (`$765,854` `0–5d` mean) versus `$624,297` for 6-coin buy-and-hold (`+39.7%` gain over basket buy-and-hold, albeit with deeper drawdown `−71.8%` and higher turnover `1.46x` than `BTC`-only). Tested individually against `MSCI` and `TBILL`, relative neural allocation beat single-coin buy-and-hold across every altcoin (`ETH` `$1,226.5k` `0–5d` vs. `$1,216.6k` held; `LTC` `$447.4k` vs. `$107.9k`; `XRP` `$512.8k` vs. `$416.5k`; `BCH` `$328.6k` at `−38.9%` DD vs. `$95.1k`; `XLM` `$465.2k` vs. `$175.7k`).
+- **Six-Coin Crypto Basket (`BTC, ETH, LTC, XRP, BCH, XLM`) vs. `BTC`-Only:** Replacing `BTC` with the strictly causal equal-weight available 6-coin basket yielded `$872,024` lag-0 wealth (`$765,854` `0–5d` mean) versus `$624,297` for 6-coin buy-and-hold (`+39.7%` gain over basket buy-and-hold, albeit with deeper drawdown `−71.8%` and higher turnover `1.46x` than `BTC`-only). Tested individually against `MSCI` and `TBILL`, relative neural allocation beat single-coin buy-and-hold across every altcoin in the `0–5d` mean (`ETH` `$1,226.5k` vs. `$1,216.6k` held; `LTC` `$422.5k` vs. `$107.9k`; `XRP` `$529.4k` vs. `$416.5k`; `BCH` `$357.7k` vs. `$95.1k`; `XLM` `$407.8k` vs. `$175.7k`). At lag 0, `ETH` stayed below holding (`$1,158.1k`).
 
 Table 4 summarizes representative configurations across all nine ablation axes from [ablation18.json](ablation18.json).
 
@@ -119,8 +119,8 @@ Table 4 summarizes representative configurations across all nine ablation axes f
 | Optimizer | `rmsprop` | +0.2508 | 0.619 | 0.515 | 743,509 | 731,099 | −76.0% | 1.08x | 687,652 |
 | Optimizer | `sam` (rho = 0.05) | +0.2897 | 0.590 | 0.516 | 822,772 | 771,317 | −65.5% | 0.97x | 767,297 |
 | Loss | `cross_entropy_3way` | +0.2013 | 0.620 | 0.618 | 729,307 | 710,977 | −63.0% | 0.56x | 699,065 |
-| Loss | `huber_excess` | +0.1967 | 0.662 | 0.529 | 792,870 | 742,694 | −65.1% | 0.85x | 749,330 |
-| Loss | `pairwise_margin` | +0.2184 | 0.720 | 0.578 | 779,651 | 769,483 | −63.6% | 0.77x | 739,104 |
+| Loss | `huber_excess` | +0.1967 | 0.662 | 0.529 | 792,870 | 742,694 | −65.1% | 0.85x | 744,519 |
+| Loss | `pairwise_margin` | +0.2184 | 0.720 | 0.578 | 779,651 | 769,483 | −61.7% | 0.77x | 737,664 |
 | Capacity | `1x32` | +0.2001 | 0.566 | 0.502 | 540,738 | 557,784 | −52.0% | 0.39x | 524,987 |
 | Capacity | `3x128` | +0.2398 | 0.523 | 0.461 | 654,178 | 636,800 | −78.8% | 1.35x | 594,274 |
 | Capacity | `4x256` | +0.1753 | 0.587 | 0.508 | 705,978 | 675,549 | −77.3% | 1.77x | 625,244 |
@@ -162,9 +162,9 @@ Three additive post-lock controls are implemented in [wave2_controls18.py](wave2
 | `RIDGE_RELATIVE_MATCHED_WH` | 0–5d mean | +0.0377 | 0.5202 | 0.4921 | 0.4855 | 0.4404 | [−0.0555, +0.1323] | 0.4592 |
 | `BUY_HOLD_BTC` | Lag-0 | +0.0270 | 0.7437 | 0.7198 | 0.7047 | 0.7056 | [−0.1026, +0.1639] | 0.8021 |
 | `BUY_HOLD_BTC` | 0–5d mean | +0.0197 | 0.8092 | 0.8067 | 0.7783 | 0.7869 | [−0.1119, +0.1598] | 0.8304 |
-| `EQUAL_WEIGHT` | Lag-0 | +0.0944 | 0.2696 | 0.3537 | 0.3750 | 0.4097 | [−0.1148, +0.3239] | 0.4477 |
+| `EQUAL_WEIGHT` | Lag-0 | +0.0943 | 0.2696 | 0.3537 | 0.3750 | 0.4097 | [−0.1148, +0.3238] | 0.4477 |
 | `EQUAL_WEIGHT` | 0–5d mean | +0.0871 | 0.3131 | 0.3996 | 0.4350 | 0.4477 | [−0.1313, +0.3169] | 0.5099 |
-| `JOINT_OR_ALARM` | Lag-0 | −0.2462 | 0.0163 | 0.0243 | 0.0058 | 0.0020 | [−0.4101, −0.0949] | 0.0065 |
+| `JOINT_OR_ALARM` | Lag-0 | −0.2462 | 0.0163 | 0.0243 | 0.0058 | 0.0020 | [−0.4101, −0.0948] | 0.0065 |
 | `JOINT_OR_ALARM` | 0–5d mean | −0.2025 | 0.0306 | 0.0334 | 0.0070 | 0.0006 | [−0.3225, −0.0862] | 0.0027 |
 
 3. **Empirical Audit of Round 17 `data17.py:433–494` (`is_discrete_weights` / `wealth_discrete` / `wealth_weights`):** In Round 17's synthetic three-step zero-return test from `$100,000`, `BTC -> MSCI -> MSCI` (`is_discrete_weights == True`) takes `wealth_discrete` and yields **`$99,550.5998`** at step 2 via `(1 − c_0)(1 − c_1)`, whereas `BTC -> MSCI -> [0.5, 0.5, 0.0]` (`is_discrete_weights == False`) takes the continuous branch and yields **`$99,550.5000`** via `1 − (c_0 + c_1)` — a **`$0.0998` (`0.00998 bps`)** future-dependent difference from the `O(c^2)` cross-term `c_0 c_1`, versus **`$99,550.5000` (`$0.0000` difference)** under Round 18's `wealth_ledger`. Replaying all `22` published Round 17 strategies from `test17.json` (read-only; `0.0000` USD replay error across all 22; note `ablation17.json` is not present in `round-17-policy/`) with matched rebalance schedule `rebal_mask[t] = (|W[t] − W[t−1]|_1 > 1e-9)`:

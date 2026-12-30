@@ -1094,7 +1094,7 @@ def test_printed_type_including_math_scripts():
         '<g transform="scale(0.083 -0.083)"><use href="#DejaVuSans-6a" transform="scale(0.7)"/></g>'
     )
     assert min(_glyph_sizes(tiny)) == pytest.approx(5.81)
-    checked = 0
+    checked = []
     for line in (
         (study.ROOT / "paper/paper.qmd").read_text(encoding="utf-8").splitlines()
     ):
@@ -1110,8 +1110,11 @@ def test_printed_type_including_math_scripts():
             factor = 6.5 * 72 * (float(w[1]) / 100 if w else 1) / width
         minimum = min(_glyph_sizes(root)) * factor
         assert minimum >= 6 - 1e-6, (match[1], minimum)
-        checked += 1
-    assert checked == 123
+        checked.append(match[1])
+    expected = {path.stem for path in study.PAPER.glob("study-*.svg")} - {
+        "study-28-strategies"
+    }
+    assert sorted(checked) == sorted(expected)
 
 
 def test_round_20_plates_qualify_untested_causes():

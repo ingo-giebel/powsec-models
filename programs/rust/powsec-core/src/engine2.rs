@@ -316,7 +316,7 @@ fn energy_contract(cfg: &MinerCohortConfig, active: f64, curtailed: f64) -> (f64
     let tariff = cfg.power_tariff_usd_per_mwh;
     let credit = cfg.curtailment_credit_usd_per_mwh;
     let width = cfg.power_tariff_half_width_usd_per_mwh;
-    let active_tariff = if width > 0.0 && active > 0.0 {
+    let active_tariff = if active > 0.0 {
         (tariff - width) + width * (active / (active + curtailed))
     } else {
         tariff
@@ -1511,8 +1511,13 @@ mod tests {
         ] {
             assert_eq!(band_dispatch(&c, opening, 10.0, revenue), expected);
         }
+        c.power_tariff_half_width_usd_per_mwh = 3.0;
+        assert_eq!(band_dispatch(&c, 4.0, 10.0, 11.5), 3.0);
+        c.power_tariff_half_width_usd_per_mwh = 2.0;
         assert_eq!(energy_contract(&c, 1.0, 3.0), (-8.5, 10.0));
         assert_eq!(energy_contract(&c, 4.0, 0.0), (-40.0, 10.0));
+        // An idle cohort without curtailed load has no mean active tariff.
+        assert_eq!(energy_contract(&c, 0.0, 0.0), (0.0, 10.0));
         c.curtailment_payoff_mode = CurtailmentPayoffMode::AdditiveCredit;
         c.curtailment_credit_usd_per_mwh = 5.0;
         assert_eq!(energy_contract(&c, 1.0, 3.0), (6.5, 15.0));

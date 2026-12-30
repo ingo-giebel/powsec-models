@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.10"
+version: "0.44.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,64 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261230-006
+
+```yaml
+id: "CHG-20261230-006"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/README.md"
+  - "programs/python/publish_live_line.py"
+  - "programs/python/test_publish_live_line.py"
+  - "programs/python/test_layout_and_public_pages.py"
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Checks directory selection and receipt order before live publication. Verifies the draft M5 page against the supplementary counts and manuscript claims. The helper index also documents the expanded paper bindings.
+
+## CHG-20261230-005
+
+```yaml
+id: "CHG-20261230-005"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/README.md"
+  - "programs/python/paper-bindings.toml"
+  - "programs/python/test_paper_bindings.py"
+breaking: false
+```
+
+Binds the two Holm family sizes in the caption of `tbl-value` and the date span in the caption of `tbl-joint` to stored results. The appendix count, the last appendix letter, and the textbook section count of the Zenodo description are now counted from the manuscript headings instead of being constants. The negative checks change each digit of each bound value one at a time, including those in captions.
+
+## CHG-20261230-004
+
+```yaml
+id: "CHG-20261230-004"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/README.md"
+  - "programs/python/forecast.py"
+  - "programs/python/paper-bindings.toml"
+  - "programs/python/publish_live_line.py"
+  - "programs/python/test_figures.py"
+  - "programs/python/test_figures_coupled_nn.py"
+  - "programs/python/test_forecast.py"
+  - "programs/python/test_layout_and_public_pages.py"
+  - "programs/python/test_manuscript_claims.py"
+  - "programs/python/test_paper_bindings.py"
+  - "programs/python/test_publish_live_line.py"
+breaking: false
+```
+
+Implements the accepted corrections of `review-20261230-02` and the accompanying verification changes: `forecast.py issue` can refuse to run outside the daily UTC window (`F-07`), `publish_live_line.py` checks the live record before publication, `paper-bindings.toml` binds the abstract and two main tables to the stored results, and the page, figure and workflow tests close the gaps found by the review.
 
 ## CHG-20261230-003
 

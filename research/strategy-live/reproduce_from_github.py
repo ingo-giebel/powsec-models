@@ -153,9 +153,10 @@ HASH_NAME_ALIASES: dict[str, str] = {
 PROVENANCE_KEYS: dict[str, str] = {
     "AMENDMENTS.md": "strategy-live/AMENDMENTS.txt",
     "live.py": "strategy-live/live.py",
+    "fetch_live.py": "strategy-live/fetch_live.py",
     "root/round5/strategy/models.py": "strategy-live/models.py",
 }
-LIVE_PREFIX_BYTES: dict[str, int] = {"AMENDMENTS.md": 6466}
+LIVE_PREFIX_BYTES: dict[str, int] = {"AMENDMENTS.md": 8369}
 
 
 def sha256_file(path: Path) -> str:
@@ -321,7 +322,9 @@ def http_get_json(url: str, timeout: int, tries: int, base_wait: float) -> Any:
     last_err: Exception | None = None
     for attempt in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": CONFIG["user_agent"]})
+            req = urllib.request.Request(
+                url, headers={"User-Agent": CONFIG["user_agent"]}
+            )
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except Exception as exc:  # noqa: BLE001
@@ -330,7 +333,9 @@ def http_get_json(url: str, timeout: int, tries: int, base_wait: float) -> Any:
     raise RuntimeError(f"Failed to fetch {url}: {last_err}")
 
 
-def fetch_bitstamp_hourly(root: Path, timeout: int, tries: int, base_wait: float) -> None:
+def fetch_bitstamp_hourly(
+    root: Path, timeout: int, tries: int, base_wait: float
+) -> None:
     """Download Bitstamp 1-hour OHLC series for btc, eth, and ltc into ``round4/shared-data/``."""
     import numpy as np
 
@@ -346,7 +351,9 @@ def fetch_bitstamp_hourly(root: Path, timeout: int, tries: int, base_wait: float
         bars: dict[int, list[float]] = {}
         cursor = start_ts
         while cursor < end_ts:
-            query = urllib.parse.urlencode({"step": step, "limit": 1000, "start": cursor})
+            query = urllib.parse.urlencode(
+                {"step": step, "limit": 1000, "start": cursor}
+            )
             url = f"{CONFIG['bitstamp_ohlc_url'].format(pair=coin + 'usd')}?{query}"
             payload = http_get_json(url, timeout, tries, base_wait)
             for bar in payload["data"]["ohlc"]:
@@ -392,16 +399,28 @@ def fetch_round2_data(root: Path, timeout: int, tries: int, base_wait: float) ->
     bs_path = out_dir / "bitstamp.json"
     if not bs_path.exists():
         start_dt = dt.date.fromisoformat(CONFIG["bitstamp_daily_start"])
-        cursor = int(dt.datetime(start_dt.year, start_dt.month, start_dt.day, tzinfo=dt.UTC).timestamp())
+        cursor = int(
+            dt.datetime(
+                start_dt.year, start_dt.month, start_dt.day, tzinfo=dt.UTC
+            ).timestamp()
+        )
         end_ts = int(CONFIG["default_end_utc_epoch"])
         daily: dict[str, list[float]] = {}
         while cursor < end_ts:
-            query = urllib.parse.urlencode({"step": 86400, "limit": 1000, "start": cursor})
+            query = urllib.parse.urlencode(
+                {"step": 86400, "limit": 1000, "start": cursor}
+            )
             url = f"{CONFIG['bitstamp_ohlc_url'].format(pair='btcusd')}?{query}"
             payload = http_get_json(url, timeout, tries, base_wait)
             for bar in payload["data"]["ohlc"]:
-                day_iso = dt.datetime.fromtimestamp(int(bar["timestamp"]), dt.UTC).date().isoformat()
-                daily[day_iso] = [float(bar[k]) for k in ("open", "high", "low", "close")]
+                day_iso = (
+                    dt.datetime.fromtimestamp(int(bar["timestamp"]), dt.UTC)
+                    .date()
+                    .isoformat()
+                )
+                daily[day_iso] = [
+                    float(bar[k]) for k in ("open", "high", "low", "close")
+                ]
             cursor += 1000 * 86400
             time.sleep(0.25)
         bs_path.write_text(json.dumps(daily), encoding="utf-8")
@@ -414,7 +433,9 @@ def run_step(cmd: list[str], cwd: Path, timeout: int) -> None:
     subprocess.run(cmd, cwd=cwd, check=True, timeout=timeout)
 
 
-def fetch_and_build(workdir: Path, root: Path, timeout: int, script_timeout: int) -> None:
+def fetch_and_build(
+    workdir: Path, root: Path, timeout: int, script_timeout: int
+) -> None:
     """Download public raw data via tracked fetch scripts and rebuild ``networks.npz``."""
     if shutil.which("soffice") is None:
         raise RuntimeError(
@@ -430,28 +451,48 @@ def fetch_and_build(workdir: Path, root: Path, timeout: int, script_timeout: int
     fetch_bitstamp_hourly(root, timeout, tries, base_wait)
     fetch_round2_data(root, timeout, tries, base_wait)
     run_step(
-        [py, str(REPO_ROOT / "research/round-4-global/fetch.py"), str(root / "round4/global/data")],
+        [
+            py,
+            str(REPO_ROOT / "research/round-4-global/fetch.py"),
+            str(root / "round4/global/data"),
+        ],
         cwd=workdir,
         timeout=script_timeout,
     )
     run_step(
-        [py, str(REPO_ROOT / "research/round-5-strategy/fetch.py"), str(root / "round5/strategy/data")],
+        [
+            py,
+            str(REPO_ROOT / "research/round-5-strategy/fetch.py"),
+            str(root / "round5/strategy/data"),
+        ],
         cwd=workdir,
         timeout=script_timeout,
     )
     run_step(
-        [py, str(REPO_ROOT / "research/round-6-strategy/fetch.py"), str(root / "round6/data")],
+        [
+            py,
+            str(REPO_ROOT / "research/round-6-strategy/fetch.py"),
+            str(root / "round6/data"),
+        ],
         cwd=workdir,
         timeout=script_timeout,
     )
     for script_name in ("fetch7.py", "fetch7b.py", "fetch7c.py"):
         run_step(
-            [py, str(REPO_ROOT / f"research/round-7-strategy/{script_name}"), str(root / "round7/data")],
+            [
+                py,
+                str(REPO_ROOT / f"research/round-7-strategy/{script_name}"),
+                str(root / "round7/data"),
+            ],
             cwd=workdir,
             timeout=script_timeout,
         )
     run_step(
-        [py, str(REPO_ROOT / "research/round-9-strategy/fetch9.py"), str(root / "round9/data")],
+        [
+            py,
+            str(REPO_ROOT / "research/round-9-strategy/fetch9.py"),
+            str(root / "round9/data"),
+        ],
         cwd=workdir,
         timeout=script_timeout,
     )
@@ -459,16 +500,30 @@ def fetch_and_build(workdir: Path, root: Path, timeout: int, script_timeout: int
 
     # Rebuild round 7 inputs, round 9 bubble networks, and round 10 frozen network archive.
     cut = str(CONFIG["networks_build_cut"])
-    run_step([py, str(root / "round7/code/m7.py"), cut, "full7.pkl"], cwd=workdir, timeout=script_timeout)
-    run_step([py, str(root / "round7/code/run7.py"), "full7.pkl", "z7.pkl"], cwd=workdir, timeout=script_timeout)
+    run_step(
+        [py, str(root / "round7/code/m7.py"), cut, "full7.pkl"],
+        cwd=workdir,
+        timeout=script_timeout,
+    )
+    run_step(
+        [py, str(root / "round7/code/run7.py"), "full7.pkl", "z7.pkl"],
+        cwd=workdir,
+        timeout=script_timeout,
+    )
     run_step(
         [py, str(root / "round7/code/waveb.py"), "full7.pkl", "waveb.pkl"],
         cwd=workdir,
         timeout=script_timeout,
     )
-    run_step([py, str(root / "round9/code/models9.py")], cwd=workdir, timeout=script_timeout)
     run_step(
-        [py, str(root / "round10/code/weights10.py"), str(root / "round10/networks.npz")],
+        [py, str(root / "round9/code/models9.py")], cwd=workdir, timeout=script_timeout
+    )
+    run_step(
+        [
+            py,
+            str(root / "round10/code/weights10.py"),
+            str(root / "round10/networks.npz"),
+        ],
         cwd=workdir,
         timeout=script_timeout,
     )

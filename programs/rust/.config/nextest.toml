@@ -1,0 +1,15 @@
+# Nextest execution order for fast mutation-test feedback.
+# Run fast unit and coupled-learner integration tests first, defer slow release-seal
+# and CLI binary suites until last, and terminate immediately on the first failure.
+# No test is excluded.
+
+[profile.default]
+fail-fast = { max-fail = 1, terminate = "immediate" }
+
+[[profile.default.overrides]]
+filter = "(package(powsec-core) & kind(lib)) | binary(coupled_nn_learning)"
+priority = 100
+
+[[profile.default.overrides]]
+filter = "binary(release_seal_gate) | binary(cli_integration)"
+priority = 1

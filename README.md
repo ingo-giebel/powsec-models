@@ -2,11 +2,11 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.19.0"
+version: "0.20.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -31,7 +31,7 @@ The DOI above identifies the February study. The repository distinguishes four s
 - **Released `v2.1.0` backtest, decision-model monograph, and pre-trade live freeze (`M3` + `M4`):** `M3` adds [powsec-cli backtest](programs/rust/powsec-cli/README.md) (`powsec-core` and `powsec-cli` `2.1.0`) under [backtest policy](configuration/backtest-policy.json) and [mutation policy](configuration/mutation-policy.json) (`7,737` change-scoped mutants across `25` scopes, `0` missed) to score frozen `v1.2.0`, simple benchmarks (`10/11` wins over the coupled simulation), and February–December 2026 `r2` observations. `M4` delivers twelve reproducible forecast and trading-strategy rounds in [research](research/README.md) (`624` files in the release register, `275` executable scripts, including negative findings across `483` coins and `10` neural architectures over `100` years of shares), the `114`-page study and `15`-section illustrated textbook in [paper](paper/README.md), eleven prospective [daily forecasts](forecasts/README.md), and the December 24, 2026 pre-trade freeze of thirteen [strategy-live](research/strategy-live/README.md) models ahead of the December 28 first trade.
 - **Active `M5` toward provisional `v2.2.0` and `M6`–`M8` roadmap:** Milestone `M5` completed and published `Track M5.1` (Round 13 / Strategy test 9 in [round-13-strategy](research/round-13-strategy/README.md) as a negative finding for exogenous US macro-credit signals in self-rebuilding networks), `Track M5.2` (Round 14 coupled simulation Spot ETF proportional-flow and exploratory miner tariff-band repairs in [round-14-simrepair](research/round-14-simrepair/README.md) with standalone recalculation `recalc14.py`, showing `87.3%` ETF custody retention yet continued coupled hashrate collapse and persistence wins on `3/4` untouched December 7–24 holdout channels), and Rounds 15–20 ([round-15-selfmod](research/round-15-selfmod/README.md), [round-16-tdnn](research/round-16-tdnn/README.md), [round-17-policy](research/round-17-policy/README.md), [round-18-horizons](research/round-18-horizons/README.md), [round-19-selforg](research/round-19-selforg/README.md), [round-20-coupled-rust](research/round-20-coupled-rust/README.md): `0/42` primary tests passed across self-modifying learners, time-delay windows, Buy/Sell/Hold policies, multi-horizon allocation, self-organizing networks with post-hoc repairs, and safe-Rust coupled cyclic dual-NN policies, all six verified by standalone second programs `recalc15.py`–`recalc20.py`), and now advances `Track M5.3` (prospective live evaluation from December 28, 2026), followed in [milestones](docs/MILESTONES.md) by standalone preprint deposit (`M6`) and a two-part technical community report series (`M7` and `M8`).
 
-See the [vision](VISION.html), [milestones](docs/MILESTONES.md), [project status](docs/PROJECT-STATUS.md), and the accepted showcases for [M0](docs/showcase/M0.html), [M1](docs/showcase/M1.html), [M2](docs/showcase/M2.html), [M3](docs/showcase/M3.html), and [M4](docs/showcase/M4.html).
+See the [vision](VISION.html), [milestones](docs/MILESTONES.md), [project status](docs/PROJECT-STATUS.md), and the accepted showcases for [M0](docs/showcase/M0.html), [M1](docs/showcase/M1.html), [M2](docs/showcase/M2.html), [M3](docs/showcase/M3.html), and [M4](docs/showcase/M4.html). The [M5 showcase](docs/showcase/M5.html) is an untagged draft. M5 has not been accepted.
 
 ## 2. Repository contents
 
@@ -45,9 +45,9 @@ Table 1 maps every non-hidden root entry of this repository to its responsibilit
 | [BINDING-REQUIREMENTS](BINDING-REQUIREMENTS.md) | Normative architectural invariants (`PSM-REQ-001` through `PSM-REQ-008`) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of root-level repository changes |
 | [CONTRIBUTING](CONTRIBUTING.md) | Contribution workflow, verification gates, and review standards |
-| [LICENSE](LICENSE) | Project MIT license |
-| [LICENSE](LICENSE.md) | Markdown copy of the license |
-| [NOTICE](NOTICE) | Copyright and attribution notice |
+| [LICENSE](LICENSE) | MIT license of the project-authored software, configuration, and schemas |
+| [LICENSE](LICENSE.md) | Markdown copy of the MIT license, with the `CC-BY-4.0` scope of the manuscript and figures |
+| [NOTICE](NOTICE) | Copyright and attribution notice: MIT for software, configuration, and schemas, `CC-BY-4.0` for the manuscript and project-authored figures under `paper/`, and third-party licenses in [ATTRIBUTIONS](docs/ATTRIBUTIONS.md) |
 | [NOTICE](NOTICE.md) | Markdown copy of the notice |
 | [README](README.md) | Project overview, current findings, and repository contents |
 | [VISION.html](VISION.html) | Self-contained visual project vision with empirical `2024–2026` trajectories, coupled architecture, and repository navigator |
@@ -69,3 +69,36 @@ Table 1 maps every non-hidden root entry of this repository to its responsibilit
 | [secrets-config.schema.json](secrets-config.schema.json) | Draft 2020-12 JSON Schema validating `secrets-config.json` |
 | [status-reports](status-reports/README.md) | Generated milestone and project status report snapshots |
 | [supplementary](supplementary/README.md) | Reproducible nine-sheet Excel workbook (`model-outcomes-overview.xlsx`), CSVs, and JSON manifest cataloging every tested and failed model across all `23` empirical stages |
+
+## 3. Check it yourself
+
+You can verify the results at three depths. Run the commands from the repository root; levels 1 and 2 need Python 3.14 and `uv`, and `uv` downloads the locked packages on first use. Table 2 states what each level shows.
+
+**Table 2.** Verification depths. `Level and time` names the effort, `Commands` what to run, and `What it shows, and what not` the limit of the proof.
+
+| Level and time | Commands | What it shows, and what not |
+|---|---|---|
+| 1, about one minute | Listing 1 | Files match their recorded hashes, and the money of the strategies follows from the stored daily calls; not how the calls were made |
+| 2, under 30 minutes | Listing 2 | The first comparison runs again to the published result, and the tests pass; most other results stay "not computed" |
+| 3, hours and downloads | [research](research/README.md) section 3, [strategy-live](research/strategy-live/README.md) | Rounds run again from downloaded data; providers may revise data, and some steps need PyTorch and an Apple graphics chip |
+
+Level 1 checks the hashes and then recalculates the strategies against random ones.
+
+```sh
+python3.14 -B research/run.py verify
+uv run --project programs/python --locked python -B research/checks/share-matched-null.py --json
+```
+
+**Listing 1.** Level 1: hashes and the money behind the main table.
+
+Besides Python 3.14 and `uv`, level 2 needs Cargo with the Rust toolchain that [rust-toolchain.toml](programs/rust/rust-toolchain.toml) pins, because the reproduction-table tests build and run `powsec-cli`. It also needs a full Git clone with its release tags: the checks of the manuscript, the public pages, the figures, and the reproduction table that read Git tags and commit history fail in a tagless ZIP archive. The layout tests also need XeLaTeX and Poppler.
+
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python3.14 -B research/run.py prepare scratch/research-work
+uv run --project programs/python --locked python -B research/run.py step scratch/research-work first-comparison
+python3.14 -B research/run.py compare scratch/research-work
+uv run --project programs/python --locked pytest programs/python
+```
+
+**Listing 2.** Level 2: the first comparison from the data in the repository, and the Python tests.

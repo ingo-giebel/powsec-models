@@ -205,4 +205,66 @@ mod tests {
         assert_eq!(plain_out, baseline_out);
         assert!(!snap_path.exists());
     }
+
+    #[test]
+    fn a_snapshot_cannot_replace_an_input_under_another_spelling_and_creates_its_folder() {
+        let fixtures = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../configuration/fixtures"
+        );
+        let config = format!("{fixtures}/coupled-nn-small.json");
+        let panel = format!("{fixtures}/coupled-nn.csv");
+        let args = |snapshot: &str| {
+            [
+                "coupled-nn",
+                "--config",
+                &config,
+                "--panel",
+                &panel,
+                "--architecture-snapshot",
+                snapshot,
+            ]
+            .map(str::to_owned)
+        };
+        for alias in ["coupled-nn-small.json", "coupled-nn.csv"] {
+            assert!(parse_cli_args(&args(&format!("{fixtures}/../fixtures/{alias}"))).is_err());
+        }
+
+        let folder = std::env::temp_dir().join(format!("powsec-snap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let snapshot = folder.join("new/snapshot.json");
+        let cmd = parse_cli_args(&args(snapshot.to_str().unwrap())).unwrap();
+        let first = execute_cli_command(&cmd).unwrap().unwrap();
+        assert!(snapshot.is_file());
+
+        // Overwriting an existing non-input snapshot file succeeds cleanly.
+        std::fs::write(&snapshot, "stale").unwrap();
+        let cmd_overwrite = parse_cli_args(&args(snapshot.to_str().unwrap())).unwrap();
+        let second = execute_cli_command(&cmd_overwrite).unwrap().unwrap();
+        assert_eq!(second, first);
+        assert_ne!(std::fs::read_to_string(&snapshot).unwrap(), "stale");
+
+        // Exercise execute()'s defensive paths_alias guard directly on isolated copies
+        // so neither --config nor --panel can be aliased even if parse() were bypassed.
+        let sub = folder.join("sub");
+        std::fs::create_dir_all(&sub).unwrap();
+        let tmp_cfg = folder.join("cfg.json");
+        let tmp_panel = folder.join("panel.csv");
+        std::fs::copy(&config, &tmp_cfg).unwrap();
+        std::fs::copy(&panel, &tmp_panel).unwrap();
+        for aliased_target in [
+            sub.join("../cfg.json"),
+            sub.join("../panel.csv"),
+            tmp_cfg.clone(),
+            tmp_panel.clone(),
+        ] {
+            ARCHITECTURE_SNAPSHOT_PATH.with(|slot| *slot.borrow_mut() = Some(aliased_target));
+            assert!(matches!(
+                execute(&tmp_cfg, &tmp_panel),
+                Err(CliError::Usage { .. })
+            ));
+        }
+
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
 }

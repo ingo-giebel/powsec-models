@@ -2,7 +2,7 @@
 title: "PoW Security Models live record of the strategies changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.2"
+version: "0.7.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,39 @@ parent: "README.md"
 ---
 # PoW Security Models live record of the strategies changelog
 
-This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+This changelog records intentional changes to this directory of PoW Security Models and their consequences. Daily lines appended to `log.jsonl` and `receipts.jsonl` need no changelog entry.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "research/strategy-live/AMENDMENTS.txt"
+breaking: false
+```
+
+Operational Amendment 7 dates each strategy’s first 30-day window from its first logged forecast. The first 8,369 bytes and their seal are unchanged.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/strategy-live/README.md"
+  - "research/strategy-live/fetch_live.py"
+  - "research/strategy-live/AMENDMENTS.txt"
+  - "research/strategy-live/reproduce_from_github.py"
+  - "research/strategy-live/test_live.py"
+breaking: false
+```
+
+Records Operational Amendment 6 on evaluation and the annual Treasury and reverse repo refresh. Checks the extended seal, date rollover and duplicate days. Documents publication and the independent time witness.
 
 ## CHG-20261230-001
 

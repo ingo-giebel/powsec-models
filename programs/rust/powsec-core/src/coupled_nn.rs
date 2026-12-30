@@ -899,9 +899,7 @@ impl WalkDiagCollector {
         for a in 0..3 {
             let m = f64::from(q_out[a + 1]) - q_hold;
             self.per_asset_margins[a].push(m);
-            if m > best_margin {
-                best_margin = m;
-            }
+            best_margin = best_margin.max(m);
         }
         if best_margin > self.switch_gate {
             self.sessions_above_gate += 1;
@@ -1621,6 +1619,22 @@ mod tests {
     }
 
     #[test]
+    fn a_regret_equal_to_the_margin_is_not_a_mistake() {
+        let mut p = Policy::parse(CFG).unwrap();
+        p.signal_margin_bps = 0.0;
+        p.costs = [0.0; 3];
+        let (_, mut days) = prepare(CSV, &p).unwrap();
+        days[0].intraday = [1.0; 3];
+        let ledger = Ledger::start(&p);
+        // Without fees and price moves every action is worth exactly as much as holding.
+        for chosen in 0..3 {
+            let f = build_feedback(&p, &ledger, &days[0], None, chosen, &[0.0; 8], &[0.0; 4]);
+            assert_eq!(f.utility, [0.0; 4]);
+            assert!(!f.mistake);
+        }
+    }
+
+    #[test]
     fn bellman_dp_amortizes_switching_cost_over_two_day_trend() {
         let mut p = Policy::parse(CFG).unwrap();
         p.teacher_mode = TeacherMode::BellmanDp;
@@ -1847,5 +1861,105 @@ mod tests {
                 in_schema["total_channels"].as_u64_exact().unwrap()
             );
         }
+    }
+
+    #[test]
+    fn best_chooses_first_on_ties() {
+        assert_eq!(best(&[1.0, 1.0, 0.5]), 0);
+    }
+
+    #[test]
+    fn gain_at_or_below_margin_is_not_a_signal() {
+        let mut p = Policy::parse(CFG).unwrap();
+        let (_, mut days) = prepare(CSV, &p).unwrap();
+        days[0].intraday = [1.01, 1.0, 1.0];
+        let gain = nn1_market_targets(&p, &days[0])[3];
+        p.signal_margin_bps = f64::from(gain / p.utility_scale) * 10_000.0;
+        assert_eq!(
+            (p.signal_margin_bps / 10_000.0) as f32 * p.utility_scale,
+            gain
+        );
+        let y = nn1_market_targets(&p, &days[0]);
+        assert!(gain > 0.0);
+        assert_eq!(
+            (y[3], y[4]),
+            (gain, 0.0),
+            "a gain equal to the margin is no signal"
+        );
+        p.signal_margin_bps += 1.0;
+        let y = nn1_market_targets(&p, &days[0]);
+        assert_eq!(
+            (y[3], y[4]),
+            (gain, 0.0),
+            "a gain below the margin is no signal"
+        );
+    }
+
+    #[test]
+    fn adjoint_summary_uses_sample_counts_and_interpolated_medians() {
+        let sample = |c: f64, t: usize| AlmeidaPinedaSample {
+            converged: c > 0.0,
+            adjoint_ticks: t,
+            adjoint_residual: 0.0,
+            cosine_alignment: c,
+            local_norm: 1.0,
+            ap_norm: 1.0,
+        };
+        let mut a = ApAccumulator::default();
+        for (c, t) in [(1.0, 2), (0.25, 4), (-0.5, 9)] {
+            a.push(sample(c, t));
+        }
+        assert_eq!(
+            a.summary_json(),
+            r#"{"samples":3,"converged":2,"mean_cosine":0.25,"median_cosine":0.25,"mean_adjoint_ticks":5}"#
+        );
+        a.push(sample(0.75, 1));
+        assert_eq!(
+            a.summary_json(),
+            r#"{"samples":4,"converged":3,"mean_cosine":0.375,"median_cosine":0.5,"mean_adjoint_ticks":4}"#
+        );
+    }
+
+    #[test]
+    fn receipt_counts_ticks_cache_fraction_and_adjoint_samples() {
+        let cfg = CFG.replace("\"oof_folds\": 0", "\"oof_folds\": 2");
+        let r = receipt(&cfg, CSV);
+        let o = r.as_object().unwrap();
+        let mean = o["oof"].as_object().unwrap()["oof_nn1_mean_ticks"]
+            .as_f64_finite()
+            .unwrap();
+        assert!((2.0..=24.0).contains(&mean), "{mean}");
+        let m = o["memory_footprint"].as_object().unwrap();
+        let bytes = m["combined_bytes"].as_f64_finite().unwrap();
+        assert_eq!(
+            m["combined_l2_fraction"].as_f64_finite().unwrap(),
+            bytes / 16_777_216.0
+        );
+        let ap = o["almeida_pineda"].as_object().unwrap()["nn1"]
+            .as_object()
+            .unwrap();
+        assert_eq!(ap["samples"].as_u64_exact().unwrap(), 4);
+    }
+
+    #[test]
+    fn quantile_interpolates_between_neighbors() {
+        let x = [1.0, 2.0, 4.0];
+        for (q, v) in [(0, 1.0), (25, 1.5), (50, 2.0), (75, 3.0), (100, 4.0)] {
+            assert_eq!(sorted_f64_quantile(&x, q, 100), v);
+        }
+    }
+
+    #[test]
+    fn small_loss_is_no_mistake() {
+        let p = Policy::parse(CFG).unwrap();
+        let (_, days) = prepare(CSV, &p).unwrap();
+        let ledger = Ledger {
+            position: Some(2),
+            ..Ledger::start(&p)
+        };
+        // One basis point below HOLD is inside the two-basis-point margin.
+        let table = [[0.0, -0.0001, 0.0]; 3];
+        let f = build_feedback(&p, &ledger, &days[0], Some(&table), 1, &[0.0; 8], &[0.0; 4]);
+        assert!(!f.mistake);
     }
 }

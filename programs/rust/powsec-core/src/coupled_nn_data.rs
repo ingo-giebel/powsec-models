@@ -510,4 +510,29 @@ mod tests {
         p.bucket_lengths_sessions.push(1);
         assert!(prepare(CSV, &p).err().unwrap().contains("levels"));
     }
+
+    #[test]
+    fn clock_equality_and_zero_volume_are_valid() {
+        let p = small();
+        // The cutoff of 2019-12-24 may equal the previous evening.
+        let equal = CSV.replace("1577145599", "1577133200");
+        assert_ne!(equal, CSV);
+        assert!(prepare(&equal, &p).is_ok());
+        let zero = CSV.replace(",94,4,", ",94,0,");
+        assert_ne!(zero, CSV);
+        assert!(prepare(&zero, &p).is_ok());
+    }
+
+    #[test]
+    fn single_session_drawdown_window_is_zero() {
+        let mut p = small();
+        p.drawdown_lookback = 1;
+        let panel = rows(CSV).unwrap();
+        for i in 1..panel.rows.len() {
+            assert_eq!(
+                daily(&panel.rows, &panel.aux_is_source_id, i, &p).draw[0],
+                Some(0.0)
+            );
+        }
+    }
 }

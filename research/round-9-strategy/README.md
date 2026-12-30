@@ -2,11 +2,11 @@
 title: "PoW Security Models strategy test 5, value of the calls and the leading model"
 document_type: "readme"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -24,7 +24,7 @@ This directory holds the fifth strategy test. It weighs each daily call by its i
 
 **Two of three main models of the plan failed.** The information pool ended at $1.27 million, the pool with a variable share of Bitcoin at $1.51 million.
 
-**Sudden crashes:** the leading model missed both falls of 30% within a week. The simple model of market stress was out of Bitcoin on all six days before them. We saw this after the test.
+**Sudden crashes:** the leading model missed the fall of 30% within a week in March 2020 and was out of Bitcoin before that of June 2022, on one of six days in total. The simple model of market stress was out of Bitcoin on all six days before them. We saw this after the test.
 
 ## 2. What to know before you use the files
 

@@ -361,8 +361,6 @@ def _fill_path(tag, el, tr):
         tr = tr.translate(x, y).scale(rx, ry)
     else:
         d = "M" + el.get("points") + "z" if tag == "polygon" else el.get("d", "")
-        if not d.rstrip().lower().endswith("z"):
-            return None
         pen = RecordingPen()
         parse_path(d, pen)
         codes = {
@@ -508,6 +506,7 @@ def test_svg_line_and_box_clearances():
     [
         'rect x="9" y="10" width="80" height="16"',
         'path d="M9 10 H89 V26 H9 Z"',
+        'path d="M9 10 H89 V26 H9"',
         'polygon points="9,10 89,10 89,26 9,26"',
     ],
 )
@@ -1414,7 +1413,7 @@ def test_printed_font_sizes_at_least_6pt_and_scorecard_clean_f30():
             return float(val[:-2]) * 72.0
         return float(val)
 
-    checked = 0
+    checked = []
     for idx, line in enumerate(qmd_lines, 1):
         m = re.search(r"figures/([A-Za-z0-9_.-]+)\.pdf", line)
         if not m:
@@ -1453,9 +1452,12 @@ def test_printed_font_sizes_at_least_6pt_and_scorecard_clean_f30():
             f"paper.qmd:{idx} {stem} prints at {eff_min:.2f}pt < 6.0pt "
             f"(min_svg={min(pts):.2f}pt, scale={scale:.3f})"
         )
-        checked += 1
+        checked.append(stem)
 
-    assert checked == 123
+    expected = {path.stem for path in f.PAPER.glob("study-*.svg")} - {
+        "study-28-strategies"
+    }
+    assert sorted(checked) == sorted(expected)
     assert "study-28-headline.pdf" in qmd_lines[20]
     # Glossary additions move the appendix without changing the plate.
     start = qmd_lines.index("## Full Scorecard {#sec-app-scorecard}")

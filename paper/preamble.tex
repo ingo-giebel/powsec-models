@@ -9,6 +9,9 @@
 \usepackage{float}
 \usepackage[section]{placeins}
 
+% PDF bookmarks carry section numbers and letters; the document declares its language
+\PassOptionsToPackage{bookmarksnumbered=true,pdflang={en-US}}{hyperref}
+
 % Keep multi-page tables bounded by float barriers without overriding \section
 \BeforeBeginEnvironment{longtable}{\FloatBarrier}
 \AfterEndEnvironment{longtable}{\FloatBarrier}
@@ -25,6 +28,14 @@
 \renewcommand{\needspace}[1]{\par\penalty0\begingroup
   \setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
   \ifdim\pagetotal>\z@\ifdim\dimen@>\dimen@ii\break\fi\fi\endgroup}
+\makeatother
+
+% The running head of pages 2 onwards names the current section, not the title.
+% arxiv.sty sets its own static head when it loads, so this runs at document start.
+\makeatletter
+\AtBeginDocument{%
+  \renewcommand{\sectionmark}[1]{\markboth{\ifnum\c@secnumdepth>\z@\thesection\quad\fi#1}{}}%
+  \rhead{\scshape\nouppercase{\leftmark}}}
 \makeatother
 
 % The running head repeats the title; do not print it again below the title

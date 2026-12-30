@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.6"
+version: "0.111.7"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/ATTRIBUTIONS.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records the `CC-BY-4.0` license of the manuscript and completes the vendored third-party record in `docs/ATTRIBUTIONS.md` (`0.3.0`, `F-09` of `review-20261230-02`), with the license notice of the Sobol direction numbers. Corrects the Round 18 window range to `W ∈ [5, 756]` and names paper `0.21.0` in `docs/PROJECT-STATUS.md` (`0.123.9`).
 
 ## CHG-20261230-001
 

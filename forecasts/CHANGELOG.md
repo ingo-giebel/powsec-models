@@ -2,17 +2,31 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.1"
+version: "0.15.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. Scheduled daily forecast files under `forecasts/live/` and automated score updates in `forecasts/scores.json` are not listed individually.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Records the historical rates and outcome wording for the unchanged June 2027 evaluation, with a second and final test date in December 2029.
 
 ## CHG-20261229-002
 

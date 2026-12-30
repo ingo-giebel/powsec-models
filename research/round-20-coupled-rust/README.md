@@ -2,7 +2,7 @@
 title: "PoW Security Models Round 20 coupled networks"
 document_type: "readme"
 status: "current"
-version: "0.2.4"
+version: "0.2.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -71,12 +71,12 @@ The [configuration](../../configuration/coupled-nn-policy.json) (`schema_version
 
 **Table 2.** Cyclic settling convergence and exact Almeida-Pineda equilibrium gradient cosine alignment (`32` settled test sessions per seed; `16` at `10k/1M` scale; zero transpose-CSR memory).
 
-| Regime | Mean Ticks (NN1 / NN2) | Settled Rate | Oscillations | NN1 AP Cosine (mean across seeds) | NN2 AP Cosine (mean across seeds) | Adjoint Conv. |
+| Regime | Mean Ticks (NN1 / NN2) | Settled Rate | Oscillations | NN1 AP Cosine (mean across seeds) | NN2 AP Cosine (mean across seeds) | Adjoint Conv. (mean of both networks) |
 |---|---:|---:|---:|---:|---:|---:|
-| `saturating_divisive` (Primary `512/128`) | `4.00 / 4.00` | `100.0% / 100.0%` | `0 / 0` | `+0.0209`, `+0.0028`, `-0.0051` | `-0.1072`, `-0.0990`, `-0.0443` | `32/32` (`~3.0` ticks) |
-| `saturating_divisive` (`scale_10k_1m`) | `3.00 / 3.00` | `100.0% / 100.0%` | `0 / 0` | `+0.0207`, `+0.0114`, `+0.0168` | `+0.0404`, `-0.0468`, `+0.0189` | `16/16` (`~2.9` ticks) |
-| `constant_sum` (Ablation `512/128`) | `7.32 / 5.65` | `100.0% / 100.0%` | `0 / 0` | `-0.1273`, `-0.1602`, `-0.1993` | `-0.1863`, `-0.1518`, `-0.1277` | `32/32` (`~5.7` ticks) |
-| `row_l1_contraction` (`rho=0.85`, Ref.) | `8.00 / 7.08` | `100.0% / 100.0%` | `0 / 0` | `-0.1293`, `-0.1608`, `-0.1718` | `-0.2039`, `-0.1234`, `-0.2665` | `32/32` (`~5.6` ticks) |
+| `saturating_divisive` (Primary `512/128`) | `4.00 / 4.00` | `100.0% / 100.0%` | `0 / 0` | `+0.0209`, `+0.0028`, `-0.0051` | `-0.1072`, `-0.0990`, `-0.0443` | `32/32` (`~2.9` ticks) |
+| `saturating_divisive` (`scale_10k_1m`) | `3.00 / 3.00` | `100.0% / 100.0%` | `0 / 0` | `+0.0207`, `+0.0114`, `+0.0168` | `+0.0404`, `-0.0468`, `+0.0189` | `16/16` (`~2.2` ticks) |
+| `constant_sum` (Ablation `512/128`) | `7.32 / 5.65` | `100.0% / 100.0%` | `0 / 0` | `-0.1273`, `-0.1602`, `-0.1993` | `-0.1863`, `-0.1518`, `-0.1277` | `32/32` (`~5.6` ticks) |
+| `row_l1_contraction` (`rho=0.85`, Ref.) | `8.00 / 7.08` | `100.0% / 100.0%` | `0 / 0` | `-0.1293`, `-0.1608`, `-0.1718` | `-0.2039`, `-0.1234`, `-0.2665` | `32/32` (`~5.5` ticks) |
 
 Empirical Almeida-Pineda verification reveals that `saturating_divisive` settles in fewer ticks (mean `NN1` / `NN2` `4.00 / 4.00`, or `3.00 / 3.00` at `10k/1M`, against `7.32 / 5.65` for `constant_sum` and `8.00 / 7.08` for `row_l1_contraction`) and shows less negative alignment (`NN1` near zero, `NN2` `-0.04` to `-0.11` at `512/128`) than `constant_sum` and `row_l1_contraction` (`-0.12` to `-0.27`), while also confirming that random fixed feedback alignment (`B`) exhibits near-zero directional alignment with the exact equilibrium recurrent gradient `(I - J^T)^{-1} W_out^T e` in sparse cyclic graphs on daily financial features.
 

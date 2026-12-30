@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.3"
+version: "0.45.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,40 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+breaking: false
+```
+
+Skips synapse ranking when both the pruning quota and the minimum utility are zero. Two tests cover disabled pruning with NaN weights and activation by either setting alone.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/coupled_nn.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_config.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_data.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/powsec-core/src/engine2.rs"
+  - "programs/rust/powsec-core/src/engine5.rs"
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+breaking: false
+```
+
+Bounds core peeling by the hidden population and uses adjacency iterators for the component scan. Pins four receipts and four architecture snapshots, checks both directions of same-session perturbations, and tests every initial purchase and ordered switch. Covers pruning, clock, margin, workspace, tariff and ETF flow boundaries.
 
 ## CHG-20261230-001
 

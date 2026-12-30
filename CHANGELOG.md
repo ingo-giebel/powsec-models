@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.127.4"
+version: "0.127.7"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,53 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261230-004
+
+```yaml
+id: "CHG-20261230-004"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "CHANGELOG.md"
+breaking: false
+```
+
+Links the draft [M5 showcase](docs/showcase/M5.html) separately from the five accepted showcases and describes the verification guide without internal numbering.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "CONTRIBUTING.md"
+  - "LICENSE.md"
+  - "NOTICE"
+  - "NOTICE.md"
+  - "README.md"
+breaking: false
+```
+
+States the two licenses of the project everywhere the root documents name one: software, configuration, and schemas are `MIT`, the manuscript and the project-authored figures under `paper/` are `CC-BY-4.0`, and vendored third-party material keeps its own licenses. `CONTRIBUTING.md` (`0.1.1`) no longer names the Apache License 2.0. `LICENSE.md`, `NOTICE`, and `NOTICE.md` (`0.1.1`) follow, and `LICENSE` is unchanged. `README.md` (`0.20.1`) describes these files accordingly, adds Cargo and the pinned Rust toolchain to the prerequisites of verification level 2, and replaces a fixed test count by the kind of checks that fail without the Git history.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+breaking: false
+```
+
+Adds section 3 "Check it yourself" to `README.md` (`0.20.0`) with three depths of verification, their commands, and what each one does not show.
 
 ## CHG-20261230-001
 

@@ -1416,6 +1416,8 @@ git -C "$work_root/project" init -q -b main
 git -C "$work_root/project" add -f -A
 git -C "$work_root/project" -c user.name="Mutation Baseline" -c user.email="mutants@example.invalid" \
     -c commit.gpgsign=false commit -q -m "mutation baseline"
+git -C "$work_root/project" fetch -q --no-tags "$project_root" HEAD \
+    "refs/tags/$previous_release_tag:refs/tags/$previous_release_tag"
 tested_tree_sha=$(git -C "$work_root/project" rev-parse 'HEAD^{tree}')
 if [ "$tested_tree_sha" != "$head_tree_sha" ]; then
     dirty=true

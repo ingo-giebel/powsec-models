@@ -366,6 +366,36 @@ def assert_public_counts(text, counts):
         assert matches == [f"{count:,}"], f"Expected {count:,}{unit}, got {matches}"
 
 
+def test_m5_showcase_counts():
+    with (ROOT / "supplementary/all-models-master.csv").open(
+        newline="", encoding="utf-8"
+    ) as file:
+        tests = [
+            row
+            for row in csv.DictReader(file)
+            if row["role_or_kind"] == "primary_test"
+            and "S18" <= row["stage_id"] <= "S23"
+        ]
+    # Round 20 names the same model once per random seed.
+    models = {row["model_name"].partition("(seed=")[0] for row in tests}
+    # The plan records lack a pre-run hash date for Rounds 18 and 20.
+    counts = {
+        " planned tests of": len(tests),
+        " models.": len(models),
+        " passed.": sum(row["verdict"] == "PASSED" for row in tests),
+        f" of the {len(tests)} tests used the same Bitcoin prices": sum(
+            row["asset_universe"].startswith(("Bitcoin", "BTC /"))
+            and row["evaluation_period"] == "2020–2026"
+            for row in tests
+        ),
+        f" of the {len(tests)} tests, we have no record": sum(
+            row["stage_id"] in {"S21", "S23"} for row in tests
+        ),
+    }
+    page = (ROOT / "docs/showcase/M5.html").read_text(encoding="utf-8")
+    assert_public_counts(page.partition("<main>")[2], counts)
+
+
 @pytest.mark.parametrize("page", PUBLIC_PAGES)
 def test_public_counts(page, edition_counts):
     assert_public_counts((ROOT / page).read_text(encoding="utf-8"), edition_counts)
@@ -702,3 +732,48 @@ def test_edition_date_matches_newest_paper_changelog_entry():
             git_file(REAUDIT_ASSESSED, "paper/CHANGELOG.md"),
             git_file(REAUDIT_ASSESSED, "paper/paper.tex"),
         )
+
+
+def _table_cells(line):
+    # Escapes apply even inside code spans. A doubled backslash escapes itself.
+    line = re.sub(r"\\[\\|]", "X", line.strip())
+    return [
+        cell.strip() for cell in line.removeprefix("|").removesuffix("|").split("|")
+    ]
+
+
+def test_tracked_markdown_table_widths():
+    assert len(_table_cells(r"| 135 | `a\|b` | effect |")) == 3
+    assert len(_table_cells(r"a\\|b")) == 2
+    paths = (
+        subprocess.run(
+            ["git", "ls-files", "-z", "--", "*.md"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        )
+        .stdout.decode()
+        .split("\0")
+    )
+    errors = []
+    for name in filter(None, paths):
+        width, previous, fence = None, None, None
+        for number, line in enumerate(
+            (ROOT / name).read_text(encoding="utf-8").splitlines(), 1
+        ):
+            if fence:
+                if line.strip().startswith(fence):
+                    fence = None
+                continue
+            if marker := re.match(r"^\s*(`{3,}|~{3,})", line):
+                fence = marker[1]
+            if fence or "|" not in line:
+                width, previous = None, None
+                continue
+            cells = _table_cells(line)
+            if previous and all(re.fullmatch(r":?-+:?", cell) for cell in cells):
+                width = previous
+            if width and len(cells) != width:
+                errors.append(f"{name}:{number}: expected {width}, got {len(cells)}")
+            previous = len(cells)
+    assert not errors, "\n".join(errors)

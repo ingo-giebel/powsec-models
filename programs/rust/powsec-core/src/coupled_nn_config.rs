@@ -497,4 +497,35 @@ mod tests {
         assert!(TeacherMode::parse("nope").is_err());
         assert!(OnlineFeedbackMode::parse("nope").is_err());
     }
+
+    #[test]
+    fn workspace_limit_boundary_is_exact() {
+        // Births 1000 and 1100 with 4000 edges each: 1,600,000 + 8,400,000 = 10,000,000.
+        let cfg = |edges: &str| {
+            CONFIG
+                .replace(
+                    "\"nn1_initial_neurons\": 512",
+                    "\"nn1_initial_neurons\": 10000",
+                )
+                .replace(
+                    "\"nn1_initial_synapses\": 28672",
+                    &format!("\"nn1_initial_synapses\": {edges}"),
+                )
+                .replace(
+                    "\"neurogenesis_fraction\": 0.02",
+                    "\"neurogenesis_fraction\": 0.1",
+                )
+                .replace(
+                    "\"growth_edges_per_direction\": 16",
+                    "\"growth_edges_per_direction\": 1996",
+                )
+                .replace("\"train_cycles\": 4", "\"train_cycles\": 2")
+        };
+        assert!(Policy::parse(&cfg("1600000")).is_ok());
+        assert!(
+            Policy::parse(&cfg("1600001"))
+                .unwrap_err()
+                .contains("workspace")
+        );
+    }
 }

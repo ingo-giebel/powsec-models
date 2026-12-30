@@ -2,11 +2,11 @@
 title: "PoW Security Models second program for Round 16 time-delay neural networks"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -40,7 +40,7 @@ Fourteen findings are recorded in `recalc16.json` (`counter_read_findings`) and 
 5. Same-day tie-break by first index instead of larger excursion (plan-vs-code).
 6. Strategy mode locked on an unannualized in-sample objective.
 7. Holdout whipsaw rate is exactly `0.000`.
-8. Transfer counts not reconciled (565/566 assets, 125 unaccounted pairs, empty breakdown).
+8. Transfer counts not reconciled (565/566 assets, short pairs not counted, empty breakdown).
 9. Circular-shift p floor `1/1713`, 28 strategies unadjusted.
 10. Kernel and gate diagnostics show no delay structure.
 11. Truncated outcome windows under a censor limit (plan-vs-code, not triggered for Bitcoin).

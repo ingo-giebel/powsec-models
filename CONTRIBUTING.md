@@ -2,11 +2,11 @@
 title: "Contributing to PoW Security Models"
 document_type: "operations-guide"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-05"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -26,7 +26,7 @@ Every change adds a `CHG-YYYYMMDD-NNN` entry to the CHANGELOG of each affected d
 
 ## 3. Licensing of contributions
 
-Contributions are licensed under the Apache License, Version 2.0, the license of the project, and [NOTICE](NOTICE.md) records the required attributions.
+Contributions to software, configuration, and schemas are licensed under the MIT License ([LICENSE](LICENSE.md)). Contributions to the manuscript and the project-authored figures under [paper](paper/README.md) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`CC-BY-4.0`). [NOTICE](NOTICE.md) records the copyright notice, and [ATTRIBUTIONS](docs/ATTRIBUTIONS.md) records the third-party attributions.
 
 ## 4. Forge policy
 

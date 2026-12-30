@@ -2,6 +2,7 @@
 
 import io
 import json
+import sys
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
@@ -187,6 +188,63 @@ def offline(monkeypatch):
         epochs={k: (h, s, 0.1) for k, (h, s, _) in epochs.items()}
         | {len(epochs): (len(epochs) * f.EPOCH, last + 86400, None)},
     )
+
+
+@pytest.mark.parametrize(
+    "time, allowed",
+    [
+        ("23:20", False),
+        ("00:00", True),
+        ("00:20", True),
+        ("02:00", True),
+        ("02:01", False),
+        ("15:00", False),
+    ],
+)
+def test_utc_scoring_window(offline, monkeypatch, time, allowed):
+    stamp = datetime.fromisoformat(f"2025-02-24T{time}:00+00:00")
+    monkeypatch.setattr(f.datetime, "now", lambda tz: stamp)
+    if allowed:
+        assert f.issue(require_scoring_window=True)["issued_utc"] == stamp.isoformat()
+    else:
+        with pytest.raises(SystemExit, match="Outside UTC scoring window") as exc:
+            f.issue(require_scoring_window=True)
+        for field in (
+            f"issued_utc={stamp.isoformat()}",
+            "data_through=2025-02-23",
+            "close=2025-02-24T00:00:00+00:00",
+            "deadline_seconds=7200",
+        ):
+            assert field in str(exc.value)
+
+
+def test_scoring_window_rechecks_seal_time(offline, monkeypatch):
+    times = iter(
+        [
+            datetime(2025, 2, 24, 1, 59, tzinfo=UTC),
+            datetime(2025, 2, 24, 2, 0, 1, tzinfo=UTC),
+        ]
+    )
+    monkeypatch.setattr(f.datetime, "now", lambda tz: next(times))
+    with pytest.raises(SystemExit, match="02:00:01"):
+        f.issue(require_scoring_window=True)
+    with pytest.raises(SystemExit, match="Outside UTC scoring window"):
+        f.require_window("2025-02-23T23:59:59+00:00", "2025-02-23", 7200)
+
+
+def test_scoring_window_cli_deadline_and_override(offline, monkeypatch, capsys):
+    monkeypatch.setenv("POWSEC_FORECAST_DEADLINE_SECONDS", "1199")
+    args = ["forecast.py", "issue", "--require-scoring-window"]
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(SystemExit, match="deadline_seconds=1199"):
+        f.main()
+    for options in (args + ["--scoring-deadline-seconds", "1200"], args[:2]):
+        monkeypatch.setattr(sys, "argv", options)
+        f.main()
+        assert (
+            json.loads(capsys.readouterr().out)["issued_utc"]
+            == "2025-02-24T00:20:00+00:00"
+        )
 
 
 def test_issue_and_score(offline, tmp_path):

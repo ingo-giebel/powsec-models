@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.4"
+version: "0.24.6"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,39 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "research/strategy-live/AMENDMENTS.txt"
+breaking: false
+```
+
+Operational Amendment 7 clarifies that each strategy’s first 30-day window starts with its first logged forecast. Ten windows end on 2027-01-22 and the first Rhythmus + Blasennetz window ends on 2027-01-23. The sealed prefix and stored records are unchanged.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/README.md"
+  - "research/SOURCES.md"
+  - "research/KNOWN-ISSUES.md"
+  - "research/run.py"
+  - "research/provenance.csv"
+  - "research/strategy-live"
+breaking: false
+```
+
+Corrects the research sources and known issues, restores three truncated table rows, and adds a one-minute check and seven post-hoc limits. Extends the live amendment seal and rejects duplicate days.
 
 ## CHG-20261230-001
 

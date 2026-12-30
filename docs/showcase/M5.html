@@ -1,0 +1,257 @@
+<!-- BEGIN GENERATED SHOWCASE HEADER -->
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="milestone" content="M5">
+<meta name="tag" content="untagged">
+<meta name="commit" content="0f2f18f2fa03dc3ad0e138a0b1212fe4cf3a121a">
+<meta name="date" content="2026-12-30">
+<meta name="design-authority" content="Ingo Giebel">
+<meta name="standard-set" content="2.0.1">
+<title>PoW Security Models: M5</title>
+<style>
+:root { color-scheme: light dark; --bg: #ffffff; --fg: #1b1f23; --surface: #f6f8fa; --border: #d0d7de; --muted: #57606a; --accent: #0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --surface: #161b22; --border: #30363d; --muted: #8b949e; --accent: #58a6ff; } }
+body { background: var(--bg); color: var(--fg); font: 1rem/1.5 system-ui, sans-serif; max-width: 66rem; margin: auto; padding: 1.5rem; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }
+th { background: var(--surface); }
+code, pre { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+@media print { body { max-width: none; padding: 0; background: #ffffff; color: #000000; } section { break-inside: avoid; } }
+</style>
+<script type="application/json" id="showcase-meta">
+{
+  "milestone": "M5",
+  "tag": "untagged",
+  "project": "powsec-models",
+  "standard_set": "2.0.1",
+  "status": "draft",
+  "reviewed_commit": "0f2f18f2fa03dc3ad0e138a0b1212fe4cf3a121a",
+  "date": "2026-12-30",
+  "design_authority": "Ingo Giebel",
+  "generator": "project-scaffolder 2.0.1",
+  "chapters": [
+    {
+      "id": "result",
+      "state": "present",
+      "reason": "The planned tests of models in Rounds 15 to 20 and the separate results from Rounds 13 and 14."
+    },
+    {
+      "id": "interfaces",
+      "state": "present",
+      "reason": "How to find each test and its verdict in the public catalog."
+    },
+    {
+      "id": "data",
+      "state": "present",
+      "reason": "Price and economic inputs in the Round 13 comparison."
+    },
+    {
+      "id": "services",
+      "state": "present",
+      "reason": "What changed in the simulation of Bitcoin funds and mining."
+    },
+    {
+      "id": "resources",
+      "state": "present",
+      "reason": "A dated count of live decisions and portfolios, without ranking the strategies."
+    },
+    {
+      "id": "software",
+      "state": "present",
+      "reason": "How the Rust and Python programs replay the calculations."
+    },
+    {
+      "id": "quality",
+      "state": "present",
+      "reason": "How deliberate changes to the code test the test suite."
+    },
+    {
+      "id": "limits",
+      "state": "present",
+      "reason": "Prior use of Bitcoin prices and the limits of the plan records."
+    },
+    {
+      "id": "next",
+      "state": "present",
+      "reason": "When the forecasts, live strategies and rhythm claim can be assessed."
+    },
+    {
+      "id": "acceptance",
+      "state": "present",
+      "reason": "The design authority has not accepted M5. The release is untagged."
+    }
+  ]
+}
+</script>
+<!-- BEGIN AUTHORED SHOWCASE HEAD -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg:#faf9f5; --fg:#142941; --surface:#fff; --border:#c4cbd0; --muted:#425569; --accent:#005e63; --wash:#e4f2ee; --model:#993c0a; }
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#101d2a; --fg:#eff5fa; --surface:#192b3d; --border:#506887; --muted:#c0cfde; --accent:#80e1d3; --wash:#183a40; --model:#ffb387; }
+}
+* { box-sizing:border-box; }
+body { max-width:72rem; padding:1.25rem 2rem 3rem; display:flex; flex-direction:column; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+body > p { order:2; color:var(--muted); font-size:.9rem; padding-top:1rem; border-top:1px solid var(--border); }
+h1 { border-top:.3rem solid var(--accent); padding-top:.7rem; font-size:1rem; letter-spacing:.03em; margin:0; }
+main { min-width:0; }
+section { border-top:1px solid var(--border); padding:1.35rem 0; }
+#result { border:none; padding:.45rem 0 1rem; }
+h2,p,figure,table { margin:0; }
+h2 { font:700 1.65rem/1.15 Georgia,serif; text-wrap:balance; }
+#result h2 { font-size:clamp(2rem,4vw,3rem); line-height:1.07; letter-spacing:-.022em; }
+.label { color:var(--accent); font-weight:700; font-size:.92rem; margin-bottom:.55rem; }
+section > * + *, .summary p + p { margin-top:.75rem; }
+section > p { max-width:80ch; }
+.summary { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; gap:1.5rem; margin:1.25rem 0; }
+figure { background:var(--wash); padding:1.15rem; border-radius:.5rem; }
+figcaption { font-weight:700; margin-bottom:.85rem; }
+.round { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.75rem; font-size:.95rem; }
+.round + .round { margin-top:.6rem; }
+.boxes { display:grid; grid-template-columns:repeat(9,1fr); gap:.3rem; }
+.boxes span { aspect-ratio:1; border:2px solid var(--accent); border-radius:.15rem; background:var(--surface); }
+nav { display:flex; flex-wrap:wrap; gap:.25rem 1.1rem; padding:.7rem 0 1rem; font-size:.93rem; border-top:1px solid var(--border); }
+strong,a { color:var(--accent); }
+a { text-underline-offset:.18rem; padding:.2rem 0; }
+a:focus-visible { outline:.16rem solid var(--model); outline-offset:.2rem; }
+code { font-size:.94em; }
+caption { text-align:left; font-weight:650; padding-bottom:.5rem; }
+td, th { border-width:0 0 1px; }
+tbody th { font-weight:600; background:none; }
+table { max-width:48rem; }
+#resources th { width:42%; }
+@media screen and (max-width:48rem) {
+  body { padding:1rem; }
+  .summary { grid-template-columns:1fr; gap:1rem; }
+  figure { padding:.85rem; }
+  .round { gap:.45rem; font-size:.9rem; }
+  .boxes { gap:.18rem; }
+  th,td { font-size:.92rem; padding:.45rem .22rem; }
+}
+@media screen and (max-width:30rem) {
+  #quality th, #quality td { font-size:.8rem; padding:.45rem .1rem; }
+}
+@media print {
+  :root { --fg:#111; --bg:#fff; --surface:#fff; --accent:#00484b; --border:#aaa; --muted:#333; --wash:#fff; color-scheme:light; }
+  body { display:block; padding:0; font-size:10pt; line-height:1.32; }
+  nav { display:none; }
+  section > * + * { margin-top:.4rem; }
+  section > p { max-width:none; }
+  section { padding:.45rem 0; }
+  h2 { font-size:15pt; }
+  #result h2 { font-size:22pt; }
+  figure { padding:.5rem; border:1px solid var(--border); }
+  td,th { padding:.22rem; }
+  tr,figure { break-inside:avoid; }
+}
+</style>
+<!-- END AUTHORED SHOWCASE HEAD -->
+</head>
+<body>
+<h1>PoW Security Models: M5</h1>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>0f2f18f2fa03dc3ad0e138a0b1212fe4cf3a121a</code>. Date: 2026-12-30. Design authority: Ingo Giebel.</p>
+<main>
+<!-- END GENERATED SHOWCASE HEADER -->
+<section id="result">
+<p class="label">Forecasts and trading rules · Draft · December 30, 2026</p>
+<h2>42 planned tests of 20 models. 0 passed.</h2>
+<p>Can a model warn of a fall or pick a better time to trade? In Rounds 15 to 20, no model met all the rules for a pass.</p>
+<div class="summary">
+<figure>
+<figcaption>One box per test. Every test fell short.</figcaption>
+<div class="round"><span>Round 15</span><span class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>4 tests</span></div>
+<div class="round"><span>Round 16</span><span class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span>7 tests</span></div>
+<div class="round"><span>Round 17</span><span class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span>9 tests</span></div>
+<div class="round"><span>Round 18</span><span class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span><span>6 tests</span></div>
+<div class="round"><span>Round 19</span><span class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span>7 tests</span></div>
+<div class="round"><span>Round 20</span><span class="boxes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span>9 tests</span></div>
+</figure>
+<div>
+<p><strong>A small p-value was not enough.</strong> In 11 of the 42 tests, the uncorrected p-value was below 0.05. The more models we try, the more chances we have to see a striking result by luck.</p>
+<p>In Round 19, we tested whether the timing of trades mattered. After the Holm correction for multiple tests, two p-values stayed below 0.05 in the planned first run. After a later code repair, four did.</p>
+<p>The plan also required success in at least two of three other groups of markets. No model managed that in either run.</p>
+</div>
+</div>
+<p><strong>Rounds 13 and 14 had six more main tests.</strong> One met the catalog rule. In Round 14, the Bitcoin price forecast for December 7 to 24, 2026, had 0.988 times the error of “no change.” That small edge was consistent with chance (p = 0.43).</p>
+</section>
+<nav aria-label="Milestone sections">
+<a href="#result">Result</a>
+<a href="#interfaces">Interfaces</a>
+<a href="#data">Data</a>
+<a href="#services">Services</a>
+<a href="#resources">Resources</a>
+<a href="#software">Software</a>
+<a href="#quality">Quality</a>
+<a href="#limits">Limits</a>
+<a href="#next">Next</a>
+<a href="#acceptance">Acceptance</a>
+</nav>
+<section id="interfaces">
+<h2>Interfaces · How to check the count</h2>
+<p>Open <code>supplementary/all-models-master.csv</code> in a spreadsheet. Filter <code>stage_id</code> to S18 through S23 and <code>role_or_kind</code> to <code>primary_test</code>. Read the <code>verdict</code> column. A positive gain or a small p-value alone does not tell you whether the model passed.</p>
+<p>Some models faced several tests. Round 20 also ran the same model with three different random starting points. We count those as one model.</p>
+</section>
+<section id="data">
+<h2>Data · Did economic signals help?</h2>
+<p>Round 13 asked which weeks would precede a sharp fall in shares. The score measures how often the model assigns higher risk to a week followed by a fall than to one without a fall. A higher score is better.</p>
+<p>We chose the model using US data from 1960 to 1989. Adding economic data such as interest rates to prices raised its score from 0.624 to 0.644 in those years.</p>
+<p>With the extra data, the model scored lower in all five later groups. In the main group of 12 countries, the score fell from 0.670 to 0.645. The difference could be due to chance (p = 0.106).</p>
+</section>
+<section id="services">
+<h2>Services · Fixing fund flows did not save simulated mining</h2>
+<p>In the old simulation, investors could take Bitcoin out of funds but never put it back. The funds ran empty. Round 14 allowed money to flow both ways. It also let miners pay different rates for power.</p>
+<p>In every replay with the fund repair, the funds kept some Bitcoin. Yet median mining power reached zero <strong>7 to 20 days earlier</strong> than in the old simulation. The date varied with the assumptions about price changes and power costs. This was a failure of the simulation, not a shutdown of real mines.</p>
+</section>
+<section id="resources">
+<h2>Resources · What the live record can tell us</h2>
+<p>The strategies trade on paper. Each decision applies at the next US close. A late decision cannot be backdated. We can check that the record is complete long before we can judge the strategies.</p>
+<table>
+<caption>Paper trades through December 29, 2026 · Counted December 30, 2026</caption>
+<tbody>
+<tr><th scope="row">First trade</th><td>December 28, 2026</td></tr>
+<tr><th scope="row">Days stored</th><td>4, including 2 before trading began</td></tr>
+<tr><th scope="row">Missed trading days</th><td>0</td></tr>
+<tr><th scope="row">Different portfolios</th><td>2 among 13 strategies: Bitcoin or world shares</td></tr>
+<tr><th scope="row">First annual review</th><td>December 28, 2027, at the earliest. Descriptive only.</td></tr>
+<tr><th scope="row">First judgment on the rhythm</th><td>Last US close of 2030</td></tr>
+</tbody>
+</table>
+</section>
+<section id="software">
+<h2>Software · How to retrace a result</h2>
+<p>Rust runs the mining simulation and the pair of networks in Round 20. One network learns from past prices. The other helps decide what to hold. Python programs check the stored results independently.</p>
+<p>Start with <code>source_artifact_path</code> in the catalog. It points to the file behind each row. For the live decisions, read <code>research/strategy-live/log.jsonl</code> in date order.</p>
+</section>
+<section id="quality">
+<h2>Quality · Do the tests catch mistakes?</h2>
+<p>Mutation testing makes small changes to the code and checks which ones the tests catch. Some changes leave the program’s behavior exactly the same. We simplified the source instead of excusing any such equivalent mutant.</p>
+<!-- BEGIN PENDING FINAL MUTATION RUN -->
+<table>
+<caption>Final mutation run by file · Commit: pending · Elapsed time: pending</caption>
+<thead><tr><th scope="col">File</th><th scope="col">Caught</th><th scope="col">Not compilable</th><th scope="col">Missed</th><th scope="col">Timeout</th></tr></thead>
+<tbody>
+<tr><th scope="row">pending</th><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr>
+</tbody>
+</table>
+<!-- END PENDING FINAL MUTATION RUN -->
+</section>
+<section id="limits">
+<h2>Limits · Many tests, much of the same history</h2>
+<p>37 of the 42 tests used the same Bitcoin prices from 2020 to 2026. Earlier rounds had already used those years. A new model does not give us a new market history.</p>
+<p>For 15 of the 42 tests, we have no record that the plan’s hash existed before the run. Those are Rounds 18 and 20. A hash can identify the exact text. By itself it cannot show when the plan was written.</p>
+</section>
+<section id="next">
+<h2>Next · When to judge the claims</h2>
+<p>On June 30, 2027, we will compare forecasts of the next day’s price swing with simple rules. The live strategies need at least one year for a first review.</p>
+<p>The rhythm claim has a longer deadline. If the chosen strategy fails to beat holding Bitcoin after costs by the end of 2030, we will give up the claim. Beating it once would not prove skill.</p>
+</section>
+<section id="acceptance">
+<h2>Acceptance · Still under review</h2>
+<p>Ingo Giebel has not accepted M5. There is no <code>v2.2.0</code> tag. The <a href="../MILESTONES.md">milestone plan</a> calls for checks and independent review of the candidate revision. A public preprint deposit needs separate approval in M6.</p>
+</section>
+</main>
+</body>
+</html>

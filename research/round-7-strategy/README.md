@@ -2,11 +2,11 @@
 title: "PoW Security Models strategy test 3, indicators, networks and other coins"
 document_type: "readme"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -28,7 +28,7 @@ The models of this test do not use the halving dates, so the error of the first 
 
 ## 3. What did not work, and why
 
-- **Training the network further every month** made it worse than the same network left alone, in nine of nine runs on Bitcoin and on litecoin. On ether it was better in nine of nine, but there both lost against holding. The nine runs share the same history, so they are not nine independent tests. A likely reason: each month adds only one new, independent 30-day outcome, and the network learns noise. It traded twice as often.
+- **Training the network further every month** made it worse than the same network left alone, in nine of nine runs on Bitcoin and on litecoin. On ether it was better in nine of nine, but there both lost against holding. The nine runs share the same history, so they are not nine independent tests. A likely reason: each month adds only one new, independent 30-day outcome, and the network learns noise. It traded twice as often on Bitcoin (99 trades against 49), more often on ether (134 against 106), and less often on litecoin (109 against 118).
 - **Networks depended on the exact day.** With trades five days later, the untouched network keeps $0.8 of 2.5 million.
 - **Single topics:** labor market ($0.55 million), political uncertainty ($0.54 million), share prices against interest rates ($0.49 million), security worries ($0.28 million) and the distribution of wealth ($0.21 million) ended below holding Bitcoin. The carry trade ($1.72 million) and artificial intelligence ($1.38 million) were the best new topics, but not better than chance.
 - **No economic topic announced the fall** that began in October 2025.

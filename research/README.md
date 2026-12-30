@@ -2,11 +2,11 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.15.5"
+version: "0.15.6"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -50,6 +50,15 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 ## 3. Run it again
 
+**One-minute check.** From the repository root, with Python 3.14 and `uv` installed, run:
+
+```sh
+python3.14 -B research/run.py verify
+uv run --project programs/python --locked python -B research/checks/share-matched-null.py --json
+```
+
+The first command checks published bytes, plan hashes and the live chain. The second recalculates wealth for 21 strategies and rules from the stored daily calls. For example, the joint model gives $4,543,008 against $4,542,987 stored. This checks how the money follows from the calls, not how the models made those calls. No fresh market data are needed. Allow extra time for the first dependency installation. Use a full clone with tags for tests that inspect Git history.
+
 Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of rounds 4 and 5 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the third to eighth strategy tests PyTorch, the third also `openpyxl`, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
 
 ```sh
@@ -78,11 +87,11 @@ We repeated the three strategy tests, their audit and their correction on that d
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 852 files, 644 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 110 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, spelled out two configuration key names, updated linear-integration revision references or manifest scopes, appended post-run recalculation findings after a sealed prefix, amended the live record checks and their reproducer, or removed blanks at line ends, warnings with a local path and one line with a run time. One file was added after the first review. The other 17 files are outputs that had not been kept; we wrote them again with the published programs. For the three files of the live record that grow, the published hash covers the frozen first part; for `log.jsonl` and `receipts.jsonl`, `verify` also checks the chain and the receipts of all lines.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 852 files, 643 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 111 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, spelled out two configuration key names, updated linear-integration revision references or manifest scopes, appended post-run recalculation findings after a sealed prefix, amended the live data refresh, record checks and their reproducer, or removed blanks at line ends, warnings with a local path and one line with a run time. One file was added after the first review. The other 17 files are outputs that had not been kept; we wrote them again with the published programs. For the three files of the live record that grow, the published hash covers the frozen first part; for `log.jsonl` and `receipts.jsonl`, `verify` also checks the chain and the receipts of all lines.
 
 Three programs are new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) and [fetch.py](round-5-strategy/fetch.py) replace download programs that were not kept, and [reproduce_from_github.py](strategy-live/reproduce_from_github.py) materializes and replays the live strategy record from a clean repository clone.
 
-We left out raw data, trained networks, most forecasts of single days, working notes, drafts of reports, test runs on artificial data, drawings and files that a published program can write again.
+We left out raw data (except the 27 observation files of Round 14), trained networks, most forecasts of single days, working notes, drafts of reports, test runs on artificial data, drawings and files that a published program can write again.
 
 ## 5. Contents
 
@@ -137,3 +146,19 @@ Table 1 maps each entry of this directory to its responsibility.
 | [provenance.csv](provenance.csv) | Origin, hashes and changes of every file |
 | [inputs.csv](inputs.csv) | Source, period, size and hash of every data file we used |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
+
+## 6. When to reopen a research direction
+
+We made Table 2 **after seeing the results**, not as a test plan. Failing a test need not rule out a useful gain. In particular, 37 of the 42 main tests in rounds 15–20 use the same Bitcoin price path.
+
+**Table 2.** Seven closed directions. `Direction` names the idea, `Evidence` gives the result and any measured limit, and `Open again only if` states what would justify a new test.
+
+| Direction | Evidence | Open again only if |
+|---|---|---|
+| More network types on Bitcoin in 2020–2026 | 37 of 42 tests use one path | About 1,000 new days or a new group of markets are available |
+| Networks that rebuild themselves | Round 19: 0 of 7 tests passed; the result did not transfer to coins | The plan can detect the expected gain |
+| `MODULAR_SPLIT` as an alarm for coins | Worse by 0.109; difference −0.109, interval −0.210 to −0.012 | Not on these coins |
+| Networks with time delays against the linear rule | Worse on 98 markets; the test excludes gains above about 5% for the 30-day span | There is reason to expect a gain above that limit |
+| Interest rates, credit and profits for alarms on shares | 0.645 against 0.670 without them, p = 0.106 | New countries have data as first published |
+| Rules for buying and selling trained on wealth | Round 17: 0 of 9 tests passed | The live record supplies new evidence |
+| Dated forecasts from the coupled simulation | Errors were 3.1 times those of no change for mining power and 1.4 times for fund flows. Price was at 0.99 times, indistinguishable from chance (p = 0.43). | Miner responses to low revenue have been measured and market depth follows price with units checked |

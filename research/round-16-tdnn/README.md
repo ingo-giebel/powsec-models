@@ -2,11 +2,11 @@
 title: "PoW Security Models Round 16 time-delay networks"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.2.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -34,4 +34,4 @@ The window decoder still reduced range loss by 7.26% against the base after shuf
 
 [Hashes](HASHES.txt) record revisions and the selection lock. The latest entry for each file identifies the retained version. The code uses Python, NumPy, pandas, SciPy and PyTorch. The external data directory is set with `POWSEC_DATA_DIR`. [Data preparation](data16.py) and [training](tdnn16.py) supply [validation](val16.py), [transfer](transfer16.py), [testing](test16.py), [controls](controls16.py) and [plot extraction](info16.py), in that order. Preserve the original outputs. Read [full metrics](test16.json), [transfer metrics](transfer16.json) and [illustration data](info16-kernels.json) without retraining. Timing fields vary by machine.
 
-An independent [second program](../checks/round-16-second-program/README.md) (`recalc16.py`) verified all 15 seals, the archived pre-lock validation script, the rebuilt daily Bitcoin panel, and 1,923 table and control assertions with `0` failed checks (`4.3e-11` exact-identity max discrepancy), recording fourteen plan-vs-code and methodological findings in [AMENDMENT_PROPOSAL.txt](../checks/round-16-second-program/AMENDMENT_PROPOSAL.txt) and [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) (entries `146`–`151`) while keeping the sealed `AMENDMENTS.txt` unchanged. In particular, the `W63` row of `locked_architecture_window_sensitivity` (`AUC 0.5137`, span `-10.93%`, RV `-13.73%`, cond. AUC `0.6760`) differs from the locked `CLASSIC_TDNN` holdout run (`0.4993`, `-10.47%`, `-17.29%`, `0.6526`) because `test16.py` evaluates `CLASSIC_TDNN@W63` at `arch_idx = 1` inside `{W21, W63, W126}`, shifting `tdnn16.py`'s seed (`seed + yr * 100 + arch_idx * 7 + w_len`) by `+7` relative to `arch_idx = 0`; and in `transfer16.json`, the `803` raw Binance USDT pairs reduce to `566` scored histories via `95` excluded stablecoin/wrapped/core pairs, `125` histories shorter than `min_obs`, plus `17` multi-day redenomination split segments (`803 - 95 - 125 - 17 = 566`, with `565` positive-variance assets in per-asset AUC).
+An independent [second program](../checks/round-16-second-program/README.md) (`recalc16.py`) verified all 15 seals, the archived pre-lock validation script, the rebuilt daily Bitcoin panel, and 1,923 table and control assertions with `0` failed checks (`4.3e-11` exact-identity max discrepancy), recording fourteen plan-vs-code and methodological findings in [AMENDMENT_PROPOSAL.txt](../checks/round-16-second-program/AMENDMENT_PROPOSAL.txt) and [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) (entries `146`–`151`) while keeping the sealed `AMENDMENTS.txt` unchanged. In particular, the `W63` row of `locked_architecture_window_sensitivity` (`AUC 0.5137`, span `-10.93%`, RV `-13.73%`, cond. AUC `0.6760`) differs from the locked `CLASSIC_TDNN` holdout run (`0.4993`, `-10.47%`, `-17.29%`, `0.6526`) because `test16.py` evaluates `CLASSIC_TDNN@W63` at `arch_idx = 1` inside `{W21, W63, W126}`, shifting `tdnn16.py`'s seed (`seed + yr * 100 + arch_idx * 7 + w_len`) by `+7` relative to `arch_idx = 0`; and in `transfer16.json`, the `803` raw Binance USDT pairs reduce to `566` scored histories (`565` with positive label variance in per-asset AUC): `95` stablecoin, wrapped, core, and leveraged-token pairs are excluded, and at least `142` pairs are shorter than `min_obs`, which the run does not count. The `566` include `17` segments of pairs that were split at a redenomination.

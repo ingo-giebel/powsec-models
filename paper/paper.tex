@@ -193,6 +193,9 @@
 \usepackage{float}
 \usepackage[section]{placeins}
 
+% PDF bookmarks carry section numbers and letters; the document declares its language
+\PassOptionsToPackage{bookmarksnumbered=true,pdflang={en-US}}{hyperref}
+
 % Keep multi-page tables bounded by float barriers without overriding \section
 \BeforeBeginEnvironment{longtable}{\FloatBarrier}
 \AfterEndEnvironment{longtable}{\FloatBarrier}
@@ -209,6 +212,14 @@
 \renewcommand{\needspace}[1]{\par\penalty0\begingroup
   \setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
   \ifdim\pagetotal>\z@\ifdim\dimen@>\dimen@ii\break\fi\fi\endgroup}
+\makeatother
+
+% The running head of pages 2 onwards names the current section, not the title.
+% arxiv.sty sets its own static head when it loads, so this runs at document start.
+\makeatletter
+\AtBeginDocument{%
+  \renewcommand{\sectionmark}[1]{\markboth{\ifnum\c@secnumdepth>\z@\thesection\quad\fi#1}{}}%
+  \rhead{\scshape\nouppercase{\leftmark}}}
 \makeatother
 
 % The running head repeats the title; do not print it again below the title
@@ -2913,10 +2924,10 @@ only new prices can tell.
 From December 28, 2026, thirteen strategies decide after each US trading
 day, with play money, among them the leading and the joint model.
 Models, rules and the first decisions are public
-(\texttt{research/strategy-live}). On December 23, six of them held
-bitcoin and seven world shares. We will judge them after one year at the
-earliest. Appendix \ref{sec-app-use} shows how to get such an
-instruction for any day.
+(\texttt{research/strategy-live}). On December 24, before trading began,
+six of them called for bitcoin and seven for world shares. We will judge
+them after one year at the earliest. Appendix \ref{sec-app-use} shows
+how to get such an instruction for any day.
 
 \section{Forecasts That Support the Decision}\label{sec-works}
 
@@ -3446,9 +3457,12 @@ measure what an attack would cost.
   simple rule. More complex models were not reliably better in our
   tests.
 \item
-  \textbf{Use the coupled model only for ``what if'' questions.} Before
-  it can do more, its funds need deposits, its miners a realistic spread
-  of costs, and its fees a better formula.
+  \textbf{Use the coupled model only for ``what if'' questions.} Round
+  14 added deposits and withdrawals for its funds and a spread of power
+  costs within each fleet of miners, yet mining still collapsed in the
+  full coupled model (Appendix \ref{sec-simrepair}). Still open are a
+  measured, delayed response of miners to low revenue, a market depth
+  that grows with the price, and a better formula for fees.
 \item
   \textbf{Compare with rules that adapt.} A rule that looks back one
   year was harder to beat than one that uses all history.
@@ -3764,14 +3778,25 @@ High correlation across coins \\
   \textbf{A date for giving up.} A rule that explains every outcome
   explains nothing. If the leading model has not beaten holding bitcoin
   by the end of 2030, after about one full wave, the rhythm should count
-  as refuted.
+  as refuted. The amendments of the live record
+  (\texttt{research/strategy-live/AMENDMENTS.txt}) fix these rules. The
+  end-of-2030 wealth check compares the leading model after costs with
+  holding bitcoin from the same start, at the last US close of that
+  year. It can refute the rhythm claim, but a pass cannot prove skill: a
+  model with no true lead would still pass about half of the time. A
+  second measure correlates each strategy's logged forecast return
+  difference (bitcoin minus world shares) with the realized return
+  difference over the next 30 calendar days. It is computed for each of
+  the 11 strategies that log such forecasts, and first tested after 48
+  non-overlapping periods; no winner is picked among them. All other
+  results are descriptions with ranges, without p-values.
 \end{itemize}
 
-\textbf{Networks that rebuild themselves are worth a second look.} Not
-because they were better, but because they become so small that one can
-read them. The next step is to give them signs from outside the price,
-such as the gap between long and short interest rates, bond prices and
-company profits, which also exist for many decades. The
+\textbf{Networks that rebuild themselves stay interesting because one
+can read them.} They were not better, but they become very small. Signs
+from outside the price, namely interest-rate, yield-curve, credit-spread
+and earnings-yield signals, did not improve them on 12 countries that
+were new to them (Section~\ref{sec-macro-shares}). The
 \index{Bred network, evolution}bred network of today will be judged by
 the coming years, not by the past ones, which we have now used up.
 
@@ -5691,10 +5716,15 @@ neural policies passed the corrected timing requirement. This is a
 reason to study holding behavior, not to switch live strategies.
 
 \textbf{Multi-horizon allocation and factorial controls (Round 18).}
-Sweeping seven input windows (\(W \in [5, 252]\) sessions) against six
-forecast horizons (\(H \in [1, 252]\) sessions) across nine neural
-architectures under strict pre-2020 maturity isolation
-(\(t + H \le \text{2019-12-31}\)) locked
+Validation had two stages, both under strict pre-2020 maturity isolation
+(\(t + H \le \text{2019-12-31}\)). The first swept seven input windows
+(\(W \in [5, 756]\) sessions) against six forecast horizons
+(\(H \in [1, 252]\) sessions), 42 cells, with one reference network
+(\texttt{DILATED\_MULTISCALE\_TDNN}) and with endpoint and excursion
+\index{Ridge regression}Ridge regressions. The second compared all nine
+neural architectures at the six horizons (54 combinations), each at the
+window that the reference network had selected for that horizon. The
+highest validation score of that second stage locked
 \texttt{STATEFUL\_HYSTERESIS\_NET} at \(W = 63\) and \(H = 252\)
 (\texttt{72} window-summary values plus \texttt{3} portfolio-holding
 weights across \texttt{18} channels into \texttt{3} dense
@@ -5707,10 +5737,9 @@ Figure~\ref{fig-atlas-114}). On the 2020--2026 historical holdout, it
 led all nine neural architectures (\$819,563 at lag zero and \$779,590
 mean across 0--5 extra delay sessions in the Round 18 step-local close
 ledger, versus \$679,308 for holding Bitcoin at close fills and
-\$600,168 0--5-delay mean for matched linear
-\index{Ridge regression}Ridge), with raw shift \(p = 0.0256\) and
-random-trader \(p = 0.0072\). None of its six primary tests planned
-before the run passed joint Holm adjustment (minimum Holm
+\$600,168 0--5-delay mean for matched linear Ridge), with raw shift
+\(p = 0.0256\) and random-trader \(p = 0.0072\). None of its six primary
+tests planned before the run passed joint Holm adjustment (minimum Holm
 \(p = 0.1535\)): linear Ridge achieved higher endpoint AUC (\(0.679\)
 versus \(0.597\)), the neural drawdown (−66.2\%) breached the
 equal-weight cap (−38.7\%), and the rhythm-free policy trailed the
@@ -5803,12 +5832,13 @@ before the run: the first comparison (37 main tests), the development
 part of Round 1 (12), Round 18 (6), and Round 20 (9), together 64 of
 338. Table 1 of \texttt{research/PLANS.md} lists the evidence. The
 simple rules for the 12 comparisons in \texttt{S01} were fixed after the
-first forecast. Under other counting rules, excluding the 12 post-hoc
-simple-rule benchmarks of \texttt{S01} gives 24 of 326 (7.36\%),
-requiring dual-null passage against both random strategies and shifted
-calls in \texttt{S12} gives 22 of 338 (6.51\%), and restoring the
-original within-family \texttt{S07} Forecast Round 5 pass before the
-round-wide 30-test filter gives 26 of 338 (7.69\%).
+first forecast. \texttt{S01} is the backtest of the coupled simulation.
+Under other counting rules, excluding the 12 post-hoc simple-rule
+benchmarks of \texttt{S01} gives 24 of 326 (7.36\%), requiring dual-null
+passage against both random strategies and shifted calls in \texttt{S12}
+(strategy test 5) gives 22 of 338 (6.51\%), and restoring the original
+within-family \texttt{S07} (Forecast Round 5) pass before the round-wide
+30-test filter gives 26 of 338 (7.69\%).
 
 \needspace{18\baselineskip}
 
@@ -7975,7 +8005,10 @@ study}\label{sec-coupled-nn-outlook}
 The Round 20 post-mortem turns a discouraging backtest into a sharply
 specified engineering program (\texttt{R1}--\texttt{R4} in
 Figure~\ref{fig-coupled-diagnostics} b) for our planned follow-up study
-on \index{Equilibrium network}equilibrium neural decision systems:
+on \index{Equilibrium network}equilibrium neural decision systems. Any
+successor variant of this network must first beat its own control that
+sees only the missingness indicators, the input ages and the source
+identifiers.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -8889,7 +8922,7 @@ scales with spot price, turning positive-return creation feedback
 supercritical above \texttt{\$205.7k} without impact feedback and above
 \texttt{\$24.7k} at the \texttt{\$2.88B} depth floor and driving
 upper-tail blow-offs (\texttt{R1} spot RMSE
-\texttt{\$39,965\ -\textgreater{}\ \$65,563}--\texttt{\$71,253}, mean
+\texttt{\$39,964\ -\textgreater{}\ \$65,563}--\texttt{\$71,253}, mean
 max log-drawdown \texttt{2.27\ -\textgreater{}\ 6.73}); (ii) enabling
 creations in the sealed Round 14 code simultaneously switched temporary
 price impact from \(|v|^{0.65}\) to stronger two-sided \(|v|^{0.50}\)
@@ -8981,7 +9014,7 @@ Collapse (\texttt{dis\ -\textgreater{}\ en})
 \bottomrule\noalign{}
 \endlastfoot
 \texttt{baseline-1024} (\texttt{1,024}) & \texttt{0} (\texttt{0.0\%}) &
-\texttt{May\ 30} (\texttt{191}) & \texttt{10,350} & \texttt{39,965} &
+\texttt{May\ 30} (\texttt{191}) & \texttt{10,350} & \texttt{39,964} &
 \texttt{8,867} & \texttt{0.127} (\texttt{0.052}) &
 \texttt{95.3\%\ -\textgreater{}\ 100\%} & \texttt{2\ /\ 0\ /\ 13} \\
 \texttt{etf-only-1024} (\texttt{1,024}) & \texttt{1,103,315}
@@ -10206,8 +10239,8 @@ and updates per-block fee EMAs
 
 \caption{\label{fig-cascade}A loop in the model. Lower prices trigger
 withdrawals and sales, which lower the price again. No deposits
-interrupt it. Without the withdrawals, the \index{Median}median final
-price is \$18,200 instead of \$10,300 (Section~\ref{sec-causes}).}
+interrupt it. Without the withdrawals, the median final price is
+\$18,200 instead of \$10,300 (Section~\ref{sec-causes}).}
 
 \end{figure}%
 
@@ -10539,10 +10572,10 @@ mining power, of an attack or of a lower attack cost.
 
 \caption{\label{fig-fleets}Bitcoin's price and the prices at which the
 four modeled fleets switch off at the \index{Difficulty}difficulty and
-fees of December 5 (dashed). For the hydro and AI fleets, this threshold
-is the payment for switching off, not the cost of electricity; their
-electricity cost alone is dotted. None of these lines is a full cost or
-a price target.}
+\index{Fees}fees of December 5 (dashed). For the hydro and AI fleets,
+this threshold is the payment for switching off, not the cost of
+electricity; their electricity cost alone is dotted. None of these lines
+is a full cost or a price target.}
 
 \end{figure}%
 
@@ -10571,6 +10604,23 @@ The thresholds are assumptions. Real \index{Miner, mining pool}miners
 have other tariffs, contracts and hedges, and the network total cannot
 show whether single miners stopped. Three days are also too few to tell
 what a longer stay below these levels would do.
+
+\textbf{Eighteen more days argue against an immediate switch.} From
+December 7 to 24, 2026, revenue with fees assumed at 0.5\% of the block
+subsidy was \$20.42 to \$23.07 per petahash per day
+(\texttt{research/round-14-simrepair/holdout14.json},
+\texttt{configuration/ex-ante-bitcoin-20260217.json}). It lay below all
+four thresholds (\$20.86, \$22.21, \$23.46 and \$39.17) on 6 of the 18
+days and below \$23.46 on all 18, also with fees of up to 1\%. The
+frozen model of \texttt{v2.1.0} had a \index{Median}median
+\index{Hash rate, mining power}mining power of 0 EH/s on all 18 days,
+and the repaired model of Round 14, with tariff bands for miners and
+two-way fund flows, gave 351 to 1,032 EH/s. The network's estimated
+power stayed at 783 to 1,125 EH/s, on average 980 in the first week and
+842 in the last. This argues against an immediate network-wide shutdown
+at these assumed thresholds, though the comparison sets simulated
+closing snapshots against observed daily averages. A gradual decline
+with a delay stays open, and 18 days cannot measure it.
 
 \subsection{Difficulty at different prices}\label{sec-r9}
 
@@ -10750,8 +10800,8 @@ model, made after the test. The market closed at \$46,391. The file
 \protect\texttt{collapse-causes.json} gives the exact settings
 (Section~\ref{sec-app-repro}). The median price belongs to the original
 random numbers. The last column gives, for the six runs, the number of
-days out of 292 on which median \index{Hash rate, mining power}mining
-power was zero.}\label{tbl-causes}\tabularnewline
+days out of 292 on which median mining power was
+zero.}\label{tbl-causes}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Change
@@ -11869,10 +11919,9 @@ coalition means are in \texttt{engine-ablation-coalitions.csv}). With
 the switched-off fee link bounded by the memory-pool cap at the initial
 February 17 feerate (\texttt{444.6\ BTC} over \texttt{292} days),
 discrete block production and the fee thermostat reinforce congestion
-\index{Fees}fees during dilated \index{Epoch}epochs
-(\texttt{+7,100.0\ BTC} pairwise interaction), while
-\index{Liquidity}liquidity collapse lowers total collected fees by
-halting block arrivals.
+fees during dilated \index{Epoch}epochs (\texttt{+7,100.0\ BTC} pairwise
+interaction), while \index{Liquidity}liquidity collapse lowers total
+collected fees by halting block arrivals.
 
 \begingroup\scriptsize\setlength{\tabcolsep}{2pt}
 
@@ -12237,9 +12286,9 @@ multi-horizon grids and factorial ablations),
 \texttt{research/round-19-selforg} (self-organizing networks against
 static twins), and \texttt{research/round-20-coupled-rust} (safe-Rust
 coupled cyclic dual-network equilibrium policies). The folder
-\texttt{research/strategy-live} holds the live pre-trade record of the
-13 frozen strategies, \texttt{research/checks/} holds standalone
-second-program recalculations and audits across all major rounds,
+\texttt{research/strategy-live} holds the live record of the 13 frozen
+strategies, \texttt{research/checks/} holds standalone second-program
+recalculations and audits across all major rounds,
 \texttt{supplementary/} holds the deterministic nine-sheet failure
 catalog (\texttt{supplementary/model-outcomes-overview.xlsx} and
 \texttt{supplementary/supplementary-manifest.json}, verified via
@@ -12262,10 +12311,14 @@ sources of the \index{Simulation, coupled model}coupled model are listed
 in \texttt{data/README.md}.
 
 Code, settings, data and the source of this paper are available at
-\href{https://github.com/ingo-giebel/powsec-models}{github.com/ingo-giebel/powsec-models}
-under the MIT License. The plan and the program of the comparison in
-Section~\ref{sec-app-first} are in \texttt{research/first-comparison}.
-Source data and third-party components keep their own licenses.
+\href{https://github.com/ingo-giebel/powsec-models}{github.com/ingo-giebel/powsec-models}.
+The software, settings and schemas are under the MIT License. The text
+and the project-authored figures of this paper are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons
+Attribution 4.0 International (CC BY 4.0)}. Source data and third-party
+components keep their own licenses. The plan and the program of the
+comparison in Section~\ref{sec-app-first} are in
+\texttt{research/first-comparison}.
 
 Both \index{Backtest}backtests used the reference target
 \texttt{aarch64-apple-darwin} and root seed
@@ -12460,10 +12513,10 @@ Live record & \texttt{research/strategy-live} & Python 3.14 &
 (\texttt{HASHES.txt}, 19 files) \\
 Checks & \texttt{research/checks} & Python 3.14, \texttt{powsec-cli}
 \texttt{2.2.0-alpha.1} &
-\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{ca8dd341f50c}
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{69ae5fef68d5}
 (\texttt{provenance.csv}, 211 files) \\
 Provenance & \texttt{research/provenance.csv} & Python 3.14 &
-\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{ca8dd341f50c}
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{69ae5fef68d5}
 (852 files, 32 plans) \\
 Catalog & \texttt{supplementary} & Python 3.14, openpyxl 3.1.5 &
 \texttt{cd\ supplementary\ \&\&\ python3.14\ -B\ build\_supplementary.py\ -\/-verify}
@@ -12652,6 +12705,8 @@ SHA-256 (Prefix)
 
 \section*{References}\label{sec-refs}
 \addcontentsline{toc}{section}{References}
+
+\markboth{References}{References}
 
 \protect\phantomsection\label{refs}
 \begin{CSLReferences}{1}{1}
@@ -13572,6 +13627,8 @@ Data Science} 2 (4): 8--20.
 
 \section*{Index}\label{sec-index}
 \addcontentsline{toc}{section}{Index}
+
+\markboth{Index}{Index}
 
 Bold numbers lead to the explanation of a term in Appendix
 \ref{sec-app-terms}.

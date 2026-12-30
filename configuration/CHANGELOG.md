@@ -2,17 +2,31 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.2"
+version: "0.19.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "configuration/mutation-policy.json"
+breaking: false
+```
+
+Adds `coupled_nn_learning` to the `rng` scope so the learner stream is exercised. Gives CLI-inclusive mutation tests 600 seconds and budgets six workers, three build jobs and three test threads per worker.
 
 ## CHG-20261229-002
 

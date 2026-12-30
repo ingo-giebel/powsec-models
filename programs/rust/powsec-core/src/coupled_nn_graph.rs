@@ -255,9 +255,7 @@ impl BundleAcc {
         self.self_loops += usize::from(is_self_loop);
         self.abs_sum += aw;
         self.signed_sum += wf;
-        if aw > self.max_abs {
-            self.max_abs = aw;
-        }
+        self.max_abs = self.max_abs.max(aw);
     }
 
     fn abs_mean(self) -> f64 {
@@ -473,8 +471,7 @@ impl Graph {
                 additions[post].push(self.inputs + cell);
             }
         }
-        let extra = 2 * births * p.growth_edges_per_direction;
-        let mut rows = Incoming::with_capacity(self.incoming.source.len() + extra);
+        let mut rows = Incoming::with_capacity(self.incoming.source.len());
         for (cell, sources) in additions.into_iter().enumerate() {
             if cell < old {
                 let range = self.incoming.row(cell);
@@ -850,33 +847,12 @@ impl Graph {
     /// directed graph contains a cycle iff its peeled core is nonempty.
     fn recurrent_core(&self, keep: &[bool]) -> Vec<bool> {
         let hidden = self.theta.len();
-        let mut live = vec![true; hidden];
-        loop {
-            let mut has_in = vec![false; hidden];
-            let mut has_out = vec![false; hidden];
-            for post in 0..hidden {
-                if !live[post] {
-                    continue;
-                }
-                for e in self.incoming.row(post) {
-                    let src = usize::from(self.incoming.source[e]);
-                    if keep[e] && src >= self.inputs && live[src - self.inputs] {
-                        has_in[post] = true;
-                        has_out[src - self.inputs] = true;
-                    }
-                }
-            }
-            let mut changed = false;
-            for i in 0..hidden {
-                if live[i] && !(has_in[i] && has_out[i]) {
-                    live[i] = false;
-                    changed = true;
-                }
-            }
-            if !changed {
-                return live;
-            }
-        }
+        self.constrained_core_on_allowed(
+            keep,
+            &vec![true; hidden],
+            &vec![false; hidden],
+            PruneConstraints::unconstrained(),
+        )
     }
 
     /// Hidden vertices that can reach at least one output channel via a non-zero
@@ -1002,7 +978,8 @@ impl Graph {
     ) -> Vec<bool> {
         let hidden = self.theta.len();
         let mut live = allowed.to_vec();
-        loop {
+        // Every round but the last removes at least one cell.
+        for _ in 0..=hidden {
             let mut has_in = vec![false; hidden];
             let mut has_out = vec![false; hidden];
             for post in 0..hidden {
@@ -1035,9 +1012,10 @@ impl Graph {
                 }
             }
             if !changed {
-                return live;
+                break;
             }
         }
+        live
     }
 
     /// Peel `allowed_init` to the joint fixed point of [`Self::constrained_core_on_allowed`]
@@ -1052,7 +1030,7 @@ impl Graph {
         let hidden = self.theta.len();
         let mut live = self.constrained_core_on_allowed(keep, allowed_init, grace, constraints);
         if constraints.enforce_input_reachability {
-            loop {
+            for _ in 0..=hidden {
                 let reach = self.input_reachable_on_live(keep, &live);
                 let allowed: Vec<bool> = (0..hidden).map(|i| live[i] && reach[i]).collect();
                 let next_live =
@@ -1519,11 +1497,11 @@ impl Graph {
         initial_hidden: usize,
         n_core_pops: usize,
     ) -> usize {
-        if (neuron_id as usize) < initial_hidden {
-            ((neuron_id as usize) * n_core_pops) / initial_hidden.max(1)
-        } else {
-            n_core_pops
+        if initial_hidden == 0 {
+            return n_core_pops;
         }
+        let core_index = (neuron_id as usize).min(initial_hidden);
+        core_index * n_core_pops / initial_hidden
     }
 
     /// Iterative Tarjan strongly-connected-components scan over hidden-to-hidden edges.
@@ -1553,7 +1531,7 @@ impl Graph {
         let mut lowlink = vec![0usize; hidden];
         let mut on_stack = vec![false; hidden];
         let mut tarjan_stack = Vec::with_capacity(hidden);
-        let mut call_stack: Vec<(usize, usize)> = Vec::with_capacity(hidden);
+        let mut call_stack: Vec<(usize, std::slice::Iter<'_, usize>)> = Vec::with_capacity(hidden);
         let mut largest_scc = 0usize;
         let mut nontrivial_count = 0usize;
 
@@ -1566,23 +1544,23 @@ impl Graph {
             index_counter += 1;
             on_stack[start] = true;
             tarjan_stack.push(start);
-            call_stack.push((start, 0));
+            call_stack.push((start, adj[start].iter()));
 
-            while let Some((u, edge_idx)) = call_stack.pop() {
-                if edge_idx < adj[u].len() {
-                    call_stack.push((u, edge_idx + 1));
-                    let v = adj[u][edge_idx];
+            while let Some((u, edges)) = call_stack.last_mut() {
+                let u = *u;
+                if let Some(&v) = edges.next() {
                     if indices[v] == 0 {
                         indices[v] = index_counter;
                         lowlink[v] = index_counter;
                         index_counter += 1;
                         on_stack[v] = true;
                         tarjan_stack.push(v);
-                        call_stack.push((v, 0));
-                    } else if on_stack[v] && indices[v] < lowlink[u] {
-                        lowlink[u] = indices[v];
+                        call_stack.push((v, adj[v].iter()));
+                    } else if on_stack[v] {
+                        lowlink[u] = lowlink[u].min(indices[v]);
                     }
                 } else {
+                    call_stack.pop();
                     if lowlink[u] == indices[u] {
                         let mut comp_size = 0usize;
                         let mut single_node = u;
@@ -1594,17 +1572,13 @@ impl Graph {
                                 break;
                             }
                         }
-                        if comp_size > largest_scc {
-                            largest_scc = comp_size;
-                        }
+                        largest_scc = largest_scc.max(comp_size);
                         if comp_size >= 2 || (comp_size == 1 && has_self_loop[single_node]) {
                             nontrivial_count += 1;
                         }
                     }
-                    if let Some(&(parent, _)) = call_stack.last()
-                        && lowlink[u] < lowlink[parent]
-                    {
-                        lowlink[parent] = lowlink[u];
+                    if let Some((parent, _)) = call_stack.last() {
+                        lowlink[*parent] = lowlink[*parent].min(lowlink[u]);
                     }
                 }
             }
@@ -2317,6 +2291,7 @@ mod tests {
         assert_eq!(g.theta, [4.0, 5.0]);
         assert_eq!(g.readout, [2.0, 3.0]);
         assert_eq!(g.feedback, [-2.0, -3.0]);
+        assert_eq!(g.activity_sum.len(), g.inputs + g.theta.len());
         Ok(())
     }
 
@@ -2779,6 +2754,10 @@ mod tests {
             .collect();
         assert_eq!(kept_in0_weights, vec![0.9]);
         assert!(g.neuron_ids.contains(&4), "grace neuron must survive");
+        // Both synapses between h3 and the grace unit h4 survive, also the one without activity.
+        assert_eq!(g.neuron_ids, [1, 2, 3, 4]);
+        assert!(g.incoming.source[g.incoming.row(2)].contains(&5));
+        assert!(g.incoming.source[g.incoming.row(3)].contains(&4));
         Ok(())
     }
 
@@ -2990,6 +2969,151 @@ mod tests {
             assert!((out_2 - 0.70 * 0.75).abs() < 1e-6, "out_2={out_2}");
             assert!((out_3 - 0.60).abs() < 1e-6, "out_3={out_3}");
         }
+        Ok(())
+    }
+
+    #[test]
+    fn disabled_synapse_pruning_keeps_nan_weights_without_ranking() -> Result<(), String> {
+        let mut p = policy()?;
+        p.synapse_prune_fraction = 0.0;
+        p.min_synapse_utility = 0.0;
+        for enforce_input_reachability in [false, true] {
+            let mut g = Graph::new(&p, 3, 1, 5, 1, 1, 0)?;
+            g.incoming = Incoming {
+                start: vec![0, 4],
+                source: vec![0, 1, 2, 3],
+                weight: vec![f32::NAN, 1.0, 1.0, 1.0],
+            };
+            // NaN fails the default >= check but not the constrained < check.
+            // A negative sentinel on a redundant input detects either ranking pass.
+            g.activity_sum = vec![1.0, -1.0, 1.0, 1.0];
+            g.samples = 1;
+            let stats = g.prune_with_constraints(
+                &p,
+                PruneConstraints {
+                    protected_inputs: &[],
+                    enforce_input_reachability,
+                },
+            );
+            assert_eq!((stats.pruned_edges, stats.isolated_deaths), (0, 0));
+            assert_eq!(g.incoming.source, [0, 1, 2, 3]);
+            assert!(g.incoming.weight[0].is_nan());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn quota_and_minimum_utility_each_enable_synapse_pruning() -> Result<(), String> {
+        let mut p = policy()?;
+        // Three input edges and a self-loop: the quota removes the weakest input,
+        // while the threshold alone removes both inputs below 0.5.
+        let mut base = Graph::new(&p, 3, 1, 5, 1, 1, 0)?;
+        base.incoming = Incoming {
+            start: vec![0, 4],
+            source: vec![0, 1, 2, 3],
+            weight: vec![0.1, 0.2, 0.8, 1.0],
+        };
+        base.activity_sum.fill(1.0);
+        base.samples = 1;
+        for (fraction, minimum, removed) in [(0.25, 0.0, 1), (0.0, 0.5, 2)] {
+            p.synapse_prune_fraction = fraction;
+            p.min_synapse_utility = minimum;
+            for enforce_input_reachability in [false, true] {
+                let mut g = base.clone();
+                let stats = g.prune_with_constraints(
+                    &p,
+                    PruneConstraints {
+                        protected_inputs: &[],
+                        enforce_input_reachability,
+                    },
+                );
+                assert_eq!((stats.pruned_edges, stats.isolated_deaths), (removed, 0));
+                assert_eq!(g.incoming.source, base.incoming.source[removed..]);
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn pruning_quota_can_equal_the_number_of_candidates() -> Result<(), String> {
+        let mut p = policy()?;
+        p.synapse_prune_fraction = 1.0;
+        p.grace_cycles = 0;
+        let mut g = Graph::new(&p, 2, 4, 16, 1, 1, 0)?;
+        let stats = g.prune(&p);
+        assert_eq!((stats.pruned_edges, stats.isolated_deaths), (16, 4));
+        assert!(g.incoming.source.is_empty());
+        assert!(g.theta.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn alignment_matches_learning_step() -> Result<(), String> {
+        let mut p = policy()?;
+        p.propagation_mode = PropagationMode::Unnormalized;
+        p.initial_weight_scale = 0.08;
+        p.initial_bias = 0.25;
+        p.feedback_scale = 0.5;
+        p.weight_decay = 0.0;
+        p.max_propagation_ticks = 200;
+        p.stability_epsilon = 1e-6;
+        p.almeida_pineda_max_ticks = 300;
+        let mut g = Graph::new(&p, 3, 6, 42, 2, 1, 0)?;
+        g.settle(&p, &[0.6, -0.4, 0.9], false)?;
+        let error = [0.5_f32, -0.3];
+        let (ap, _, _, _) = g.almeida_pineda_gradients(&p, &error)?;
+        let got = g.almeida_pineda_alignment(&p, &error)?;
+        let mut h = g.clone();
+        h.learn(&p, &error, 1.0);
+        let local: Vec<f64> = h
+            .incoming
+            .weight
+            .iter()
+            .zip(&g.incoming.weight)
+            .map(|(a, b)| f64::from(*a) - f64::from(*b))
+            .collect();
+        let dot = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| x * y).sum::<f64>();
+        let (l, a) = (dot(&local, &local).sqrt(), dot(&ap, &ap).sqrt());
+        assert!(l > 0.0 && a > 0.0);
+        assert!((got.local_norm / l - 1.0).abs() < 1e-3 && (got.ap_norm / a - 1.0).abs() < 1e-9);
+        let expected = dot(&local, &ap) / (l * a);
+        assert!(expected.abs() < 0.99, "{expected}");
+        assert!(
+            (got.cosine_alignment - expected).abs() < 1e-3,
+            "{got:?} {expected}"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn two_cell_drive_threshold_and_diverging_adjoint() -> Result<(), String> {
+        let mut p = policy()?;
+        p.propagation_mode = PropagationMode::Unnormalized;
+        p.leak_alpha = 1.0;
+        p.max_propagation_ticks = 1;
+        p.min_propagation_ticks = 1;
+        p.initial_bias = 1.0;
+        let mut g = Graph::new(&p, 2, 2, 8, 1, 1, 0)?;
+        g.incoming = Incoming::with_capacity(4);
+        g.incoming.push(0, -0.5)?;
+        g.incoming.push(2, 10.0)?;
+        g.incoming.end_row();
+        g.incoming.push(1, 0.25)?;
+        g.incoming.push(3, 10.0)?;
+        g.incoming.end_row();
+        g.readout = vec![1.0, 1.0];
+        g.theta = vec![0.25, 0.75];
+        g.settle(&p, &[0.5, -2.0], false)?;
+        assert_eq!(g.input_group_drive(&[0, 1], 2), [0.25, 0.5]);
+        assert!(
+            g.cycle_ledger_json(1, 0, 0, 0, 2, &[0, 1], 2)
+                .contains(r#""theta_mean":0.5,"#)
+        );
+        let (_, converged, ticks, _) = g.almeida_pineda_gradients(&p, &[1.0])?;
+        assert!(
+            !converged && ticks < 20,
+            "a diverging adjoint must stop early, got {ticks}"
+        );
         Ok(())
     }
 }

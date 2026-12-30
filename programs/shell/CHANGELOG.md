@@ -2,17 +2,61 @@
 title: "PoW Security Models Shell root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.2"
+version: "0.7.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Shell root changelog
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "programs/shell/README.md"
+breaking: false
+```
+
+Documents the required live directory and the precedence of `--live-dir` over `POWSEC_LIVE_DIR`. No implicit directory search is performed.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "programs/shell/README.md"
+breaking: false
+```
+
+Labels the link to the forecast rules in `README.md` (`0.1.2`) with its directory name, as rule `DOC-023` requires.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/shell/README.md"
+  - "programs/shell/issue-forecast.sh"
+  - "programs/shell/publish-live-line.sh"
+breaking: false
+```
+
+Fails outside the configured UTC window unless explicitly overridden. Adds isolated, append-only publication of live strategy decisions and receipts.
 
 ## CHG-20261229-002
 

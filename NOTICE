@@ -1,5 +1,11 @@
 PoW Security Models
 Copyright (c) 2026 Ingo Giebel.
 
-Project-authored material is licensed under the MIT License.
-See LICENSE for the license text.
+Project-authored software, configuration, and schemas are licensed under the
+MIT License. See LICENSE for the license text.
+
+The manuscript and the project-authored figures under paper/ are licensed
+under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+Vendored third-party material retains its upstream licenses (see
+docs/ATTRIBUTIONS.md).

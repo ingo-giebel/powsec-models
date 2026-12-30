@@ -2,17 +2,17 @@
 title: "MIT License"
 document_type: "standard"
 status: "normative"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # MIT License
 
-This Markdown twin reproduces, unchanged, the text of the plain file `LICENSE`, which licenses the project-authored material of PoW Security Models; [NOTICE](NOTICE.md) records copyright and attribution.
+This Markdown twin reproduces, unchanged, the text of the plain file `LICENSE`, which licenses the project-authored software, configuration, and schemas of PoW Security Models under the MIT License. The manuscript and the project-authored figures under [paper](paper/README.md) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`CC-BY-4.0`), and vendored third-party material keeps its own licenses, as [NOTICE](NOTICE.md) and [ATTRIBUTIONS](docs/ATTRIBUTIONS.md) record.
 
 ```text
 MIT License

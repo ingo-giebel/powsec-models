@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.20.3"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -33,7 +33,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [paper.pdf](paper.pdf) | Compiled follow-up manuscript PDF (pre-release `2.2.0-alpha.1` targeting `v2.2.0`) |
 | [paper.qmd](paper.qmd) | Manuscript source with all sections, tables, figures and appendices |
 | [paper.tex](paper.tex) | Rendered LaTeX source for the arXiv submission bundle |
-| [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`) and float rules |
+| [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`), float rules, numbered PDF bookmarks, document language, and section running heads |
 | [index-terms.csv](index-terms.csv) | Terms of the index with the words that mark them in the text |
 | [index.lua](index.lua) | Filter that sets the marks of the index |
 | [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (`158` entries, `158` cited in the paper, checked against canonical CSL-JSON records in `literature/` and DOI registries) |
@@ -67,4 +67,8 @@ Compile the manuscript from inside `paper/` with Quarto and XeLaTeX:
 PATH="/Library/TeX/texbin:$PATH" quarto render paper.qmd
 ```
 
-For arXiv submission, select the XeLaTeX engine with top-level `paper.tex`, and include `arxiv.sty`, `orcidlink.sty`, and the vector files `figures/study-*.pdf` with their directory structure preserved (requiring a standard TeX Live installation providing TikZ, `unicode-math`, and Latin Modern fonts).
+For arXiv submission, select the XeLaTeX engine with top-level `paper.tex`, and include `arxiv.sty`, `orcidlink.sty`, the sorted index `paper.ind`, and the `123` vector files `figures/study-*.pdf` that `paper.tex` cites (all except `study-28-strategies.pdf`), with their directory structure preserved (requiring a standard TeX Live installation providing TikZ, `unicode-math`, and Latin Modern fonts). The other PDF figures, among them `figures/fig[1-4]*.pdf`, are not used by `paper.tex`. arXiv does not run `makeindex`, and a Quarto build deletes `paper.ind`, so create it first: run `xelatex paper.tex` twice in a clean directory with these files, and then `makeindex paper.idx`.
+
+## 4. License
+
+The text and the project-authored figures of this paper are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) (`CC-BY-4.0`). The software, settings, and schemas of the repository are licensed under the [MIT License](../LICENSE.md). Source data and third-party components keep their own licenses, which [ATTRIBUTIONS](../docs/ATTRIBUTIONS.md) records for the vendored files.

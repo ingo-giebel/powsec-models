@@ -2,17 +2,31 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.3"
+version: "0.19.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/src/coupled_nn_cmd.rs"
+breaking: false
+```
+
+Tests snapshot path aliases at parse and execution time for both inputs, parent creation, and replacement of a non-input snapshot.
 
 ## CHG-20261229-003
 

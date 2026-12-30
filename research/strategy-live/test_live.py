@@ -19,11 +19,15 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
+REPO_TEST = unittest.skipUnless(
+    HERE.parent.name == "research",
+    "requires the research repository, not a standalone copy",
+)
 NY_TZ = ZoneInfo("America/New_York")
 
 FROZEN_LOG_BYTES = 8305
 FROZEN_RECEIPTS_BYTES = 415
-FROZEN_AMENDMENTS_BYTES = 6466
+FROZEN_AMENDMENTS_BYTES = 8369
 FROZEN_LOG_SHA256 = "59939d6c48c568600af83602f9d110b054343b8a6764ed4b9155871674b1d327"
 FROZEN_RECEIPTS_SHA256 = (
     "b97208134e7c07caf94d6c5c6a8e1a5843226fcb4580a90e9939be5b0791fee7"
@@ -243,6 +247,71 @@ live.decide = lambda day: (p_df, f_df, dict(out_stub), {{2026: 120}})
             text=True,
             check=False,
         )
+
+    def test_year_end_refresh(self):
+        if str(HERE) not in sys.path:
+            sys.path.insert(0, str(HERE))
+        import fetch_live as fetch
+
+        (self.work / "funding_01.json").write_text('[{"fundingTime": 1}]')
+        (self.work / "tga").mkdir()
+        (self.work / "tga/page1.json").touch()
+        for stamp, years in (
+            ("2026-12-31T23:30:00Z", [2026]),
+            ("2027-01-01T00:01:00Z", [2026, 2027]),
+            ("2027-01-04T06:14:00Z", [2026, 2027]),
+            ("2027-01-05T06:14:00Z", [2026, 2027]),
+        ):
+            now = datetime.fromisoformat(stamp)
+            with (
+                self.subTest(stamp=stamp),
+                mock.patch.object(fetch.dt, "datetime", wraps=datetime) as clock,
+                mock.patch.multiple(
+                    fetch,
+                    D6=self.work,
+                    G4=self.work,
+                    S5=self.work,
+                    D7=self.work,
+                    R2=self.work,
+                    bad=[],
+                ),
+                mock.patch.object(fetch.time, "sleep"),
+                mock.patch.object(fetch, "put", return_value=False) as put,
+                mock.patch.object(fetch, "raw", side_effect=OSError),
+                mock.patch("urllib.request.urlopen", side_effect=OSError),
+            ):
+                clock.now.return_value = now
+                fetch.refresh()
+                clock.now.assert_called_once_with(UTC)
+                requests = [
+                    (path.name, url)
+                    for call in put.call_args_list
+                    for path, url, *_ in [call.args]
+                    if path.parent.name in {"treasury", "rrp"}
+                ]
+                self.assertEqual(
+                    [name for name, _ in requests],
+                    [
+                        f"{kind}_{yr}.csv"
+                        for yr in years
+                        for kind in ("yield", "real_yield")
+                    ]
+                    + [f"{yr}.json" for yr in years],
+                )
+                for name, url in requests:
+                    yr = int(name.split(".")[0].split("_")[-1])
+                    query = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+                    if name.endswith(".csv"):
+                        self.assertIn(f"/{yr}/all?", url)
+                        self.assertEqual(query["field_tdr_date_value"], [str(yr)])
+                        kind = name.rsplit("_", 1)[0]
+                        self.assertEqual(
+                            query["type"], [f"daily_treasury_{kind}_curve"]
+                        )
+                    else:
+                        self.assertEqual(query["startDate"], [f"{yr}-01-01"])
+                        end = stamp[:10] if yr == now.year else f"{yr}-12-31"
+                        self.assertEqual(query["endDate"], [end])
 
     def test_failed_refresh_with_cached_session(self):
         result = self.run_live("y_SPY.json: HTTP 429")
@@ -573,15 +642,11 @@ assert live.nyse_holiday('2022-12-26')
         ]
         self.assertEqual(logged[-1]["day"], "2026-12-28")
 
-    def test_growing_record_passes_lanes_and_rejects_prefix_or_chain_corruptions(self):
-        shadow = self.make_research_shadow()
-        shadow_live = shadow / "strategy-live"
-        shadow_log = shadow_live / "log.jsonl"
-        shadow_rec = shadow_live / "receipts.jsonl"
-        shadow_amend = shadow_live / "AMENDMENTS.txt"
-        shadow_prov = shadow / "provenance.csv"
-
-        prov_sha12 = hashlib.sha256(shadow_prov.read_bytes()).hexdigest()[:12]
+    @REPO_TEST
+    def test_paper_prints_current_provenance(self):
+        prov_sha12 = hashlib.sha256(
+            (HERE.parent / "provenance.csv").read_bytes()
+        ).hexdigest()[:12]
         qmd_text = (REPO_ROOT / "paper/paper.qmd").read_text(encoding="utf-8")
         for marker in ("`research/checks`", "`research/provenance.csv`"):
             matching = [
@@ -595,6 +660,16 @@ assert live.nyse_holiday('2022-12-26')
             digests = re.findall(r"`([0-9a-f]{12})`", matching[0])
             self.assertEqual(digests[0], prov_sha12)
 
+    @REPO_TEST
+    def test_growing_record_passes_lanes_and_rejects_prefix_or_chain_corruptions(self):
+        shadow = self.make_research_shadow()
+        shadow_live = shadow / "strategy-live"
+        shadow_log = shadow_live / "log.jsonl"
+        shadow_rec = shadow_live / "receipts.jsonl"
+        shadow_amend = shadow_live / "AMENDMENTS.txt"
+        shadow_prov = shadow / "provenance.csv"
+
+        prov_sha12 = hashlib.sha256(shadow_prov.read_bytes()).hexdigest()[:12]
         for day, on_disk in (
             ("2026-12-28", "2026-12-28T23:31:00+00:00"),
             ("2026-12-29", "2026-12-29T23:31:00+00:00"),
@@ -602,7 +677,7 @@ assert live.nyse_holiday('2022-12-26')
         ):
             self.append_valid_record_line(shadow_log, shadow_rec, day, on_disk)
         with shadow_amend.open("a", encoding="utf-8") as handle:
-            handle.write("6. 2026-12-30, operational note appended after freeze.\n")
+            handle.write("7. 2026-12-31, operational note appended after freeze.\n")
 
         # 1. live.lines() and test_live.py pass when real log.jsonl has grown through Dec 30.
         read_days = 'print(json.dumps([x["day"] for x in live.lines()]))'
@@ -712,6 +787,14 @@ assert live.nyse_holiday('2022-12-26')
         assert_verify_fails("different line counts (5 and 4)")
         shadow_rec.write_bytes(good_rec)
 
+        # 3f. Even a matching receipt and valid chain cannot repeat a day.
+        self.append_valid_record_line(
+            shadow_log, shadow_rec, "2026-12-28", "2026-12-30T23:32:00+00:00"
+        )
+        assert_verify_fails("duplicate day 2026-12-28 at line 6")
+        shadow_log.write_bytes(good_log)
+        shadow_rec.write_bytes(good_rec)
+
         # 4. Making a fresh shadow from an already-extended 4-line or 5-line source tree
         #    truncates back to the frozen prefixes and yields identical growing-record checks.
         nested_shadow = self.make_research_shadow(source_research=shadow)
@@ -748,6 +831,7 @@ assert live.nyse_holiday('2022-12-26')
             nested_verify.returncode, 0, nested_verify.stdout + nested_verify.stderr
         )
 
+    @REPO_TEST
     def test_verify_ignores_live_scratch_and_rejects_unlisted_file(self):
         shadow = self.make_research_shadow()
         shadow_live = shadow / "strategy-live"
@@ -783,14 +867,15 @@ assert live.nyse_holiday('2022-12-26')
             "strategy-live/unlisted.txt: not listed in provenance.csv", failed.stdout
         )
 
-    def test_reproduce_check_code_hashes_accepts_sixth_amendment_and_rejects_prefix_mutation(
+    @REPO_TEST
+    def test_reproduce_check_code_hashes_accepts_next_amendment_and_rejects_prefix_mutation(
         self,
     ):
         shadow = self.make_research_shadow()
         shadow_live = shadow / "strategy-live"
         shadow_amend = shadow_live / "AMENDMENTS.txt"
         with shadow_amend.open("a", encoding="utf-8") as handle:
-            handle.write("6. 2026-12-30, operational note appended after freeze.\n")
+            handle.write("7. 2026-12-31, operational note appended after freeze.\n")
         good_amend = shadow_amend.read_bytes()
         self.assertGreater(len(good_amend), FROZEN_AMENDMENTS_BYTES)
 
@@ -808,6 +893,7 @@ assert live.nyse_holiday('2022-12-26')
         )
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
         self.assertIn("[CHANGE-OK]   AMENDMENTS.md", ok.stdout)
+        self.assertIn("[CHANGE-OK]   fetch_live.py", ok.stdout)
         self.assertIn("failures=0", ok.stdout)
 
         # Materialized strategy-live/root/ from reproduce_from_github.py stays clean under verify.
@@ -820,7 +906,7 @@ assert live.nyse_holiday('2022-12-26')
         )
         self.assertEqual(verify_ok.returncode, 0, verify_ok.stdout + verify_ok.stderr)
 
-        for index in (10, 5000):
+        for index in (10, 5000, FROZEN_AMENDMENTS_BYTES - 1):
             with self.subTest(mutated_byte_index=index):
                 mutated = bytearray(good_amend)
                 mutated[index] = ord("X") if mutated[index] != ord("X") else ord("Y")
@@ -882,6 +968,7 @@ assert live.nyse_holiday('2022-12-26')
             len(self.receipts.read_text(encoding="utf-8")[:-1].split("\n")), 3
         )
 
+    @REPO_TEST
     def test_fetch_bitstamp_hourly_extends_past_december_2026_to_current_utc_hour(self):
         # Imported here because a reproduction work directory has no copy of this module.
         if str(HERE) not in sys.path:

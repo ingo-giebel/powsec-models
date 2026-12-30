@@ -2756,6 +2756,39 @@ mod tests {
     }
 
     #[test]
+    fn etf_creation_below_the_cap_and_redemption_follow_their_own_hazards() -> TestResult {
+        let flow = |hours: f64, momentum: f64, inflow: f64| -> TestResult<f64> {
+            let mut f = Fixture::new(|c| {
+                c.etf_initial_aum_btc = 8.0;
+                c.etf_max_aum_btc = 1_000.0;
+                c.etf_inflow_return_sensitivity = inflow;
+                c.etf_outflow_return_sensitivity = 2.0;
+                c.etf_proportional_outflow_mode = true;
+                c.etf_momentum_window_days = 1.0;
+            })?;
+            f.state = Engine5State::from_config(
+                &f.cfg.engine5_liquidity_cascade,
+                hours,
+                f.cfg.exogenous_factors.btc_vol_annual,
+            )?;
+            let lag = (HOURS_PER_DAY / hours) as usize;
+            f.state.log_price_history[lag] = libm::log(MARK) - momentum;
+            Ok(f.step(0, 0.0)?.q_etf_spot_btc)
+        };
+        for hours in [HOURS_PER_DAY, HOURS_PER_DAY / 2.0] {
+            let days = hours / HOURS_PER_DAY;
+            let creation = 8.0 * libm::expm1(-0.5 * 0.25 * days);
+            let redemption = -8.0 * libm::expm1(-2.0 * 0.25 * days);
+            assert!((flow(hours, 0.25, 0.5)? - creation).abs() < 1e-12);
+            assert!((flow(hours, -0.25, 0.5)? - redemption).abs() < 1e-12);
+        }
+        // Neither branch may report a negative zero when nothing flows.
+        assert_eq!(flow(HOURS_PER_DAY, 0.0, 0.5)?.to_bits(), 0);
+        assert_eq!(flow(HOURS_PER_DAY, 0.25, 0.0)?.to_bits(), 0);
+        Ok(())
+    }
+
+    #[test]
     fn creation_mode_respects_configured_temporary_impact_exponent() -> TestResult {
         let run_with_nu =
             |nu: f64, net_buy: bool| -> Result<(f64, f64), Box<dyn std::error::Error>> {

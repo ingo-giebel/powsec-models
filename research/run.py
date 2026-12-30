@@ -447,7 +447,7 @@ LIVE_SCRATCH = (
 LIVE_PREFIXES = {
     "strategy-live/log.jsonl": 8305,
     "strategy-live/receipts.jsonl": 415,
-    "strategy-live/AMENDMENTS.txt": 6466,
+    "strategy-live/AMENDMENTS.txt": 8369,
 }
 LIVE_PRE_TRADE_AMENDMENTS = (
     "strategy-live/AMENDMENTS.txt",
@@ -511,9 +511,19 @@ def verify_live_record(bad):
         )
     if not (log_ok and rec_ok) or len(log_entries) != len(rec_entries):
         return
+    days = set()
     for index, (raw, entry, receipt) in enumerate(
         zip(log_raw, log_entries, rec_entries, strict=True)
     ):
+        day = entry.get("day")
+        if not isinstance(day, str) or not day:
+            bad.append(f"strategy-live/log.jsonl: invalid day at line {index + 1}")
+        elif day in days:
+            bad.append(
+                f"strategy-live/log.jsonl: duplicate day {day} at line {index + 1}"
+            )
+        else:
+            days.add(day)
         expected_prev = digest(log_raw[index - 1].encode("utf-8")) if index else None
         if entry.get("previous", "__missing__") != expected_prev:
             bad.append(f"strategy-live/log.jsonl: chain broken at line {index + 1}")

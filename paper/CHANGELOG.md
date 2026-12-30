@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.55.3"
+version: "0.56.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,70 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261230-004
+
+```yaml
+id: "CHG-20261230-004"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/CHANGELOG.md"
+breaking: false
+```
+
+Describes license, navigation, and research updates by subject. The manuscript, its provenance digest, and its rendered files are unchanged.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+breaking: false
+```
+
+Corrects four statements of the manuscript and rebuilds `paper.pdf` and `paper.tex` (183 pages). The provenance digest `69ae5fef68d5` is unchanged.
+
+- The December holdout argues against an immediate network-wide shutdown at the assumed thresholds, and it compares simulated closing snapshots with observed daily averages
+- The December 24 decisions of the live record are calls made before trading began, not holdings
+- The 2030 wealth check can refute the rhythm claim but cannot prove skill, and the second measure correlates forecast and realized return differences (Operational Amendment 6)
+- The two validation stages of Round 18 are separate: the 42 window and horizon cells used the reference network `DILATED_MULTISCALE_TDNN` and Ridge regressions, and the second stage compared nine neural architectures at six horizons
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/preamble.tex"
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+breaking: false
+```
+
+Corrects the manuscript source after `review-20261230-02` and adds navigation and license changes (paper `README.md` `0.21.0`):
+
+- Round 18 input windows are `W ∈ [5, 756]` (`F-02`)
+- Six outdated, unexplained, or wrongly rounded places are corrected (`F-05`)
+- The arXiv file list names `paper.ind` and how to build it (`F-08`)
+- Text and project-authored figures are licensed under `CC-BY-4.0`, software stays `MIT`
+- PDF bookmarks carry section numbers, the language is `en-US`, and running heads name the section
+- The shutdown section reports 18 December days of miner revenue
+- The outlooks name the fixed rules of the live record and a control for successor networks
+
+`paper.pdf` and `paper.tex` (183 pages) are rebuilt from this source with the provenance digest `69ae5fef68d5`.
 
 ## CHG-20261230-001
 

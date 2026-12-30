@@ -1212,7 +1212,7 @@ def active_pages(root=ROOT):
                 path.suffix in (".md", ".html", ".qmd")
                 and file not in SKIPPED_FILES
                 and not name.endswith("open-items/OVERVIEW.md")
-                and not (name.startswith("docs/showcase/") and path.suffix == ".html")
+                and not re.fullmatch(r"docs/showcase/M[0-4]\.html", name)
                 and path.resolve() not in sealed
             ):
                 yield name
@@ -1250,6 +1250,14 @@ def _retracted_svg_words(name, data):
     return retracted_words(name, "\n".join(labels))
 
 
+def test_only_accepted_showcase_editions_skip_word_scan(tmp_path):
+    pages = tmp_path / "docs/showcase"
+    pages.mkdir(parents=True)
+    for number in range(6):
+        (pages / f"M{number}.html").touch()
+    assert list(active_pages(tmp_path)) == ["docs/showcase/M5.html"]
+
+
 def test_retracted_words_are_absent_from_active_pages():
     names = [*active_pages(), FIGURE_2, "paper/.zenodo.json"]
     assert {
@@ -1258,6 +1266,7 @@ def test_retracted_words_are_absent_from_active_pages():
         "VISION.html",
         "docs/MILESTONES.md",
         "docs/PROJECT-STATUS.md",
+        "docs/showcase/M5.html",
         "literature/README.md",
         "literature/mnih-2015-human-level-control-dqn.md",
         "literature/gneiting-2007-strictly-proper-scoring.md",
@@ -1924,6 +1933,7 @@ def _parse_workflow_steps(workflow_yaml: str) -> list[dict[str, str]]:
     block_key: str | None = None
     block_parent_indent = 0
 
+    step_key = re.compile(r"""^(["']?)([A-Za-z0-9_-]+)\1\s*:\s*(.*)$""")
     for raw in tail_lines:
         stripped = raw.strip()
         if not stripped or stripped.startswith("#"):
@@ -1950,9 +1960,9 @@ def _parse_workflow_steps(workflow_yaml: str) -> list[dict[str, str]]:
             current = {}
             steps.append(current)
             entry = raw[indent + 2 :].strip()
-            kv = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", entry)
+            kv = step_key.match(entry)
             if kv:
-                key, val = kv.group(1), _clean_yaml_scalar(kv.group(2))
+                key, val = kv.group(2), _clean_yaml_scalar(kv.group(3))
                 if val in {"|", ">", "|-", ">-"}:
                     current[key] = ""
                     block_key = key
@@ -1966,9 +1976,9 @@ def _parse_workflow_steps(workflow_yaml: str) -> list[dict[str, str]]:
             and item_indent is not None
             and indent == item_indent + 2
         ):
-            kv = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", raw[indent:].strip())
+            kv = step_key.match(raw[indent:].strip())
             if kv:
-                key, val = kv.group(1), _clean_yaml_scalar(kv.group(2))
+                key, val = kv.group(2), _clean_yaml_scalar(kv.group(3))
                 if val in {"|", ">", "|-", ">-"}:
                     current[key] = ""
                     block_key = key
@@ -1976,6 +1986,12 @@ def _parse_workflow_steps(workflow_yaml: str) -> list[dict[str, str]]:
                 else:
                     current[key] = val
     return steps
+
+
+@pytest.mark.parametrize("quote", ["'", '"'])
+def test_quoted_workflow_step_guards(quote):
+    text = f"steps:\n  - {quote}if{quote}: false\n    {quote}continue-on-error{quote}: true\n"
+    assert _parse_workflow_steps(text) == [{"if": "false", "continue-on-error": "true"}]
 
 
 def _extract_fast_lane_validation_tools(fast_script: str) -> tuple[set[str], set[str]]:
@@ -2954,9 +2970,9 @@ def test_research_readme_provenance_category_counts():
     counts, live_prefixes = _provenance_category_counts()
     assert counts == {
         "total": 852,
-        "unchanged": 644,
+        "unchanged": 643,
         "indentation": 80,
-        "modified": 110,
+        "modified": 111,
         "added_after_first_review": 1,
         "recreated_without_original": 17,
     }
@@ -2969,8 +2985,8 @@ def test_research_readme_provenance_category_counts():
         "`verify` also checks the chain and the receipts of all lines."
     )
     for old, bad in (
-        ("644 are unchanged", "646 are unchanged"),
-        ("In 110 others", "In 109 others"),
+        ("643 are unchanged", "644 are unchanged"),
+        ("In 111 others", "In 110 others"),
         ("One file was added after the first review. ", ""),
         (live_sentence, ""),
     ):
