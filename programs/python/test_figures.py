@@ -254,17 +254,31 @@ def _read_svg(data):
 
 
 def _glyph_uses(root):
+    glyph_ids = {
+        path.get("id")
+        for group in root.findall(".//{*}g")
+        if group.get("id", "").startswith("text_")
+        for path in group.findall(".//{*}defs/{*}path[@id]")
+        if path.get("transform") == "scale(0.015625)"
+    }
     return {
         use
         for group in root.findall(".//{*}g")
         if group.get("id", "").startswith("text_")
-        for child in group
-        if not child.get("id")
-        for use in child.iter()
+        for label, line in itertools.pairwise(group)
+        if label.tag == ET.Comment
+        and line.tag.split("}")[-1] == "g"
+        and not line.get("id")
+        for use in line.findall("{*}use")
+        if use.get("{http://www.w3.org/1999/xlink}href", use.get("href", ""))[1:]
+        in glyph_ids
+        and {k.split("}")[-1] for k in use.attrib} <= {"href", "x", "y", "transform"}
     }
 
 
-def _svg_paint(el, inherited=None, transform=None, defs=None, glyphs=None):
+def _svg_paint(
+    el, inherited=None, transform=None, defs=None, glyphs=None, active_defs=frozenset()
+):
     """Resolve inline presentation attributes in paint order, skipping definitions."""
     if defs is None:
         defs = {d.get("id"): d for d in el.iter() if d.get("id")}
@@ -292,18 +306,24 @@ def _svg_paint(el, inherited=None, transform=None, defs=None, glyphs=None):
     tr = (transform or Transform()).transform(_svg_transform(el))
     if tag in {"svg", "g"}:
         for child in el:
-            yield from _svg_paint(child, style, tr, defs, glyphs)
+            yield from _svg_paint(child, style, tr, defs, glyphs, active_defs)
     elif tag == "use":
         # Matplotlib draws collections and markers as <use> of a definition.
         href = el.get("{http://www.w3.org/1999/xlink}href", el.get("href", ""))
-        target = defs.get(href[1:])
-        if target is not None:
-            tr = tr.translate(float(el.get("x", 0)), float(el.get("y", 0)))
-            merged = {**_svg_style(target), **style}
-            for tag, shape, st, shape_tr, _ in _svg_paint(
-                target, merged, tr, defs, glyphs
-            ):
-                yield tag, shape, st, shape_tr, el  # painted where <use> stands
+        if href.startswith("#"):
+            target = defs.get(href[1:])
+            if target is not None and target not in active_defs:
+                tr = tr.translate(float(el.get("x", 0)), float(el.get("y", 0)))
+                for child_tag, shape, st, shape_tr, _ in _svg_paint(
+                    target, style, tr, defs, glyphs, active_defs | {target}
+                ):
+                    yield (
+                        child_tag,
+                        shape,
+                        st,
+                        shape_tr,
+                        el,
+                    )  # painted where <use> stands
     else:
         yield tag, el, style, tr, el
 
@@ -386,20 +406,23 @@ def _check_svg_clearance(root):
         ):
             path = _fill_path(tag, el, tr)
             if path is not None:
-                fills[at] = (path, clips.get(style.get("clip-path", "")[5:-1]))
-    assert labels
-    for el, (path, clip) in fills.items():
-        for label, ink, text in labels:
-            if order[el] <= order[text]:
-                continue
-            visible = ink if clip is None else Bbox.intersection(ink, clip)
-            if visible is not None:
-                assert not path.intersects_bbox(visible, filled=True), (
-                    "fill covers label",
-                    label,
-                    ink,
-                    el.attrib,
+                fills.setdefault(at, []).append(
+                    (path, clips.get(style.get("clip-path", "")[5:-1]))
                 )
+    assert labels
+    for el, shapes in fills.items():
+        for path, clip in shapes:
+            for label, ink, text in labels:
+                if order[el] <= order[text]:
+                    continue
+                visible = ink if clip is None else Bbox.intersection(ink, clip)
+                if visible is not None:
+                    assert not path.intersects_bbox(visible, filled=True), (
+                        "fill covers label",
+                        label,
+                        ink,
+                        el.attrib,
+                    )
     lines, boxes = [], []
     for cmd, xy, style, el in _svg_paths(root):
         clip = clips.get(el.get("clip-path", "")[5:-1])
@@ -507,34 +530,84 @@ def test_svg_rejects_late_fill_over_text(stroke, shape):
 
 @pytest.mark.parametrize("stroke", ["#000000", "none"])
 def test_svg_rejects_partial_cover_at_threshold(stroke):
+    svg_bytes = (f.PAPER / "study-50-learning.svg").read_bytes()
+    for into_text_group in (False, True):
+        root = _read_svg(svg_bytes)
+        ink = next(
+            ink
+            for label, ink, _ in _svg_texts(root)
+            if label == "Stress above average?"
+        )
+        parent = (
+            next(g for g in root.findall(".//{*}g") if g.get("id") == "text_16")
+            if into_text_group
+            else root
+        )
+        # Cover only the initial letter, not the center of the label.
+        ET.SubElement(
+            parent,
+            "rect",
+            x=str(ink.x0),
+            y=str(ink.y0),
+            width="4",
+            height=str(ink.height),
+            fill="white",
+            opacity="0.8",
+            stroke=stroke,
+        )
+        with pytest.raises(AssertionError, match="fill covers label"):
+            _check_svg_clearance(root)
+
+
+def test_svg_rejects_late_use_over_text():
+    for attr in ("href", "xlink:href"):
+        content = (
+            '<defs><path id="band" d="M9 10 H89 V26 H9 z"/></defs>'
+            '<text x="10" y="22" font-size="10">Label</text>'
+            f'<use {attr}="#band" fill="#ffffff"/>'
+        )
+        with pytest.raises(AssertionError, match="fill covers label"):
+            _check_svg_clearance(
+                _read_svg(
+                    '<svg xmlns="http://www.w3.org/2000/svg" '
+                    'xmlns:xlink="http://www.w3.org/1999/xlink" '
+                    f'viewBox="0 0 100 40">{content}</svg>'
+                )
+            )
+
+    # Multi-shape <use> target must retain every painted shape rather than keeping only the last.
+    multi_content = (
+        '<defs><g id="stamp">'
+        '<rect x="9" y="10" width="80" height="16"/>'
+        '<rect x="0" y="35" width="2" height="2"/>'
+        "</g></defs>"
+        '<text x="10" y="22" font-size="10">Label</text>'
+        '<use href="#stamp" fill="#ffffff"/>'
+    )
+    with pytest.raises(AssertionError, match="fill covers label"):
+        _check_svg_clearance(
+            _read_svg(f'<svg viewBox="0 0 100 40">{multi_content}</svg>')
+        )
+
+    # A non-glyph <use> overlay appended inside a Matplotlib text_* group must also fail.
     root = _read_svg((f.PAPER / "study-50-learning.svg").read_bytes())
     ink = next(
         ink for label, ink, _ in _svg_texts(root) if label == "Stress above average?"
     )
-    # Cover only the initial letter, not the center of the label.
+    text_16 = next(g for g in root.findall(".//{*}g") if g.get("id") == "text_16")
+    defs = ET.SubElement(text_16, "defs")
     ET.SubElement(
-        root,
+        defs,
         "rect",
+        id="overlay_band",
         x=str(ink.x0),
         y=str(ink.y0),
         width="4",
         height=str(ink.height),
-        fill="white",
-        opacity="0.8",
-        stroke=stroke,
     )
+    ET.SubElement(text_16, "use", href="#overlay_band", fill="white", opacity="0.8")
     with pytest.raises(AssertionError, match="fill covers label"):
         _check_svg_clearance(root)
-
-
-def test_svg_rejects_late_use_over_text():
-    content = (
-        '<defs><path id="band" d="M9 10 H89 V26 H9 z"/></defs>'
-        '<text x="10" y="22" font-size="10">Label</text>'
-        '<use href="#band" fill="#ffffff"/>'
-    )
-    with pytest.raises(AssertionError, match="fill covers label"):
-        _check_svg_clearance(_read_svg(f'<svg viewBox="0 0 100 40">{content}</svg>'))
 
 
 def _check_delay_ticks(root, curve):

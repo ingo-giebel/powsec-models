@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.8"
+version: "0.43.9"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261230-002
+
+```yaml
+id: "CHG-20261230-002"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_figures.py"
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Closes two false-negative edge cases in `F-02` of `review-20261230-01`: restricts `_glyph_uses` in `programs/python/test_figures.py` to unstyled glyph `<use>` elements inside comment-paired Matplotlib `text_*` lines referencing `scale(0.015625)` glyph definitions while retaining all painted shapes from multi-shape `<use>` definitions in `fills`, and requires terminated parenthesized figure-number and appendix sequences for all seven `@tbl-nn-lineage` rows in `programs/python/test_manuscript_claims.py` so numeric prefix collisions such as `Fig. 650` fail.
 
 ## CHG-20261230-001
 

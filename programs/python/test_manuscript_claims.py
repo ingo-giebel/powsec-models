@@ -3007,6 +3007,7 @@ def _verify_nn_lineage_table(
     qmd_text: str,
     tex_text: str | None = None,
     pdf_path: Path | None = None,
+    pdf_text: str | None = None,
 ) -> list[list[int]]:
     fig_num = _figure_order_map(qmd_text)
 
@@ -3077,31 +3078,50 @@ def _verify_nn_lineage_table(
             found_refs = re.findall(r"\\ref\{(fig-atlas-\d+)\}", tex_col1)
             assert found_refs == exp_refs, (idx, found_refs, exp_refs)
 
-        if pdf_path:
-            pdf_txt = subprocess.check_output(
+    if pdf_path is not None or pdf_text is not None:
+        raw_pdf = (
+            pdf_text
+            if pdf_text is not None
+            else subprocess.check_output(
                 ["pdftotext", str(pdf_path), "-"],
                 cwd=ROOT,
                 encoding="utf-8",
             )
-            # The table cells wrap, so compare without spaces and line breaks.
-            compact = "".join(pdf_txt.split())
-            for row in rows:
-                first_col = row.strip("| ").split(" | ", 1)[0].replace("**", "")
-                printed_col = re.sub(
-                    r"\[-@(fig-atlas-\d+)\]",
-                    lambda m: str(fig_num[m.group(1)]),
-                    first_col,
-                )
-                label = re.search(r"\w+ \(Figs?\. [\d, –]+", printed_col)
-                assert label, f"No figure numbers in {first_col}"
-                assert "".join(label.group().split()) in compact, (
-                    f"The PDF does not print: {label.group()}"
-                )
+        )
+        # The table cells wrap, so compare without spaces and line breaks.
+        compact = "".join(raw_pdf.split())
+        app_sections = [
+            m.group(1)
+            for line in qmd_text.split(r"\appendix", 1)[1].splitlines()
+            if (m := re.match(r"^##\s+.*\{#(sec-[\w-]+)\}$", line))
+        ]
+        app_letter = {sid: chr(ord("A") + i) for i, sid in enumerate(app_sections)}
+        for row in rows:
+            first_col = row.strip("| ").split(" | ", 1)[0].replace("**", "")
+            printed_col = re.sub(
+                r"\[-@(fig-atlas-\d+)\]",
+                lambda m: str(fig_num[m.group(1)]),
+                first_col,
+            )
+            printed_col = re.sub(
+                r"\[-@(sec-[\w-]+)\]",
+                lambda m: app_letter[m.group(1)],
+                printed_col,
+            )
+            label = re.search(
+                r"\w+ \(Figs?\. \d+(?:[–, ]+\d+)*(?:, App\. [A-Z]+)?\)$",
+                printed_col,
+            )
+            assert label, f"No figure numbers in {first_col}"
+            compact_col = "".join(printed_col.split())
+            assert re.search(rf"(?<!\d){re.escape(compact_col)}", compact), (
+                f"The PDF does not print: {printed_col}"
+            )
 
     return expected_printed_per_row
 
 
-def test_nn_lineage_table_figure_references_and_f05_numbers(capsys):
+def test_nn_lineage_table_figure_references_and_f05_numbers(capsys, tmp_path: Path):
     tex_path = ROOT / "paper/paper.tex"
     pdf_path = (
         ROOT / "paper/paper.pdf"
@@ -3114,9 +3134,12 @@ def test_nn_lineage_table_figure_references_and_f05_numbers(capsys):
         pdf_path,
     )
     # Row 4 (industry graph, study-86-atlas) must map to its printed figure number.
-    assert printed_rows[3] == [_figure_order_map(PAPER)["fig-atlas-86"]]
+    row4_num = _figure_order_map(PAPER)["fig-atlas-86"]
+    row7_last = _figure_order_map(PAPER)["fig-atlas-103"]
+    assert printed_rows[3] == [row4_num]
 
-    # Negative probes for @tbl-nn-lineage: bare file number, missing target, or stale .tex.
+    # Negative probes for @tbl-nn-lineage: bare file number, missing target, stale .tex,
+    # or numeric prefix collisions in PDF text (e.g. Fig. 650 for Fig. 65, or 78–820 for 78–82).
     with pytest.raises(AssertionError, match="backticked file number"):
         _verify_nn_lineage_table(PAPER.replace("(Fig. [-@fig-atlas-86])", "(`86`)"))
     with pytest.raises(AssertionError, match="Undefined figure fig-atlas-999"):
@@ -3141,6 +3164,46 @@ def test_nn_lineage_table_figure_references_and_f05_numbers(capsys):
         assert old_tex is not None
         with pytest.raises(AssertionError, match="bare plate number"):
             _verify_nn_lineage_table(PAPER, old_tex.decode("utf-8"))
+    fig_map = _figure_order_map(PAPER)
+    synthetic_pdf = re.sub(
+        r"\[-@(fig-atlas-\d+)\]",
+        lambda m: str(fig_map[m.group(1)]),
+        PAPER.replace("[-@sec-app-coupled-nn]", "F").replace("**", ""),
+    )
+    _verify_nn_lineage_table(PAPER, pdf_text=synthetic_pdf)
+    for old_frag, bad_frag in (
+        (f"Fig. {row4_num})", f"Fig. {row4_num}0)"),
+        (f"–{row7_last},", f"–{row7_last}0,"),
+    ):
+        with pytest.raises(AssertionError, match="The PDF does not print:"):
+            _verify_nn_lineage_table(
+                PAPER,
+                pdf_text=synthetic_pdf.replace(old_frag, bad_frag),
+            )
+    if pdf_path is not None:
+        live_pdf_txt = subprocess.check_output(
+            ["pdftotext", str(pdf_path), "-"],
+            cwd=ROOT,
+            encoding="utf-8",
+        )
+        for old_frag, bad_frag in (
+            (f"Fig. {row4_num})", f"Fig. {row4_num}0)"),
+            (f"–{row7_last},", f"–{row7_last}0,"),
+            ("4. Graph", "14. Graph"),
+        ):
+            assert old_frag in live_pdf_txt, old_frag
+            with pytest.raises(AssertionError, match="The PDF does not print:"):
+                _verify_nn_lineage_table(
+                    PAPER,
+                    pdf_text=live_pdf_txt.replace(old_frag, bad_frag),
+                )
+        if _has_git_commit("80d4b48"):
+            old_pdf = _git_blob_bytes("80d4b48", "paper/paper.pdf")
+            assert old_pdf is not None
+            old_pdf_file = tmp_path / "old-80d4b48-paper.pdf"
+            old_pdf_file.write_bytes(old_pdf)
+            with pytest.raises(AssertionError, match="The PDF does not print:"):
+                _verify_nn_lineage_table(PAPER, pdf_path=old_pdf_file)
 
     # F-05 item 2: five TDNN/TCN/patch variants over windows of 21 to 126 days.
     locked_w = load(ROOT / "research/round-16-tdnn/val16.json")[
