@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.7"
+version: "0.111.8"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261230-003
+
+```yaml
+id: "CHG-20261230-003"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "docs/MILESTONES.md"
+  - "reviews/README.md"
+  - "reviews/review-20261228-01.md"
+  - "reviews/review-20261228-01-action-plan.md"
+  - "reviews/review-20261230-02.md"
+breaking: false
+```
+
+Links the draft M5 showcase and records hosted Linux verification for `F-03` and `AP-08` of `review-20261228-01`. Documents the two-hour UTC default for `F-07` of `review-20261230-02`. Clarifies Rust selection, deterministic backtest renders, edition dates, captions, and release-candidate wording in the `2.2.0` checklist.
 
 ## CHG-20261230-002
 

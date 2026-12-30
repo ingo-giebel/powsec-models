@@ -2,7 +2,7 @@
 title: "PoW Security Models review index"
 document_type: "readme"
 status: "current"
-version: "0.9.0"
+version: "0.9.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -25,8 +25,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [action-plan-template](action-plan-template.md) | Template for action plans |
 | [review-20261227-01](review-20261227-01.md) | Review of commit `023583c` |
 | [review-20261227-01-action-plan](review-20261227-01-action-plan.md) | Action plan for review 2026-12-27-01 |
-| [review-20261228-01](review-20261228-01.md) | Review of commit `4770f56` |
-| [review-20261228-01-action-plan](review-20261228-01-action-plan.md) | Action plan for review 2026-12-28-01 |
+| [review-20261228-01](review-20261228-01.md) | Review of commit `4770f56`; `done` (32/32 findings) |
+| [review-20261228-01-action-plan](review-20261228-01-action-plan.md) | Action plan for review 2026-12-28-01; `done` (9/9 packages) |
 | [review-20261228-02](review-20261228-02.md) | Review of commit `5402649` |
 | [review-20261228-02-action-plan](review-20261228-02-action-plan.md) | Action plan for review 2026-12-28-02 |
 | [review-20261229-01](review-20261229-01.md) | Review of commit `80d4b48` |

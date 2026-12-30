@@ -2,11 +2,11 @@
 title: "Action plan for review 2026-12-28-01"
 document_type: "operations-guide"
 status: "current"
-version: "0.3.0"
+version: "0.3.1"
 language: "en-US"
 author: "Claude Opus 5.6"
 owner: "PoW Security Models"
-last_updated: "2026-12-28"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -26,7 +26,7 @@ design_authority: "Ingo Giebel"
 assessed_commit: "4770f569bea2147973f49ca3c6c527e6e33a2b78"
 planning_baseline: "4770f569bea2147973f49ca3c6c527e6e33a2b78"
 target_release: "v2.2.0"
-plan_status: "in-progress"
+plan_status: "done"
 ~~~
 
 **Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
@@ -494,9 +494,9 @@ acceptance_criteria:
   - "Each change listed in F-21 makes at least one test fail."
   - "Negative case: the live program from before the first remediation makes the fast lane fail."
 target_milestone: "current"
-implementation_log: "Committed 2ee30f249818b1e98c2833ddad358fdb0e81afbb: added research/strategy-live/test_live.py and research/checks/share-matched-null.py --test to programs/shell/check-fast.sh (F-20), hardened all nine remediation regression checks across programs/python/test_*.py, figures_coupled_nn.py, and supplementary/build_supplementary.py so each fails when its defect returns (F-21), and retained the pinned Linux fast-lane workflow .github/workflows/check.yml with pending-enablement disclosure in docs/PROJECT-STATUS.md (F-03, D-02 Option A)."
-verification_log: "pending: local programs/shell/check-fast.sh passed at 2ee30f249818b1e98c2833ddad358fdb0e81afbb (13/13 test_live.py with pre-remediation negative failure, share-matched-null.py --test, 232/232 Python tests with all nine F-21 defect-reintroduction checks failing as required, 847/847 Rust tests, project-scaffolder check 2,777 files: 0 errors, 0 warnings); acceptance criterion 1 (F-03 hosted GitHub Actions run) awaits repository-owner enablement of .github/workflows/check.yml."
-status: "in-progress"
+implementation_log: "Committed 2ee30f249818b1e98c2833ddad358fdb0e81afbb: added research/strategy-live/test_live.py and research/checks/share-matched-null.py --test to programs/shell/check-fast.sh (F-20), hardened all nine remediation regression checks across programs/python/test_*.py, figures_coupled_nn.py, and supplementary/build_supplementary.py so each fails when its defect returns (F-21), and retained the pinned Linux fast-lane workflow .github/workflows/check.yml with pending-enablement disclosure in docs/PROJECT-STATUS.md (F-03, D-02 Option A). The workflow was subsequently enabled. Commit 9f0c880 pinned ShellCheck 0.12.0 in the hosted lane."
+verification_log: "passed: local programs/shell/check-fast.sh passed at 2ee30f249818b1e98c2833ddad358fdb0e81afbb (13/13 test_live.py with pre-remediation negative failure, share-matched-null.py --test, 232/232 Python tests with all nine F-21 defect-reintroduction checks failing as required, 847/847 Rust tests, project-scaffolder check 2,777 files: 0 errors, 0 warnings). Hosted Linux x86-64 check.yml passed on 9f0c880 (run 52505002056, ShellCheck 0.12.0) and in all nine main runs from 52528711040 (80d4b48) through 52789855023 (0f2f18f)."
+status: "done"
 ~~~
 
 ### 3.9 AP-09 — Records and edition describe the final state
