@@ -2,17 +2,31 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.2"
+version: "0.45.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+breaking: false
+```
+
+Recalculates the daily `retention` fee factor directly from `asset_transaction_costs_bps` in `daily_ledger_books_the_held_asset_overnight_and_the_target_intraday` (`F-03` of `review-20261230-01`) so double-charged fees fail with a descriptive error ahead of change-scoped `cargo-mutants`, and adds `a_test_decision_does_not_read_the_prices_of_its_own_session` verifying that test-session decisions do not depend on same-day evening prices.
 
 ## CHG-20261229-004
 

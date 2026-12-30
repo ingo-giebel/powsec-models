@@ -1386,6 +1386,23 @@ fn daily_ledger_books_the_held_asset_overnight_and_the_target_intraday() -> Resu
         };
         let intraday = evening / morning(target)?;
         let retention = rec["retention"].as_f64_finite()?;
+        // Recalculate the fee factor from the policy, so a fee charged twice fails here.
+        let costs = parse_wire_json(&cfg, 32)?;
+        let costs = costs.as_object()?["asset_transaction_costs_bps"].as_object()?;
+        let fee = |asset: usize| {
+            costs[["BTC", "MSCI", "TBILL"][asset]]
+                .as_f64_finite()
+                .map(|bps| bps / 10_000.0)
+        };
+        let expected = match held {
+            Some((asset, _)) if asset == target => 1.0,
+            Some((asset, _)) => (1.0 - fee(target)?) * (1.0 - fee(asset)?),
+            None => 1.0 - fee(target)?,
+        };
+        assert!(
+            (retention - expected).abs() <= 1e-12,
+            "{date}: trading fees must be charged once on the sale and once on the purchase, expected {expected}, got {retention}"
+        );
         assert_eq!(
             rec["overnight"].as_f64_finite()?,
             overnight,
@@ -1413,5 +1430,44 @@ fn daily_ledger_books_the_held_asset_overnight_and_the_target_intraday() -> Resu
         switched,
         "ledger check must exercise at least one asset switch"
     );
+    Ok(())
+}
+
+#[test]
+fn a_test_decision_does_not_read_the_prices_of_its_own_session() -> Result<()> {
+    let panel = trading_panel()?;
+    let cfg = row_l1_config();
+    let dates: Vec<_> = panel
+        .lines()
+        .skip(1)
+        .map(|row| &row[..10])
+        .filter(|date| *date > BOUNDARY)
+        .collect();
+    let day = |receipt: &str, k: usize| -> Result<Vec<String>> {
+        let receipt = parse_wire_json(receipt, 32)?;
+        let record = receipt.as_object()?["daily"].as_array()?[k].as_object()?;
+        Ok(["forecast", "policy", "target"]
+            .map(|key| format!("{:?}", record[key]))
+            .to_vec())
+    };
+    let full = run(&cfg, &panel)?;
+    for (k, date) in dates.iter().enumerate() {
+        // Raise one asset's evening price on this session only, which changes the ranking.
+        for column in [6, 12, 18] {
+            let mut corrupt = String::new();
+            for row in panel.lines() {
+                let mut cols: Vec<_> = row.split(',').map(str::to_owned).collect();
+                if cols[0] == *date {
+                    cols[column] = (cols[column].parse::<f64>()? * 1.1).to_string();
+                }
+                writeln!(corrupt, "{}", cols.join(","))?;
+            }
+            assert_eq!(
+                day(&run(&cfg, &corrupt)?, k)?,
+                day(&full, k)?,
+                "{date}: a decision depends on the evening price of its own session"
+            );
+        }
+    }
     Ok(())
 }

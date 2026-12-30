@@ -2,17 +2,33 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.3"
+version: "0.24.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/provenance.csv"
+  - "research/round-20-coupled-rust/README.md"
+  - "research/strategy-live/test_live.py"
+breaking: false
+```
+
+Defers `import reproduce_from_github` in `research/strategy-live/test_live.py` so standalone workdir copies start without `ModuleNotFoundError`, updates the `reproduce_from_github.py` and `test_live.py` amendment notes and `test_live.py` digest in `research/provenance.csv` (`ca8dd341f50c`, `F-04` of `review-20261230-01`), and qualifies the primary `saturating_divisive` alignment description beneath Table 2 of `research/round-20-coupled-rust/README.md` (`0.2.4`, `F-05` of `review-20261230-01`).
 
 ## CHG-20261229-006
 

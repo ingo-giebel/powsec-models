@@ -2,17 +2,35 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.55.2"
+version: "0.55.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/paper.pdf"
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+breaking: false
+```
+
+Updates both printed `research/provenance.csv` SHA-256 prefixes in Appendix W Table 48 (`@tbl-repro-rounds`) of `paper/paper.qmd` to `ca8dd341f50c` (`F-04` of `review-20261230-01`), synchronizes the `2026-12-30` edition date across `paper/paper.qmd`, `paper/.zenodo.json`, `paper/README.md` (`0.20.3`), and `docs/PROJECT-STATUS.md` (`0.123.8`), and renders synchronized `183`-page `paper/paper.pdf` and `paper/paper.tex`.
 
 ## CHG-20261229-003
 

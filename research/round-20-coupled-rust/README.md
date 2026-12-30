@@ -2,11 +2,11 @@
 title: "PoW Security Models Round 20 coupled networks"
 document_type: "readme"
 status: "current"
-version: "0.2.3"
+version: "0.2.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -78,7 +78,7 @@ The [configuration](../../configuration/coupled-nn-policy.json) (`schema_version
 | `constant_sum` (Ablation `512/128`) | `7.32 / 5.65` | `100.0% / 100.0%` | `0 / 0` | `-0.1273`, `-0.1602`, `-0.1993` | `-0.1863`, `-0.1518`, `-0.1277` | `32/32` (`~5.7` ticks) |
 | `row_l1_contraction` (`rho=0.85`, Ref.) | `8.00 / 7.08` | `100.0% / 100.0%` | `0 / 0` | `-0.1293`, `-0.1608`, `-0.1718` | `-0.2039`, `-0.1234`, `-0.2665` | `32/32` (`~5.6` ticks) |
 
-Empirical Almeida-Pineda verification reveals that `saturating_divisive` settles in fewer ticks (mean `NN1` / `NN2` `4.00 / 4.00`, or `3.00 / 3.00` at `10k/1M`, against `7.32 / 5.65` for `constant_sum` and `8.00 / 7.08` for `row_l1_contraction`) and avoids the negative alignment (`-0.12` to `-0.27`) seen under `constant_sum` and `row_l1_contraction`, while also confirming that random fixed feedback alignment (`B`) exhibits near-zero directional alignment with the exact equilibrium recurrent gradient `(I - J^T)^{-1} W_out^T e` in sparse cyclic graphs on daily financial features.
+Empirical Almeida-Pineda verification reveals that `saturating_divisive` settles in fewer ticks (mean `NN1` / `NN2` `4.00 / 4.00`, or `3.00 / 3.00` at `10k/1M`, against `7.32 / 5.65` for `constant_sum` and `8.00 / 7.08` for `row_l1_contraction`) and shows less negative alignment (`NN1` near zero, `NN2` `-0.04` to `-0.11` at `512/128`) than `constant_sum` and `row_l1_contraction` (`-0.12` to `-0.27`), while also confirming that random fixed feedback alignment (`B`) exhibits near-zero directional alignment with the exact equilibrium recurrent gradient `(I - J^T)^{-1} W_out^T e` in sparse cyclic graphs on daily financial features.
 
 **Table 3.** Exact safe-Rust working-set byte footprint relative to Apple Silicon's `16 MiB` (`16,777,216` B) L2 cache per 6-core performance cluster (`u16` CSR at `6.0` B/sparse synapse; Almeida-Pineda adjoint scatter-add uses zero transpose CSR).
 

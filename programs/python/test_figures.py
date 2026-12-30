@@ -253,12 +253,36 @@ def _read_svg(data):
     )
 
 
-def _svg_paint(el, inherited=None, transform=None):
+def _glyph_uses(root):
+    return {
+        use
+        for group in root.findall(".//{*}g")
+        if group.get("id", "").startswith("text_")
+        for child in group
+        if not child.get("id")
+        for use in child.iter()
+    }
+
+
+def _svg_paint(el, inherited=None, transform=None, defs=None, glyphs=None):
     """Resolve inline presentation attributes in paint order, skipping definitions."""
-    if el.tag == ET.Comment:
+    if defs is None:
+        defs = {d.get("id"): d for d in el.iter() if d.get("id")}
+        glyphs = _glyph_uses(el)
+    if el.tag == ET.Comment or el in glyphs:
         return
     tag = el.tag.split("}")[-1]
-    if tag not in {"svg", "g", "text", "rect", "polygon", "path", "circle", "ellipse"}:
+    if tag not in {
+        "svg",
+        "g",
+        "text",
+        "rect",
+        "polygon",
+        "path",
+        "circle",
+        "ellipse",
+        "use",
+    }:
         return
     # Group opacity multiplies; fill and fill-opacity are inherited unless overridden.
     parent = inherited or {}
@@ -268,9 +292,20 @@ def _svg_paint(el, inherited=None, transform=None):
     tr = (transform or Transform()).transform(_svg_transform(el))
     if tag in {"svg", "g"}:
         for child in el:
-            yield from _svg_paint(child, style, tr)
+            yield from _svg_paint(child, style, tr, defs, glyphs)
+    elif tag == "use":
+        # Matplotlib draws collections and markers as <use> of a definition.
+        href = el.get("{http://www.w3.org/1999/xlink}href", el.get("href", ""))
+        target = defs.get(href[1:])
+        if target is not None:
+            tr = tr.translate(float(el.get("x", 0)), float(el.get("y", 0)))
+            merged = {**_svg_style(target), **style}
+            for tag, shape, st, shape_tr, _ in _svg_paint(
+                target, merged, tr, defs, glyphs
+            ):
+                yield tag, shape, st, shape_tr, el  # painted where <use> stands
     else:
-        yield tag, el, style, tr
+        yield tag, el, style, tr, el
 
 
 def _native_text(el, style, tr):
@@ -342,7 +377,7 @@ def _check_svg_clearance(root):
     canvas = Bbox.from_bounds(*map(float, root.get("viewBox").split()))
     labels = list(_svg_texts(root))
     fills = {}
-    for tag, el, style, tr in _svg_paint(root):
+    for tag, el, style, tr, at in _svg_paint(root):
         if tag == "text":
             labels.append(_native_text(el, style, tr))
         elif (
@@ -351,7 +386,7 @@ def _check_svg_clearance(root):
         ):
             path = _fill_path(tag, el, tr)
             if path is not None:
-                fills[el] = (path, clips.get(style.get("clip-path", "")[5:-1]))
+                fills[at] = (path, clips.get(style.get("clip-path", "")[5:-1]))
     assert labels
     for el, (path, clip) in fills.items():
         for label, ink, text in labels:
@@ -490,6 +525,16 @@ def test_svg_rejects_partial_cover_at_threshold(stroke):
     )
     with pytest.raises(AssertionError, match="fill covers label"):
         _check_svg_clearance(root)
+
+
+def test_svg_rejects_late_use_over_text():
+    content = (
+        '<defs><path id="band" d="M9 10 H89 V26 H9 z"/></defs>'
+        '<text x="10" y="22" font-size="10">Label</text>'
+        '<use href="#band" fill="#ffffff"/>'
+    )
+    with pytest.raises(AssertionError, match="fill covers label"):
+        _check_svg_clearance(_read_svg(f'<svg viewBox="0 0 100 40">{content}</svg>'))
 
 
 def _check_delay_ticks(root, curve):

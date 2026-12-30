@@ -2,11 +2,11 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.16.1"
+version: "0.16.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -237,7 +237,7 @@ Scope and milestone decomposition from `M5` onward remain provisional; the desig
 **Release checklist for `2.2.0`.** Rehearse in a disposable clone with full history, tags and the `main` branch. Use the pinned Rust toolchain on `aarch64-apple-darwin` for the release comparison. Follow these steps from the repository root unless noted:
 
 1. Set `workspace.package.version` in `programs/rust/Cargo.toml` to `2.2.0`. In `programs/rust`, run `cargo build --release -p powsec-cli` and check that both workspace packages in `Cargo.lock` changed to `2.2.0` without dependency changes. Check `configuration/mutation-policy.json`: `previous_release_tag` stays `v2.1.0` and `target_release_tag` is `v2.2.0`.
-2. Set `paper/.zenodo.json` version to `2.2.0`, keep `isSupplementedBy` at `v2.2.0`, and match the manuscript keywords. Set the final edition date in `paper/paper.qmd` and `publication_date` in the metadata. Update the active version in `paper/README.md`, the root `README.md` (including both `2.2.0` and `v2.2.0` in the paper row), `VISION.html`, and `docs/PROJECT-STATUS.md` (using concise `**Current** (\`2.2.0\` RC)` in Table 1 so the row stays within `DOC-021`). Distinguish the release candidate from an already published tag. Do not globally replace the prerelease string. Use one edition date in four places: `date` in `paper/paper.qmd`, `publication_date` in `paper/.zenodo.json`, the `Current edition` line of `docs/PROJECT-STATUS.md`, and the edition sentence of `paper/README.md`.
+2. Set `paper/.zenodo.json` version to `2.2.0`, keep `isSupplementedBy` at `v2.2.0`, and match the manuscript keywords. Set the final edition date in `paper/paper.qmd` and `publication_date` in the metadata. Update the active version in `paper/README.md`, the root `README.md` (including both `2.2.0` and `v2.2.0` in the paper row), `VISION.html`, and `docs/PROJECT-STATUS.md` (using concise ``**Current** (`2.2.0` RC)`` in Table 1 so the row stays within `DOC-021`). Distinguish the release candidate from an already published tag. Do not globally replace the prerelease string. Use one edition date in four places: `date` in `paper/paper.qmd`, `publication_date` in `paper/.zenodo.json`, the `Current edition` line of `docs/PROJECT-STATUS.md`, and the edition sentence of `paper/README.md`.
 3. Run `programs/rust/target/release/powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest-release` into a fresh directory. Compare the three JSON `report_sha256` values and `shasum -a 256 scratch/backtest-release/backtest-manifest.json` with the `2.2.0` reference in `programs/rust/powsec-cli/tests/release_seal_gate.rs`. Investigate any discrepancy before continuing.
 4. Copy `scratch/backtest-release/fig[234]-*.svg` to `paper/figures/`. There, run `for src in fig[234]-*.svg; do rsvg-convert -f pdf -o "${src%.svg}.pdf" "$src"; done` and `shasum -a 256 fig[234]-*.svg`. Record the SVG digests, producing version and new footer seals in `paper/figures/README.md`. Preserve the seal-free `fig1`, the frozen `inputs` receipt, and the historical origin of the CSV files.
 5. Update the active backtest version, scorecard, attribution and early-warning seals and manifest digest (first 12 hex digits) in `paper/README.md` and in both the prose and Backtest row of `paper/paper.qmd`. Check the figure captions. Preserve the `v2.1.0` baseline and keep the stored Round 14, Round 20 and `research/checks` rows at `2.2.0-alpha.1`.

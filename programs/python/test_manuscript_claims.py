@@ -2198,9 +2198,21 @@ def _verify_fast_lane_workflow_pins_and_omitted_checks(
     assert not unpinned, f"unpinned fast-lane tool(s): {sorted(unpinned)}"
 
     workflow_header = workflow_yaml.split("steps:", 1)[0]
-    assert not re.search(r"^\s*continue-on-error\s*:", workflow_header, re.MULTILINE), (
-        "check.yml job must not set continue-on-error"
+    assert not re.search(
+        r"^\s*[\"']?(?:if|continue-on-error)[\"']?\s*:", workflow_header, re.MULTILINE
+    ), "check.yml job must not set an if condition or continue-on-error"
+    jobs_section = (
+        workflow_yaml.split("\njobs:\n", 1)[1]
+        if "\njobs:\n" in workflow_yaml
+        else workflow_yaml
     )
+    steps_indent_match = re.search(r"^( +)steps\s*:", jobs_section, re.MULTILINE)
+    job_prop_indent = len(steps_indent_match.group(1)) if steps_indent_match else 4
+    assert not re.search(
+        rf"^ {{{job_prop_indent}}}[\"']?(?:if|continue-on-error)[\"']?\s*:",
+        jobs_section,
+        re.MULTILINE,
+    ), "check.yml job must not set an if condition or continue-on-error"
     steps = _parse_workflow_steps(workflow_yaml)
     fast_lane_steps = [
         step for step in steps if step.get("run") == "programs/shell/check-fast.sh"
@@ -2299,7 +2311,8 @@ def test_fast_lane_workflow_pins_every_validation_tool_and_logs_omitted_checks()
             rust_toolchain,
         )
 
-    # Negative probe 5: adding `if: false` or `if: always()` to the fast-lane step fails.
+    # Negative probe 5: adding `if: false` or `if: always()` to the fast-lane step fails,
+    # and job-level `if` or `continue-on-error` (quoted or unquoted, before or after `steps:`) fails.
     for cond in ("false", "always()"):
         with pytest.raises(AssertionError, match="must not set an if condition"):
             _verify_fast_lane_workflow_pins_and_omitted_checks(
@@ -2308,6 +2321,29 @@ def test_fast_lane_workflow_pins_every_validation_tool_and_logs_omitted_checks()
                     "      - name: Run the fast lane\n        run: programs/shell/check-fast.sh",
                     f"      - name: Run the fast lane\n        if: {cond}\n        run: programs/shell/check-fast.sh",
                 ),
+                rust_toolchain,
+            )
+    for job_guard in (
+        "    if: false",
+        "    'if': false",
+        '    "continue-on-error": true',
+    ):
+        with pytest.raises(
+            AssertionError,
+            match="job must not set an if condition or continue-on-error",
+        ):
+            _verify_fast_lane_workflow_pins_and_omitted_checks(
+                fast_script,
+                workflow_yaml.replace("    steps:", f"{job_guard}\n    steps:"),
+                rust_toolchain,
+            )
+        with pytest.raises(
+            AssertionError,
+            match="job must not set an if condition or continue-on-error",
+        ):
+            _verify_fast_lane_workflow_pins_and_omitted_checks(
+                fast_script,
+                f"{workflow_yaml}\n{job_guard}\n",
                 rust_toolchain,
             )
 
@@ -2642,8 +2678,11 @@ def test_undated_plans_in_round_readmes_and_commit_time_disclosures():
         cwd=ROOT,
         encoding="utf-8",
     ).strip()
-    if backup_out:
-        found_refs = dict(line.split() for line in backup_out.splitlines())
+    found_refs = dict(line.split() for line in backup_out.splitlines())
+    if any(
+        r.startswith(("refs/backup/round-15-", "refs/backup/round-19-"))
+        for r in found_refs
+    ):
         expected_refs = {
             "refs/backup/round-15-plan": "3a3601393ab0392418cab8e3817fa2cece0841e4",
             "refs/backup/round-15-val-result": "db3a954f2d0df21e0a11686461091b8a0be3cd10",
@@ -2651,7 +2690,7 @@ def test_undated_plans_in_round_readmes_and_commit_time_disclosures():
             "refs/backup/round-19-amendments": "17eb1c018d86d0ef476b9a3e6d73c732c14e09d2",
             "refs/backup/round-19-correction": "7022f4785f8ebc14e267369e10767265d56f65cc",
         }
-        assert found_refs == expected_refs
+        assert expected_refs.items() <= found_refs.items()
         for sha in expected_refs.values():
             ai, ci = (
                 subprocess.check_output(
@@ -2941,6 +2980,15 @@ def test_research_readme_provenance_category_counts():
             _verify_research_readme_provenance_paragraph(mutated, counts, live_prefixes)
 
 
+def _has_pdftotext(check: str, capsys) -> bool:
+    """Say in the output of a passing run that a check of the PDF was left out."""
+    if shutil.which("pdftotext"):
+        return True
+    with capsys.disabled():
+        print(f"\nSKIPPED {check}: pdftotext unavailable")
+    return False
+
+
 def _figure_order_map(qmd_text: str) -> dict[str, int]:
     code_span = re.compile(r"(`+)([^`]+)\1")
     prose = code_span.sub("", qmd_text)
@@ -2961,8 +3009,6 @@ def _verify_nn_lineage_table(
     pdf_path: Path | None = None,
 ) -> list[list[int]]:
     fig_num = _figure_order_map(qmd_text)
-    assert fig_num["fig-atlas-86"] == 65
-    assert fig_num["fig-atlas-112"] == 86
 
     lines = qmd_text.splitlines()
     header_idx = next(
@@ -3011,55 +3057,64 @@ def _verify_nn_lineage_table(
             printed.append(fig_num[fid])
         expected_printed_per_row.append(printed)
 
-    # Once paper.tex is synchronized by AP-07 (contains \ref{fig-atlas-*} in tbl-nn-lineage),
-    # verify paper.tex and (when pdftotext is installed) the printed PDF numbers as well.
-    if tex_text and r"\label{tbl-nn-lineage}" in tex_text:
+    # Verify paper.tex and (when pdftotext is installed) the printed PDF numbers as well.
+    if tex_text is not None:
         tex_table = tex_text.split(r"\label{tbl-nn-lineage}", 1)[1].split(
             r"\end{longtable}", 1
         )[0]
-        if r"\ref{fig-atlas-" in tex_table:
-            body = tex_table.split(r"\endlastfoot", 1)[1]
-            raw_tex_rows = [
-                chunk.strip() for chunk in body.split(r"\\") if r"\textbf{" in chunk
-            ]
-            assert len(raw_tex_rows) == 7
-            for idx, (tex_row, exp_refs) in enumerate(
-                zip(raw_tex_rows, expected_refs_per_row, strict=True), 1
-            ):
-                tex_col1 = re.split(r"(?<!\\)&", tex_row, maxsplit=1)[0]
-                assert not re.search(r"\\texttt\{\d+\}", tex_col1), (
-                    f"paper.tex row {idx} still has bare plate number: {tex_col1}"
-                )
-                found_refs = re.findall(r"\\ref\{(fig-atlas-\d+)\}", tex_col1)
-                assert found_refs == exp_refs, (idx, found_refs, exp_refs)
+        body = tex_table.split(r"\endlastfoot", 1)[1]
+        raw_tex_rows = [
+            chunk.strip() for chunk in body.split(r"\\") if r"\textbf{" in chunk
+        ]
+        assert len(raw_tex_rows) == 7
+        for idx, (tex_row, exp_refs) in enumerate(
+            zip(raw_tex_rows, expected_refs_per_row, strict=True), 1
+        ):
+            tex_col1 = re.split(r"(?<!\\)&", tex_row, maxsplit=1)[0]
+            assert not re.search(r"\\texttt\{\d+\}", tex_col1), (
+                f"paper.tex row {idx} still has bare plate number: {tex_col1}"
+            )
+            found_refs = re.findall(r"\\ref\{(fig-atlas-\d+)\}", tex_col1)
+            assert found_refs == exp_refs, (idx, found_refs, exp_refs)
 
-            if pdf_path and pdf_path.is_file() and shutil.which("pdftotext"):
-                pdf_txt = subprocess.check_output(
-                    ["pdftotext", str(pdf_path), "-"],
-                    cwd=ROOT,
-                    encoding="utf-8",
+        if pdf_path:
+            pdf_txt = subprocess.check_output(
+                ["pdftotext", str(pdf_path), "-"],
+                cwd=ROOT,
+                encoding="utf-8",
+            )
+            # The table cells wrap, so compare without spaces and line breaks.
+            compact = "".join(pdf_txt.split())
+            for row in rows:
+                first_col = row.strip("| ").split(" | ", 1)[0].replace("**", "")
+                printed_col = re.sub(
+                    r"\[-@(fig-atlas-\d+)\]",
+                    lambda m: str(fig_num[m.group(1)]),
+                    first_col,
                 )
-                if "4. Graph message passing (Fig. " in pdf_txt:
-                    assert (
-                        f"4. Graph message passing (Fig. {fig_num['fig-atlas-86']})"
-                        in pdf_txt
-                    )
-                    assert "4. Graph message passing (86)" not in pdf_txt
-                    assert "4. Graph message passing (Fig. 86)" not in pdf_txt
+                label = re.search(r"\w+ \(Figs?\. [\d, –]+", printed_col)
+                assert label, f"No figure numbers in {first_col}"
+                assert "".join(label.group().split()) in compact, (
+                    f"The PDF does not print: {label.group()}"
+                )
 
     return expected_printed_per_row
 
 
-def test_nn_lineage_table_figure_references_and_f05_numbers():
+def test_nn_lineage_table_figure_references_and_f05_numbers(capsys):
     tex_path = ROOT / "paper/paper.tex"
-    pdf_path = ROOT / "paper/paper.pdf"
+    pdf_path = (
+        ROOT / "paper/paper.pdf"
+        if _has_pdftotext("printed figure numbers of the network families", capsys)
+        else None
+    )
     printed_rows = _verify_nn_lineage_table(
         PAPER,
         tex_path.read_text(encoding="utf-8") if tex_path.is_file() else None,
         pdf_path,
     )
-    # Row 4 (industry graph, study-86-atlas) must map to printed Figure 65, not 86.
-    assert printed_rows[3] == [65]
+    # Row 4 (industry graph, study-86-atlas) must map to its printed figure number.
+    assert printed_rows[3] == [_figure_order_map(PAPER)["fig-atlas-86"]]
 
     # Negative probes for @tbl-nn-lineage: bare file number, missing target, or stale .tex.
     with pytest.raises(AssertionError, match="backticked file number"):
@@ -3081,6 +3136,11 @@ def test_nn_lineage_table_figure_references_and_f05_numbers():
     )
     with pytest.raises(AssertionError, match="bare plate number"):
         _verify_nn_lineage_table(PAPER, bad_sync_tex)
+    if _has_git_commit("80d4b48"):
+        old_tex = _git_blob_bytes("80d4b48", "paper/paper.tex")
+        assert old_tex is not None
+        with pytest.raises(AssertionError, match="bare plate number"):
+            _verify_nn_lineage_table(PAPER, old_tex.decode("utf-8"))
 
     # F-05 item 2: five TDNN/TCN/patch variants over windows of 21 to 126 days.
     locked_w = load(ROOT / "research/round-16-tdnn/val16.json")[
@@ -3205,7 +3265,7 @@ def _verify_release_invariant_workspace_qualification(
         )
 
 
-def test_workspace_qualification_sentence_is_release_invariant():
+def test_workspace_qualification_sentence_is_release_invariant(capsys):
     _verify_release_invariant_workspace_qualification(PAPER)
 
     cargo_toml = tomllib.loads(
@@ -3213,7 +3273,7 @@ def test_workspace_qualification_sentence_is_release_invariant():
     )
     ws_version = cargo_toml["workspace"]["package"]["version"]
     pdf_path = ROOT / "paper/paper.pdf"
-    if "-" not in ws_version and pdf_path.is_file() and shutil.which("pdftotext"):
+    if "-" not in ws_version and _has_pdftotext("release sentence in the PDF", capsys):
         pdf_txt = subprocess.check_output(
             ["pdftotext", str(pdf_path), "-"],
             cwd=ROOT,

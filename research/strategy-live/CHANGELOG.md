@@ -2,17 +2,31 @@
 title: "PoW Security Models live record of the strategies changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.1"
+version: "0.7.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live record of the strategies changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/strategy-live/test_live.py"
+breaking: false
+```
+
+Moves `import reproduce_from_github` in [test_live.py](test_live.py) inside `test_fetch_bitstamp_hourly_extends_past_december_2026_to_current_utc_hour` (`F-04` of `review-20261230-01`) so copied workdir runs produced by `reproduce_from_github.py --workdir` start cleanly without `ModuleNotFoundError`.
 
 ## CHG-20261229-002
 

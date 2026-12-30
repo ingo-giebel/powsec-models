@@ -18,10 +18,6 @@ from zoneinfo import ZoneInfo
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
-import reproduce_from_github
-
 REPO_ROOT = HERE.parents[1]
 NY_TZ = ZoneInfo("America/New_York")
 
@@ -887,6 +883,11 @@ assert live.nyse_holiday('2022-12-26')
         )
 
     def test_fetch_bitstamp_hourly_extends_past_december_2026_to_current_utc_hour(self):
+        # Imported here because a reproduction work directory has no copy of this module.
+        if str(HERE) not in sys.path:
+            sys.path.insert(0, str(HERE))
+        import reproduce_from_github
+
         march_2027 = datetime(2027, 3, 15, 12, 34, 56, tzinfo=UTC)
         expected_end_ts = int(march_2027.timestamp()) // 3600 * 3600
         default_end_ts = int(reproduce_from_github.CONFIG["default_end_utc_epoch"])

@@ -2,17 +2,32 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.5"
+version: "0.111.6"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Fixes the nested code-span delimiter in step 2 of the `2.2.0` release checklist in `docs/MILESTONES.md` (`0.16.2`, `F-01` of `review-20261230-01`) and updates `docs/PROJECT-STATUS.md` (`0.123.8`) with the `2026-12-30` paper edition (`paper/README.md` `0.20.3`), current test counts (`865/865` Rust tests, `317/317` Python tests, `21/21` live tests), `review-20261230-01`, and passing hosted runs `52620318961` (`78a3e34`) and `52644990185` (`30c2fff`).
 
 ## CHG-20261229-006
 

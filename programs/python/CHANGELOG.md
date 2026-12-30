@@ -2,17 +2,32 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.7"
+version: "0.43.8"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_manuscript_claims.py"
+  - "programs/python/test_figures.py"
+breaking: false
+```
+
+Hardens `programs/python/test_manuscript_claims.py` and `programs/python/test_figures.py` (`F-02` of `review-20261230-01`): verifies all seven rows of `@tbl-nn-lineage` unconditionally in `paper/paper.tex` and whitespace-normalized `paper/paper.pdf` text without hardcoded figure numbers `65` and `86`, prints explicit `SKIPPED` notices when `pdftotext` is unavailable, checks the five `D-01` backup references as a subset when `round-15-` or `round-19-` backup refs exist, rejects job-level `if` and `continue-on-error` in `.github/workflows/check.yml`, and resolves non-glyph SVG `<use>` references in `_svg_paint`.
 
 ## CHG-20261229-012
 

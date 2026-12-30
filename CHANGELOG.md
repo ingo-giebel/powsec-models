@@ -2,17 +2,31 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.127.3"
+version: "0.127.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "VISION.html"
+breaking: false
+```
+
+Updates both first-trade descriptions in `VISION.html` (`F-06` of `review-20261230-01`) to past tense reflecting that prospective trading began at the close of December 28, 2026.
 
 ## CHG-20261229-003
 

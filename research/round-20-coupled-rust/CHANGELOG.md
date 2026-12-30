@@ -2,17 +2,31 @@
 title: "PoW Security Models Round 20 coupled networks changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.3"
+version: "0.2.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-30"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Round 20 coupled networks changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261230-001
+
+```yaml
+id: "CHG-20261230-001"
+date: "2026-12-30"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research/round-20-coupled-rust/README.md"
+breaking: false
+```
+
+Replaces `"avoids the negative alignment (-0.12 to -0.27)"` beneath Table 2 of [README.md](README.md) (`0.2.4`, `F-05` of `review-20261230-01`) with `"shows less negative alignment (NN1 near zero, NN2 -0.04 to -0.11 at 512/128) than constant_sum and row_l1_contraction (-0.12 to -0.27)"` so the prose agrees with Table 2 and `paper/paper.qmd`.
 
 ## CHG-20261229-002
 
