@@ -1810,6 +1810,10 @@ mod tests {
         bad.soft_fork_signaling.initial_signaled_blocks_in_window = 11;
         assert!(Engine3SignalingState::from_config(&bad).is_err());
 
+        let mut exact_unanimity = e3.clone();
+        exact_unanimity.soft_fork_signaling.activation_threshold = 1.0;
+        assert!(Engine3SignalingState::from_config(&exact_unanimity).is_ok());
+
         let mut bad = e3.clone();
         bad.soft_fork_signaling.activation_threshold = 1.000_1;
         assert!(Engine3SignalingState::from_config(&bad).is_err());

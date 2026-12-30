@@ -968,21 +968,15 @@ pub(crate) fn advance_engine5_step_with_ablation(
     let opening_temporary_dislocation = state.temporary_dislocation;
     let rate = c.temporary_reversion_rate_per_day;
     let forcing = continuous_time_ou_forcing_integral(rate, days)?;
-    // Two-sided creation mode uses the configured power exponent symmetrically on either side.
-    let impact_velocity = if c.etf_inflow_return_sensitivity > 0.0 {
-        libm::copysign(
-            libm::pow(
-                libm::fabs(effective_sell_velocity_ratio),
-                c.temporary_impact_exponent_nu,
-            ),
-            effective_sell_velocity_ratio,
-        )
-    } else {
+    // Odd-symmetric power law `copysign(|v|^nu, v)` equals `v^nu` bit-for-bit for all `v >= +0.0`
+    // (`nu > 0`) and extends continuously to negative net sell velocities under ETF creation.
+    let impact_velocity = libm::copysign(
         libm::pow(
-            effective_sell_velocity_ratio,
+            libm::fabs(effective_sell_velocity_ratio),
             c.temporary_impact_exponent_nu,
-        )
-    };
+        ),
+        effective_sell_velocity_ratio,
+    );
     let closing_temporary_dislocation = finite(
         libm::exp(-rate * days) * opening_temporary_dislocation
             + c.temporary_impact_eta * impact_velocity * forcing,

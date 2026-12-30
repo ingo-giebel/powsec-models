@@ -1527,5 +1527,18 @@ mod tests {
             c.power_tariff_half_width_usd_per_mwh = width;
             assert!(validate_terms(&c).is_err());
         }
+
+        // Verify `advance_cohort` routes positive half-width cohorts through `band_dispatch` (2.0 EH/s)
+        // rather than discrete step hysteresis (4.0 EH/s) at `expected_revenue == dispatch_cutoff == 10.0`.
+        let mut live = cohort();
+        live.initial_active_fraction = 1.0;
+        live.power_tariff_half_width_usd_per_mwh = 2.0;
+        assert_eq!(
+            run_one(live, 0.0, 1.0)
+                .unwrap()
+                .1
+                .proposed_active_hashrate_ehs,
+            2.0
+        );
     }
 }
