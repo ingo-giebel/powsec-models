@@ -435,15 +435,16 @@ impl Graph {
                     l1 += f64::from(w.abs());
                 }
             }
-            if l1 > f64::from(rho) {
-                let factor = (f64::from(rho) / l1) as f32;
-                for (&src, w) in self.incoming.source[range.clone()]
-                    .iter()
-                    .zip(&mut self.incoming.weight[range])
-                {
-                    if usize::from(src) >= self.inputs {
-                        *w *= factor;
-                    }
+            let rho64 = f64::from(rho);
+            // Clamping the denominator at `rho64` yields `factor == 1.0_f32` when `l1 <= rho64`,
+            // eliminating the equivalent `l1 > rho64` vs `l1 >= rho64` boundary branch.
+            let factor = (rho64 / l1.max(rho64)) as f32;
+            for (&src, w) in self.incoming.source[range.clone()]
+                .iter()
+                .zip(&mut self.incoming.weight[range])
+            {
+                if usize::from(src) >= self.inputs {
+                    *w *= factor;
                 }
             }
         }
@@ -3113,6 +3114,168 @@ mod tests {
         assert!(
             !converged && ticks < 20,
             "a diverging adjoint must stop early, got {ticks}"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn widest_path_grow_settle_samples_and_empty_snapshot_boundaries() -> Result<(), String> {
+        // 1. WidestPathState PartialEq / PartialOrd consistency with Ord::cmp.
+        let s_hi = WidestPathState {
+            bot: 0.8,
+            dist: 1,
+            edge: 2,
+            node: 3,
+        };
+        let s_lo = WidestPathState {
+            bot: 0.5,
+            dist: 1,
+            edge: 2,
+            node: 3,
+        };
+        assert!(s_hi == s_hi);
+        assert!(s_hi != s_lo);
+        assert_eq!(s_hi.partial_cmp(&s_lo), Some(Ordering::Greater));
+        assert_eq!(s_lo.partial_cmp(&s_hi), Some(Ordering::Less));
+        assert_eq!(s_hi.partial_cmp(&s_hi), Some(Ordering::Equal));
+
+        // 2. Graph::grow u16 CSR node capacity exact boundary (`inputs + hidden == u16::MAX` ok, `> u16::MAX` err).
+        let mut p = policy()?;
+        p.neurogenesis_fraction = 0.1;
+        p.growth_edges_per_direction = 1;
+        let mut g_fit = Graph::new(&p, 1, 10, 90, 1, 1, 0)?;
+        g_fit.inputs = usize::from(u16::MAX) - 11; // 65524 + (10 + 1) == 65535
+        g_fit.state.resize(g_fit.inputs + 10, 0.0);
+        g_fit.next.resize(g_fit.inputs + 10, 0.0);
+        g_fit.activity_sum.resize(g_fit.inputs + 10, 0.0);
+        assert_eq!(g_fit.grow(&p)?, 1);
+
+        let mut g_over = Graph::new(&p, 1, 10, 90, 1, 1, 0)?;
+        g_over.inputs = usize::from(u16::MAX) - 9; // 65526 + (10 + 1) == 65537 > 65535
+        g_over.state.resize(g_over.inputs + 10, 0.0);
+        g_over.next.resize(g_over.inputs + 10, 0.0);
+        g_over.activity_sum.resize(g_over.inputs + 10, 0.0);
+        assert_eq!(
+            g_over.grow(&p).err().as_deref(),
+            Some("neurogenesis exceeds u16 CSR node capacity")
+        );
+
+        // 3. Graph::settle exact `z == 0.0` active-mask boundary: ReLU subgradient at 0 must be 0.0.
+        let mut p_zero = policy()?;
+        p_zero.propagation_mode = PropagationMode::Unnormalized;
+        p_zero.initial_bias = 1.0;
+        p_zero.leak_alpha = 1.0;
+        p_zero.min_propagation_ticks = 1;
+        p_zero.max_propagation_ticks = 4;
+        let mut g_zero = Graph::new(&p_zero, 1, 1, 2, 1, 1, 0)?;
+        // Input 0 has x = 1.0 with w = -1.0 and bias = +1.0 => drive == 0.0 => z == 0.0.
+        g_zero.incoming = Incoming {
+            start: vec![0, 1],
+            source: vec![0],
+            weight: vec![-1.0],
+        };
+        g_zero.theta = vec![0.0];
+        g_zero.readout = vec![1.0];
+        let out_zero = g_zero.settle(&p_zero, &[1.0], false)?;
+        assert!(out_zero.settled);
+        assert!(!g_zero.last_active_mask[0]);
+        let (ap_grad, ap_conv, _, _) = g_zero.almeida_pineda_gradients(&p_zero, &[1.0])?;
+        assert!(ap_conv);
+        assert_eq!(ap_grad, vec![0.0]);
+        assert_eq!(
+            g_zero.active_hidden_stats(1, 1),
+            (0, 0.0, vec![0, 0], vec![0.0, 0.0])
+        );
+
+        // 4. Graph::settle `ConstantSum` `total + normalization_epsilon` when `total == normalization_epsilon`.
+        let mut p_cs = policy()?;
+        p_cs.propagation_mode = PropagationMode::ConstantSum;
+        p_cs.normalization_epsilon = 0.25;
+        p_cs.initial_bias = 0.25;
+        p_cs.target_total_activation = 2.0;
+        p_cs.leak_alpha = 1.0;
+        p_cs.min_propagation_ticks = 1;
+        p_cs.max_propagation_ticks = 4;
+        let mut g_cs = Graph::new(&p_cs, 1, 1, 2, 1, 1, 0)?;
+        g_cs.incoming = Incoming {
+            start: vec![0, 1],
+            source: vec![0],
+            weight: vec![0.0],
+        };
+        g_cs.theta = vec![0.0];
+        g_cs.readout = vec![1.0];
+        let out_cs = g_cs.settle(&p_cs, &[0.0], false)?;
+        // total == 0.25, scale == 2.0 / (0.25 + 0.25) == 4.0 => hidden activation == 0.25 * 4.0 == 1.0.
+        assert!((out_cs.output[0] - 1.0).abs() < 1.0e-6, "out_cs={out_cs:?}");
+
+        // 5. Graph::settle `self.samples += 1` mean-activity normalization across 2 training samples.
+        let mut p_smp = policy()?;
+        p_smp.propagation_mode = PropagationMode::Unnormalized;
+        p_smp.initial_bias = 0.0;
+        p_smp.leak_alpha = 1.0;
+        p_smp.homeostatic_threshold_rate = 0.0;
+        p_smp.grace_cycles = 0;
+        p_smp.synapse_prune_fraction = 0.0;
+        p_smp.min_synapse_utility = 0.75;
+        p_smp.min_propagation_ticks = 1;
+        p_smp.max_propagation_ticks = 4;
+        let mut g_smp = Graph::new(&p_smp, 1, 2, 6, 1, 1, 0)?;
+        // 2-cycle between hidden 0 (id 2) and hidden 1 (id 1) plus weak input edge 0 -> hidden 0 (w = 1.0):
+        // input x = 1.0 on sample 1, x = 0.0 on sample 2 => activity_sum[0] == 1.0 across samples == 2
+        // => utility == 1.0 * (1.0 / 2.0) == 0.5 < 0.75 => input edge MUST be pruned!
+        g_smp.incoming = Incoming {
+            start: vec![0, 2, 3],
+            source: vec![0, 2, 1],
+            weight: vec![1.0, 2.0, 2.0],
+        };
+        g_smp.theta = vec![0.0, 0.0];
+        g_smp.readout = vec![1.0, 1.0];
+        g_smp.settle(&p_smp, &[1.0], true)?;
+        g_smp.settle(&p_smp, &[0.0], true)?;
+        assert_eq!(g_smp.samples, 2);
+        let pr_smp = g_smp.prune(&p_smp);
+        assert_eq!(pr_smp.pruned_edges, 1);
+
+        // 6. Empty/zero-sparse graph footprint, SCC, BundleAcc, quantile, ledger, and snapshot invariants.
+        assert_eq!(BundleAcc::default().abs_mean(), 0.0);
+        assert_eq!(BundleAcc::default().signed_mean(), 0.0);
+        assert_eq!(sorted_quantile(&[], 1, 2), 0.0);
+        assert_eq!(Graph::hidden_pop_index(3, 0, 4), 4);
+
+        let mut p_empty = policy()?;
+        p_empty.grace_cycles = 0;
+        p_empty.synapse_prune_fraction = 1.0;
+        let mut g_empty = Graph::new(&p_empty, 2, 2, 6, 1, 1, 0)?;
+        let _ = g_empty.prune(&p_empty);
+        assert_eq!(g_empty.theta.len(), 0);
+        assert_eq!(g_empty.scc_stats(), (0, 0));
+        assert_eq!(g_empty.memory_footprint().bytes_per_sparse_synapse_hot, 0.0);
+        let ledger_raw = g_empty.cycle_ledger_json(1, 0, 6, 2, 2, &[0, 0], 2);
+        let ledger_val =
+            crate::wire_json::parse_wire_json(&ledger_raw, 16).map_err(|e| e.to_string())?;
+        assert_eq!(
+            ledger_val.as_object().map_err(|e| e.to_string())?["theta_mean"]
+                .as_f64_finite()
+                .map_err(|e| e.to_string())?,
+            0.0
+        );
+        let empty_spec = GraphSnapshotSpec {
+            initial_hidden: 2,
+            n_core_pops: 2,
+            pop_labels: &["p0", "p1", "born"],
+            input_group_of: &[0, 0],
+            input_group_labels: &["g0_used", "g1_empty"],
+            input_channel_names: Some(&["ch0", "ch1"]),
+            output_labels: &["out0"],
+        };
+        let snap_raw = g_empty.architecture_snapshot_json(&empty_spec, 6);
+        let snap_val =
+            crate::wire_json::parse_wire_json(&snap_raw, 32).map_err(|e| e.to_string())?;
+        assert_eq!(
+            snap_val.as_object().map_err(|e| e.to_string())?["hidden"]
+                .as_u64_exact()
+                .map_err(|e| e.to_string())?,
+            0
         );
         Ok(())
     }

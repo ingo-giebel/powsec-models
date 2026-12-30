@@ -2719,10 +2719,10 @@ mod tests {
 
         let n_usize = n_samples as usize;
         let mut saw_nonzero_mean_delta_interaction = false;
-        for r_idx in 0..(replicates as usize) {
-            let (mat_a, mat_b) =
-                generate_scrambled_sobol_ab_matrices(&seed, (r_idx as u32) + 1, 2, n_samples)
-                    .expect("sobol matrices");
+        for rep_one in 1..=replicates {
+            let r_idx = (rep_one - 1) as usize;
+            let (mat_a, mat_b) = generate_scrambled_sobol_ab_matrices(&seed, rep_one, 2, n_samples)
+                .expect("sobol matrices");
             let g_a: Vec<f64> = mat_a.iter().map(|row| oracle(row)).collect();
             let g_b: Vec<f64> = mat_b.iter().map(|row| oracle(row)).collect();
             let pooled_mean =
