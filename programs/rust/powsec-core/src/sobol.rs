@@ -2683,4 +2683,85 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn centered_saltelli_first_order_matches_exact_pooled_mean_on_non_additive_oracle() {
+        let seed = [0x42_u8; 32];
+        let meta = vec![
+            (String::from("u0"), String::from("/u0")),
+            (String::from("u1"), String::from("/u1")),
+        ];
+        let n_samples = MIN_SOBOL_SAMPLES;
+        let replicates = 8_u32;
+        let oracle = |u: &[f64]| {
+            if u[0] > 0.5 && u[1] > 0.5 {
+                10.0 * (u[0] + 0.25).powi(4) * (u[1] + 0.5).powi(4)
+            } else {
+                0.0
+            }
+        };
+
+        let report = evaluate_sobol_with_oracle(
+            &seed,
+            &meta,
+            replicates,
+            n_samples,
+            1,
+            1,
+            u64::from(replicates) * u64::from(n_samples) * 4,
+            SobolEstimand::PeakEpochDurationSeconds,
+            1.0e-12,
+            0.95,
+            1,
+            |_r, u| Ok(oracle(u)),
+        )
+        .expect("multiplicative oracle");
+
+        let n_usize = n_samples as usize;
+        let mut saw_nonzero_mean_delta_interaction = false;
+        for r_idx in 0..(replicates as usize) {
+            let (mat_a, mat_b) =
+                generate_scrambled_sobol_ab_matrices(&seed, (r_idx as u32) + 1, 2, n_samples)
+                    .expect("sobol matrices");
+            let g_a: Vec<f64> = mat_a.iter().map(|row| oracle(row)).collect();
+            let g_b: Vec<f64> = mat_b.iter().map(|row| oracle(row)).collect();
+            let pooled_mean =
+                (g_a.iter().sum::<f64>() + g_b.iter().sum::<f64>()) / (2.0 * f64::from(n_samples));
+            let pooled_var = (g_a.iter().map(|v| (v - pooled_mean).powi(2)).sum::<f64>()
+                + g_b.iter().map(|v| (v - pooled_mean).powi(2)).sum::<f64>())
+                / (2.0 * f64::from(n_samples));
+
+            for j in 0..2 {
+                let g_ab_j: Vec<f64> = (0..n_usize)
+                    .map(|n| {
+                        let mut row = mat_a[n].clone();
+                        row[j] = mat_b[n][j];
+                        oracle(&row)
+                    })
+                    .collect();
+                let diff_sum: f64 = g_ab_j.iter().zip(&g_a).map(|(ab, a)| ab - a).sum();
+                let mean_delta = pooled_mean - g_a[0];
+                if (mean_delta * diff_sum).abs() > 1.0e-4 {
+                    saw_nonzero_mean_delta_interaction = true;
+                }
+                let expected_first = (g_b
+                    .iter()
+                    .zip(g_ab_j.iter().zip(&g_a))
+                    .map(|(b, (ab, a))| (b - pooled_mean) * (ab - a))
+                    .sum::<f64>()
+                    / f64::from(n_samples))
+                    / pooled_var;
+                let actual_first =
+                    report.dimensions[j].per_replicate_first_order[r_idx].expect("valid replicate");
+                assert!(
+                    (actual_first - expected_first).abs() < 1.0e-13,
+                    "rep {r_idx} dim {j}: actual={actual_first}, expected={expected_first}"
+                );
+            }
+        }
+        assert!(
+            saw_nonzero_mean_delta_interaction,
+            "test oracle must produce non-zero mean_delta * sum(g_ab - g_a)"
+        );
+    }
 }

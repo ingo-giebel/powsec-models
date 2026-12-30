@@ -1749,6 +1749,10 @@ fn signed_etf_and_tariff_schema_checks_cross_field_constraints() {
             "half_width_usd_per_mwh\": 2.0",
             "half_width_usd_per_mwh\": 100.0",
         ),
+        (
+            "half_width_usd_per_mwh\": 2.0",
+            "half_width_usd_per_mwh\": 40.0",
+        ),
         ("outflow_mode\": true", "outflow_mode\": 1"),
         (
             "inflow_return_sensitivity\": 0.04",
@@ -1757,6 +1761,26 @@ fn signed_etf_and_tariff_schema_checks_cross_field_constraints() {
     ] {
         assert!(parse(&text.replacen(from, to, 1)).is_err(), "{to}");
     }
+    // Exercise the StrikeReplacement dispatch-cutoff branch independently while half_width < tariff.
+    let strike_cutoff_violation = text
+        .replacen(
+            "\"curtailment_credit_usd_per_mwh\": 55.0",
+            "\"curtailment_credit_usd_per_mwh\": 20.0",
+            1,
+        )
+        .replacen(
+            "\"power_tariff_half_width_usd_per_mwh\": 2.0",
+            "\"power_tariff_half_width_usd_per_mwh\": 20.0",
+            1,
+        );
+    assert!(
+        matches!(
+            parse(&strike_cutoff_violation),
+            Err(ScenarioError::SchemaViolation { ref pointer, .. })
+                if pointer == "/engine2_miners/cohorts/0/power_tariff_half_width_usd_per_mwh"
+        ),
+        "expected StrikeReplacement half_width >= curtailment_credit violation"
+    );
     let legacy = include_str!("../../../../configuration/ex-ante-bitcoin-20260217.json");
     let explicit = legacy.replace("\"etf_momentum_window_days\":", r#""etf_max_aum_btc":1263641.4898,"etf_inflow_return_sensitivity":0.0,"etf_proportional_outflow_mode":false,"etf_momentum_window_days":"#)
         .replace("\"power_tariff_usd_per_mwh\":", r#""power_tariff_half_width_usd_per_mwh":0.0,"power_tariff_usd_per_mwh":"#);
@@ -1769,6 +1793,47 @@ fn signed_etf_and_tariff_schema_checks_cross_field_constraints() {
     );
     let digest = original.canonical_effective_config_sha256();
     assert_eq!(digest, extended.canonical_effective_config_sha256());
+
+    // Distinct non-default values for each extension guard must enter the extension block
+    // independently and produce distinct digests even when all other extension fields stay at default.
+    let mut sens_a = extended.clone();
+    sens_a
+        .engine5_liquidity_cascade
+        .etf_inflow_return_sensitivity = 0.05;
+    let mut sens_b = extended.clone();
+    sens_b
+        .engine5_liquidity_cascade
+        .etf_inflow_return_sensitivity = 0.10;
+    assert_ne!(digest, sens_a.canonical_effective_config_sha256());
+    assert_ne!(
+        sens_a.canonical_effective_config_sha256(),
+        sens_b.canonical_effective_config_sha256()
+    );
+
+    let mut max_aum_a = extended.clone();
+    max_aum_a.engine5_liquidity_cascade.etf_max_aum_btc += 10_000.0;
+    let mut max_aum_b = extended.clone();
+    max_aum_b.engine5_liquidity_cascade.etf_max_aum_btc += 20_000.0;
+    assert_ne!(digest, max_aum_a.canonical_effective_config_sha256());
+    assert_ne!(
+        max_aum_a.canonical_effective_config_sha256(),
+        max_aum_b.canonical_effective_config_sha256()
+    );
+
+    let mut band_all_one = extended.clone();
+    for cohort in &mut band_all_one.engine2_miners.cohorts {
+        cohort.power_tariff_half_width_usd_per_mwh = 1.0;
+    }
+    let mut band_all_two = extended.clone();
+    for cohort in &mut band_all_two.engine2_miners.cohorts {
+        cohort.power_tariff_half_width_usd_per_mwh = 2.0;
+    }
+    assert_ne!(digest, band_all_one.canonical_effective_config_sha256());
+    assert_ne!(
+        band_all_one.canonical_effective_config_sha256(),
+        band_all_two.canonical_effective_config_sha256()
+    );
+
     extended.engine2_miners.cohorts[0].power_tariff_half_width_usd_per_mwh = 1.0;
     assert_ne!(digest, extended.canonical_effective_config_sha256());
     extended.engine2_miners.cohorts[0].power_tariff_half_width_usd_per_mwh = 0.0;
