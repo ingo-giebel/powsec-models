@@ -2,17 +2,31 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.50.4"
+version: "0.50.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261231-001
+
+```yaml
+id: "CHG-20261231-001"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/CHANGELOG.md"
+breaking: false
+```
+
+Records the powsec-core change that kills every surviving mutant of the focused mutation screening with exact-boundary tests, removes provably redundant or unreachable branches without changing results, and lets runaway graph traversals fail fast in debug builds. The `powsec-cli` screening had no survivors and the CLI is unchanged.
 
 ## CHG-20261230-002
 

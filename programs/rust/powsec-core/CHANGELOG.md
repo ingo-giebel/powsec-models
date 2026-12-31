@@ -2,17 +2,39 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.5"
+version: "0.45.6"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261231-001
+
+```yaml
+id: "CHG-20261231-001"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/coupled_nn.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_config.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_data.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/rust/powsec-core/src/engine2.rs"
+  - "programs/rust/powsec-core/src/engine3.rs"
+  - "programs/rust/powsec-core/src/engine5.rs"
+  - "programs/rust/powsec-core/src/scenario_tests.rs"
+  - "programs/rust/powsec-core/src/sobol.rs"
+breaking: false
+```
+
+Kills every surviving mutant of the focused mutation screening across the coupled learner, the scenario config digest, the Sobol estimator, and engines 2, 3, and 5. Adds exact-boundary tests for retention bisection, Bellman value updates, relative-to-HOLD regret, switch-gate margins, walk diagnostics, out-of-fold partition diagnostics, u16 CSR capacity, panel header and volume guards, centered correlation, widest-path ordering, row L1 contraction, settling and Almeida-Pineda alignment guards, constrained pruning with protected-input locking, CSR footprint accounting, canonical config digests, the centered Saltelli first-order estimator, dispatch cutoffs, and the signaling-window ceiling. Removes branches that are provably redundant or mathematically unreachable without changing any result, including the engine 5 impact law, which is odd-symmetric for every reachable net sell velocity and bit-identical to the unsigned power law when ETF creation is disabled. Bounds the graph reachability sweeps and the Tarjan component scan so that a runaway traversal fails fast in debug builds instead of hanging.
 
 ## CHG-20261230-003
 
