@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.127.8"
+version: "0.127.9"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261231-002
+
+```yaml
+id: "CHG-20261231-002"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "open-items/OI-20261231-01-guard-finished-year-live-feeds-against-stale-truncation.md"
+breaking: false
+```
+
+Files [OI-20261231-01-guard-finished-year-live-feeds-against-stale-truncation](open-items/OI-20261231-01-guard-finished-year-live-feeds-against-stale-truncation.md) (`P3`, `triaged`, `0/2` actions) to enforce `small=1.0` on completed prior-year Treasury and reverse-repurchase feed mirrors in `research/strategy-live/fetch_live.py` at the next `research/provenance.csv` update without altering `2.2.0` research seals.
 
 ## CHG-20261231-001
 

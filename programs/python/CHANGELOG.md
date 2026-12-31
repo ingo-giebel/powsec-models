@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.44.3"
+version: "0.44.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261231-002
+
+```yaml
+id: "CHG-20261231-002"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Updates the release-invariant workspace qualification assertion in `test_manuscript_claims.py` to match the `19` changed Rust files in `9` scopes (`other 17 scopes` with `0` mutants in the diff) phrasing, and adds a regression check verifying consistent pre-trade December 24, 2026 wording across both the main text and Appendix `#sec-app-use`.
 
 ## CHG-20261231-001
 

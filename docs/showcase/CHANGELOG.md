@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.3"
+version: "0.42.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261231-002
+
+```yaml
+id: "CHG-20261231-002"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase/M5.html"
+breaking: false
+```
+
+Clarifies the summary row of the mutation table in [M5.html](M5.html) (`19 files in 9 scopes; other 17 scopes: 0 in diff`) so it distinguishes scopes with zero in-diff mutants from unchanged files.
 
 ## CHG-20261231-001
 

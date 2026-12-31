@@ -3381,7 +3381,7 @@ def _verify_release_invariant_workspace_qualification(
             in compact
         )
     assert (
-        "1,943 mutants generated across the 19 changed Rust files and 0 across the 17 unchanged scopes, of which 1,880 were caught and 63 did not compile; none went unnoticed or timed out"
+        "1,943 mutants generated across 19 changed Rust files in nine scopes, while the other 17 scopes had no mutants in the diff; 1,880 were caught and 63 did not compile, and none went unnoticed or timed out"
         in compact
     )
 
@@ -3412,3 +3412,31 @@ def test_workspace_qualification_sentence_is_release_invariant(capsys):
             match="still names a prerelease active/current workspace",
         ):
             _verify_release_invariant_workspace_qualification(old_qmd.decode("utf-8"))
+
+
+def test_december_24_pretrade_wording_consistency(capsys):
+    compact_qmd = " ".join(PAPER.split())
+    assert "six held bitcoin" not in compact_qmd.lower()
+    assert (
+        "On December 24, before trading began, six of them called for bitcoin and seven for world shares."
+        in compact_qmd
+    )
+    assert (
+        "For December 24, before trading began, six strategies called for bitcoin and seven for world shares."
+        in compact_qmd
+    )
+
+    pdf_path = ROOT / "paper/paper.pdf"
+    if _has_pdftotext("December 24 pre-trade wording in the PDF", capsys):
+        pdf_txt = " ".join(
+            subprocess.check_output(
+                ["pdftotext", str(pdf_path), "-"],
+                cwd=ROOT,
+                encoding="utf-8",
+            ).split()
+        )
+        assert "six held bitcoin" not in pdf_txt.lower()
+        assert (
+            "For December 24, before trading began, six strategies called for bitcoin and seven for world shares."
+            in pdf_txt
+        )

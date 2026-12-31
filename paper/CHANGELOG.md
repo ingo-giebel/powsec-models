@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.57.0"
+version: "0.57.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261231-003
+
+```yaml
+id: "CHG-20261231-003"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+breaking: false
+```
+
+Aligns the December 24, 2026 pre-trade example sentence in Appendix `#sec-app-use` with `#sec-use-strategy`, clarifies the 26-scope `--changed-since v2.1.0` mutation summary in `#sec-repro` (`19` changed Rust files in `9` scopes, while the other `17` scopes had no mutants in the diff), and rebuilds the `183`-page `paper.pdf` and `paper.tex`.
 
 ## CHG-20261231-002
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.11"
+version: "0.111.12"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261231-004
+
+```yaml
+id: "CHG-20261231-004"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "docs/CHANGELOG.md"
+breaking: false
+```
+
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.123.13`) and `CHG-20261231-001` with the measured `97.93%` Python line coverage across `370` tests in `programs/python`, and records [OI-20261231-01-guard-finished-year-live-feeds-against-stale-truncation](../open-items/OI-20261231-01-guard-finished-year-live-feeds-against-stale-truncation.md) (`2` open items, `0` register problems).
 
 ## CHG-20261231-003
 
@@ -67,7 +82,7 @@ scope:
 breaking: false
 ```
 
-Closes `review-20261230-02` (`0.3.0`, all `9` findings `F-01`–`F-09` verified through `9711c2a`) and updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.123.11`) with the `893` Rust tests (`97.24%` line coverage), `1,943/1,943` change-scoped mutants across `26` policy scopes since `v2.1.0`, `369` Python tests (`98.00%` coverage), `23` live tests, and the committed December 28 and 29, 2026 live decision lines.
+Closes `review-20261230-02` (`0.3.0`, all `9` findings `F-01`–`F-09` verified through `9711c2a`) and updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.123.11`) with the `893` Rust tests (`97.24%` line coverage), `1,943/1,943` change-scoped mutants across `26` policy scopes since `v2.1.0`, `369` Python tests (`97.93%` coverage), `23` live tests, and the committed December 28 and 29, 2026 live decision lines.
 
 ## CHG-20261230-003
 

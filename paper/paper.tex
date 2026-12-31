@@ -5332,9 +5332,9 @@ bitcoin, \texttt{M} for the \index{MSCI World}MSCI World, \texttt{T} for
 \index{Treasury bills}Treasury bills. They need many more data sources,
 so the program for them is published but not made for other computers.
 
-\textbf{What the instruction is not.} On the day of the example, our
-strategies disagreed: six held bitcoin, seven world shares. All results
-so far are \index{Hindsight, look-ahead}hindsight
+\textbf{What the instruction is not.} For December 24, before trading
+began, six strategies called for bitcoin and seven for world shares. All
+results so far are \index{Hindsight, look-ahead}hindsight
 (Section~\ref{sec-limits}). We would not trade real money on them before
 the live record has shown an advantage.
 
@@ -12356,10 +12356,10 @@ extensions, backtest policy updates, and Round 20 coupled
 and integration tests plus 47 doctests, covering 97.24\% of source
 lines) and change-scoped mutation testing across all 26 policy scopes
 since \texttt{v2.1.0} (commit \texttt{9711c2a}: 1,943 mutants generated
-across the 19 changed Rust files and 0 across the 17 unchanged scopes,
-of which 1,880 were caught and 63 did not compile; none went unnoticed
-or timed out). These checks concern the correctness of the program, not
-the validity of the model.
+across 19 changed Rust files in nine scopes, while the other 17 scopes
+had no mutants in the diff; 1,880 were caught and 63 did not compile,
+and none went unnoticed or timed out). These checks concern the
+correctness of the program, not the validity of the model.
 
 Table~\ref{tbl-repro-rounds} maps every research round through Round 20,
 the live strategy record, the independent second-program audits, the
