@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.128.0"
+version: "0.128.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261231-004
+
+```yaml
+id: "CHG-20261231-004"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "open-items"
+breaking: false
+```
+
+Records the Zenodo preprint of edition `2.2.0`, `DOI: 10.5281/zenodo.25836458`, in [README](README.md) (`0.22.1`, now with the badge of the current study) and [VISION.html](VISION.html), and closes [OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md) (`5/5`).
 
 ## CHG-20261231-003
 

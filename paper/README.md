@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.22.1"
+version: "0.22.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models follow-up study manuscript
 
-This content area holds edition `2.2.0` of the follow-up research paper package accepted in Milestone `M5` for release `v2.2.0` (external archival preprint deposit remains scheduled separately in Milestone `M6`): *Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it continues the frozen February 17, 2026 ex-ante baseline (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) and the frozen `v2.1.0` `M4` simulation/backtest baseline. The Supplementary Material in [supplementary](../supplementary/README.md) catalogs every tested and failed model across all `23` stages (`2,487` rows; `25` of `338` main tests passed, `7.40%`) in one deterministic nine-sheet Excel workbook ([model-outcomes-overview.xlsx](../supplementary/model-outcomes-overview.xlsx)) with CSV and JSON copies.
+This content area holds edition `2.2.0` of the follow-up research paper package accepted in Milestone `M5` for release `v2.2.0` and published on Zenodo on December 31, 2026 (DOI [`10.5281/zenodo.25836458`](https://doi.org/10.5281/zenodo.25836458)): *Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed*. This study is a new standalone publication with its own Zenodo record (prepared metadata in [.zenodo.json](.zenodo.json)); it continues the frozen February 17, 2026 ex-ante baseline (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) and the frozen `v2.1.0` `M4` simulation/backtest baseline. The Supplementary Material in [supplementary](../supplementary/README.md) catalogs every tested and failed model across all `23` stages (`2,487` rows; `25` of `338` main tests passed, `7.40%`) in one deterministic nine-sheet Excel workbook ([model-outcomes-overview.xlsx](../supplementary/model-outcomes-overview.xlsx)) with CSV and JSON copies.
 
 Adds a 56-plate initial-versus-trained neural network field guide (`study-62-atlas`–`study-103-atlas` and `study-109-atlas`–`study-122-atlas`, backed by `figures/atlas-specs.json`) with a seven-family foundational prior-art synthesis (`@tbl-nn-lineage`), historical comparisons, and the failed decoder control, together with the Rounds 18–20 synthesis and summary table (`S18`–`S23`, `0/42` primary decisions passed, all six rounds audited by independent second programs), a dedicated Appendix F (`#sec-app-coupled-nn`) documenting the Round 20 safe-Rust coupled cyclic dual-network mechanism, `Cycle 0` versus `Cycle 4` concrete graph topology (`figures/coupled-nn-snapshots.json`), primary-source prior art, empirical falsification controls, and follow-up redesign roadmap across five deterministic vector figures (`study-104`–`study-108`), and a clickable Monograph-Preprint Table of Contents across Pages 2–4 of the `2026-12-31` `183`-page `paper.pdf`. Appendix B defines all `159` index terms. Each bold page number in the index points to its definition. The new panels and summary tables report historical results, not prospective forecasts.
 
@@ -24,7 +24,7 @@ Table 1 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [.zenodo.json](.zenodo.json) | Zenodo deposit metadata for edition `2.2.0` (`isSupplementedBy` tag `v2.2.0`), prepared for the standalone Milestone `M6` preprint deposit |
+| [.zenodo.json](.zenodo.json) | Zenodo deposit metadata for edition `2.2.0` (`isSupplementedBy` tag `v2.2.0`), prepared for the Milestone `M6` preprint deposit; the published record uses five of its `16` keywords and writes amounts as `USD` |
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |

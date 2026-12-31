@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.112.1"
+version: "0.112.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261231-007
+
+```yaml
+id: "CHG-20261231-007"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records the published Zenodo preprint `10.5281/zenodo.25836458`, its verified PDF, its two deliberate metadata differences and the separate software archive in [PROJECT-STATUS](PROJECT-STATUS.md) (`0.124.2`) and [MILESTONES](MILESTONES.md) (`0.17.2`). The decision on an arXiv submission remains open.
 
 ## CHG-20261231-006
 

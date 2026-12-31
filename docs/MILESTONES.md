@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.17.1"
+version: "0.17.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -271,7 +271,7 @@ requires_implementation: true
 
 Clone the repository with its default branch and then run `git checkout v2.2.0`; `git clone --branch v2.2.0` creates no local `main` branch, and the repository check then fails with `VCS-023`.
 
-Record the tagged commit and results before requesting publication approval; [PROJECT-STATUS](PROJECT-STATUS.md) §1.2 holds the results of December 31, 2026. Record confirmed external identifiers only after minting.
+Record the tagged commit and results before requesting publication approval; [PROJECT-STATUS](PROJECT-STATUS.md) §1.2 holds the results of December 31, 2026. Record confirmed external identifiers only after minting. The Zenodo preprint was published on December 31, 2026 as [`10.5281/zenodo.25836458`](https://doi.org/10.5281/zenodo.25836458); `M6` stays in progress until the design authority decides on the arXiv submission.
 
 ```yaml milestone
 id: "M6"

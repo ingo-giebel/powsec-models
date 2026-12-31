@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.57.2"
+version: "0.57.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261231-005
+
+```yaml
+id: "CHG-20261231-005"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/README.md"
+breaking: false
+```
+
+Adds the Zenodo DOI `10.5281/zenodo.25836458` of the published edition `2.2.0` to [README](README.md) (`0.22.2`). `paper.qmd`, `paper.tex`, `.zenodo.json` and `paper.pdf` are unchanged.
 
 ## CHG-20261231-004
 

@@ -2,16 +2,17 @@
 title: "Retire or pin the release-seal gate and close review follow-ups after v2.1.0"
 document_type: "open-item"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 item_id: "OI-20261223-01"
 kind: "problem"
-state: "in-progress"
+state: "closed"
+resolution: "done"
 importance: "medium"
 urgency: "planned"
 priority: "P3"
@@ -20,7 +21,8 @@ source: "M3 and M4 joint exact-revision re-review, round 2, 2026-12-23"
 reported: "2026-12-23"
 responsible: "Ingo Giebel"
 due: "2027-01-15"
-progress: "4/5"
+progress: "5/5"
+closed: "2026-12-31"
 ---
 # Retire or pin the release-seal gate and close review follow-ups after v2.1.0
 
@@ -63,7 +65,7 @@ Table 1 lists the actions of this item.
 |---|---|---|
 | Run the killer-binding check of the mutation carry-forward audit on every scope, also when only test sources differ, and add a removed-test negative control | Ingo Giebel, 2026-12-30 | done |
 | Regenerate `docs/showcase/M3.html` for acceptance with "final production source tree" in place of "final Rust tree" | Ingo Giebel, 2026-12-30 | done |
-| At Zenodo deposit, set only `publication_date` in `paper/.zenodo.json` and keep the reviewed manuscript date | Ingo Giebel, 2027-01-15 | open |
+| At Zenodo deposit, set only `publication_date` in `paper/.zenodo.json` and keep the reviewed manuscript date | Ingo Giebel, 2027-01-15 | done |
 | At the first workspace version bump after `v2.1.0`, retire `release_seal_gate.rs` or pin it to the `v2.1.0` seals | Ingo Giebel, 2027-01-15 | done |
 | Extend the release-seal gate to the manifest digest printed in `paper/README.md` | Ingo Giebel, 2027-01-15 | done |
 
@@ -75,7 +77,8 @@ The log records every step in order:
 - 2026-12-23 Ingo Giebel: closed the first action and set the item to `in-progress`. The mutation carry-forward audit now runs its killer-binding check on every scope, also when only test sources differ between the receipt revision and the target revision. At `44a3598cdeef8a159e702a8c96cb58ec8faaed3f` it checks the `5` scopes with changed test sources (`stage0`, `hindcast`, `scorecard`, `early-warning`, `powsec-cli`) and binds `4,428` caught mutants strongly with `0` weak; the published carried totals are unchanged. A control commit that empties `m33_early_warning.rs` reports `14` weak kills and fails the check, where the earlier audit version still passed. The control is rerun after every change to the audit. No reviewed artifact changed.
 - 2026-12-25 Ingo Giebel: closed the second action (`2/5`) upon formal `M3` and `M4` acceptance and `v2.1.0` release publication; the accepted `docs/showcase/M3.html` bound to `2071fa255fde02072ea629f71e33d463006f8831` uses the exact `"final production source tree"` wording in both metadata and prose.
 - 2026-12-25 Ingo Giebel: closed the fourth and fifth actions (`4/5`) when opening the `2.2.0-alpha.1` workspace for Milestone `M5`; `release_seal_gate.rs` now pins the `v2.1.0` manuscript report seals and committed figure digests across post-`v2.1.0` crate versions (while still checking fresh numerical CSV and normalized SVG replay invariants) and verifies the `backtest-manifest.json` prefix (`d93d43a90491`) printed in `paper/README.md`. Only the Zenodo deposit date action (`M6`) remains open.
+- 2026-12-31 Ingo Giebel: closed the third action (`5/5`) and the item. The `2.2.0` preprint was published on Zenodo as `10.5281/zenodo.25836458` on December 31, 2026. The record, the reviewed manuscript and `paper/.zenodo.json` in tag `v2.2.0` all carry the date `2026-12-31`, so no file had to change.
 
 ## 7. Incorporation
 
-Pending.
+Incorporated into [PROJECT-STATUS](../docs/PROJECT-STATUS.md) (`0.124.2`), [MILESTONES](../docs/MILESTONES.md) (`0.17.2`), `programs/rust/powsec-cli/tests/release_seal_gate.rs`, [M3.html](../docs/showcase/M3.html), and [paper README](../paper/README.md) (`0.22.2`).

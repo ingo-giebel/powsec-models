@@ -2,7 +2,7 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.22.0"
+version: "0.22.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "README.md"
 ---
 # PoW Security Models
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18675186.svg)](https://doi.org/10.5281/zenodo.18675186)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25836458.svg)](https://doi.org/10.5281/zenodo.25836458)
 
 PoW Security Models (`powsec-models`) is an open-source quantitative risk and Monte Carlo simulation framework analyzing systemic vulnerabilities and stabilization mechanics in Bitcoin's Proof-of-Work (`PoW`) security model.
 
@@ -24,13 +24,13 @@ The [research register](research/provenance.csv) lists `852` provenance files, i
 
 ## 1. Released baselines through `v2.2.0` and active `M6`–`M8` roadmap
 
-The DOI above identifies the February study. The repository distinguishes five stages:
+The DOI above identifies the current study, *Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed* (Zenodo preprint `2.2.0`, December 31, 2026). It continues the February study, `DOI: 10.5281/zenodo.18675186`. The repository distinguishes five stages:
 
 - **Frozen `v1.2.0` baseline ([legacy](legacy/README.md)):** Preserves the standalone Python simulation scripts, CSV/PDF outputs, and Quarto/LaTeX manuscript at frozen Git tag `v1.2.0` (`dc836b1`), accompanying the February 17, 2026 study *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (Zenodo preprint `v1.1.0`, `DOI: 10.5281/zenodo.18675186`, preprint Concept `DOI: 10.5281/zenodo.18675185`; software `v1.1.0`, `DOI: 10.5281/zenodo.18673975`).
 - **Released `v2.0.0` Rust architecture ([rust](programs/rust/README.md), [concept](concept/README.md)):** Rebuilds the framework in safe Rust as five coupled engines—discrete 2016-block Poisson difficulty epochs with vulnerability-window dilation, bivariate miner balance-sheet and AI/HPC equity-beta stress, entity-adjusted pool concentration and signaling governance (`BIP-110`), self-regulating congested fee auctions, and state-dependent panic-liquidity cascades across Spot ETFs, CME basis unwinds, and corporate BTC treasuries (`MSTR`/index mechanics)—with bijective RQMC Owen-scrambled Sobol global sensitivity analysis (`powsec-core` and `powsec-cli` `2.0.0`).
 - **Released `v2.1.0` backtest, decision-model monograph, and pre-trade live freeze (`M3` + `M4`):** `M3` adds [powsec-cli backtest](programs/rust/powsec-cli/README.md) (`powsec-core` and `powsec-cli` `2.1.0`) under [backtest policy](configuration/backtest-policy.json) and [mutation policy](configuration/mutation-policy.json) (`7,737` change-scoped mutants across `25` scopes, `0` missed) to score frozen `v1.2.0`, simple benchmarks (`10/11` wins over the coupled simulation), and February–December 2026 `r2` observations. `M4` delivers twelve reproducible forecast and trading-strategy rounds in [research](research/README.md) (`624` files in the release register, `275` executable scripts, including negative findings across `483` coins and `10` neural architectures over `100` years of shares), the `114`-page study and `15`-section illustrated textbook in [paper](paper/README.md), eleven prospective [daily forecasts](forecasts/README.md), and the December 24, 2026 pre-trade freeze of thirteen [strategy-live](research/strategy-live/README.md) models ahead of the December 28 first trade.
 - **Released `v2.2.0` macro-credit and adaptive network evaluation, simulation repairs, and live track (`M5`):** Milestone `M5` (`powsec-core` and `powsec-cli` `2.2.0`, accepted December 31, 2026) completed and published `Track M5.1` (Round 13 / Strategy test 9 in [round-13-strategy](research/round-13-strategy/README.md) as a negative finding for exogenous US macro-credit signals in self-rebuilding networks), `Track M5.2` (Round 14 coupled simulation Spot ETF proportional-flow and exploratory miner tariff-band repairs in [round-14-simrepair](research/round-14-simrepair/README.md) with standalone recalculation `recalc14.py`, showing `87.3%` ETF custody retention yet continued coupled hashrate collapse and persistence wins on `3/4` untouched December 7–24 holdout channels), and Rounds 15–20 ([round-15-selfmod](research/round-15-selfmod/README.md), [round-16-tdnn](research/round-16-tdnn/README.md), [round-17-policy](research/round-17-policy/README.md), [round-18-horizons](research/round-18-horizons/README.md), [round-19-selforg](research/round-19-selforg/README.md), [round-20-coupled-rust](research/round-20-coupled-rust/README.md): `0/42` primary tests passed across self-modifying learners, time-delay windows, Buy/Sell/Hold policies, multi-horizon allocation, self-organizing networks with post-hoc repairs, and safe-Rust coupled cyclic dual-NN policies, all six verified by standalone second programs `recalc15.py`–`recalc20.py`), alongside ongoing `Track M5.3` prospective live logging from December 28, 2026.
-- **Active `M6` preprint gate and `M7`–`M8` roadmap:** Milestone `M6` verifies the tagged `v2.2.0` release in a clean clone ahead of authorized standalone Zenodo deposit and separate arXiv submission, followed in [milestones](docs/MILESTONES.md) by a two-part technical community report series (`M7` and `M8`).
+- **Active `M6` preprint gate and `M7`–`M8` roadmap:** Milestone `M6` verified the tagged `v2.2.0` release in a clean clone and published the study on Zenodo on December 31, 2026 (`DOI: 10.5281/zenodo.25836458`); a separate arXiv submission is not decided. It is followed in [milestones](docs/MILESTONES.md) by a two-part technical community report series (`M7` and `M8`).
 
 See the [vision](VISION.html), [milestones](docs/MILESTONES.md), [project status](docs/PROJECT-STATUS.md), and the accepted showcases for [M0](docs/showcase/M0.html), [M1](docs/showcase/M1.html), [M2](docs/showcase/M2.html), [M3](docs/showcase/M3.html), [M4](docs/showcase/M4.html), and [M5](docs/showcase/M5.html).
 
