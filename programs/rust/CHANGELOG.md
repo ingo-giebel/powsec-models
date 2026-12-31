@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.50.6"
+version: "0.51.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261231-003
+
+```yaml
+id: "CHG-20261231-003"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "programs/rust/Cargo.toml"
+  - "programs/rust/Cargo.lock"
+breaking: false
+```
+
+Sets the workspace to the `2.2.0` release candidate, not tagged and not accepted as of the edition date. The two workspace packages change their version in `Cargo.lock`; no dependency changes.
 
 ## CHG-20261231-002
 

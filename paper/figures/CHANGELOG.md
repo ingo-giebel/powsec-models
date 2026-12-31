@@ -2,17 +2,37 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.38.1"
+version: "0.38.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261231-001
+
+```yaml
+id: "CHG-20261231-001"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "paper/figures/README.md"
+  - "paper/figures/fig2-table3-scorecard-comparison.svg"
+  - "paper/figures/fig2-table3-scorecard-comparison.pdf"
+  - "paper/figures/fig3-engine-shapley-attribution.svg"
+  - "paper/figures/fig3-engine-shapley-attribution.pdf"
+  - "paper/figures/fig4-early-warning-timeline.svg"
+  - "paper/figures/fig4-early-warning-timeline.pdf"
+breaking: false
+```
+
+Draws the figures of the `2.2.0` release candidate, not tagged and not accepted as of the edition date. `fig2`, `fig3`, and `fig4` come from a fresh backtest and carry its report seals. `fig1`, the frozen inputs and the origin of the CSV files are unchanged.
 
 ## CHG-20261229-004
 

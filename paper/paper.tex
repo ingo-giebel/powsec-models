@@ -339,7 +339,7 @@ testing}, \xmpquote{benchmark comparison}},
   pdfcreator={LaTeX via pandoc}}
 
 
-\renewcommand{\today}{2026-12-30}
+\renewcommand{\today}{2026-12-31}
 \newcommand{\runninghead}{A Preprint }
 \renewcommand{\runninghead}{Buy, Sell or Hold? }
 \title{Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse
@@ -347,7 +347,7 @@ Forecast That Failed}
 \def\asep{\\\\\\ } % default: all authors on same column
 \author{\textbf{Ingo
 Giebel}~\orcidlink{0009-0005-4238-000X}\\\\Independent Researcher\\\\}
-\date{2026-12-30}
+\date{2026-12-31}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -12332,11 +12332,12 @@ manifest \texttt{d93d43a90491} and report seals \texttt{a8cd8c00ce5d}
 (\texttt{engine-ablation-shapley.json}), and \texttt{0e0e9e54b7d6}
 (\texttt{early-warning-indicators.json}).
 
-With the corrected switched-off counterfactuals, \texttt{powsec-cli}
-\texttt{2.2.0-alpha.1} produced manifest \texttt{1779586dd68a} and
-report seals \texttt{d229702778bd} (\texttt{table3-scorecard.json}),
-\texttt{a2d01af3656e} (\texttt{engine-ablation-shapley.json}), and
-\texttt{8d8a08847cd4} (\texttt{early-warning-indicators.json}). The
+With the corrected switched-off counterfactuals, the release candidate
+\texttt{powsec-cli} \texttt{2.2.0}, not tagged and not accepted as of
+the edition date, produced manifest \texttt{d0c7a7356263} and report
+seals \texttt{d8aba67cd7a8} (\texttt{table3-scorecard.json}),
+\texttt{f0949d93bdd6} (\texttt{engine-ablation-shapley.json}), and
+\texttt{a93584a2c36e} (\texttt{early-warning-indicators.json}). The
 stored Round 14 and Round 20 experiments used \texttt{2.2.0-alpha.1}.
 The directory \texttt{paper/figures/inputs} holds the frozen scorecard
 and the CSV files; the program writes the other reports. The file
@@ -12347,14 +12348,18 @@ Section~\ref{sec-causes}.
 The \texttt{v2.1.0} simulation and backtest qualification (commit
 \texttt{2071fa2}) passed 788 automated tests. Of 7,737 errors
 deliberately inserted into that clean tree, 7,063 were detected and 674
-did not compile; none went unnoticed. That qualification predates the
-Round 14 repair extensions and Round 20 coupled
+did not compile; none went unnoticed. For the Round 14 repair
+extensions, backtest policy updates, and Round 20 coupled
 \index{Neural network}neural network modules added in
-\texttt{2.2.0-alpha.1} and does not cover them; the current
-\texttt{powsec-core} and \texttt{powsec-cli} workspace passes over 835
-automated Rust tests covering the five coupled engines, backtest seals,
-release metadata parity, and coupled neural modules. These checks
-concern the correctness of the program, not the validity of the model.
+\texttt{2.2.0-alpha.1}, the current \texttt{powsec-core} and
+\texttt{powsec-cli} workspace passes 893 automated Rust tests (846 unit
+and integration tests plus 47 doctests, covering 97.24\% of source
+lines) and change-scoped mutation testing across all 26 policy scopes
+since \texttt{v2.1.0} (commit \texttt{9711c2a}: 1,943 mutants generated
+across the 19 changed Rust files and 0 across the 17 unchanged scopes,
+of which 1,880 were caught and 63 did not compile; none went unnoticed
+or timed out). These checks concern the correctness of the program, not
+the validity of the model.
 
 Table~\ref{tbl-repro-rounds} maps every research round through Round 20,
 the live strategy record, the independent second-program audits, the
@@ -12526,11 +12531,10 @@ Backtest & \texttt{programs/rust} & \texttt{powsec-cli} \texttt{2.1.0} &
 \texttt{powsec-cli\ backtest\ -\/-backtest-policy\ configuration/backtest-policy.json\ -\/-output-dir\ scratch/backtest-baseline}
 & \texttt{a8cd8c00ce5d}, \texttt{3f1cbf4c1e49}, \texttt{0e0e9e54b7d6}
 (manifest \texttt{d93d43a90491}) \\
-Backtest & \texttt{programs/rust} & \texttt{powsec-cli}
-\texttt{2.2.0-alpha.1} &
+Backtest & \texttt{programs/rust} & \texttt{powsec-cli} \texttt{2.2.0} &
 \texttt{powsec-cli\ backtest\ -\/-backtest-policy\ configuration/backtest-policy.json\ -\/-output-dir\ scratch/backtest-replay}
-& \texttt{d229702778bd}, \texttt{a2d01af3656e}, \texttt{8d8a08847cd4}
-(manifest \texttt{1779586dd68a}) \\
+& \texttt{d8aba67cd7a8}, \texttt{f0949d93bdd6}, \texttt{a93584a2c36e}
+(manifest \texttt{d0c7a7356263}) \\
 \end{longtable}
 
 \endgroup

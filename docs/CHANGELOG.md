@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.9"
+version: "0.111.11"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,46 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261231-003
+
+```yaml
+id: "CHG-20261231-003"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "docs/CHANGELOG.md"
+  - "reviews/README.md"
+  - "reviews/review-20261227-01-action-plan.md"
+  - "reviews/review-20261227-01.md"
+  - "reviews/review-20261228-01-action-plan.md"
+  - "reviews/review-20261228-01.md"
+  - "reviews/review-20261228-02-action-plan.md"
+  - "reviews/review-20261228-02.md"
+  - "reviews/review-20261229-01-action-plan.md"
+  - "reviews/review-20261229-01.md"
+  - "reviews/review-20261230-01.md"
+  - "reviews/review-20261230-02.md"
+breaking: false
+```
+
+Removes the completed reviews and action plans before the release tag. Git history retains the files. Links to them in `PROJECT-STATUS.md` and this changelog are now code spans.
+
+## CHG-20261231-002
+
+```yaml
+id: "CHG-20261231-002"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records the `2.2.0` release candidate, not tagged and not accepted as of the edition date. `PROJECT-STATUS.md` names the candidate and its edition date.
 
 ## CHG-20261231-001
 
@@ -27,7 +67,7 @@ scope:
 breaking: false
 ```
 
-Closes [review-20261230-02](../reviews/review-20261230-02.md) (`0.3.0`, all `9` findings `F-01`–`F-09` verified through `9711c2a`) and updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.123.11`) with the `893` Rust tests (`97.24%` line coverage), `1,943/1,943` change-scoped mutants across `26` policy scopes since `v2.1.0`, `369` Python tests (`98.00%` coverage), `23` live tests, and the committed December 28 and 29, 2026 live decision lines.
+Closes `review-20261230-02` (`0.3.0`, all `9` findings `F-01`–`F-09` verified through `9711c2a`) and updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.123.11`) with the `893` Rust tests (`97.24%` line coverage), `1,943/1,943` change-scoped mutants across `26` policy scopes since `v2.1.0`, `369` Python tests (`98.00%` coverage), `23` live tests, and the committed December 28 and 29, 2026 live decision lines.
 
 ## CHG-20261230-003
 
@@ -192,7 +232,7 @@ scope:
 breaking: false
 ```
 
-Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.122.0`) for the completion of [review-20261227-01](../reviews/review-20261227-01.md) (`47/47` findings, `9/9` decisions, `10/10` action packages `AP-01`–`AP-10`), synchronizing `836/836` Rust tests (`97.12%` line coverage), `129/129` Python tests (`97.85%` four-module coverage), `852` provenance files (`340` Python scripts), `1,186` active `literature/` records, `157/157` cited BibTeX entries, and the `181`-page `paper.pdf` (`128` governed vector figure pairs).
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.122.0`) for the completion of `review-20261227-01` (`47/47` findings, `9/9` decisions, `10/10` action packages `AP-01`–`AP-10`), synchronizing `836/836` Rust tests (`97.12%` line coverage), `129/129` Python tests (`97.85%` four-module coverage), `852` provenance files (`340` Python scripts), `1,186` active `literature/` records, `157/157` cited BibTeX entries, and the `181`-page `paper.pdf` (`128` governed vector figure pairs).
 
 ## CHG-20261228-001
 

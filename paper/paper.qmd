@@ -6,7 +6,7 @@ author:
     affiliations:
       - name: Independent Researcher
     orcid: 0009-0005-4238-000X
-date: "2026-12-30"
+date: "2026-12-31"
 abstract: |
   **Buy, sell or hold?** This is the question of everybody who owns bitcoin. In 2026, we built a computer simulation of miners, mining pools, fees, investment funds and leveraged traders. It let the price collapse to \$10,340 by December 6; the market closed at \$46,391. This paper explains why that approach failed and proposes a better one.
 
@@ -2967,7 +2967,7 @@ Both backtests used the reference target `aarch64-apple-darwin` and root seed `2
 
 At tag `v2.1.0`, `powsec-cli` `2.1.0` produced manifest `d93d43a90491` and report seals `a8cd8c00ce5d` (`table3-scorecard.json`), `3f1cbf4c1e49` (`engine-ablation-shapley.json`), and `0e0e9e54b7d6` (`early-warning-indicators.json`).
 
-With the corrected switched-off counterfactuals, `powsec-cli` `2.2.0-alpha.1` produced manifest `1779586dd68a` and report seals `d229702778bd` (`table3-scorecard.json`), `a2d01af3656e` (`engine-ablation-shapley.json`), and `8d8a08847cd4` (`early-warning-indicators.json`). The stored Round 14 and Round 20 experiments used `2.2.0-alpha.1`. The directory `paper/figures/inputs` holds the frozen scorecard and the CSV files; the program writes the other reports. The file `collapse-causes.json` in the same directory records the settings, random seeds and results of the additional runs in @sec-causes.
+With the corrected switched-off counterfactuals, the release candidate `powsec-cli` `2.2.0`, not tagged and not accepted as of the edition date, produced manifest `d0c7a7356263` and report seals `d8aba67cd7a8` (`table3-scorecard.json`), `f0949d93bdd6` (`engine-ablation-shapley.json`), and `a93584a2c36e` (`early-warning-indicators.json`). The stored Round 14 and Round 20 experiments used `2.2.0-alpha.1`. The directory `paper/figures/inputs` holds the frozen scorecard and the CSV files; the program writes the other reports. The file `collapse-causes.json` in the same directory records the settings, random seeds and results of the additional runs in @sec-causes.
 
 The `v2.1.0` simulation and backtest qualification (commit `2071fa2`) passed 788 automated tests. Of 7,737 errors deliberately inserted into that clean tree, 7,063 were detected and 674 did not compile; none went unnoticed. For the Round 14 repair extensions, backtest policy updates, and Round 20 coupled neural network modules added in `2.2.0-alpha.1`, the current `powsec-core` and `powsec-cli` workspace passes 893 automated Rust tests (846 unit and integration tests plus 47 doctests, covering 97.24% of source lines) and change-scoped mutation testing across all 26 policy scopes since `v2.1.0` (commit `9711c2a`: 1,943 mutants generated across the 19 changed Rust files and 0 across the 17 unchanged scopes, of which 1,880 were caught and 63 did not compile; none went unnoticed or timed out). These checks concern the correctness of the program, not the validity of the model.
 
@@ -3013,7 +3013,7 @@ The `v2.1.0` simulation and backtest qualification (commit `2071fa2`) passed 788
 | Provenance | `research/provenance.csv` | Python 3.14 | `python3.14 -B research/run.py verify` | `69ae5fef68d5` (852 files, 32 plans) |
 | Catalog | `supplementary` | Python 3.14, openpyxl 3.1.5 | `cd supplementary && python3.14 -B build_supplementary.py --verify` | `14a8fcdf29d2` (`supplementary-manifest.json`; `.xlsx` `cc31549e7b21`, 2,487 rows) |
 | Backtest | `programs/rust` | `powsec-cli` `2.1.0` | `powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest-baseline` | `a8cd8c00ce5d`, `3f1cbf4c1e49`, `0e0e9e54b7d6` (manifest `d93d43a90491`) |
-| Backtest | `programs/rust` | `powsec-cli` `2.2.0-alpha.1` | `powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest-replay` | `d229702778bd`, `a2d01af3656e`, `8d8a08847cd4` (manifest `1779586dd68a`) |
+| Backtest | `programs/rust` | `powsec-cli` `2.2.0` | `powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest-replay` | `d8aba67cd7a8`, `f0949d93bdd6`, `a93584a2c36e` (manifest `d0c7a7356263`) |
 
 : Reproducibility map across Rounds 1--20, live strategy records, second-program audits, research provenance (`research/provenance.csv`), the supplementary catalog (`supplementary/supplementary-manifest.json`), and the coupled backtest. For Rounds 15 and 18--20, `shasum -a 256 -c HASHES.txt` runs inside the listed folder alongside `python3.14 -B research/run.py verify`. Build and run `2.1.0` in a checkout of the tag `v2.1.0`; build and run the active version in this workspace. Run from each checkout’s root with a fresh output directory and its binary on the search path. The report seals are in scorecard, attribution, and early-warning order. {#tbl-repro-rounds tbl-colwidths="[12,26,14,26,22]"}
 

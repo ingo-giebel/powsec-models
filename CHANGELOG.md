@@ -2,17 +2,32 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.127.7"
+version: "0.127.8"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261231-001
+
+```yaml
+id: "CHG-20261231-001"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "README.md"
+  - "VISION.html"
+breaking: false
+```
+
+Names the `2.2.0` release candidate on the public pages, not tagged and not accepted as of the edition date. The paper row of `README.md` and the status section of `VISION.html` name it.
 
 ## CHG-20261230-004
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.56.3"
+version: "0.57.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261231-002
+
+```yaml
+id: "CHG-20261231-002"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+breaking: false
+```
+
+Prepares the `2.2.0` release candidate of the manuscript, not tagged and not accepted as of the edition date. The metadata, the reproduction table and `README.md` (`0.22.0`) name `powsec-cli` `2.2.0` with manifest `d0c7a7356263` and report seals `d8aba67cd7a8`, `f0949d93bdd6`, and `a93584a2c36e`. `paper.pdf` and `paper.tex` are rebuilt from this source. The stored Round 14, Round 20 and `research/checks` rows stay at `2.2.0-alpha.1`.
 
 ## CHG-20261231-001
 

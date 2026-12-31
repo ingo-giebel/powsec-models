@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.26.2"
+version: "0.26.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-29"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -182,12 +182,12 @@ Each `fig1`–`fig4` report PDF is rendered from its sibling `.svg` using `rsvg-
 for src in fig*.svg; do rsvg-convert -f pdf -o "${src%.svg}.pdf" "$src"; done
 ```
 
-The canonical SVGs use the reference target `aarch64-apple-darwin` and seed `2026021700000000000000000000000000000000000000000000000000000001`. `fig1` is seal-free. For `fig2` (scorecard), `fig3` (attribution), and `fig4` (early warning), read the embedded report seals in that order: `powsec-cli` `2.1.0` produced `a8cd8c00ce5d`, `3f1cbf4c1e49`, and `0e0e9e54b7d6`; `powsec-cli` `2.2.0-alpha.1` produced `d229702778bd`, `a2d01af3656e`, and `8d8a08847cd4`. The regenerated `fig2` and `fig3` use the latter scorecard and attribution seals. The SHA-256 digests below cover the SVG files themselves:
+The canonical SVGs use the reference target `aarch64-apple-darwin` and seed `2026021700000000000000000000000000000000000000000000000000000001`. `fig1` is seal-free. For `fig2` (scorecard), `fig3` (attribution), and `fig4` (early warning), read the embedded report seals in that order: `powsec-cli` `2.1.0` produced `a8cd8c00ce5d`, `3f1cbf4c1e49`, and `0e0e9e54b7d6`; the release candidate `powsec-cli` `2.2.0` produced `d8aba67cd7a8`, `f0949d93bdd6`, and `a93584a2c36e`. The candidate is not tagged and not accepted as of the edition date. The regenerated `fig2`, `fig3`, and `fig4` carry these three seals. The SHA-256 digests below cover the SVG files themselves:
 
 - `fig1-hindcast-trajectories.svg`: `9b1214e5a715ef99fdb27eaf9bec654b6c5f2a16764feda8cba5c9e19a3ac63e`
-- `fig2-table3-scorecard-comparison.svg`: `f3739334a634754b5654c4d6dbbcc449b35e0667f30c740977b8bd36d9520c8a`
-- `fig3-engine-shapley-attribution.svg`: `121ac0a99d0e129683a01405236eb1109197d5b021b0e3db1eed06b9d40808ea`
-- `fig4-early-warning-timeline.svg`: `c5dd2ee0d65b37121b5b173de2e541bf6773916fd9cba73213c613627de6264d`
+- `fig2-table3-scorecard-comparison.svg`: `74f4b27a5ce38fbf802703498eb92a6f1ad563b9f297254b174961c3630c08aa`
+- `fig3-engine-shapley-attribution.svg`: `d4e5a9c586d4ef03470e20bfab8db68356644f88df5fd2f6b4edaabca3d1aae8`
+- `fig4-early-warning-timeline.svg`: `d2c21dc7eafdc11c83b21b8c9a1718cca8647ed7b601f214a75801089c93e378`
 
 The `inputs` manifest `backtest-manifest.json` (`d93d43a90491…`) is the frozen `v2.1.0` receipt and still authenticates every all-links-on input (`early-warning-indicators.csv`, `hindcast-daily-summary.csv`, `table3-scorecard.json`). After review 20261227-01 the switched-off counterfactuals were remediated: the continuous difficulty proxy of the switched-off block-production link is anchored at the equilibrium hashrate implied by the opening difficulty (`900.97 EH/s`), and the switched-off fee link keeps the physical memory-pool cap while holding the clearing fee at its initial February 17 level. `engine-ablation-shapley.csv` and the new `engine-ablation-coalitions.csv` therefore come from a `powsec-cli` `2.2.0-alpha.1` replay whose `all_enabled_mean` values equal the `v2.1.0` values; their SHA-256 digests are `85c545e71b74e959cffdbe3096b950b6910b758ac4b7ccc744cbfa4624b725ed` and `0562878c81ae6961128e25a2e27d53926a220cf143625e3bcc87b45166f90e3d`, pinned in `programs/python/figures.py` and checked against a fresh replay by `release_seal_gate.rs` rather than by the frozen manifest.
 

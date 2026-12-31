@@ -2,11 +2,11 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.20.2"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -60,7 +60,7 @@ Table 1 maps every non-hidden root entry of this repository to its responsibilit
 | [open-items](open-items/README.md) | Tracked project open issues, risks, and pending design decisions |
 | [forecasts](forecasts/README.md) | Daily forecasts published before the outcome, their rules, scores, and evaluation |
 | [research](research/README.md) | Plans, programs, results, and register of the forecast tests up to December 24, 2026, and of the trading strategies, including all failures |
-| [paper](paper/README.md) | Manuscript sources, bibliography, and generated vector figures for the `2.2.0-alpha.1` follow-up working paper toward `v2.2.0` |
+| [paper](paper/README.md) | Manuscript sources, bibliography, and figures of the follow-up working paper, release candidate `2.2.0` for `v2.2.0`, not tagged or accepted as of its edition date |
 | [programs](programs/README.md) | Executable code roots (`programs/rust` simulation and backtest workspace and `programs/shell` validation lanes) |
 | [project-manifest.json](project-manifest.json) | Machine-readable Project Scaffolder `2.0.1` manifest, modules, and content areas |
 | [reviews](reviews/README.md) | Independent architectural, numerical, and release review records |
