@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.44.4"
+version: "0.44.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261231-003
+
+```yaml
+id: "CHG-20261231-003"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_layout_and_public_pages.py"
+breaking: false
+```
+
+Anchors `assert_current_milestone` and `test_status_off_by_one_is_rejected` in `test_layout_and_public_pages.py` to the `Track M5.1`–`Track M5.3` subsection of `docs/PROJECT-STATUS.md` as `M5` moves into `### 1.1 Latest release` (`v2.2.0`) and `M6` becomes `### 1.2 Current milestone`.
 
 ## CHG-20261231-002
 

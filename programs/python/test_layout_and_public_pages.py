@@ -474,7 +474,7 @@ def status_counts(edition_counts):
 
 def assert_current_milestone(status, counts, round14):
     status = status.replace("`", "")
-    current = status.split("### 1.2 Current milestone")[1].split("### 1.3")[0]
+    current = "Track M5.1" + status.split("Track M5.1")[1].split("### 1.2")[0]
     row = next(line for line in status.splitlines() if line.startswith("| M5 "))
     assert_public_counts(current, counts)
     assert_public_counts(row, counts)
@@ -525,7 +525,7 @@ def test_current_milestone(status_counts):
 @pytest.mark.parametrize("delta", [-1, 1])
 def test_status_off_by_one_is_rejected(status_counts, delta):
     for unit, count in status_counts.items():
-        for section in ("### 1.2 Current milestone", "| M5 "):
+        for section in ("Track M5.1", "| M5 "):
             prefix, rest = STATUS.replace("`", "").split(section, 1)
             changed = rest.replace(f"{count:,}{unit}", f"{count + delta:,}{unit}", 1)
             with pytest.raises(AssertionError, match=re.escape(unit)):

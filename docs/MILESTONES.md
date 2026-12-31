@@ -2,11 +2,11 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.16.3"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -41,8 +41,8 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 | M2 Coupled Rust simulation engine and sensitivity suite *(released 2026-12-16)* | Implement five coupled engines in `powsec-core` + `powsec-cli` via 14-day Gates `M2.1`–`M2.4` (strict loader, `(path, stage)` RNG, cash/BTC/OTC conservation, bijective Sobol, property/mutation tests) and release `v2.0.0` | `v2.0.0` |
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(released 2026-12-25)* | Score frozen `v1.2.0` predictions against Feb–Dec 2026 `r2` data, simple rules, and `v2.0.0` coupled hindcasts; validate operational early-warning indicators | `v2.1.0` |
 | M4 Follow-up decision-model study, textbook synthesis, and live-record freeze *(released 2026-12-25)* | Deliver the reviewed [paper](../paper/README.md) and textbook, publish twelve [research](../research/README.md) rounds, and freeze eleven [forecasts](../forecasts/README.md) plus thirteen [strategy-live](../research/strategy-live/README.md) models | `v2.1.0` |
-| M5 Exogenous macro-credit structural networks and prospective live evaluation *(current since 2026-12-25)* | Provisional `v2.2.0` cycle: feed yield-curve, credit-spread, valuation, and liquidity signals into self-modifying networks on fresh splits, test simulation repairs, and audit live runs | `v2.2.0` |
-| M6 Standalone preprint archival deposit and submission *(planned)* | In a clean clone of `v2.2.0`, verify cited folders and exact deposit PDF, run all reproduction commands, `check-full.sh` and `release_seal_gate.rs`; check the LaTeX bundle and metadata before Zenodo and arXiv submission | Post-`v2.2.0` |
+| M5 Exogenous macro-credit structural networks and prospective live evaluation *(released 2026-12-31)* | Provisional `v2.2.0` cycle: feed yield-curve, credit-spread, valuation, and liquidity signals into self-modifying networks on fresh splits, test simulation repairs, and audit live runs | `v2.2.0` |
+| M6 Standalone preprint archival deposit and submission *(current since 2026-12-31)* | In a clean clone of `v2.2.0`, verify cited folders and exact deposit PDF, run all reproduction commands, `check-full.sh` and `release_seal_gate.rs`; check the LaTeX bundle and metadata before Zenodo and arXiv submission | Post-`v2.2.0` |
 | M7 Technical community report series I: simulation post-mortem and forecast limits *(planned)* | Provisional report series I: explain why the coupled collapse forecast lost `10/11` simple-rule checks, short-horizon risk/fee skill, and crypto survivorship/calendar bias | Post-`M6` |
 | M8 Technical community report series II: structural neural networks and live scorecard *(planned)* | Provisional report series II: present self-rebuilding networks across a century of shares and macro signals, textbook takeaways, and interim live scorecards | Post-`M7` |
 
@@ -105,10 +105,10 @@ milestones:
 
 ```yaml release
 version: "2.2.0"
-state: "planned"
+state: "released"
 planned_date: "2027-02-15"
-released_date: null
-tag: null
+released_date: "2026-12-31"
+tag: "v2.2.0"
 goals:
   - "Provisional next research release: test exogenous macro, yield-curve, credit-spread, earnings-yield, and liquidity signals in self-rebuilding plastic and evolutionary neural architectures on fresh splits, evaluate coupled simulation inflow and miner-cost realism, extend the non-specialist textbook, and audit initial prospective live forecast and paper-trading runs"
 milestones:
@@ -251,12 +251,13 @@ id: "M5"
 title: "Exogenous macro-credit structural networks and prospective live evaluation"
 objective: "Test whether long-horizon exogenous macro, yield-curve, credit-spread, and valuation signals give self-rebuilding plastic and evolutionary neural networks statistically established warning skill beyond price swings, evaluate coupled simulation inflow/cost repairs, extend the textbook, and audit prospective live forecast and paper-trading runs for release v2.2.0."
 exit_criterion: "All planned exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, pre-tag release_seal_gate.rs checkout and HEAD path checks, independent peer review, and design-authority acceptance for v2.2.0."
-state: "in-progress"
+state: "released"
 planned_start: "2026-12-25"
 planned_completion: "2027-02-15"
-completed: null
+completed: "2026-12-31"
 target_release: "2.2.0"
 milestone_branch: null
+milestone_commit: "9711c2a7a7263387f2c4c9b06248c9273ade3590"
 requires_implementation: true
 ```
 
@@ -275,8 +276,8 @@ id: "M6"
 title: "Standalone preprint archival deposit and submission"
 objective: "Prepare the sterile archival LaTeX/PDF package and deposit metadata of the accepted follow-up monograph (incorporating approved v2.1.0 and v2.2.0 findings), mint a new standalone Zenodo preprint record and DOI continuing 10.5281/zenodo.18675186, and submit separately to arXiv."
 exit_criterion: "Sterile source archive compiles cleanly under standalone XeLaTeX with zero discrepancies against reviewed artifacts, a clean clone of the v2.2.0 tag named in paper/.zenodo.json contains every cited folder and file and the exact deposited paper/paper.pdf, all listed reproduction commands succeed in that clone, check-full.sh and release_seal_gate.rs pass on the tagged commit with non-prerelease version and keyword parity, design authority grants explicit deposit and submission approval, and confirmed Zenodo DOI and arXiv identifiers are recorded."
-state: "planned"
-planned_start: "2027-02-16"
+state: "in-progress"
+planned_start: "2026-12-31"
 planned_completion: "2027-02-28"
 completed: null
 target_release: null

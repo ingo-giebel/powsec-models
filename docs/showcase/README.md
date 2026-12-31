@@ -2,11 +2,11 @@
 title: "PoW Security Models milestone showcases"
 document_type: "readme"
 status: "current"
-version: "0.10.1"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -33,7 +33,7 @@ Table 1 lists the entries in this directory.
 | [M3](M3/README.md) | Asset notes for the inline M3 comparison figures |
 | [M4](M4.html) | Accepted showcase for milestone M4 |
 | [M4](M4/README.md) | Asset notes for milestone M4 |
-| [M5](M5.html) | Draft showcase for milestone M5; untagged and not yet accepted |
+| [M5](M5.html) | Accepted showcase for milestone M5 |
 | [CHANGELOG](CHANGELOG.md) | Changes to showcase artifacts |
 
 ## 2. Corrections since acceptance

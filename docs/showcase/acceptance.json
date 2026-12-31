@@ -28,5 +28,11 @@
     "reviewed_commit": "2071fa255fde02072ea629f71e33d463006f8831",
     "accepted_by": "Ingo Giebel",
     "accepted_on": "2026-12-25"
+  },
+  {
+    "milestone": "M5",
+    "reviewed_commit": "9711c2a7a7263387f2c4c9b06248c9273ade3590",
+    "accepted_by": "Ingo Giebel",
+    "accepted_on": "2026-12-31"
   }
 ]
