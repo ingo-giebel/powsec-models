@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.17.2"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -42,11 +42,11 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(released 2026-12-25)* | Score frozen `v1.2.0` predictions against Feb–Dec 2026 `r2` data, simple rules, and `v2.0.0` coupled hindcasts; validate operational early-warning indicators | `v2.1.0` |
 | M4 Follow-up decision-model study, textbook synthesis, and live-record freeze *(released 2026-12-25)* | Deliver the reviewed [paper](../paper/README.md) and textbook, publish twelve [research](../research/README.md) rounds, and freeze eleven [forecasts](../forecasts/README.md) plus thirteen [strategy-live](../research/strategy-live/README.md) models | `v2.1.0` |
 | M5 Exogenous macro-credit structural networks and prospective live evaluation *(released 2026-12-31)* | Provisional `v2.2.0` cycle: feed yield-curve, credit-spread, valuation, and liquidity signals into self-modifying networks on fresh splits, test simulation repairs, and audit live runs | `v2.2.0` |
-| M6 Standalone preprint archival deposit and submission *(current since 2026-12-31)* | In a clean clone of `v2.2.0`, verify cited folders and exact deposit PDF, run all reproduction commands, `check-full.sh` and `release_seal_gate.rs`; check the LaTeX bundle and metadata before Zenodo and arXiv submission | Post-`v2.2.0` |
-| M7 Technical community report series I: simulation post-mortem and forecast limits *(planned)* | Provisional report series I: explain why the coupled collapse forecast lost `10/11` simple-rule checks, short-horizon risk/fee skill, and crypto survivorship/calendar bias | Post-`M6` |
+| M6 Standalone preprint archival deposit and submission *(accepted 2026-12-31)* | In a clean clone of `v2.2.0`, verify cited folders and the deposit PDF, run all reproduction commands, `check-full.sh` and `release_seal_gate.rs`, then publish the study as a Zenodo preprint | Post-`v2.2.0` |
+| M7 Technical community report series I: simulation post-mortem and forecast limits *(current since 2026-12-31)* | Provisional report series I: explain why the coupled collapse forecast lost `10/11` simple-rule checks, short-horizon risk/fee skill, and crypto survivorship/calendar bias | Post-`M6` |
 | M8 Technical community report series II: structural neural networks and live scorecard *(planned)* | Provisional report series II: present self-rebuilding networks across a century of shares and macro signals, textbook takeaways, and interim live scorecards | Post-`M7` |
 
-Independent peer reviews must close without blockers before the design authority decides milestone acceptance. Acceptance does not authorize a release tag. Tagging `v2.1.0` or `v2.2.0` requires a separate design-authority decision (`VCS-011`). External preprint publication is scheduled separately in `M6`: after explicit publication authorization, deposit the preprint as a new Zenodo record with its own DOI and submit it separately to arXiv, recording actual publication dates and identifiers only after confirmation. All milestones from `M5` onward remain provisional and subject to reprioritization or expansion with further milestones as empirical evidence accumulates.
+Independent peer reviews must close without blockers before the design authority decides milestone acceptance. Acceptance does not authorize a release tag. Tagging `v2.1.0` or `v2.2.0` requires a separate design-authority decision (`VCS-011`). External preprint publication was handled separately in `M6`: the design authority published the preprint as a new Zenodo record with its own DOI on December 31, 2026 and decided that no arXiv submission follows. All milestones from `M5` onward remain provisional and subject to reprioritization or expansion with further milestones as empirical evidence accumulates.
 
 ## 2. Structured plan records
 
@@ -271,34 +271,35 @@ requires_implementation: true
 
 Clone the repository with its default branch and then run `git checkout v2.2.0`; `git clone --branch v2.2.0` creates no local `main` branch, and the repository check then fails with `VCS-023`.
 
-Record the tagged commit and results before requesting publication approval; [PROJECT-STATUS](PROJECT-STATUS.md) §1.2 holds the results of December 31, 2026. Record confirmed external identifiers only after minting. The Zenodo preprint was published on December 31, 2026 as [`10.5281/zenodo.25836458`](https://doi.org/10.5281/zenodo.25836458); `M6` stays in progress until the design authority decides on the arXiv submission.
+Record the tagged commit and results before requesting publication approval; [PROJECT-STATUS](PROJECT-STATUS.md) §1.2 holds the results of December 31, 2026. Record confirmed external identifiers only after minting. The Zenodo preprint was published on December 31, 2026 as [`10.5281/zenodo.25836458`](https://doi.org/10.5281/zenodo.25836458); On the same day, the design authority decided that this preprint is sufficient, as for the February study, dropped the planned arXiv submission from the scope and accepted `M6` ([M6 showcase](showcase/M6.html)).
 
 ```yaml milestone
 id: "M6"
 title: "Standalone preprint archival deposit and submission"
-objective: "Prepare the sterile archival LaTeX/PDF package and deposit metadata of the accepted follow-up monograph (incorporating approved v2.1.0 and v2.2.0 findings), mint a new standalone Zenodo preprint record and DOI continuing 10.5281/zenodo.18675186, and submit separately to arXiv."
-exit_criterion: "Sterile source archive compiles cleanly under standalone XeLaTeX with zero discrepancies against reviewed artifacts, a clean clone of the v2.2.0 tag named in paper/.zenodo.json contains every cited folder and file and the exact deposited paper/paper.pdf, all listed reproduction commands succeed in that clone, check-full.sh and release_seal_gate.rs pass on the tagged commit with non-prerelease version and keyword parity, design authority grants explicit deposit and submission approval, and confirmed Zenodo DOI and arXiv identifiers are recorded."
-state: "in-progress"
+objective: "Prepare the sterile archival LaTeX/PDF package and deposit metadata of the accepted follow-up monograph (incorporating approved v2.1.0 and v2.2.0 findings), and mint a new standalone Zenodo preprint record and DOI continuing 10.5281/zenodo.18675186."
+exit_criterion: "Sterile source archive compiles cleanly under standalone XeLaTeX with zero discrepancies against reviewed artifacts, a clean clone of the v2.2.0 tag named in paper/.zenodo.json contains every cited folder and file and the exact deposited paper/paper.pdf, all listed reproduction commands succeed in that clone, check-full.sh and release_seal_gate.rs pass on the tagged commit with non-prerelease version and keyword parity, design authority grants explicit deposit approval, and the confirmed Zenodo DOI is recorded."
+state: "accepted"
 planned_start: "2026-12-31"
 planned_completion: "2027-02-28"
-completed: null
+completed: "2026-12-31"
 target_release: null
 milestone_branch: null
+milestone_commit: "48d39ad62578e9572866bf74a543e6d19fc1ca07"
 requires_implementation: false
 ```
 
 ### 2.9 Milestone M7
 
-`M7` and `M8` structure the provisional public technical community report series into two thematic waves (additional installments or milestones may follow as prospective live evidence grows).
+`M7` and `M8` structure the provisional public technical community report series into two thematic waves (additional installments or milestones may follow as prospective live evidence grows). On December 31, 2026, the design authority approved one report per day from that day on: the simulation post-mortem and the forecast limits in `M7`, then the neural networks and the live scorecard in `M8`. Each report is checked claim by claim against the released study before it appears.
 
 ```yaml milestone
 id: "M7"
 title: "Technical community report series I: simulation post-mortem and forecast limits"
 objective: "Prepare and publish the first multi-part technical community report series explaining why the coupled February 2026 collapse simulation lost ten of eleven simple-rule comparisons, which short-horizon Bitcoin risk and fee forecasts held up, and how survivorship bias across 483 coins and four-year calendar hindsight erase apparent trading fortunes."
 exit_criterion: "Every installment passes factual and numerical claim-entailment verification against the accepted monograph and repository artifacts and receives design-authority publication approval."
-state: "planned"
-planned_start: "2027-03-01"
-planned_completion: "2027-03-14"
+state: "in-progress"
+planned_start: "2026-12-31"
+planned_completion: "2027-01-01"
 completed: null
 target_release: null
 milestone_branch: null
@@ -313,8 +314,8 @@ title: "Technical community report series II: structural neural networks and liv
 objective: "Prepare and publish the follow-up multi-part technical community report series covering self-modifying plastic and evolutionary neural networks across a century of shares and exogenous macro-credit signals, non-specialist textbook takeaways, and transparent prospective live scorecards of the frozen forecasts and paper-trading strategies."
 exit_criterion: "Every installment passes factual and numerical claim-entailment verification against the accepted monograph and live logs and receives design-authority publication approval."
 state: "planned"
-planned_start: "2027-03-15"
-planned_completion: "2027-03-28"
+planned_start: "2027-01-02"
+planned_completion: "2027-01-03"
 completed: null
 target_release: null
 milestone_branch: null

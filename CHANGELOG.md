@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.128.1"
+version: "0.129.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261231-005
+
+```yaml
+id: "CHG-20261231-005"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs"
+breaking: false
+```
+
+Records design-authority acceptance of Milestone `M6` at `48d39ad62578e9572866bf74a543e6d19fc1ca07` and starts Milestone `M7` in [README](README.md) (`0.23.0`) and [VISION.html](VISION.html). The planned arXiv submission is dropped from the scope of `M6`, because the design authority considers the Zenodo preprint sufficient.
 
 ## CHG-20261231-004
 

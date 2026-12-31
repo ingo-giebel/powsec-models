@@ -1,0 +1,238 @@
+<!-- BEGIN GENERATED SHOWCASE HEADER -->
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="milestone" content="M6">
+<meta name="tag" content="untagged">
+<meta name="commit" content="48d39ad62578e9572866bf74a543e6d19fc1ca07">
+<meta name="date" content="2026-12-31">
+<meta name="design-authority" content="Ingo Giebel">
+<meta name="standard-set" content="2.0.1">
+<title>PoW Security Models: M6</title>
+<style>
+:root { color-scheme: light dark; --bg: #ffffff; --fg: #1b1f23; --surface: #f6f8fa; --border: #d0d7de; --muted: #57606a; --accent: #0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --surface: #161b22; --border: #30363d; --muted: #8b949e; --accent: #58a6ff; } }
+body { background: var(--bg); color: var(--fg); font: 1rem/1.5 system-ui, sans-serif; max-width: 66rem; margin: auto; padding: 1.5rem; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }
+th { background: var(--surface); }
+code, pre { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+@media print { body { max-width: none; padding: 0; background: #ffffff; color: #000000; } section { break-inside: avoid; } }
+</style>
+<script type="application/json" id="showcase-meta">
+{
+  "milestone": "M6",
+  "tag": "untagged",
+  "project": "powsec-models",
+  "standard_set": "2.0.1",
+  "status": "accepted",
+  "reviewed_commit": "48d39ad62578e9572866bf74a543e6d19fc1ca07",
+  "date": "2026-12-31",
+  "design_authority": "Ingo Giebel",
+  "generator": "project-scaffolder 2.0.1",
+  "chapters": [
+    {
+      "id": "result",
+      "state": "present",
+      "reason": "The 183-page study was published on December 31, 2026 as a standalone Zenodo preprint, DOI 10.5281/zenodo.25836458; the public PDF equals the file in tag v2.2.0 byte for byte."
+    },
+    {
+      "id": "interfaces",
+      "state": "present",
+      "reason": "Explains how a reader checks the published PDF against the release tag with one checksum."
+    },
+    {
+      "id": "data",
+      "state": "present",
+      "reason": "Names the published file, its size and checksum, and the two deliberate metadata differences."
+    },
+    {
+      "id": "services",
+      "state": "present",
+      "reason": "Describes the order from release tag to clean clone, deposit and public read-back."
+    },
+    {
+      "id": "resources",
+      "state": "present",
+      "reason": "docs/RESOURCES.md declares no required external resources; the table lists the public identifiers."
+    },
+    {
+      "id": "software",
+      "state": "present",
+      "reason": "The deposit changed no program; the software archive of v2.2.0 has its own DOI."
+    },
+    {
+      "id": "quality",
+      "state": "present",
+      "reason": "All 35 reproduction and replay steps, check-full.sh and the 16 release seal tests passed in clean clones of v2.2.0."
+    },
+    {
+      "id": "limits",
+      "state": "present",
+      "reason": "Full reruns from downloaded data were not run, 99 of 340 programs were not started, and the study is not peer reviewed by a journal."
+    },
+    {
+      "id": "next",
+      "state": "present",
+      "reason": "M7 publishes the first two technical reports, M8 the next two."
+    },
+    {
+      "id": "acceptance",
+      "state": "present",
+      "reason": "Accepted by design authority Ingo Giebel on 2026-12-31 at reviewed revision 48d39ad, recorded in docs/showcase/acceptance.json."
+    }
+  ]
+}
+</script>
+<!-- BEGIN AUTHORED SHOWCASE HEAD -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg:#faf9f5; --fg:#142941; --surface:#fff; --border:#c4cbd0; --muted:#425569; --accent:#005e63; --wash:#e4f2ee; --model:#993c0a; }
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#101d2a; --fg:#eff5fa; --surface:#192b3d; --border:#506887; --muted:#c0cfde; --accent:#80e1d3; --wash:#183a40; --model:#ffb387; }
+}
+* { box-sizing:border-box; }
+body { max-width:72rem; padding:1.25rem 2rem 3rem; display:flex; flex-direction:column; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+body > p { order:2; color:var(--muted); font-size:.9rem; padding-top:1rem; border-top:1px solid var(--border); }
+h1 { border-top:.3rem solid var(--accent); padding-top:.7rem; font-size:1rem; letter-spacing:.03em; margin:0; }
+main { min-width:0; }
+section { border-top:1px solid var(--border); padding:1.35rem 0; }
+#result { border:none; padding:.45rem 0 1rem; }
+h2,p,figure,table { margin:0; }
+h2 { font:700 1.65rem/1.15 Georgia,serif; text-wrap:balance; }
+#result h2 { font-size:clamp(2rem,4vw,3rem); line-height:1.07; letter-spacing:-.022em; }
+.label { color:var(--accent); font-weight:700; font-size:.92rem; margin-bottom:.55rem; }
+section > * + *, .summary p + p { margin-top:.75rem; }
+section > p { max-width:80ch; }
+.summary { display:grid; grid-template-columns:1fr 1.2fr; align-items:center; gap:1.5rem; margin:1.25rem 0; }
+figure { background:var(--wash); padding:1.15rem; border-radius:.5rem; }
+figcaption { font-weight:700; margin-bottom:.85rem; }
+nav { display:flex; flex-wrap:wrap; gap:.25rem 1.1rem; padding:.7rem 0 1rem; font-size:.93rem; border-top:1px solid var(--border); }
+strong,a { color:var(--accent); }
+a { text-underline-offset:.18rem; padding:.2rem 0; }
+a:focus-visible { outline:.16rem solid var(--model); outline-offset:.2rem; }
+code { font-size:.94em; }
+caption { text-align:left; font-weight:650; padding-bottom:.5rem; }
+td, th { border-width:0 0 1px; }
+tbody th { font-weight:600; background:none; }
+table { max-width:48rem; }
+#resources th { width:42%; }
+@media screen and (max-width:48rem) {
+  body { padding:1rem; }
+  .summary { grid-template-columns:1fr; gap:1rem; }
+  figure { padding:.85rem; }
+  th,td { font-size:.92rem; padding:.45rem .22rem; }
+}
+@media screen and (max-width:30rem) {
+  #quality th, #quality td { font-size:.8rem; padding:.45rem .1rem; }
+}
+@media print {
+  :root { --fg:#111; --bg:#fff; --surface:#fff; --accent:#00484b; --border:#aaa; --muted:#333; --wash:#fff; color-scheme:light; }
+  body { display:block; padding:0; font-size:10pt; line-height:1.32; }
+  nav { display:none; }
+  section > * + * { margin-top:.4rem; }
+  section > p { max-width:none; }
+  section { padding:.45rem 0; }
+  h2 { font-size:15pt; }
+  #result h2 { font-size:22pt; }
+  figure { padding:.5rem; border:1px solid var(--border); }
+  td,th { padding:.22rem; }
+  tr,figure { break-inside:avoid; }
+}
+</style>
+<!-- END AUTHORED SHOWCASE HEAD -->
+</head>
+<body>
+<h1>PoW Security Models: M6</h1>
+<p>Status: accepted. Tag: <code>untagged</code>. Reviewed revision: <code>48d39ad62578e9572866bf74a543e6d19fc1ca07</code>. Date: 2026-12-31. Design authority: Ingo Giebel.</p>
+<main>
+<!-- END GENERATED SHOWCASE HEADER -->
+<section id="result">
+<p class="label">Preprint · Accepted · December 31, 2026</p>
+<h2>The study is public, and anyone can check that it is the reviewed file.</h2>
+<p>On December 31, 2026, the 183-page study appeared on Zenodo as a preprint of its own: DOI 10.5281/zenodo.25836458. It continues the study of February 17, 2026.</p>
+<div class="summary">
+<figure>
+<figcaption>One file, three places</figcaption>
+<p>The PDF in release v2.2.0, the PDF in a fresh copy of the repository and the PDF on Zenodo have the same checksum.</p>
+</figure>
+<div>
+<p><strong>Why it matters.</strong> The DOI stays the same even if the repository moves. Readers can cite exactly this edition.</p>
+<p><strong>What it does not show.</strong> Zenodo stores and registers the study. It does not judge whether its results are right.</p>
+</div>
+</div>
+</section>
+<nav aria-label="Milestone sections">
+<a href="#result">Result</a>
+<a href="#interfaces">Interfaces</a>
+<a href="#data">Data</a>
+<a href="#services">Services</a>
+<a href="#resources">Resources</a>
+<a href="#software">Software</a>
+<a href="#quality">Quality</a>
+<a href="#limits">Limits</a>
+<a href="#next">Next</a>
+<a href="#acceptance">Acceptance</a>
+</nav>
+<section id="interfaces">
+<h2>Interfaces · Check the file yourself</h2>
+<p>Download <code>paper.pdf</code> from Zenodo and calculate its SHA-256 checksum:</p>
+<pre><code>shasum -a 256 paper.pdf</code></pre>
+<p>The result must equal the checksum in the next section. The file <code>paper/paper.pdf</code> in tag <code>v2.2.0</code> gives the same value.</p>
+</section>
+<section id="data">
+<h2>Data · What was deposited</h2>
+<p>One file: <code>paper.pdf</code>, 6,054,326 bytes, SHA-256 <code>dc1b1e47e0bff5d5fccc5a8ebfcc96a1fbde5b7069cabe8e499723ead691cc25</code>.</p>
+<p>Title, author, date, version, license and the five related works match the prepared file <code>paper/.zenodo.json</code>. Two entries differ on purpose. The record has five of the 16 keywords. Its abstract writes amounts as USD, because Zenodo reads text between two dollar signs as a formula.</p>
+</section>
+<section id="services">
+<h2>Services · From tag to public record</h2>
+<p>We first set the release tag. Then we copied the repository afresh, ran the listed commands there and compared the PDF. Only after that did the design authority publish the study. Finally, we downloaded the public file and compared it again.</p>
+</section>
+<section id="resources">
+<h2>Resources · Which identifier names what</h2>
+<table>
+<caption>Public identifiers · December 31, 2026</caption>
+<tbody>
+<tr><th scope="row">This edition of the study</th><td>10.5281/zenodo.25836458</td></tr>
+<tr><th scope="row">All editions of the study</th><td>10.5281/zenodo.25836457</td></tr>
+<tr><th scope="row">Program code of v2.2.0</th><td>10.5281/zenodo.25829421</td></tr>
+<tr><th scope="row">Study of February 17, 2026</th><td>10.5281/zenodo.18675186</td></tr>
+</tbody>
+</table>
+</section>
+<section id="software">
+<h2>Software · Nothing changed after the tag</h2>
+<p>The deposit changed no program, figure or line of the study. Zenodo archives each GitHub release of the code by itself. That archive has its own DOI and is not the study.</p>
+</section>
+<section id="quality">
+<h2>Quality · Does a fresh copy give the same results?</h2>
+<table>
+<caption>Checks in fresh copies of v2.2.0 · December 31, 2026</caption>
+<tbody>
+<tr><th scope="row">Listed commands and stored replays</th><td>35 of 35 passed</td></tr>
+<tr><th scope="row">Research files compared with their recorded checksums</th><td>852 of 852 equal</td></tr>
+<tr><th scope="row">Release seal tests</th><td>16 of 16 passed</td></tr>
+<tr><th scope="row">Full check of the repository</th><td>Passed</td></tr>
+<tr><th scope="row">Text of the PDF built again from LaTeX</th><td>Identical</td></tr>
+</tbody>
+</table>
+</section>
+<section id="limits">
+<h2>Limits · What we did not repeat</h2>
+<p>We did not rerun whole research rounds from freshly downloaded data. Of the 340 Python programs, 241 started in the locked environment. The other 99 need further packages or tools.</p>
+<p>A preprint is not a journal article. No journal has reviewed the study. Milestone M6 had no separate review of its own; the deposited PDF is the file that both reviews of release v2.2.0 approved.</p>
+</section>
+<section id="next">
+<h2>Next · Explaining the results</h2>
+<p>Milestone M7 presents the findings to a technical community in two reports: why the simulation failed, and which forecasts held up. Milestone M8 follows with the neural networks and the first live results.</p>
+</section>
+<section id="acceptance">
+<h2>Acceptance · Accepted on December 31, 2026</h2>
+<p>Ingo Giebel accepted Milestone M6 on December 31, 2026, in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a>, bound to revision <code>48d39ad62578e9572866bf74a543e6d19fc1ca07</code>. The original plan also named a submission to arXiv. The design authority decided that the Zenodo preprint is sufficient, as for the February study. M6 has no release tag.</p>
+</section>
+</main>
+</body>
+</html>

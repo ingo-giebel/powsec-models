@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.0"
+version: "0.44.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261231-004
+
+```yaml
+id: "CHG-20261231-004"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase/M6.html"
+  - "docs/showcase/README.md"
+  - "docs/showcase/acceptance.json"
+breaking: false
+```
+
+Adds the accepted showcase [M6.html](M6.html) for the published Zenodo preprint, bound to `48d39ad62578e9572866bf74a543e6d19fc1ca07` in [acceptance.json](acceptance.json), and lists it in [README](README.md) (`0.12.0`).
 
 ## CHG-20261231-003
 

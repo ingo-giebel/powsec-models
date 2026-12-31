@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.112.2"
+version: "0.113.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261231-008
+
+```yaml
+id: "CHG-20261231-008"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+breaking: false
+```
+
+Marks `M6` as accepted and `M7` as current in [MILESTONES](MILESTONES.md) (`0.18.0`) and [PROJECT-STATUS](PROJECT-STATUS.md) (`0.125.0`), removes the arXiv submission from the objective and exit criterion of `M6` by decision of the design authority, and moves the provisional dates of `M7` and `M8` forward to December 31, 2026 through January 3, 2027.
 
 ## CHG-20261231-007
 
