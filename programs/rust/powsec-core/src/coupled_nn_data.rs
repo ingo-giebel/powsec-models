@@ -607,6 +607,21 @@ mod tests {
             vol_day3.abs() < 1.0e-12,
             "zero prior volume must not dilute positive lookback mean: got {vol_day3}"
         );
+        // Today's volume exactly `0.0` yields `None` even though the lookback window holds a
+        // positive volume (`count > 0`): the strict `now > 0.0` guard must reject it instead of
+        // returning `ln(0 / mean) == -inf`.
+        let zero_today_csv = CSV.replacen(",92,2,", ",92,0,", 1);
+        let zero_today_panel = rows(&zero_today_csv).unwrap();
+        assert_eq!(
+            daily(
+                &zero_today_panel.rows,
+                &zero_today_panel.aux_is_source_id,
+                2,
+                &p
+            )
+            .volume[0],
+            None
+        );
 
         // Two-pass centered correlation preserves unit correlation under large mean offsets.
         let shifted_days: Vec<Daily> = [0.1, 0.2, 0.4]
