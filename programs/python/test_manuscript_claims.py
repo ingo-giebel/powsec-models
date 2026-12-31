@@ -3371,15 +3371,19 @@ def _verify_release_invariant_workspace_qualification(
     if require_backticks:
         assert "added in `2.2.0-alpha.1`" in compact
         assert (
-            "the current `powsec-core` and `powsec-cli` workspace passes over 835 automated Rust tests"
+            "the current `powsec-core` and `powsec-cli` workspace passes 893 automated Rust tests"
             in compact
         )
     else:
         assert "added in 2.2.0-alpha.1" in compact
         assert (
-            "the current powsec-core and powsec-cli workspace passes over 835 automated Rust tests"
+            "the current powsec-core and powsec-cli workspace passes 893 automated Rust tests"
             in compact
         )
+    assert (
+        "1,943 mutants generated across the 19 changed Rust files and 0 across the 17 unchanged scopes, of which 1,880 were caught and 63 did not compile; none went unnoticed or timed out"
+        in compact
+    )
 
 
 def test_workspace_qualification_sentence_is_release_invariant(capsys):

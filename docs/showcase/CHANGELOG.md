@@ -2,17 +2,31 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.2"
+version: "0.42.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261231-001
+
+```yaml
+id: "CHG-20261231-001"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase/M5.html"
+breaking: false
+```
+
+Binds the untagged [M5 draft](M5.html) to qualified revision `9711c2a` (`2026-12-31`) and replaces the pending mutation placeholder with the completed 26-scope `--changed-since v2.1.0` run (`1,943` mutants across `19` changed Rust files and `0` across `17` unchanged scopes in `2h 26m 32s`: `1,880` caught, `63` not compilable, `0` missed, `0` timeouts). The milestone has not been accepted.
 
 ## CHG-20261230-003
 

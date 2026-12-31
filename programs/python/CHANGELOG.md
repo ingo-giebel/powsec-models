@@ -2,17 +2,31 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.44.2"
+version: "0.44.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261231-001
+
+```yaml
+id: "CHG-20261231-001"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_manuscript_claims.py"
+breaking: false
+```
+
+Pins the release-invariant workspace qualification check in `test_manuscript_claims.py` to the `893` automated Rust tests and the 26-scope `--changed-since v2.1.0` mutation totals (`1,943` mutants across `19` changed Rust files and `0` across `17` unchanged scopes: `1,880` caught, `63` not compilable, `0` missed, `0` timeouts).
 
 ## CHG-20261230-006
 

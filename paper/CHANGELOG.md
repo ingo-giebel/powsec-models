@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.56.2"
+version: "0.56.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261231-001
+
+```yaml
+id: "CHG-20261231-001"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/paper.qmd"
+breaking: false
+```
+
+Records the completed 26-scope `--changed-since v2.1.0` workspace mutation and test qualification in the reproducibility section (`9711c2a`: `893` automated Rust tests covering `97.24%` of source lines and `1,943` mutants across `19` changed Rust files with `1,880` caught, `63` not compilable, `0` missed, and `0` timeouts) without prerelease active-workspace phrasing and without adding index marks.
 
 ## CHG-20261230-004
 

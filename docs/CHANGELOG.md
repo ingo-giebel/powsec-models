@@ -2,17 +2,32 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.8"
+version: "0.111.9"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-30"
+last_updated: "2026-12-31"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261231-001
+
+```yaml
+id: "CHG-20261231-001"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "reviews/review-20261230-02.md"
+breaking: false
+```
+
+Closes [review-20261230-02](../reviews/review-20261230-02.md) (`0.3.0`, all `9` findings `F-01`–`F-09` verified through `9711c2a`) and updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.123.11`) with the `893` Rust tests (`97.24%` line coverage), `1,943/1,943` change-scoped mutants across `26` policy scopes since `v2.1.0`, `369` Python tests (`98.00%` coverage), `23` live tests, and the committed December 28 and 29, 2026 live decision lines.
 
 ## CHG-20261230-003
 

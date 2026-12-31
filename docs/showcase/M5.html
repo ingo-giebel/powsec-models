@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="milestone" content="M5">
 <meta name="tag" content="untagged">
-<meta name="commit" content="2a600b2a81de127e0425bc19b801af7227fb3161">
-<meta name="date" content="2026-12-30">
+<meta name="commit" content="9711c2a7a7263387f2c4c9b06248c9273ade3590">
+<meta name="date" content="2026-12-31">
 <meta name="design-authority" content="Ingo Giebel">
 <meta name="standard-set" content="2.0.1">
 <title>PoW Security Models: M5</title>
@@ -28,8 +28,8 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "project": "powsec-models",
   "standard_set": "2.0.1",
   "status": "draft",
-  "reviewed_commit": "2a600b2a81de127e0425bc19b801af7227fb3161",
-  "date": "2026-12-30",
+  "reviewed_commit": "9711c2a7a7263387f2c4c9b06248c9273ade3590",
+  "date": "2026-12-31",
   "design_authority": "Ingo Giebel",
   "generator": "project-scaffolder 2.0.1",
   "chapters": [
@@ -152,11 +152,11 @@ table { max-width:48rem; }
 </head>
 <body>
 <h1>PoW Security Models: M5</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>2a600b2a81de127e0425bc19b801af7227fb3161</code>. Date: 2026-12-30. Design authority: Ingo Giebel.</p>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>9711c2a7a7263387f2c4c9b06248c9273ade3590</code>. Date: 2026-12-31. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <section id="result">
-<p class="label">Forecasts and trading rules · Draft · December 30, 2026</p>
+<p class="label">Forecasts and trading rules · Draft · December 31, 2026</p>
 <h2>42 planned tests of 20 models. 0 passed.</h2>
 <p>Can a model warn of a fall or pick a better time to trade? In Rounds 15 to 20, no model met all the rules for a pass.</p>
 <div class="summary">
@@ -228,15 +228,32 @@ table { max-width:48rem; }
 <section id="quality">
 <h2>Quality · Do the tests catch mistakes?</h2>
 <p>Mutation testing makes small changes to the code and checks which ones the tests catch. Some changes leave the program’s behavior exactly the same. We simplified the source instead of excusing any such equivalent mutant.</p>
-<!-- BEGIN PENDING FINAL MUTATION RUN -->
 <table>
-<caption>Final mutation run by file · Commit: pending · Elapsed time: pending</caption>
+<caption>Final mutation run by file · Commit: 9711c2a · Elapsed time: 2h 26m 32s</caption>
 <thead><tr><th scope="col">File</th><th scope="col">Caught</th><th scope="col">Not compilable</th><th scope="col">Missed</th><th scope="col">Timeout</th></tr></thead>
 <tbody>
-<tr><th scope="row">pending</th><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr>
+<tr><th scope="row">powsec-cli/src/backtest.rs</th><td>16</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-cli/src/backtest_svg.rs</th><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-cli/src/coupled_nn_cmd.rs</th><td>13</td><td>5</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-cli/src/lib.rs</th><td>5</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/ablation.rs</th><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/consensus.rs</th><td>10</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/coupled_nn.rs</th><td>482</td><td>12</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/coupled_nn_config.rs</th><td>90</td><td>4</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/coupled_nn_data.rs</th><td>215</td><td>5</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/coupled_nn_graph.rs</th><td>849</td><td>19</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/engine1.rs</th><td>7</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/engine2.rs</th><td>68</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/engine3.rs</th><td>5</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/engine4.rs</th><td>14</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/engine5.rs</th><td>65</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/orchestrator.rs</th><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/rng.rs</th><td>7</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/scenario.rs</th><td>20</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">powsec-core/src/sobol.rs</th><td>12</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">Total (19 changed files; 17 unchanged scopes: 0)</th><td>1,880</td><td>63</td><td>0</td><td>0</td></tr>
 </tbody>
 </table>
-<!-- END PENDING FINAL MUTATION RUN -->
 </section>
 <section id="limits">
 <h2>Limits · Many tests, much of the same history</h2>
