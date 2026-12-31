@@ -1810,6 +1810,11 @@ mod tests {
         bad.soft_fork_signaling.initial_signaled_blocks_in_window = 11;
         assert!(Engine3SignalingState::from_config(&bad).is_err());
 
+        let mut exact_max_window = e3.clone();
+        exact_max_window.soft_fork_signaling.signaling_window_blocks =
+            crate::consensus::MAX_SIGNALING_WINDOW_BLOCKS;
+        assert!(Engine3SignalingState::from_config(&exact_max_window).is_ok());
+
         let mut exact_unanimity = e3.clone();
         exact_unanimity.soft_fork_signaling.activation_threshold = 1.0;
         assert!(Engine3SignalingState::from_config(&exact_unanimity).is_ok());

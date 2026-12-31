@@ -2828,6 +2828,36 @@ mod tests {
     }
 
     #[test]
+    fn zero_inflow_sensitivity_keeps_unsigned_power_law_bit_exact() -> TestResult {
+        // With ETF creation disabled (`etf_inflow_return_sensitivity == 0.0`) positive momentum
+        // sells nothing, so the net sell velocity stays non-negative and the odd-symmetric impact law
+        // must reproduce the plain `v^nu` branch bit-for-bit (no creation, no negative zero).
+        let mut f = Fixture::new(|c| {
+            c.normal_daily_adv_usd = 10.0 * MARK;
+            c.etf_initial_aum_btc = 8.0;
+            c.etf_max_aum_btc = 10.0;
+            c.etf_inflow_return_sensitivity = 0.0;
+            c.etf_momentum_window_days = 1.0;
+            c.temporary_impact_eta = 0.25;
+            c.temporary_impact_exponent_nu = 0.5;
+            c.temporary_reversion_rate_per_day = 2.0;
+        })?;
+        f.state.log_price_history[1] = libm::log(MARK) - 1.0;
+        f.sell(2.0);
+        let out = f.step(0, 0.0)?;
+        assert_eq!(out.q_etf_spot_btc.to_bits(), 0);
+        let v = out.effective_sell_velocity_ratio;
+        assert!(v > 0.0 && v.is_sign_positive());
+        let days = f.state.grid_time_step_hours / HOURS_PER_DAY;
+        let forcing = continuous_time_ou_forcing_integral(2.0, days)?;
+        assert_eq!(
+            out.closing_temporary_dislocation.to_bits(),
+            (0.25 * libm::pow(v, 0.5) * forcing).to_bits()
+        );
+        Ok(())
+    }
+
+    #[test]
     fn fractional_redemptions_are_scale_independent_including_empty_stock() -> TestResult {
         for stock in [0.0, 0.001, 8.0] {
             let mut f = Fixture::new(|c| {
