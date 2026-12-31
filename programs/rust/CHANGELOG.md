@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.50.5"
+version: "0.50.6"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261231-002
+
+```yaml
+id: "CHG-20261231-002"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/CHANGELOG.md"
+breaking: false
+```
+
+Pins the neural learner's stream encoding and the wire representation of empty and two-session walk summaries. The workspace version and public interfaces are unchanged.
 
 ## CHG-20261231-001
 

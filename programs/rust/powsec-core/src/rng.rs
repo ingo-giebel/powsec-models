@@ -18,6 +18,9 @@ use crate::sha256::sha256_bytes;
 /// Versioned domain-separation prefix for coupled neural learner `ChaCha20Rng` keys.
 const NEURAL_KEY_DOMAIN_PREFIX: &[u8; 17] = b"powsec-v2-neural\0";
 
+/// Wire layout: domain, 32-byte seed, then little-endian network, fold, and role IDs.
+const NEURAL_KEY_PREIMAGE_LEN: usize = NEURAL_KEY_DOMAIN_PREFIX.len() + 32 + 8 + 8 + 8;
+
 /// Purpose-separated deterministic `ChaCha20Rng` stream roles for the coupled neural learner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum NeuralStreamRole {
@@ -37,7 +40,7 @@ pub(crate) fn neural_role_stream(
     fold_id: u64,
     role: NeuralStreamRole,
 ) -> ChaCha20Rng {
-    let mut preimage = [0u8; 17 + 32 + 8 + 8 + 8];
+    let mut preimage = [0u8; NEURAL_KEY_PREIMAGE_LEN];
     preimage[..17].copy_from_slice(NEURAL_KEY_DOMAIN_PREFIX);
     preimage[17..49].copy_from_slice(&seed);
     preimage[49..57].copy_from_slice(&network_id.to_le_bytes());
@@ -880,6 +883,39 @@ pub fn log_poisson_pmf_cancellation_free(k: u64, mean: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::sha256::sha256_bytes;
+
+    #[test]
+    fn neural_role_stream_separates_each_field_and_matches_the_wire_layout() {
+        let mut streams = std::collections::BTreeSet::new();
+        for (role, id) in [
+            (NeuralStreamRole::TopologyAndGrowth, 1_u64),
+            (NeuralStreamRole::InitialWeights, 2),
+            (NeuralStreamRole::SampleOrder, 3),
+        ] {
+            for (seed, network, fold) in [
+                ([0x5a; 32], 1_u64, 2_u64),
+                ([0xa5; 32], 1, 2),
+                ([0x5a; 32], 0x0100_0000_0000_0001, 2),
+                ([0x5a; 32], 1, 0x0200_0000_0000_0002),
+            ] {
+                // Encode independently of the production offsets and enum discriminants.
+                let mut bytes = b"powsec-v2-neural\0".to_vec();
+                bytes.extend_from_slice(&seed);
+                bytes.extend_from_slice(&network.to_le_bytes());
+                bytes.extend_from_slice(&fold.to_le_bytes());
+                bytes.extend_from_slice(&id.to_le_bytes());
+                let mut reference = ChaCha20Rng::from_seed(sha256_bytes(&bytes));
+                let mut actual = neural_role_stream(seed, network, fold, role);
+                assert_eq!(actual, reference);
+                let mut expected = [0_u8; 64];
+                let mut block = [0_u8; 64];
+                reference.fill_bytes(&mut expected);
+                actual.fill_bytes(&mut block);
+                assert_eq!(block, expected);
+                assert!(streams.insert(block), "duplicate stream for {role:?}");
+            }
+        }
+    }
 
     #[test]
     fn verifies_bernstein_64_plus_64_chacha20_layout_and_golden_vector() {

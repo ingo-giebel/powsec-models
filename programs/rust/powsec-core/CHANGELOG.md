@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.6"
+version: "0.45.7"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261231-002
+
+```yaml
+id: "CHG-20261231-002"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/coupled_nn.rs"
+  - "programs/rust/powsec-core/src/rng.rs"
+breaking: false
+```
+
+Names the fixed 73-byte neural key preimage length. Checks each stream role against an independently encoded seed, network, fold, and role tuple, including high identifier bits. Preserves `0` rather than `-0` for empty walk margin means and tests the overall and per-asset means across two sessions.
 
 ## CHG-20261231-001
 

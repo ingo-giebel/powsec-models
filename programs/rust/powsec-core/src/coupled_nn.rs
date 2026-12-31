@@ -953,7 +953,15 @@ impl WalkDiagCollector {
         sorted_m.sort_by(f64::total_cmp);
         let m_min = sorted_m.first().copied().unwrap_or(0.0);
         let m_max = sorted_m.last().copied().unwrap_or(0.0);
-        let m_mean = self.best_margins.iter().sum::<f64>() / n;
+        // Empty f64 sums produce -0.0. Preserve the original JSON spelling `0` for empty walks.
+        let margin_mean = |values: &[f64]| {
+            if values.is_empty() {
+                0.0
+            } else {
+                values.iter().sum::<f64>() / n
+            }
+        };
+        let m_mean = margin_mean(&self.best_margins);
         let m_p05 = sorted_f64_quantile(&sorted_m, 5, 100);
         let m_p25 = sorted_f64_quantile(&sorted_m, 25, 100);
         let m_med = sorted_f64_quantile(&sorted_m, 50, 100);
@@ -966,7 +974,7 @@ impl WalkDiagCollector {
             sm.sort_by(f64::total_cmp);
             let amin = sm.first().copied().unwrap_or(0.0);
             let amax = sm.last().copied().unwrap_or(0.0);
-            let amean = self.per_asset_margins[a].iter().sum::<f64>() / n;
+            let amean = margin_mean(&self.per_asset_margins[a]);
             let ap95 = sorted_f64_quantile(&sm, 95, 100);
             let above = self.per_asset_margins[a]
                 .iter()
@@ -2153,7 +2161,9 @@ mod tests {
         let (grp, _) = build_nn1_input_group_map(CSV, &p_diag, inputs).unwrap();
         let pair = Pair::new(&p_diag, inputs).unwrap();
         let empty_obs = WalkDiagCollector::new(&p_diag, grp.clone(), 0);
-        let empty_json = parse_wire_json(&empty_obs.summary_json(4), 16).unwrap();
+        let empty_wire = empty_obs.summary_json(4);
+        assert_eq!(empty_wire.matches(r#""mean":0,"#).count(), 4);
+        let empty_json = parse_wire_json(&empty_wire, 16).unwrap();
         assert_eq!(
             empty_json.as_object().unwrap()["nn2_decision_margin"]
                 .as_object()
@@ -2204,6 +2214,34 @@ mod tests {
                 .sum::<u64>(),
             0
         );
+
+        obs.observe_day(
+            &p_diag,
+            &pair.first,
+            &pair.second,
+            "2020-01-03",
+            &[0.5, 0.0, 1.0, 0.25],
+            1,
+            true,
+            false,
+            100_000.0,
+        );
+        let two_days = parse_wire_json(&obs.summary_json(4), 16).unwrap();
+        let margins = two_days.as_object().unwrap()["nn2_decision_margin"]
+            .as_object()
+            .unwrap();
+        assert_eq!(margins["mean"].as_f64_finite().unwrap(), 0.375);
+        for (asset, expected) in margins["by_asset"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .zip([-0.125, 0.25, -0.125])
+        {
+            assert_eq!(
+                asset.as_object().unwrap()["mean"].as_f64_finite().unwrap(),
+                expected
+            );
+        }
 
         // 4. `build_nn1_input_group_map`: < 23 cols err, exact 23 cols ok, and [fast, med, med_max, slow, slow] split.
         assert_eq!(
