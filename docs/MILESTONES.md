@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.17.0"
+version: "0.17.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -269,7 +269,9 @@ requires_implementation: true
 2. Run every listed reproduction command from the clean clone, using the documented inputs and environments. Check that each succeeds and yields its stated result.
 3. Run `programs/shell/check-full.sh` from the repository root and `cargo test -p powsec-cli --test release_seal_gate` from `programs/rust` on the tagged commit. Both must pass. The latter runs `release_seal_gate.rs` to check version and keyword parity and all cited paths against both checkout and tag.
 
-Record the tagged commit and results before requesting publication approval. Record confirmed external identifiers only after minting.
+Clone the repository with its default branch and then run `git checkout v2.2.0`; `git clone --branch v2.2.0` creates no local `main` branch, and the repository check then fails with `VCS-023`.
+
+Record the tagged commit and results before requesting publication approval; [PROJECT-STATUS](PROJECT-STATUS.md) §1.2 holds the results of December 31, 2026. Record confirmed external identifiers only after minting.
 
 ```yaml milestone
 id: "M6"

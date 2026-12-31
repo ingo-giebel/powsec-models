@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.112.0"
+version: "0.112.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261231-006
+
+```yaml
+id: "CHG-20261231-006"
+date: "2026-12-31"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records the passed `M6` clean-clone checks of tag `v2.2.0` (`7ec0fc6`) and hosted run `52942053753` in [PROJECT-STATUS](PROJECT-STATUS.md) (`0.124.1`), names the committed December 30 live decision line (`bc4ba0f`), and states in [MILESTONES](MILESTONES.md) (`0.17.1`) how to clone the tag so that the local `main` branch exists. The preprint deposit still needs design-authority approval.
 
 ## CHG-20261231-005
 
