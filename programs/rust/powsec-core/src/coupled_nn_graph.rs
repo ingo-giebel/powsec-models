@@ -814,12 +814,9 @@ impl Graph {
             };
             let range = self.incoming.row(post);
             for (e_idx, &src) in range.clone().zip(&self.incoming.source[range]) {
-                let pre = f64::from(self.state[usize::from(src)]);
-                let local = if a > 0.0 && pre > 0.0 {
-                    delta * pre
-                } else {
-                    0.0
-                };
+                let pre = f64::from(self.state[usize::from(src)]).max(0.0);
+                // `delta` is already zero whenever `a <= 0.0`, avoiding a redundant second `a > 0.0` check.
+                let local = delta * pre;
                 let ap = ap_grad[e_idx];
                 dot += local * ap;
                 local_sq += local * local;
@@ -880,7 +877,15 @@ impl Graph {
                 queue.push_back(i);
             }
         }
+        let mut pops = 0usize;
         while let Some(post) = queue.pop_front() {
+            // Every live hidden vertex is enqueued at most once, so this sweep pops at
+            // most `hidden` items; a runaway worklist fails fast in debug builds.
+            pops = pops.saturating_add(1);
+            debug_assert!(
+                pops <= hidden,
+                "output reachability must pop each hidden vertex at most once"
+            );
             for e in self.incoming.row(post) {
                 if !keep[e] {
                     continue;
@@ -934,7 +939,15 @@ impl Graph {
                 }
             }
         }
+        let mut pops = 0usize;
         while let Some(u) = queue.pop_front() {
+            // Every live hidden vertex is enqueued at most once, so this sweep pops at
+            // most `hidden` items; a runaway worklist fails fast in debug builds.
+            pops = pops.saturating_add(1);
+            debug_assert!(
+                pops <= hidden,
+                "input reachability must pop each hidden vertex at most once"
+            );
             for &v in &outgoing[u] {
                 if !reach[v] {
                     reach[v] = true;
@@ -1061,7 +1074,8 @@ impl Graph {
     ) -> Vec<(usize, bool)> {
         let hidden = self.theta.len();
         let mut active_protected = Vec::new();
-        if protected_inputs.is_empty() || hidden == 0 {
+        // When `hidden == 0`, the loops below already execute zero iterations and return empty.
+        if protected_inputs.is_empty() {
             return active_protected;
         }
 
@@ -1398,7 +1412,8 @@ impl Graph {
             + (self.state.len() + self.next.len() + self.activity_sum.len())
                 * std::mem::size_of::<f32>()
             + (self.prev_hidden.len() + self.prev2_hidden.len()) * std::mem::size_of::<f32>()
-            + self.last_active_mask.len() * std::mem::size_of::<bool>();
+            // `bool` is one byte wide, so the slice size is the element count itself.
+            + std::mem::size_of_val(self.last_active_mask.as_slice());
         // Adjoint solve uses three f64 vectors of length `hidden` (zero transpose CSR).
         let adjoint_workspace_bytes = 3 * self.theta.len() * std::mem::size_of::<f64>();
         let total_bytes = forward_csr_bytes + readout_bytes + feedback_bytes + node_buffers_bytes;
@@ -1557,6 +1572,12 @@ impl Graph {
                         on_stack[v] = true;
                         tarjan_stack.push(v);
                         call_stack.push((v, adj[v].iter()));
+                        // Every hidden vertex is indexed exactly once, so a counter beyond
+                        // `hidden + 1` reveals a runaway traversal in debug builds.
+                        debug_assert!(
+                            index_counter <= hidden + 1,
+                            "Tarjan indexing must visit each hidden vertex at most once"
+                        );
                     } else if on_stack[v] {
                         lowlink[u] = lowlink[u].min(indices[v]);
                     }
@@ -2064,9 +2085,35 @@ mod tests {
         assert_eq!(fp.csr_source_bytes, 20_000);
         assert_eq!(fp.csr_weight_bytes, 40_000);
         assert!((fp.bytes_per_sparse_synapse_hot - 6.0).abs() < 1e-12);
+        // One `usize` row pointer per hidden row plus the terminating sentinel.
+        let row_ptr_bytes = g.incoming.start.len() * std::mem::size_of::<usize>();
+        assert_eq!(g.incoming.start.len(), 100 + 1);
+        assert_eq!(fp.csr_row_ptr_bytes, row_ptr_bytes);
+        assert_eq!(row_ptr_bytes, 808);
         assert_eq!(
             fp.forward_csr_bytes,
-            fp.csr_row_ptr_bytes + fp.csr_source_bytes + fp.csr_weight_bytes
+            row_ptr_bytes + fp.csr_source_bytes + fp.csr_weight_bytes
+        );
+        assert_eq!(fp.forward_csr_bytes, 60_808);
+        // Readout, feedback, node buffers, and the three-vector adjoint workspace are pinned exactly.
+        assert_eq!(
+            (fp.readout_bytes, fp.feedback_bytes),
+            (100 * 8 * 4, 100 * 8 * 4)
+        );
+        assert_eq!(
+            fp.adjoint_workspace_bytes,
+            3 * 100 * std::mem::size_of::<f64>()
+        );
+        let node_buffers = g.theta.len() * 4
+            + g.age_cycles.len() * 8
+            + g.neuron_ids.len() * 8
+            + (g.state.len() + g.next.len() + g.activity_sum.len()) * 4
+            + (g.prev_hidden.len() + g.prev2_hidden.len()) * 4
+            + g.last_active_mask.len();
+        assert_eq!(fp.node_buffers_bytes, node_buffers);
+        assert_eq!(
+            fp.total_bytes,
+            fp.forward_csr_bytes + fp.readout_bytes + fp.feedback_bytes + fp.node_buffers_bytes
         );
         assert!(
             fp.to_json(p.l2_cache_budget_bytes)
@@ -3176,37 +3223,85 @@ mod tests {
         };
         g_zero.theta = vec![0.0];
         g_zero.readout = vec![1.0];
+        g_zero.feedback = vec![1.0];
         let out_zero = g_zero.settle(&p_zero, &[1.0], false)?;
         assert!(out_zero.settled);
         assert!(!g_zero.last_active_mask[0]);
         let (ap_grad, ap_conv, _, _) = g_zero.almeida_pineda_gradients(&p_zero, &[1.0])?;
         assert!(ap_conv);
         assert_eq!(ap_grad, vec![0.0]);
+        let align_zero = g_zero.almeida_pineda_alignment(&p_zero, &[1.0])?;
+        assert_eq!(align_zero.local_norm, 0.0);
+        assert_eq!(align_zero.ap_norm, 0.0);
+        assert_eq!(align_zero.cosine_alignment, 0.0);
         assert_eq!(
             g_zero.active_hidden_stats(1, 1),
             (0, 0.0, vec![0, 0], vec![0.0, 0.0])
         );
 
-        // 4. Graph::settle `ConstantSum` `total + normalization_epsilon` when `total == normalization_epsilon`.
+        // 3b. `almeida_pineda_alignment` zero-norm guards when only `local_norm == 0` or only `ap_norm == 0`.
+        g_zero.settle(&p_zero, &[-1.0], false)?;
+        let align_ap_only = g_zero.almeida_pineda_alignment(&p_zero, &[1.0])?;
+        assert_eq!(align_ap_only.local_norm, 0.0);
+        assert!(align_ap_only.ap_norm > 0.0);
+        assert_eq!(align_ap_only.cosine_alignment, 0.0);
+        g_zero.incoming.weight[0] = 1.0;
+        g_zero.readout[0] = 0.0;
+        g_zero.settle(&p_zero, &[1.0], false)?;
+        let align_local_only = g_zero.almeida_pineda_alignment(&p_zero, &[1.0])?;
+        assert!(align_local_only.local_norm > 0.0);
+        assert_eq!(align_local_only.ap_norm, 0.0);
+        assert_eq!(align_local_only.cosine_alignment, 0.0);
+
+        // 4. Graph::settle & almeida_pineda_gradients `ConstantSum` `total + normalization_epsilon`
+        // when `total == normalization_epsilon` (2 active cells so `target_a * v_0 - hv != 0`).
         let mut p_cs = policy()?;
         p_cs.propagation_mode = PropagationMode::ConstantSum;
         p_cs.normalization_epsilon = 0.25;
-        p_cs.initial_bias = 0.25;
+        p_cs.initial_bias = 0.0;
         p_cs.target_total_activation = 2.0;
         p_cs.leak_alpha = 1.0;
         p_cs.min_propagation_ticks = 1;
         p_cs.max_propagation_ticks = 4;
-        let mut g_cs = Graph::new(&p_cs, 1, 1, 2, 1, 1, 0)?;
+        let mut g_cs = Graph::new(&p_cs, 1, 2, 4, 1, 1, 0)?;
         g_cs.incoming = Incoming {
-            start: vec![0, 1],
-            source: vec![0],
-            weight: vec![0.0],
+            start: vec![0, 1, 2],
+            source: vec![0, 0],
+            weight: vec![0.125, 0.125],
         };
-        g_cs.theta = vec![0.0];
-        g_cs.readout = vec![1.0];
-        let out_cs = g_cs.settle(&p_cs, &[0.0], false)?;
-        // total == 0.25, scale == 2.0 / (0.25 + 0.25) == 4.0 => hidden activation == 0.25 * 4.0 == 1.0.
-        assert!((out_cs.output[0] - 1.0).abs() < 1.0e-6, "out_cs={out_cs:?}");
+        g_cs.theta = vec![0.0, 0.0];
+        g_cs.readout = vec![1.0, 0.0];
+        let out_cs = g_cs.settle(&p_cs, &[1.0], false)?;
+        // raw_total == 0.25, scale == 2.0 / (0.25 + 0.25) == 4.0 => hidden == [0.5, 0.5], readout == 0.5.
+        assert!((out_cs.output[0] - 0.5).abs() < 1.0e-6, "out_cs={out_cs:?}");
+        let (cs_ap, cs_conv, _, _) = g_cs.almeida_pineda_gradients(&p_cs, &[1.0])?;
+        assert!(cs_conv);
+        // z = [1.0, 0.0], hv = 0.5 => g_tilde = [(2.0 - 0.5)/0.5, (0.0 - 0.5)/0.5] = [3.0, -1.0].
+        assert!((cs_ap[0] - 3.0).abs() < 1.0e-9 && (cs_ap[1] + 1.0).abs() < 1.0e-9);
+
+        // 4b. `almeida_pineda_gradients` exact `max_mag == 1.0e12` (`1e6_f32 * 1e6_f32`) converges on tick 2.
+        let mut p_mag = policy()?;
+        p_mag.propagation_mode = PropagationMode::Unnormalized;
+        p_mag.initial_bias = 1.0;
+        p_mag.leak_alpha = 1.0;
+        p_mag.min_propagation_ticks = 1;
+        p_mag.max_propagation_ticks = 4;
+        p_mag.almeida_pineda_max_ticks = 4;
+        let mut g_mag = Graph::new(&p_mag, 1, 2, 4, 1, 1, 0)?;
+        // Feedforward hidden 0 -> hidden 1 (`source = inputs + 0 = 1`, `w = 1.0`); readout = [0, 1e6].
+        g_mag.incoming = Incoming {
+            start: vec![0, 0, 1],
+            source: vec![1],
+            weight: vec![1.0],
+        };
+        g_mag.theta = vec![0.0, 0.0];
+        g_mag.readout = vec![0.0, 1_000_000.0];
+        g_mag.settle(&p_mag, &[1.0], false)?;
+        let (_, mag_conv, mag_ticks, _) = g_mag.almeida_pineda_gradients(&p_mag, &[1_000_000.0])?;
+        assert!(
+            mag_conv && mag_ticks == 2,
+            "mag_conv={mag_conv}, mag_ticks={mag_ticks}"
+        );
 
         // 5. Graph::settle `self.samples += 1` mean-activity normalization across 2 training samples.
         let mut p_smp = policy()?;
@@ -3235,6 +3330,29 @@ mod tests {
         assert_eq!(g_smp.samples, 2);
         let pr_smp = g_smp.prune(&p_smp);
         assert_eq!(pr_smp.pruned_edges, 1);
+
+        // Also exercise constrained `prune_with_constraints` utility (`|w| * (sum / samples)`) and `< min_synapse_utility`:
+        // - input 0 -> cell 0 (`w = 2.0`, protected)
+        // - input 1 -> cell 0 (`w = 1.0`, mean_act = 0.5 => utility = 0.50 < 0.75 => pruned)
+        // - input 1 -> cell 1 (`w = 1.5`, mean_act = 0.5 => utility = 0.75 == 0.75 => kept!)
+        let mut g_smp_c = Graph::new(&p_smp, 2, 2, 7, 1, 1, 0)?;
+        g_smp_c.incoming = Incoming {
+            start: vec![0, 3, 5],
+            source: vec![0, 1, 3, 1, 2],
+            weight: vec![2.0, 1.0, 2.0, 1.5, 2.0],
+        };
+        g_smp_c.theta = vec![0.0, 0.0];
+        g_smp_c.readout = vec![1.0, 1.0];
+        g_smp_c.settle(&p_smp, &[1.0, 1.0], true)?;
+        g_smp_c.settle(&p_smp, &[1.0, 0.0], true)?;
+        let pr_smp_c = g_smp_c.prune_with_constraints(
+            &p_smp,
+            PruneConstraints {
+                protected_inputs: &[0],
+                enforce_input_reachability: true,
+            },
+        );
+        assert_eq!(pr_smp_c.pruned_edges, 1);
 
         // 6. Empty/zero-sparse graph footprint, SCC, BundleAcc, quantile, ledger, and snapshot invariants.
         assert_eq!(BundleAcc::default().abs_mean(), 0.0);
@@ -3277,6 +3395,158 @@ mod tests {
                 .map_err(|e| e.to_string())?,
             0
         );
+
+        // 7. Multi-output (`outputs == 2`) `output_reachable_on_live`, `lock_protected_input_paths`,
+        // and `readout` / `feedback` compaction when earlier hidden cells die.
+        let mut p_mo = policy()?;
+        p_mo.grace_cycles = 0;
+        p_mo.synapse_prune_fraction = 1.0;
+        p_mo.min_synapse_utility = 0.0;
+        let mut g_mo = Graph::new(&p_mo, 1, 3, 9, 2, 1, 0)?;
+        // Cell 0 (readout [1,0], isolated from input 0), Cell 1 (readout [0,0], input 0 w=0.9),
+        // Cell 2 (readout [0,1], input 0 w=0.5). Only cells 0 and 2 reach outputs; protecting input 0
+        // must lock `0 -> cell 2` and compact cell 2's 2-element readout/feedback slice into slot 0.
+        g_mo.incoming = Incoming {
+            start: vec![0, 0, 1, 2],
+            source: vec![0, 0],
+            weight: vec![0.9, 0.5],
+        };
+        g_mo.theta = vec![0.0; 3];
+        g_mo.readout = vec![1.0, 0.0, 0.0, 0.0, 0.0, 1.0];
+        g_mo.feedback = vec![2.0, 3.0, 4.0, 5.0, 6.0, 7.0];
+        g_mo.activity_sum = vec![0.0; 4];
+        g_mo.samples = 1;
+        assert_eq!(g_mo.stats().output_reachable, 2);
+        let pr_mo = g_mo.prune_with_constraints(
+            &p_mo,
+            PruneConstraints {
+                protected_inputs: &[0],
+                enforce_input_reachability: false,
+            },
+        );
+        assert_eq!(
+            (pr_mo.isolated_deaths, g_mo.neuron_ids.as_slice()),
+            (2, &[2][..])
+        );
+        assert_eq!(g_mo.incoming.weight, vec![0.5]);
+        assert_eq!(g_mo.readout, vec![0.0, 1.0]);
+        assert_eq!(g_mo.feedback, vec![6.0, 7.0]);
+
+        // 8. `protected_input_satisfied` truth-table across `live`, `out_reach`, `keep`, `src`, and `need_output_path`.
+        let mut g_sat = Graph::new(&p_mo, 2, 1, 3, 1, 1, 0)?;
+        g_sat.incoming = Incoming {
+            start: vec![0, 1],
+            source: vec![0],
+            weight: vec![0.5],
+        };
+        assert!(g_sat.protected_input_satisfied(&[true], &[true], &[true], 0, true));
+        assert!(g_sat.protected_input_satisfied(&[true], &[true], &[false], 0, false));
+        assert!(!g_sat.protected_input_satisfied(&[true], &[false], &[true], 0, false));
+        assert!(!g_sat.protected_input_satisfied(&[true], &[true], &[false], 0, true));
+        assert!(!g_sat.protected_input_satisfied(&[false], &[true], &[true], 0, true));
+        assert!(!g_sat.protected_input_satisfied(&[true], &[true], &[true], 1, true));
+
+        // 9. `constrained_core_on_allowed` input-inflow disjunction (`enforce_input_reachability || protected_inputs`)
+        // and `lock_protected_input_paths` out-of-range `inp >= self.inputs` rejection (`inp == self.inputs` must not
+        // collide with hidden node 0's CSR source index `self.inputs`).
+        let mut g_core = Graph::new(&p_mo, 1, 2, 5, 1, 1, 0)?;
+        // Input 0 -> cell 0 (id 1); cell 0 -> cell 1 (id 2); cell 1 <-> cell 1 (self-loop source = 2).
+        g_core.incoming = Incoming {
+            start: vec![0, 1, 3],
+            source: vec![0, 1, 2],
+            weight: vec![0.5, 0.5, 0.5],
+        };
+        assert_eq!(
+            g_core.constrained_core_on_allowed(
+                &[true, true, true],
+                &[true, true],
+                &[false, false],
+                PruneConstraints {
+                    protected_inputs: &[0],
+                    enforce_input_reachability: false,
+                },
+            ),
+            vec![true, true]
+        );
+        assert_eq!(
+            g_core.constrained_core_on_allowed(
+                &[true, true, true],
+                &[true, true],
+                &[false, false],
+                PruneConstraints {
+                    protected_inputs: &[],
+                    enforce_input_reachability: true,
+                },
+            ),
+            vec![true, true]
+        );
+        // Out-of-range `protected_inputs: &[1]` (`== self.inputs`) must be ignored, allowing full pruning.
+        let mut g_oob = Graph::new(&p_mo, 1, 1, 2, 1, 1, 0)?;
+        g_oob.incoming = Incoming {
+            start: vec![0, 1],
+            source: vec![1], // self-loop on hidden cell 0 (`source == self.inputs == 1`)
+            weight: vec![0.5],
+        };
+        g_oob.theta = vec![0.0];
+        g_oob.readout = vec![1.0];
+        g_oob.activity_sum = vec![0.0, 0.0];
+        g_oob.samples = 1;
+        let _ = g_oob.prune_with_constraints(
+            &p_mo,
+            PruneConstraints {
+                protected_inputs: &[1],
+                enforce_input_reachability: false,
+            },
+        );
+        assert_eq!(g_oob.theta.len(), 0);
+
+        // 10. Zero-readout `best_direct` fallback locks the protected input's direct synapse (`0`), not unprotected input `1`.
+        let mut g_dir = Graph::new(&p_mo, 2, 2, 4, 1, 1, 0)?;
+        g_dir.incoming = Incoming {
+            start: vec![0, 1, 2],
+            source: vec![1, 0],
+            weight: vec![0.9, 0.5],
+        };
+        g_dir.theta = vec![0.0, 0.0];
+        g_dir.readout = vec![0.0, 0.0];
+        g_dir.activity_sum = vec![0.0; 4];
+        g_dir.samples = 1;
+        let _ = g_dir.prune_with_constraints(
+            &p_mo,
+            PruneConstraints {
+                protected_inputs: &[0],
+                enforce_input_reachability: false,
+            },
+        );
+        assert_eq!(g_dir.incoming.source, vec![0]);
+        assert_eq!(g_dir.neuron_ids, vec![1]);
+
+        // 11. Compaction must drop an edge whose source is the first hidden cell (`src == self.inputs`)
+        // once that cell is dead: `src < self.inputs` classifies it as hidden (`live[src - inputs]`),
+        // never as an input channel.
+        let mut g_dead0 = Graph::new(&p_mo, 1, 2, 4, 1, 1, 0)?;
+        // Cell 0 (no readout, no input) -> cell 1 (readout 1.0, locked input 0 synapse).
+        g_dead0.incoming = Incoming {
+            start: vec![0, 0, 2],
+            source: vec![0, 1],
+            weight: vec![0.5, 0.25],
+        };
+        g_dead0.theta = vec![0.0, 0.0];
+        g_dead0.readout = vec![0.0, 1.0];
+        g_dead0.activity_sum = vec![0.0; 3];
+        g_dead0.samples = 1;
+        let pr_dead0 = g_dead0.prune_with_constraints(
+            &p_mo,
+            PruneConstraints {
+                protected_inputs: &[0],
+                enforce_input_reachability: false,
+            },
+        );
+        // One dropped synapse plus the dead cell's readout entry (`before - after`).
+        assert_eq!((pr_dead0.isolated_deaths, pr_dead0.pruned_edges), (1, 2));
+        assert_eq!(g_dead0.theta.len(), 1);
+        assert_eq!(g_dead0.incoming.source, vec![0]);
+        assert_eq!(g_dead0.incoming.start, vec![0, 1]);
         Ok(())
     }
 }
